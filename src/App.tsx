@@ -12,7 +12,6 @@ import {
   formatIsoDate,
   MONTHS,
   parseIsoDateString,
-  parseMmdd,
   todayCalDate,
   WEEKDAYS,
   weekdayMon0,
@@ -211,10 +210,8 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [view, modalOpen, shiftDay]);
 
-  const handleJumpToMmdd = (mmdd: string) => {
-    const [m, d] = parseMmdd(mmdd);
-    if (!m || !d) return;
-    setSelectedDate({ year: selectedDate.year, month: m, day: d });
+  const handleJumpTo = (date: CalDate) => {
+    setSelectedDate(date);
     setView('card');
   };
 
@@ -369,7 +366,7 @@ export const App: React.FC = () => {
         homeRegion={homeRegion}
         defaultIso={iso}
         onClose={() => setInspectedFilm(null)}
-        onJumpToMmdd={handleJumpToMmdd}
+        onJumpTo={handleJumpTo}
         onHideDate={handleHideDate}
         onShowDate={handleShowDate}
         onAddDate={handleAddDate}

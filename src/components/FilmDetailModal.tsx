@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Calendar, ExternalLink, Eye, EyeOff, Plus, X } from 'lucide-react';
 import {
   buildUserDate,
@@ -6,7 +6,14 @@ import {
   USER_DATE_KINDS,
   visibleDates,
 } from '../engine/dateEdits';
-import { fmtDmy, parseMmdd, typeLabel } from '../engine/pick';
+import {
+  holidayLabel,
+  kindLabel,
+  longDate,
+  nextOccurrence,
+  shortDayMonth,
+} from '../engine/dateLabels';
+import { fmtDmy, parseIsoDateString, parseMmdd, typeLabel, type CalDate } from '../engine/pick';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { DateEntry, DateKind, PersonRole, TitleRecord } from '../engine/types';
 
@@ -15,7 +22,8 @@ interface FilmDetailModalProps {
   homeRegion: HomeRegion;
   defaultIso: string;
   onClose: () => void;
-  onJumpToMmdd: (mmdd: string) => void;
+  /** Show this day on the card. */
+  onJumpTo: (date: CalDate) => void;
   onHideDate: (titleId: string, item: DateEntry) => void;
   onShowDate: (titleId: string, item: DateEntry) => void;
   onAddDate: (titleId: string, item: DateEntry) => void;
@@ -23,12 +31,64 @@ interface FilmDetailModalProps {
 
 const ROLES: PersonRole[] = ['director', 'writer', 'composer', 'cast'];
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Dialog focus handling: focus moves into the dialog when it opens, Tab stays
+ * inside it, Escape closes it, and focus goes back where it was on close.
+ */
+function useDialogFocus(open: boolean, onClose: () => void) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === dialog)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!dialog.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (previous && document.contains(previous)) previous.focus();
+    };
+  }, [open]);
+
+  return dialogRef;
+}
+
 export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   film,
   homeRegion,
   defaultIso,
   onClose,
-  onJumpToMmdd,
+  onJumpTo,
   onHideDate,
   onShowDate,
   onAddDate,
@@ -40,6 +100,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   const [role, setRole] = useState<PersonRole>('director');
   const [includeYear, setIncludeYear] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
+  const dialogRef = useDialogFocus(film !== null, onClose);
 
   useEffect(() => {
     setIso(defaultIso);
@@ -60,6 +121,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   });
   const visibleCount = visibleDates(film.dates).length;
   const needsPerson = dateNeedsPerson(kind);
+  const onScreen = parseIsoDateString(defaultIso);
 
   const submitAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,7 +147,15 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="film-detail-title"
+        tabIndex={-1}
+        ref={dialogRef}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div
           style={{
             display: 'flex',
@@ -99,6 +169,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
         >
           <div>
             <h2
+              id="film-detail-title"
               style={{
                 fontFamily: 'var(--font-serif)',
                 margin: 0,
@@ -200,14 +271,20 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
           <div className="date-rows">
             {sortedDates.map((d, idx) => {
               const [m, day] = parseMmdd(d.date);
-              const labelDate = m && day ? fmtDmy(day, m, d.year) : d.holiday_name || 'Movable';
+              const labelDate =
+                m && day
+                  ? fmtDmy(day, m, d.year)
+                  : d.holiday_name
+                  ? holidayLabel(d.holiday_name)
+                  : 'Movable';
+              const next = nextOccurrence(d, onScreen);
               return (
                 <div
                   key={`${d.id || d.date}-${d.kind}-${d.person}-${idx}`}
                   className={`date-row ${d.hidden ? 'is-hidden' : ''}`}
                 >
                   <div className="date-row-main">
-                    <span className={`kind-pill kind-${d.kind}`}>{d.kind}</span>
+                    <span className={`kind-pill kind-${d.kind}`}>{kindLabel(d.kind)}</span>
                     <div>
                       <div>{d.description || labelDate}</div>
                       <div className="date-row-meta">
@@ -219,17 +296,18 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
                     </div>
                   </div>
                   <div className="date-row-actions">
-                    {d.date && (
+                    {next && (
                       <button
                         className="btn btn-sm"
                         onClick={() => {
-                          onJumpToMmdd(d.date!);
+                          onJumpTo(next);
                           onClose();
                         }}
-                        title={`Jump to ${d.date} in Daily Pick`}
+                        title={`Show ${longDate(next)}`}
+                        aria-label={`Show ${longDate(next)}`}
                       >
                         <Calendar size={13} />
-                        {d.date}
+                        {shortDayMonth(next, onScreen)}
                       </button>
                     )}
                     {d.hidden ? (
