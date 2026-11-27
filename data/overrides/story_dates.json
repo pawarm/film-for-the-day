@@ -1,0 +1,984 @@
+{
+  "_comment": "Hand-checked story, historical, and themed dates. They take priority over automatic dates from Wikidata. date = MM-DD.",
+  "titles": {
+    "tt0038650": {
+      "title": "It's a Wonderful Life",
+      "year": 1946,
+      "dates": [
+        {
+          "date": "12-24",
+          "year": 1945,
+          "kind": "story",
+          "confidence": "high",
+          "description": "The story takes place on Christmas Eve 1945 in Bedford Falls.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "12-25",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "A classic Christmas film.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0170016": {
+      "title": "How the Grinch Stole Christmas",
+      "year": 2000,
+      "dates": [
+        {
+          "date": "12-24",
+          "kind": "story",
+          "confidence": "high",
+          "description": "On Christmas Eve the Grinch steals Christmas from the people of Whoville.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "12-25",
+          "kind": "story",
+          "confidence": "high",
+          "description": "The film culminates on Christmas Day.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0319343": {
+      "title": "Elf",
+      "year": 2003,
+      "dates": [
+        {
+          "date": "12-24",
+          "kind": "story",
+          "confidence": "high",
+          "description": "A Christmas comedy; the story leads to Christmas Eve in New York.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "12-25",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "A classic Christmas film.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0099487": {
+      "title": "Edward Scissorhands",
+      "year": 1990,
+      "dates": [
+        {
+          "date": "12-24",
+          "kind": "story",
+          "confidence": "high",
+          "description": "The story unfolds during the Christmas season.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "12-25",
+          "kind": "story",
+          "confidence": "medium",
+          "description": "The film is set against a Christmas backdrop.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt9243804": {
+      "title": "The Green Knight",
+      "year": 2021,
+      "dates": [
+        {
+          "date": "12-25",
+          "kind": "story",
+          "confidence": "high",
+          "description": "The tale begins at the court of Camelot on Christmas.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt7133554": {
+      "title": "Silent Night",
+      "year": 2017,
+      "dates": [
+        {
+          "date": "12-24",
+          "kind": "story",
+          "confidence": "high",
+          "description": "The story takes place on Christmas Eve, at a Polish family's Christmas table.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0120338": {
+      "title": "Titanic",
+      "year": 1997,
+      "dates": [
+        {
+          "date": "04-14",
+          "year": 1912,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film depicts the sinking of the Titanic on the night of 14/15 April 1912.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "04-15",
+          "year": 1912,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The Titanic sank in the early hours of 15 April 1912.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0120815": {
+      "title": "Saving Private Ryan",
+      "year": 1998,
+      "dates": [
+        {
+          "date": "06-06",
+          "year": 1944,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film opens with the Normandy landings on D-Day, 6 June 1944.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt5013056": {
+      "title": "Dunkirk",
+      "year": 2017,
+      "dates": [
+        {
+          "date": "05-26",
+          "year": 1940,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Start of the Dunkirk evacuation (Operation Dynamo), 26 May 1940.",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-04",
+          "year": 1940,
+          "kind": "event",
+          "confidence": "high",
+          "description": "End of the Dunkirk evacuation, 4 June 1940.",
+          "source": "wikidata"
+        }
+      ]
+    },
+    "tt8579674": {
+      "title": "1917",
+      "year": 2019,
+      "dates": [
+        {
+          "date": "04-06",
+          "year": 1917,
+          "kind": "story",
+          "confidence": "high",
+          "description": "The film's story begins on 6 April 1917.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt1649419": {
+      "title": "The Impossible",
+      "year": 2012,
+      "dates": [
+        {
+          "date": "12-26",
+          "year": 2004,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film depicts the Indian Ocean tsunami of 26 December 2004.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt1542344": {
+      "title": "127 Hours",
+      "year": 2010,
+      "dates": [
+        {
+          "date": "04-26",
+          "year": 2003,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Aron Ralston trapped his hand in a canyon on 26 April 2003 — the start of the story told in the film.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "05-01",
+          "year": 2003,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Ralston was rescued on 1 May 2003, after five days in the canyon.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt1950186": {
+      "title": "Ford v Ferrari",
+      "year": 2019,
+      "dates": [
+        {
+          "date": "06-18",
+          "year": 1966,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film culminates in the 24 Hours of Le Mans, 18–19 June 1966.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "06-19",
+          "year": 1966,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Finish of the 1966 24 Hours of Le Mans, 19 June.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt4686844": {
+      "title": "The Death of Stalin",
+      "year": 2017,
+      "dates": [
+        {
+          "date": "03-05",
+          "year": 1953,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film revolves around the death of Joseph Stalin on 5 March 1953 and the power struggle that followed.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0075148": {
+      "title": "Rocky",
+      "year": 1976,
+      "dates": [
+        {
+          "date": "01-01",
+          "kind": "story",
+          "confidence": "high",
+          "description": "Rocky's fight with Apollo Creed takes place on New Year's Day.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0112471": {
+      "title": "Before Sunrise",
+      "year": 1995,
+      "dates": [
+        {
+          "date": "06-16",
+          "year": 1994,
+          "kind": "story",
+          "confidence": "high",
+          "description": "The story takes place on 16 June (Bloomsday) in Vienna.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt1392214": {
+      "title": "Prisoners",
+      "year": 2013,
+      "dates": [
+        {
+          "holiday_name": "thanksgiving",
+          "kind": "holiday",
+          "confidence": "high",
+          "description": "The girls disappear on Thanksgiving, while the families are celebrating dinner together.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0081505": {
+      "title": "The Shining",
+      "year": 1980,
+      "dates": [
+        {
+          "date": "07-04",
+          "year": 1921,
+          "kind": "story",
+          "confidence": "high",
+          "description": "The famous closing photograph is captioned: Overlook Hotel ball, 4 July 1921.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt1877830": {
+      "title": "The Batman",
+      "year": 2022,
+      "dates": [
+        {
+          "date": "10-31",
+          "kind": "story",
+          "confidence": "high",
+          "description": "The story begins on Halloween: the Riddler murders the mayor of Gotham.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0071562": {
+      "title": "The Godfather Part II",
+      "year": 1974,
+      "dates": [
+        {
+          "date": "12-31",
+          "year": 1958,
+          "kind": "story",
+          "confidence": "high",
+          "description": "The famous Havana sequence takes place on New Year's Eve 1958, on the eve of the Cuban Revolution.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "01-01",
+          "year": 1959,
+          "kind": "event",
+          "confidence": "high",
+          "description": "New Year 1959: the fall of Batista's regime, the backdrop of the film's Havana and Cuba section.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt7131622": {
+      "title": "Once Upon a Time in... Hollywood",
+      "year": 2019,
+      "dates": [
+        {
+          "date": "08-08",
+          "year": 1969,
+          "kind": "story",
+          "confidence": "high",
+          "description": "The characters return to Los Angeles on 8 August 1969, on the eve of the Manson family's murders.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "08-09",
+          "year": 1969,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film ends on 9 August 1969, the day of the historical Cielo Drive murders (fictionalized here).",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0095327": {
+      "title": "Grave of the Fireflies",
+      "year": 1988,
+      "dates": [
+        {
+          "date": "03-16",
+          "year": 1945,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The story begins during the air raid on Kobe in March 1945 (the historical bombing of 16–17 March 1945).",
+          "source": "wikipedia"
+        },
+        {
+          "date": "03-17",
+          "year": 1945,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The historical bombing of Kobe on 16–17 March 1945, shown at the start of the film.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0274558": {
+      "title": "The Hours",
+      "year": 2002,
+      "dates": [
+        {
+          "date": "03-28",
+          "year": 1941,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film opens and closes with Virginia Woolf's suicide on 28 March 1941.",
+          "person": "Virginia Woolf",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt1028532": {
+      "title": "Hachi: A Dog's Tale",
+      "year": 2009,
+      "dates": [
+        {
+          "date": "03-08",
+          "year": 1935,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The real Hachikō, whose story the film tells, died on 8 March 1935.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "05-21",
+          "year": 1925,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Professor Ueno, Hachikō's owner, died on 21 May 1925; the dog then waited for him for nearly 10 years.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0138704": {
+      "title": "Pi",
+      "year": 1998,
+      "dates": [
+        {
+          "date": "03-14",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "Pi Day (14 March, 3.14) — a natural day for Aronofsky's film about an obsession with the number π.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt2980516": {
+      "title": "The Theory of Everything",
+      "year": 2014,
+      "dates": [
+        {
+          "date": "01-08",
+          "year": 1942,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Stephen Hawking, the film's subject, was born on 8 January 1942.",
+          "person": "Stephen Hawking",
+          "source": "wikipedia"
+        },
+        {
+          "date": "03-14",
+          "year": 2018,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Stephen Hawking died on 14 March 2018 (on Pi Day).",
+          "person": "Stephen Hawking",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt2357129": {
+      "title": "Jobs",
+      "year": 2013,
+      "dates": [
+        {
+          "date": "02-24",
+          "year": 1955,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Steve Jobs, the film's subject, was born on 24 February 1955.",
+          "person": "Steve Jobs",
+          "source": "wikipedia"
+        },
+        {
+          "date": "10-05",
+          "year": 2011,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Steve Jobs died on 5 October 2011.",
+          "person": "Steve Jobs",
+          "source": "wikipedia"
+        },
+        {
+          "date": "01-24",
+          "year": 1984,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The Macintosh launch on 24 January 1984 — a key moment in Jobs's biography.",
+          "person": "Steve Jobs",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt2080374": {
+      "title": "Steve Jobs",
+      "year": 2015,
+      "dates": [
+        {
+          "date": "02-24",
+          "year": 1955,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Steve Jobs, the film's subject, was born on 24 February 1955.",
+          "person": "Steve Jobs",
+          "source": "wikipedia"
+        },
+        {
+          "date": "10-05",
+          "year": 2011,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Steve Jobs died on 5 October 2011.",
+          "person": "Steve Jobs",
+          "source": "wikipedia"
+        },
+        {
+          "date": "01-24",
+          "year": 1984,
+          "kind": "event",
+          "confidence": "high",
+          "description": "One of the film's acts is the Macintosh presentation on 24 January 1984.",
+          "person": "Steve Jobs",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0086879": {
+      "title": "Amadeus",
+      "year": 1984,
+      "dates": [
+        {
+          "date": "01-27",
+          "year": 1756,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Wolfgang Amadeus Mozart, the film's subject, was born on 27 January 1756.",
+          "person": "Wolfgang Amadeus Mozart",
+          "source": "wikipedia"
+        },
+        {
+          "date": "12-05",
+          "year": 1791,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Mozart died on 5 December 1791.",
+          "person": "Wolfgang Amadeus Mozart",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt3262342": {
+      "title": "Loving Vincent",
+      "year": 2017,
+      "dates": [
+        {
+          "date": "03-30",
+          "year": 1853,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Vincent van Gogh, the film's subject, was born on 30 March 1853.",
+          "person": "Vincent van Gogh",
+          "source": "wikipedia"
+        },
+        {
+          "date": "07-29",
+          "year": 1890,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Van Gogh died on 29 July 1890; the film examines the circumstances of his death.",
+          "person": "Vincent van Gogh",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt8503618": {
+      "title": "Hamilton",
+      "year": 2020,
+      "dates": [
+        {
+          "date": "07-04",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "A musical about one of the founding fathers of the United States — a natural choice for Independence Day.",
+          "source": "curated"
+        },
+        {
+          "date": "07-11",
+          "year": 1804,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Hamilton's duel with Aaron Burr took place on 11 July 1804.",
+          "person": "Alexander Hamilton",
+          "source": "wikipedia"
+        },
+        {
+          "date": "07-12",
+          "year": 1804,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Alexander Hamilton died on 12 July 1804, the day after his duel with Burr.",
+          "person": "Alexander Hamilton",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0108052": {
+      "title": "Schindler's List",
+      "year": 1993,
+      "dates": [
+        {
+          "date": "03-13",
+          "year": 1943,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film depicts the liquidation of the Kraków ghetto on 13–14 March 1943.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "03-14",
+          "year": 1943,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The liquidation of the Kraków ghetto, shown in the film, lasted 13–14 March 1943.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "04-28",
+          "year": 1908,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Oskar Schindler was born on 28 April 1908.",
+          "person": "Oskar Schindler",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0253474": {
+      "title": "The Pianist",
+      "year": 2002,
+      "dates": [
+        {
+          "date": "09-01",
+          "year": 1939,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film begins with the German invasion of Poland on 1 September 1939.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "08-01",
+          "year": 1944,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film shows the Warsaw Uprising, which broke out on 1 August 1944.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt1302006": {
+      "title": "The Irishman",
+      "year": 2019,
+      "dates": [
+        {
+          "date": "07-30",
+          "year": 1975,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film depicts the disappearance of Jimmy Hoffa on 30 July 1975.",
+          "person": "Jimmy Hoffa",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0099685": {
+      "title": "GoodFellas",
+      "year": 1990,
+      "dates": [
+        {
+          "date": "12-11",
+          "year": 1978,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film depicts the Lufthansa heist at the airport on 11 December 1978.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt8404614": {
+      "title": "The Two Popes",
+      "year": 2019,
+      "dates": [
+        {
+          "date": "02-28",
+          "year": 2013,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film concerns the abdication of Benedict XVI, which took effect on 28 February 2013.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "03-13",
+          "year": 2013,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The election of Pope Francis on 13 March 2013 is a key event in the film.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0059742": {
+      "title": "The Sound of Music",
+      "year": 1965,
+      "dates": [
+        {
+          "date": "03-12",
+          "year": 1938,
+          "kind": "event",
+          "confidence": "medium",
+          "description": "The Anschluss of Austria, 12 March 1938, is in the background of the von Trapp family's story.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0056172": {
+      "title": "Lawrence of Arabia",
+      "year": 1962,
+      "dates": [
+        {
+          "date": "07-06",
+          "year": 1917,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The film depicts the capture of Aqaba on 6 July 1917.",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0093058": {
+      "title": "Full Metal Jacket",
+      "year": 1987,
+      "dates": [
+        {
+          "date": "01-31",
+          "year": 1968,
+          "kind": "event",
+          "confidence": "medium",
+          "description": "The second part of the film takes place during the Battle of Huế, which began with the Tet Offensive (31 January 1968).",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt8772262": {
+      "title": "Midsommar",
+      "year": 2019,
+      "dates": [
+        {
+          "holiday_name": "midsummer_eve",
+          "kind": "holiday",
+          "confidence": "high",
+          "description": "The story takes place during the Swedish midsummer festival (Midsommar).",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0294870": {
+      "title": "Rent",
+      "year": 2005,
+      "dates": [
+        {
+          "date": "12-31",
+          "kind": "story",
+          "confidence": "high",
+          "description": "The climax of the first act (including La Vie Bohème) falls on New Year's Eve.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "01-25",
+          "year": 1996,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Jonathan Larson, the creator of the musical Rent, died on 25 January 1996, the day before the off-Broadway premiere.",
+          "person": "Jonathan Larson",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt5936692": {
+      "title": "The Last Family",
+      "year": 2016,
+      "dates": [
+        {
+          "date": "12-24",
+          "year": 1999,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Tomasz Beksiński, one of the film's main figures, died on 24 December 1999.",
+          "person": "Tomasz Beksiński",
+          "source": "wikipedia"
+        },
+        {
+          "date": "02-21",
+          "year": 2005,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Zdzisław Beksiński was murdered on 21 February 2005; the film tells the story of the family's last decades.",
+          "person": "Zdzisław Beksiński",
+          "source": "wikipedia"
+        },
+        {
+          "date": "11-26",
+          "year": 1958,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Tomasz Beksiński was born on 26 November 1958.",
+          "person": "Tomasz Beksiński",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt2209386": {
+      "title": "You Are God",
+      "year": 2012,
+      "dates": [
+        {
+          "date": "12-26",
+          "year": 2000,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Piotr Łuszcz, known as Magik, the film's subject, died on 26 December 2000.",
+          "person": "Piotr Łuszcz",
+          "source": "wikipedia"
+        },
+        {
+          "date": "03-18",
+          "year": 1978,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Piotr Łuszcz, known as Magik, was born on 18 March 1978.",
+          "person": "Piotr Łuszcz",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0307479": {
+      "title": "Solaris",
+      "year": 2002,
+      "dates": [
+        {
+          "date": "09-12",
+          "year": 1921,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Stanisław Lem, author of the novel the film is based on, was born on 12 September 1921.",
+          "person": "Stanisław Lem",
+          "source": "wikipedia"
+        },
+        {
+          "date": "03-27",
+          "year": 2006,
+          "kind": "event",
+          "confidence": "high",
+          "description": "Stanisław Lem died on 27 March 2006.",
+          "person": "Stanisław Lem",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    "tt0067484": {
+      "title": "I Hate Mondays",
+      "year": 1971,
+      "dates": [
+        {
+          "holiday_name": "monday",
+          "kind": "holiday",
+          "confidence": "high",
+          "description": "A Polish comedy whose title and plot revolve around an unlucky Monday.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt0073629": {
+      "title": "The Rocky Horror Picture Show",
+      "year": 1975,
+      "dates": [
+        {
+          "date": "10-31",
+          "kind": "thematic",
+          "confidence": "medium",
+          "description": "A cult film often screened at midnight on Halloween.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt8111088": {
+      "title": "The Mandalorian",
+      "year": 2019,
+      "dates": [
+        {
+          "date": "05-04",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "Star Wars Day (May the 4th) — a natural day for a series set in the Star Wars universe.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt18412256": {
+      "title": "Alien: Romulus",
+      "year": 2024,
+      "dates": [
+        {
+          "date": "04-26",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "Alien Day (26 April, “AM 4/26”) — the fandom day for the Alien series.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt23289160": {
+      "title": "Godzilla Minus One",
+      "year": 2023,
+      "dates": [
+        {
+          "date": "11-03",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "Godzilla Day (3 November) — the anniversary of the Japanese premiere of the original 1954 Godzilla.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt2953050": {
+      "title": "Encanto",
+      "year": 2021,
+      "dates": [
+        {
+          "date": "11-18",
+          "year": 1928,
+          "kind": "thematic",
+          "confidence": "medium",
+          "description": "On 18 November 1928 Steamboat Willie premiered — Mickey Mouse's unofficial birthday, celebrated by Disney.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt26443597": {
+      "title": "Zootopia 2",
+      "year": 2025,
+      "dates": [
+        {
+          "date": "11-18",
+          "year": 1928,
+          "kind": "thematic",
+          "confidence": "medium",
+          "description": "On 18 November 1928 Steamboat Willie premiered — Mickey Mouse's unofficial birthday, celebrated by Disney.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt1142977": {
+      "title": "Frankenweenie",
+      "year": 2012,
+      "dates": [
+        {
+          "date": "11-18",
+          "year": 1928,
+          "kind": "thematic",
+          "confidence": "medium",
+          "description": "On 18 November 1928 Steamboat Willie premiered — Mickey Mouse's unofficial birthday, celebrated by Disney.",
+          "source": "curated"
+        },
+        {
+          "date": "10-31",
+          "kind": "thematic",
+          "confidence": "medium",
+          "description": "Burton's tale of a dog brought back to life — a film with a Halloween mood.",
+          "source": "curated"
+        }
+      ]
+    }
+  }
+}

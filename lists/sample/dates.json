@@ -1,0 +1,773 @@
+{
+  "meta": {
+    "list": "sample",
+    "title_count": 5,
+    "coverage": {
+      "titles": 5,
+      "with_any_date": 5,
+      "with_release_day": 5,
+      "with_polish_premiere": 1,
+      "with_person_day": 5,
+      "with_story_or_event": 0,
+      "people_looked_up": 40,
+      "people_matched": 40
+    },
+    "built_at": "2026-11-27",
+    "coverage_people": {
+      "people_looked_up": 40,
+      "people_matched": 40
+    }
+  },
+  "titles": [
+    {
+      "title": "The Matrix",
+      "title_pl": "Matrix",
+      "original_title": "The Matrix",
+      "year": 1999,
+      "id": "tt0133093",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Lana Wachowski",
+        "Lilly Wachowski"
+      ],
+      "writers": [
+        "the Wachowskis"
+      ],
+      "composers": [
+        "Don Davis"
+      ],
+      "cast": [
+        "Keanu Reeves",
+        "Carrie-Anne Moss",
+        "Laurence Fishburne",
+        "Hugo Weaving",
+        "David Aston"
+      ],
+      "dates": [
+        {
+          "date": "03-31",
+          "year": 1999,
+          "kind": "premiere",
+          "description": "World premiere 31 March 1999",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-31",
+          "year": 1999,
+          "kind": "release_us",
+          "description": "US premiere 31 March 1999",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-21",
+          "year": 1965,
+          "kind": "birth",
+          "description": "Lana Wachowski was born 21 June 1965",
+          "person": "Lana Wachowski",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-29",
+          "year": 1967,
+          "kind": "birth",
+          "description": "Lilly Wachowski was born 29 December 1967",
+          "person": "Lilly Wachowski",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-04",
+          "year": 1957,
+          "kind": "birth",
+          "description": "Don Davis was born 4 February 1957",
+          "person": "Don Davis",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-02",
+          "year": 1964,
+          "kind": "birth",
+          "description": "Keanu Reeves was born 2 September 1964",
+          "person": "Keanu Reeves",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-21",
+          "year": 1967,
+          "kind": "birth",
+          "description": "Carrie-Anne Moss was born 21 August 1967",
+          "person": "Carrie-Anne Moss",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-30",
+          "year": 1961,
+          "kind": "birth",
+          "description": "Laurence Fishburne was born 30 July 1961",
+          "person": "Laurence Fishburne",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-04",
+          "year": 1960,
+          "kind": "birth",
+          "description": "Hugo Weaving was born 4 April 1960",
+          "person": "Hugo Weaving",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        }
+      ]
+    },
+    {
+      "title": "Casablanca",
+      "title_pl": "Casablanca",
+      "original_title": "Casablanca",
+      "year": 1942,
+      "id": "tt0034583",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Michael Curtiz"
+      ],
+      "writers": [
+        "Julius J. Epstein",
+        "Philip G. Epstein",
+        "Howard W. Koch",
+        "Howard Koch",
+        "Casey Robinson"
+      ],
+      "composers": [
+        "Max Steiner"
+      ],
+      "cast": [
+        "Humphrey Bogart",
+        "Ingrid Bergman",
+        "Conrad Veidt",
+        "Curt Bois",
+        "Paul Panzer"
+      ],
+      "dates": [
+        {
+          "date": "11-26",
+          "year": 1942,
+          "kind": "premiere",
+          "description": "World premiere 26 November 1942",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-23",
+          "year": 1943,
+          "kind": "release_us",
+          "description": "US premiere 23 January 1943",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-26",
+          "year": 1942,
+          "kind": "release_us",
+          "description": "US premiere 26 November 1942",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-25",
+          "year": 1886,
+          "kind": "birth",
+          "description": "Michael Curtiz was born 25 December 1886",
+          "person": "Michael Curtiz",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-10",
+          "year": 1962,
+          "kind": "death",
+          "description": "Michael Curtiz died 10 April 1962",
+          "person": "Michael Curtiz",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-22",
+          "year": 1909,
+          "kind": "birth",
+          "description": "Julius J. Epstein was born 22 August 1909",
+          "person": "Julius J. Epstein",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-30",
+          "year": 2000,
+          "kind": "death",
+          "description": "Julius J. Epstein died 30 December 2000",
+          "person": "Julius J. Epstein",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-22",
+          "year": 1909,
+          "kind": "birth",
+          "description": "Philip G. Epstein was born 22 August 1909",
+          "person": "Philip G. Epstein",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-07",
+          "year": 1952,
+          "kind": "death",
+          "description": "Philip G. Epstein died 7 February 1952",
+          "person": "Philip G. Epstein",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-11",
+          "year": 1916,
+          "kind": "birth",
+          "description": "Howard W. Koch was born 11 April 1916",
+          "person": "Howard W. Koch",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-16",
+          "year": 2001,
+          "kind": "death",
+          "description": "Howard W. Koch died 16 February 2001",
+          "person": "Howard W. Koch",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-17",
+          "year": 1995,
+          "kind": "death",
+          "description": "Howard Koch died 17 August 1995",
+          "person": "Howard Koch",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-17",
+          "year": 1903,
+          "kind": "birth",
+          "description": "Casey Robinson was born 17 October 1903",
+          "person": "Casey Robinson",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-06",
+          "year": 1979,
+          "kind": "death",
+          "description": "Casey Robinson died 6 December 1979",
+          "person": "Casey Robinson",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-10",
+          "year": 1888,
+          "kind": "birth",
+          "description": "Max Steiner was born 10 May 1888",
+          "person": "Max Steiner",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-28",
+          "year": 1971,
+          "kind": "death",
+          "description": "Max Steiner died 28 December 1971",
+          "person": "Max Steiner",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-25",
+          "year": 1899,
+          "kind": "birth",
+          "description": "Humphrey Bogart was born 25 December 1899",
+          "person": "Humphrey Bogart",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-14",
+          "year": 1957,
+          "kind": "death",
+          "description": "Humphrey Bogart died 14 January 1957",
+          "person": "Humphrey Bogart",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-29",
+          "year": 1915,
+          "kind": "birth",
+          "description": "Ingrid Bergman was born 29 August 1915",
+          "person": "Ingrid Bergman",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-29",
+          "year": 1982,
+          "kind": "death",
+          "description": "Ingrid Bergman died 29 August 1982",
+          "person": "Ingrid Bergman",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-22",
+          "year": 1893,
+          "kind": "birth",
+          "description": "Conrad Veidt was born 22 January 1893",
+          "person": "Conrad Veidt",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-03",
+          "year": 1943,
+          "kind": "death",
+          "description": "Conrad Veidt died 3 April 1943",
+          "person": "Conrad Veidt",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-05",
+          "year": 1901,
+          "kind": "birth",
+          "description": "Curt Bois was born 5 April 1901",
+          "person": "Curt Bois",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-25",
+          "year": 1991,
+          "kind": "death",
+          "description": "Curt Bois died 25 December 1991",
+          "person": "Curt Bois",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-03",
+          "year": 1872,
+          "kind": "birth",
+          "description": "Paul Panzer was born 3 November 1872",
+          "person": "Paul Panzer",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-16",
+          "year": 1958,
+          "kind": "death",
+          "description": "Paul Panzer died 16 August 1958",
+          "person": "Paul Panzer",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        }
+      ]
+    },
+    {
+      "title": "Parasite",
+      "title_pl": "Parasite",
+      "original_title": "Parasite",
+      "year": 2019,
+      "id": "tt6751668",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Bong Joon-ho"
+      ],
+      "writers": [
+        "Bong Joon-ho",
+        "Han Jin-won"
+      ],
+      "composers": [
+        "Jung Jae-il"
+      ],
+      "cast": [
+        "Song Kang-ho",
+        "Lee Sun-kyun",
+        "Choi Woo-shik",
+        "Cho Yeo-jeong",
+        "Park Seo-joon"
+      ],
+      "dates": [
+        {
+          "date": "05-21",
+          "year": 2019,
+          "kind": "premiere",
+          "description": "World premiere 21 May 2019",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-11",
+          "year": 2019,
+          "kind": "release_us",
+          "description": "US premiere 11 October 2019",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-14",
+          "year": 1969,
+          "kind": "birth",
+          "description": "Bong Joon-ho was born 14 September 1969",
+          "person": "Bong Joon-ho",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-07",
+          "year": 1982,
+          "kind": "birth",
+          "description": "Jung Jae-il was born 7 May 1982",
+          "person": "Jung Jae-il",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-17",
+          "year": 1967,
+          "kind": "birth",
+          "description": "Song Kang-ho was born 17 January 1967",
+          "person": "Song Kang-ho",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-02",
+          "year": 1975,
+          "kind": "birth",
+          "description": "Lee Sun-kyun was born 2 March 1975",
+          "person": "Lee Sun-kyun",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-27",
+          "year": 2023,
+          "kind": "death",
+          "description": "Lee Sun-kyun died 27 December 2023",
+          "person": "Lee Sun-kyun",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-26",
+          "year": 1990,
+          "kind": "birth",
+          "description": "Choi Woo-shik was born 26 March 1990",
+          "person": "Choi Woo-shik",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-10",
+          "year": 1981,
+          "kind": "birth",
+          "description": "Cho Yeo-jeong was born 10 February 1981",
+          "person": "Cho Yeo-jeong",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-16",
+          "year": 1988,
+          "kind": "birth",
+          "description": "Park Seo-joon was born 16 December 1988",
+          "person": "Park Seo-joon",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        }
+      ]
+    },
+    {
+      "title": "Amélie",
+      "title_pl": "Amelia",
+      "original_title": "Amélie",
+      "year": 2001,
+      "id": "tt0211915",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Jean-Pierre Jeunet"
+      ],
+      "writers": [
+        "Jean-Pierre Jeunet",
+        "Guillaume Laurant",
+        "Claudie Ossard"
+      ],
+      "composers": [
+        "Yann Tiersen"
+      ],
+      "cast": [
+        "Dominique Pinon",
+        "Yolande Moreau",
+        "Frédéric Mitterrand",
+        "Audrey Tautou",
+        "Jamel Debbouze"
+      ],
+      "dates": [
+        {
+          "date": "02-28",
+          "year": 2001,
+          "kind": "premiere",
+          "description": "World premiere 28 February 2001",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-19",
+          "year": 2001,
+          "kind": "release_pl",
+          "description": "Polish premiere 19 October 2001",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-02",
+          "year": 2001,
+          "kind": "release_us",
+          "description": "US premiere 2 November 2001",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-03",
+          "year": 1953,
+          "kind": "birth",
+          "description": "Jean-Pierre Jeunet was born 3 September 1953",
+          "person": "Jean-Pierre Jeunet",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-22",
+          "year": 1961,
+          "kind": "birth",
+          "description": "Guillaume Laurant was born 22 November 1961",
+          "person": "Guillaume Laurant",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-16",
+          "year": 1943,
+          "kind": "birth",
+          "description": "Claudie Ossard was born 16 December 1943",
+          "person": "Claudie Ossard",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-23",
+          "year": 1970,
+          "kind": "birth",
+          "description": "Yann Tiersen was born 23 June 1970",
+          "person": "Yann Tiersen",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-04",
+          "year": 1955,
+          "kind": "birth",
+          "description": "Dominique Pinon was born 4 March 1955",
+          "person": "Dominique Pinon",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-27",
+          "year": 1953,
+          "kind": "birth",
+          "description": "Yolande Moreau was born 27 February 1953",
+          "person": "Yolande Moreau",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-21",
+          "year": 1947,
+          "kind": "birth",
+          "description": "Frédéric Mitterrand was born 21 August 1947",
+          "person": "Frédéric Mitterrand",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-21",
+          "year": 2024,
+          "kind": "death",
+          "description": "Frédéric Mitterrand died 21 March 2024",
+          "person": "Frédéric Mitterrand",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-09",
+          "year": 1976,
+          "kind": "birth",
+          "description": "Audrey Tautou was born 9 August 1976",
+          "person": "Audrey Tautou",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-18",
+          "year": 1975,
+          "kind": "birth",
+          "description": "Jamel Debbouze was born 18 June 1975",
+          "person": "Jamel Debbouze",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        }
+      ]
+    },
+    {
+      "title": "Spirited Away",
+      "title_pl": "Spirited Away: W krainie bogów",
+      "original_title": "Spirited Away",
+      "year": 2001,
+      "id": "tt0245429",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Hayao Miyazaki"
+      ],
+      "writers": [
+        "Hayao Miyazaki"
+      ],
+      "composers": [
+        "Joe Hisaishi"
+      ],
+      "cast": [],
+      "dates": [
+        {
+          "date": "07-20",
+          "year": 2001,
+          "kind": "premiere",
+          "description": "World premiere 20 July 2001",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-20",
+          "year": 2002,
+          "kind": "release_us",
+          "description": "US premiere 20 September 2002",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-05",
+          "year": 1941,
+          "kind": "birth",
+          "description": "Hayao Miyazaki was born 5 January 1941",
+          "person": "Hayao Miyazaki",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-06",
+          "year": 1950,
+          "kind": "birth",
+          "description": "Joe Hisaishi was born 6 December 1950",
+          "person": "Joe Hisaishi",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        }
+      ]
+    }
+  ]
+}

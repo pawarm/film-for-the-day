@@ -1,0 +1,47 @@
+{
+  "_comment": "Hand-checked premiere dates and descriptions. They replace automatic premiere dates (premiere/release_*) for a title.",
+  "titles": {
+    "tt0074958": {
+      "title": "Network",
+      "year": 1976,
+      "dates": [
+        {
+          "date": "11-14",
+          "year": 1976,
+          "kind": "premiere",
+          "description": "World premiere (Sutton Theatre, New York) 14 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "11-19",
+          "year": 1976,
+          "kind": "release_us",
+          "description": "Los Angeles premiere (Regent, Westwood) 19 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "11-27",
+          "year": 1976,
+          "kind": "release_us",
+          "description": "US nationwide premiere 27 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "tmdb"
+        },
+        {
+          "date": "11-27",
+          "year": 1976,
+          "kind": "release_imdb",
+          "description": "Nationwide premiere date according to IMDb 27 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "imdb"
+        }
+      ]
+    }
+  }
+}
