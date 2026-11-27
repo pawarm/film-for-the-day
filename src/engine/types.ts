@@ -1,0 +1,221 @@
+export type DateKind =
+  | 'premiere'
+  | 'release_pl'
+  | 'release_us'
+  | 'release_imdb'
+  | 'birth'
+  | 'death'
+  | 'story'
+  | 'event'
+  | 'thematic'
+  | 'holiday';
+
+export type PersonRole = 'director' | 'writer' | 'composer' | 'cast' | null;
+
+export type ConfidenceLevel = 'high' | 'medium' | 'low';
+
+export interface DateEntry {
+  date?: string | null; // "MM-DD"
+  year?: number | null;
+  kind: DateKind | string;
+  description?: string | null;
+  person?: string | null;
+  role?: PersonRole | string | null;
+  confidence?: ConfidenceLevel | string | null;
+  source?: string | null;
+  holiday_name?: string | null;
+  subject_qid?: string | null;
+}
+
+export interface PersonCredit {
+  nconst?: string | null;
+  qid?: string | null;
+  tmdb_id?: number | null;
+  name?: string | null;
+  order?: number | null;
+  birth?: ParsedIsoDate | null;
+  death?: ParsedIsoDate | null;
+  birth_precision?: number | null;
+  death_precision?: number | null;
+}
+
+export interface ParsedIsoDate {
+  year: number | null;
+  month: number | null;
+  day: number | null;
+  iso?: string;
+}
+
+export interface ImportedTitle {
+  position?: number;
+  id: string | null;
+  title: string;
+  original_title?: string | null;
+  type?: string | null;
+  type_text?: string | null;
+  year?: number | null;
+  end_year?: number | null;
+  imdb_rating?: number | null;
+  votes?: number | null;
+  imdb_release?: { year: number | null; month: number | null; day: number | null } | null;
+  genres?: string[];
+  plot?: string | null;
+  directors?: PersonCredit[];
+  cast?: PersonCredit[];
+  writers?: PersonCredit[];
+  composers?: PersonCredit[];
+  runtime_seconds?: number | null;
+  letterboxd_uri?: string | null;
+  source?: string;
+  resolved_via?: string;
+}
+
+export interface TitleRecord {
+  title: string;
+  title_pl?: string | null;
+  original_title?: string | null;
+  year?: number | null;
+  id: string;
+  type?: string | null;
+  imdb_rating?: number | null;
+  genres?: string[];
+  directors?: string[];
+  writers?: string[];
+  composers?: string[];
+  cast?: string[];
+  dates: DateEntry[];
+}
+
+export interface CoverageStats {
+  titles: number;
+  with_any_date: number;
+  with_release_day: number;
+  with_polish_premiere: number;
+  with_person_day: number;
+  with_story_or_event: number;
+  people_looked_up?: number;
+  people_matched?: number;
+}
+
+export interface DatasetMeta {
+  list: string;
+  title_count: number;
+  coverage?: CoverageStats;
+  built_at?: string;
+  source_watchlist?: string;
+  list_id?: string;
+  coverage_people?: {
+    people_looked_up: number;
+    people_matched: number;
+  };
+}
+
+export interface DatesDataset {
+  meta: DatasetMeta;
+  titles: TitleRecord[];
+}
+
+export interface ScoredReason {
+  score: number;
+  delta: number;
+  kind: string;
+  role?: string | null;
+  person?: string | null;
+  confidence: string;
+  text: string;
+  date?: string | null;
+  year?: number | null;
+  age?: number | null;
+  isStrongRound?: boolean;
+}
+
+export interface PickResult {
+  title: string;
+  title_pl: string;
+  year?: number | null;
+  id: string;
+  type?: string | null;
+  imdb_rating?: number | null;
+  genres: string[];
+  directors: string[];
+  writers: string[];
+  composers: string[];
+  cast: string[];
+  score: number;
+  reasons: ScoredReason[];
+  has_exact: boolean;
+}
+
+export interface ReleaseFact {
+  date: ParsedIsoDate;
+  precision?: number | null;
+  place?: string | null;
+  place_qid?: string | null;
+  country?: string | null;
+  country_qid?: string | null;
+  country_code?: string | null;
+  kind_hint?: string | null;
+  source?: string | null;
+}
+
+export interface SubjectFact {
+  rel: string;
+  qid?: string | null;
+  label?: string | null;
+  point?: ParsedIsoDate | null;
+  start?: ParsedIsoDate | null;
+  end?: ParsedIsoDate | null;
+  day_in_year_qid?: string | null;
+  day_in_year?: string | null;
+}
+
+export interface FilmCacheRecord {
+  id: string;
+  qid?: string | null;
+  label_pl?: string | null;
+  label_en?: string | null;
+  releases: ReleaseFact[];
+  directors: PersonCredit[];
+  writers: PersonCredit[];
+  composers: PersonCredit[];
+  cast: PersonCredit[];
+  subjects: SubjectFact[];
+  credits_enriched?: boolean;
+}
+
+export interface PersonCacheRecord {
+  qid?: string | null;
+  nconst?: string | null;
+  tmdb_id?: number | null;
+  name?: string | null;
+  birth?: ParsedIsoDate | null;
+  birth_precision?: number | null;
+  death?: ParsedIsoDate | null;
+  death_precision?: number | null;
+  unmatched?: boolean;
+}
+
+export interface ThemedDay {
+  id: string;
+  name: string;
+  name_pl?: string;
+  date?: string;
+  year?: number;
+  holiday_name?: string;
+  kind?: string;
+  confidence?: string;
+  keywords?: string[];
+  titles?: string[];
+  imdb_ids?: string[];
+  subjects?: string[];
+  genres_with_keyword?: string[];
+  description?: string;
+}
+
+export interface BuildProgress {
+  phase: 'resolve' | 'films' | 'credits' | 'people' | 'assemble' | 'done' | 'error';
+  message: string;
+  current: number;
+  total: number;
+  log?: string;
+}

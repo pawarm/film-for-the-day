@@ -1,117 +1,52 @@
 # Film for the Day
 
-A film recommendation engine based on dates. It works with **any list of titles** (not only a single watchlist): premiere anniversaries, birthdays and deaths of the director, writer, composer, and lead cast, confirmed story and historical dates, and themed days (holidays, world days).
+A client-side film recommendation engine based on calendar dates. It works with **any list of titles** (not only a single watchlist): premiere anniversaries, birthdays and deaths of the director, writer, composer, and lead cast, confirmed story and historical dates, and themed days (holidays, world days).
 
-No extra libraries: the system Python 3 is enough. A TMDB key is optional.
+Runs **100% in the browser** as a static Single Page Application (Vite + React + TypeScript) designed for zero-cost hosting on **GitHub Pages**.
 
-A clone of this repository includes a small demo list (`sample`). Personal lists such as `lists/watchlist/` stay on your machine and are not published.
+A clone of this repository includes a demo list (`sample`). Personal lists imported in the browser are stored locally in your browser's `IndexedDB` and are never uploaded anywhere.
 
 ## Quick start
 
-From the project directory:
-
 ```bash
-python3 fftd.py pick --list sample
-python3 fftd.py pick 2026-11-26 --list sample
-python3 fftd.py pick 2026-11-26 --list sample --top 10
-python3 fftd.py pick 2026-11-26 --list sample --json
+npm install
+npm run dev      # start local dev server
+npm test         # run engine unit tests (Vitest)
+npm run build    # build static bundle into dist/
 ```
 
-`python3 pick.py 2026-11-26 --list sample` reads the same set as `python3 fftd.py pick --list sample` (`lists/sample/dates.json`).
+## Deploying to GitHub Pages
 
-Without `--list`, the default name is `watchlist`. Import your own list locally under that name (it is gitignored).
+1. Push this repository to GitHub (`main` branch).
+2. In your GitHub repository, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+3. Every push to `main` (or manual workflow dispatch) runs `.github/workflows/deploy.yml`, which tests, builds, and publishes `dist/` to GitHub Pages.
 
-## Importing a list
+## Importing & Building a List in the Browser
 
-```bash
-python3 fftd.py import FILE --list NAME
-python3 fftd.py import FILE --list NAME --force   # save even an empty list
-```
+Open the **Lists & Builder** tab in the web app and drop a file or paste text:
 
-Three formats are recognized. Several lists can sit side by side in `lists/<name>/`. A file with no titles **does not overwrite** an existing list unless you pass `--force`.
+1. **IMDb CSV export** (`watchlist`, `list`, or `ratings` — columns include `Const`, `Title`, `Year`, `Title Type`, `Release Date`).
+2. **Letterboxd CSV export** (`watchlist.csv` or `films.csv` — columns `Name`, `Year`). Missing IMDb `tt…` IDs are resolved automatically via Wikidata SPARQL (and optional TMDB fallback).
+3. **Plain text list of `tt…` IDs or IMDb URLs** (or use the built-in 1-click **IMDb Watchlist Extractor** console snippet to copy all `tt…` IDs from an open IMDb list tab).
+4. **Pre-built `dates.json`** (instant import with zero network calls; you can export any built list as `dates.json` to back it up or load it on another device).
 
-### IMDb CSV export (watchlist, list, or ratings)
+## Date Sources & Ranking
 
-1. Sign in at [imdb.com](https://www.imdb.com).
-2. Open your watchlist, a list, or your ratings.
-3. Click the `…` menu (three dots) and choose **Export** / **Export this list**.
-4. Save the CSV file (columns include `Const`, `Title`, `Year`, `Title Type`, `Release Date`).
+- **Premieres** — Wikidata (`P577`, split into world / US / Poland). Optional fill-in from TMDB (`release_dates`) when a free TMDB v3 API key is added in the app settings.
+- **People** — director, writer, composer, and lead cast with birth and death dates from Wikidata (`P569` / `P570`). Suspicious “1 January” dates (a common Wikidata precision error) are ignored.
+- **Story and historical dates** — from Wikidata (`P1080`, `P921`, `P2408`, `P585`) and from the curated file `data/overrides/story_dates.json`, which takes priority.
+- **Themed-day calendar** — `data/calendar/themed_days.json` (Christmas, Halloween, Easter, Thanksgiving, Midsummer Eve, Pi Day, Star Wars Day, Polish Independence Day, St. Andrew's Eve, etc.).
+- **Premiere overrides** — `data/overrides/releases.json`.
 
-```bash
-python3 fftd.py import ~/Downloads/WATCHLIST.csv --list mine
-python3 fftd.py build --list mine
-python3 fftd.py pick --list mine
-```
-
-### Letterboxd CSV export
-
-Letterboxd **does not include IMDb ids** (`tt…`). The program matches title and year through Wikidata; if you set the `TMDB_API_KEY` environment variable, it also tries TMDB when there is no hit.
-
-1. Go to [letterboxd.com](https://letterboxd.com) and sign in.
-2. Settings → **Import & Export** → **Export your data**.
-3. From the unpacked archive, use `watchlist.csv` or `films.csv` (columns `Name`, `Year`).
-
-```bash
-python3 fftd.py import ~/Downloads/letterboxd-watchlist.csv --list letterboxd
-python3 fftd.py build --list letterboxd
-python3 fftd.py pick --list letterboxd
-```
-
-A sample file (5 titles) is in `samples/letterboxd_sample.csv`.
-
-### Plain text file
-
-One line = one `tt…` id or a URL `https://www.imdb.com/title/tt…/`. Lines starting with `#` are skipped.
-
-```bash
-python3 fftd.py import ttids.txt --list watchlist
-```
-
-(`ttids.txt` is any file of yours — it is not in the repository.)
-
-## Building the date set
-
-```bash
-python3 fftd.py build --list NAME
-python3 fftd.py build --list NAME --force   # fetch film data from Wikidata again
-```
-
-The default list is `watchlist`. The shared cache (`data/cache/`) is shared across lists and is local (not in git): a new list only downloads titles and people that are missing. Wikidata queries are rate-limited (a pause between batches).
-
-Date sources:
-
-- **Premieres** — Wikidata (P577, split into world / US / Poland). Optional fill-in from TMDB (`release_dates`: festival / premiere / theatrical / digital) when `TMDB_API_KEY` is set. Everything works without a key.
-- **People** — director, writer, composer, lead cast (order from Wikidata, TMDB when needed) with birth and death dates. Suspicious “1 January” dates (a common Wikidata precision error) are dropped.
-- **Story and historical dates** — from Wikidata (including narrative universe P1080, main subject P921, set in period P2408, events with a point in time P585) and from the hand-written file `data/overrides/story_dates.json`, which **takes priority**. No paid APIs are called.
-- **Themed-day calendar** — `data/calendar/themed_days.json` (including Christmas, Halloween, Pi Day, 11 November, St. Andrew's Eve on 29/30 November, All Saints' Day). Matching uses keywords, the title, and Wikidata subjects; genre alone is not enough.
-- Hand corrections of premieres: `data/overrides/releases.json`.
-
-The list result lands in `lists/<name>/dates.json`.
-
-## Ranking
-
-Exact day matches come first. Several dates on **the same day** (for example a Polish and a US premiere, or a hand-written holiday date and a calendar hit) count as one hit — the strongest reason wins. Then stronger weights for “round” anniversaries (5, 10, 25, 50, 75, 100…); the anniversary is counted from the day that actually matched (including across New Year). Director ranks above cast (writer and composer in between), and near misses of ±2 days decay the score. Details are in `pick.py`.
-
-## Live refresh from IMDb
-
-```bash
-python3 fftd.py refresh
-python3 fftd.py refresh 'https://www.imdb.com/user/urXXXXXXXX/watchlist/'
-python3 fftd.py refresh 'https://www.imdb.com/list/lsXXXXXXXX/'
-```
-
-With no URL, the command uses `lists/watchlist/source.json` if you have imported or refreshed a list locally. It then fetches the current list (HTML, CSV export, public GraphQL), writes `lists/watchlist/titles.json`, and rebuilds the date set on the same path as `fftd.py build`. New titles go into the shared cache; removed ones disappear from the list. If IMDb answers with an AWS WAF challenge (HTTP 202) or CloudFront 403, **nothing is saved** — a known limitation; no browser is launched. Update the list then via a CSV export and `fftd.py import`.
+Exact day matches rank first. Multiple dates on **the same calendar day** (e.g. a Polish and US premiere, or a curated holiday date and a calendar hit) count once using the strongest reason, while distinct adjacent days ($\pm 2$ days) combine with decay. Round anniversaries (`5, 10, 25, 50, 75, 100`) receive bonus weight.
 
 ## Directory layout
 
 ```
-lists/sample/              # demo list shipped in the repo
-lists/<name>/titles.json   # imported list (personal names are gitignored)
-lists/<name>/dates.json    # built date set
-lists/<name>/source.json   # where the import came from
-data/cache/                # local cache of films, people, and title matches
-data/overrides/            # hand-written story dates and premiere corrections
-data/calendar/             # holiday and themed-day calendar
+src/engine/                # TypeScript core (pick, build, wikidata, tmdb, adapters, themed, IndexedDB storage)
+src/components/            # React UI components (CalendarView, ImportBuildPanel, FilmDetailModal)
+lists/sample/              # Demo list bundled with the app
+data/overrides/            # Curated story dates and premiere corrections
+data/calendar/             # Holiday and themed-day calendar
+samples/                   # Sample Letterboxd CSV for testing imports
 ```
-
-`TMDB_API_KEY` is entirely optional. The program publishes nothing.

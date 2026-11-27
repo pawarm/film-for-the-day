@@ -1,0 +1,494 @@
+import type {
+  FilmCacheRecord,
+  ParsedIsoDate,
+  PersonCacheRecord,
+  PersonCredit,
+} from './types';
+
+const SPARQL_ENDPOINT = 'https://query.wikidata.org/sparql';
+
+export function chunks<T>(seq: T[], n: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < seq.length; i += n) {
+    out.push(seq.slice(i, i + n));
+  }
+  return out;
+}
+
+function quoted(ids: string[]): string {
+  return ids.map((i) => `"${i.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`).join(' ');
+}
+
+export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener(
+      'abort',
+      () => {
+        clearTimeout(timer);
+        reject(new DOMException('Aborted', 'AbortError'));
+      },
+      { once: true }
+    );
+  });
+}
+
+type SparqlBinding = Record<string, { value: string; type?: string } | undefined>;
+
+export async function runSparql(
+  query: string,
+  retries = 4,
+  signal?: AbortSignal
+): Promise<SparqlBinding[]> {
+  let lastErr = '';
+  const body = new URLSearchParams({ query, format: 'json' }).toString();
+
+  for (let attempt = 0; attempt < retries; attempt++) {
+    if (signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    try {
+      const resp = await fetch(SPARQL_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/sparql-results+json',
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        },
+        body,
+        signal,
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        return (json?.results?.bindings as SparqlBinding[]) || [];
+      }
+      const txt = await resp.text().catch(() => '');
+      lastErr = `HTTP ${resp.status}: ${txt.slice(0, 200)}`;
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') throw err;
+      lastErr = String(err);
+    }
+    await sleep((2 + attempt * 2.5 + Math.random()) * 1000, signal);
+  }
+  throw new Error(`Wikidata SPARQL failed: ${lastErr}`);
+}
+
+function val(row: SparqlBinding, key: string): string | null {
+  const v = row[key];
+  return v ? v.value : null;
+}
+
+export function parseDt(iso: string | null): ParsedIsoDate | null {
+  if (!iso) return null;
+  let s = iso.replace('T00:00:00Z', '').replace('T00:00:00+00:00', '');
+  if (s.includes('T')) {
+    s = s.split('T')[0];
+  }
+  const bce = s.startsWith('-');
+  const parts = (bce ? s.slice(1) : s).split('-');
+  if (parts.length < 1 || !parts[0]) return null;
+  const rawYear = Number(parts[0]);
+  if (!Number.isInteger(rawYear)) return null;
+  const year = bce ? -rawYear : rawYear;
+  const month = parts.length > 1 && parts[1] ? Number(parts[1]) : null;
+  const day = parts.length > 2 && parts[2] ? Number(parts[2]) : null;
+  if (month !== null && (!Number.isInteger(month) || month <= 0)) {
+    return { year, month: null, day: null, iso };
+  }
+  if (day !== null && (!Number.isInteger(day) || day <= 0)) {
+    return { year, month, day: null, iso };
+  }
+  return {
+    year,
+    month: month || null,
+    day: month && day ? day : null,
+    iso,
+  };
+}
+
+function qidFromUri(uri: string | null): string | null {
+  if (!uri) return null;
+  const idx = uri.lastIndexOf('/');
+  return idx >= 0 ? uri.slice(idx + 1) : uri;
+}
+
+export function applyPrecision(
+  dt: ParsedIsoDate | null,
+  prec: string | number | null
+): ParsedIsoDate | null {
+  if (!dt || prec === null || prec === undefined) return dt;
+  const p = Math.trunc(Number(prec));
+  if (Number.isNaN(p)) return dt;
+  const copy = { ...dt };
+  if (p <= 9) {
+    copy.month = null;
+    copy.day = null;
+  } else if (p === 10) {
+    copy.day = null;
+  }
+  return copy;
+}
+
+export interface ResolvedCandidate {
+  id: string;
+  qid: string | null;
+  label: string;
+  year: number | null;
+}
+
+export async function resolveTitleYear(
+  title: string,
+  year: number | null | undefined,
+  signal?: AbortSignal
+): Promise<ResolvedCandidate[]> {
+  const clean = (title || '').trim();
+  if (!clean) return [];
+  const escaped = clean.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  const yearFilter = year ? `FILTER(?year = ${Math.trunc(year)})` : '';
+
+  const queries: string[] = [
+    `
+SELECT DISTINCT ?item ?imdb ?itemLabel ?year WHERE {
+  SERVICE wikibase:mwapi {
+    bd:serviceParam wikibase:api "EntitySearch" .
+    bd:serviceParam wikibase:endpoint "www.wikidata.org" .
+    bd:serviceParam mwapi:search "${escaped}" .
+    bd:serviceParam mwapi:language "en" .
+    ?item wikibase:apiOutputItem mwapi:item .
+  }
+  ?item wdt:P345 ?imdb .
+  FILTER(STRSTARTS(?imdb, "tt"))
+  OPTIONAL { ?item wdt:P577 ?d . BIND(YEAR(?d) AS ?year) }
+  ${yearFilter}
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+}
+LIMIT 20
+`,
+  ];
+
+  for (const lang of ['en', 'pl', 'mul', 'fr', 'ja']) {
+    queries.push(`
+SELECT DISTINCT ?item ?imdb ?itemLabel ?year WHERE {
+  { ?item rdfs:label "${escaped}"@${lang} }
+  UNION { ?item skos:altLabel "${escaped}"@${lang} }
+  ?item wdt:P345 ?imdb .
+  FILTER(STRSTARTS(?imdb, "tt"))
+  OPTIONAL { ?item wdt:P577 ?d . BIND(YEAR(?d) AS ?year) }
+  ${yearFilter}
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+}
+LIMIT 20
+`);
+  }
+
+  let rows: SparqlBinding[] = [];
+  for (const q of queries) {
+    try {
+      rows = await runSparql(q, 3, signal);
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') throw err;
+      rows = [];
+    }
+    if (rows.length > 0) break;
+    await sleep(400, signal);
+  }
+
+  const out: ResolvedCandidate[] = [];
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const tt = val(row, 'imdb');
+    if (!tt || seen.has(tt)) continue;
+    seen.add(tt);
+    const y = val(row, 'year');
+    out.push({
+      id: tt,
+      qid: qidFromUri(val(row, 'item')),
+      label: val(row, 'itemLabel') || clean,
+      year: y ? Math.trunc(Number(y)) : null,
+    });
+  }
+
+  if (year) {
+    const exact = out.filter((c) => c.year === Math.trunc(year));
+    if (exact.length > 0) return exact;
+  }
+  return out;
+}
+
+export async function fetchFilmData(
+  ttids: string[],
+  signal?: AbortSignal
+): Promise<Record<string, FilmCacheRecord>> {
+  if (ttids.length === 0) return {};
+  const out: Record<string, FilmCacheRecord> = {};
+  for (const tt of ttids) {
+    out[tt] = {
+      id: tt,
+      qid: null,
+      label_pl: null,
+      label_en: null,
+      releases: [],
+      directors: [],
+      writers: [],
+      composers: [],
+      cast: [],
+      subjects: [],
+      credits_enriched: false,
+    };
+  }
+
+  const q1 = `
+SELECT ?imdb ?item ?itemLabelEn ?itemLabelPl ?pubDate ?prec ?place ?placeLabel ?placeCountry ?placeCountryLabel
+WHERE {
+  VALUES ?imdb { ${quoted(ttids)} }
+  ?item wdt:P345 ?imdb .
+  OPTIONAL { ?item rdfs:label ?itemLabelEn FILTER(LANG(?itemLabelEn)="en") }
+  OPTIONAL { ?item rdfs:label ?itemLabelPl FILTER(LANG(?itemLabelPl)="pl") }
+  OPTIONAL {
+    ?item p:P577 ?stmt .
+    ?stmt ps:P577 ?pubDate .
+    OPTIONAL { ?stmt psv:P577 / wikibase:timePrecision ?prec }
+    OPTIONAL {
+      ?stmt pq:P291 ?place .
+      OPTIONAL { ?place wdt:P17 ?placeCountry }
+    }
+  }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+}
+`;
+
+  for (const row of await runSparql(q1, 4, signal)) {
+    const imdb = val(row, 'imdb');
+    if (!imdb || !out[imdb]) continue;
+    const rec = out[imdb];
+    rec.qid = qidFromUri(val(row, 'item'));
+    rec.label_en = rec.label_en || val(row, 'itemLabelEn');
+    rec.label_pl = rec.label_pl || val(row, 'itemLabelPl');
+    const dt = parseDt(val(row, 'pubDate'));
+    if (dt) {
+      const prec = val(row, 'prec');
+      rec.releases.push({
+        date: dt,
+        precision: prec ? Math.trunc(Number(prec)) : null,
+        place: val(row, 'placeLabel'),
+        place_qid: qidFromUri(val(row, 'place')),
+        country: val(row, 'placeCountryLabel'),
+        country_qid: qidFromUri(val(row, 'placeCountry')),
+      });
+    }
+  }
+
+  const q2 = `
+SELECT ?imdb ?rel ?person ?personLabel ?nimdb ?ord
+WHERE {
+  VALUES ?imdb { ${quoted(ttids)} }
+  ?item wdt:P345 ?imdb .
+  {
+    ?item p:P57 ?st . BIND("director" AS ?rel) .
+    ?st ps:P57 ?person . OPTIONAL { ?st pq:P1545 ?ord }
+  } UNION {
+    ?item p:P58 ?st . BIND("writer" AS ?rel) .
+    ?st ps:P58 ?person . OPTIONAL { ?st pq:P1545 ?ord }
+  } UNION {
+    ?item p:P86 ?st . BIND("composer" AS ?rel) .
+    ?st ps:P86 ?person . OPTIONAL { ?st pq:P1545 ?ord }
+  } UNION {
+    ?item p:P161 ?st . BIND("cast" AS ?rel) .
+    ?st ps:P161 ?person . OPTIONAL { ?st pq:P1545 ?ord }
+  }
+  OPTIONAL { ?person wdt:P345 ?nimdb }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+}
+`;
+
+  const bucketMap: Record<
+    string,
+    'directors' | 'writers' | 'composers' | 'cast'
+  > = {
+    director: 'directors',
+    writer: 'writers',
+    composer: 'composers',
+    cast: 'cast',
+  };
+
+  for (const row of await runSparql(q2, 4, signal)) {
+    const imdb = val(row, 'imdb');
+    const rel = val(row, 'rel');
+    if (!imdb || !rel || !out[imdb]) continue;
+    const key = bucketMap[rel];
+    if (!key) continue;
+    const ordRaw = val(row, 'ord');
+    let order: number | null = null;
+    if (ordRaw) {
+      const parsed = Number(String(ordRaw).split(/\s+/)[0]);
+      if (Number.isInteger(parsed)) order = parsed;
+    }
+    out[imdb][key].push({
+      qid: qidFromUri(val(row, 'person')),
+      name: val(row, 'personLabel'),
+      nconst: val(row, 'nimdb'),
+      order,
+    });
+    out[imdb].credits_enriched = true;
+  }
+
+  const q3 = `
+SELECT ?imdb ?rel ?thing ?thingLabel ?point ?pointPrec ?start ?startPrec ?end ?endPrec ?dayInYear ?dayInYearLabel
+WHERE {
+  VALUES ?imdb { ${quoted(ttids)} }
+  ?item wdt:P345 ?imdb .
+  VALUES ?rel { wdt:P921 wdt:P180 wdt:P793 wdt:P2408 wdt:P1080 }
+  ?item ?rel ?thing .
+  OPTIONAL { ?thing wdt:P585 ?point . OPTIONAL { ?thing p:P585 / psv:P585 / wikibase:timePrecision ?pointPrec } }
+  OPTIONAL { ?thing wdt:P580 ?start . OPTIONAL { ?thing p:P580 / psv:P580 / wikibase:timePrecision ?startPrec } }
+  OPTIONAL { ?thing wdt:P582 ?end . OPTIONAL { ?thing p:P582 / psv:P582 / wikibase:timePrecision ?endPrec } }
+  OPTIONAL { ?thing wdt:P837 ?dayInYear }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+}
+`;
+
+  const relMap: Record<string, string> = {
+    'http://www.wikidata.org/prop/direct/P921': 'main_subject',
+    'http://www.wikidata.org/prop/direct/P180': 'depicts',
+    'http://www.wikidata.org/prop/direct/P793': 'significant_event',
+    'http://www.wikidata.org/prop/direct/P2408': 'set_in_period',
+    'http://www.wikidata.org/prop/direct/P1080': 'narrative_universe',
+  };
+
+  for (const row of await runSparql(q3, 4, signal)) {
+    const imdb = val(row, 'imdb');
+    if (!imdb || !out[imdb]) continue;
+    const relUri = val(row, 'rel') || '';
+    const point = applyPrecision(parseDt(val(row, 'point')), val(row, 'pointPrec'));
+    const start = applyPrecision(parseDt(val(row, 'start')), val(row, 'startPrec'));
+    const end = applyPrecision(parseDt(val(row, 'end')), val(row, 'endPrec'));
+    out[imdb].subjects.push({
+      rel: relMap[relUri] || relUri,
+      qid: qidFromUri(val(row, 'thing')),
+      label: val(row, 'thingLabel'),
+      point,
+      start,
+      end,
+      day_in_year_qid: qidFromUri(val(row, 'dayInYear')),
+      day_in_year: val(row, 'dayInYearLabel'),
+    });
+  }
+
+  for (const rec of Object.values(out)) {
+    const seenRel = new Set<string>();
+    rec.releases = rec.releases.filter((r) => {
+      const k = `${r.date?.iso ?? ''}|${r.place_qid ?? ''}|${r.precision ?? ''}`;
+      if (seenRel.has(k)) return false;
+      seenRel.add(k);
+      return true;
+    });
+
+    for (const field of ['directors', 'writers', 'composers', 'cast'] as const) {
+      const items: PersonCredit[] = [...rec[field]];
+      items.sort((a, b) => {
+        const aNull = a.order === null || a.order === undefined ? 1 : 0;
+        const bNull = b.order === null || b.order === undefined ? 1 : 0;
+        if (aNull !== bNull) return aNull - bNull;
+        return (a.order || 0) - (b.order || 0);
+      });
+      const seenP = new Set<string>();
+      const uniq: PersonCredit[] = [];
+      for (const d of items) {
+        const k = d.qid || d.nconst || d.name || '';
+        if (!k || seenP.has(k)) continue;
+        seenP.add(k);
+        uniq.push(d);
+      }
+      rec[field] = field === 'cast' ? uniq.slice(0, 8) : uniq;
+    }
+
+    const seenSubj = new Set<string>();
+    rec.subjects = rec.subjects.filter((s) => {
+      const k = `${s.rel}|${s.qid ?? ''}|${s.point ? JSON.stringify(s.point) : ''}`;
+      if (seenSubj.has(k)) return false;
+      seenSubj.add(k);
+      return true;
+    });
+  }
+
+  return out;
+}
+
+export async function fetchPeople(
+  nconsts: string[],
+  signal?: AbortSignal
+): Promise<Record<string, PersonCacheRecord>> {
+  if (nconsts.length === 0) return {};
+  const out: Record<string, PersonCacheRecord> = {};
+  const q = `
+SELECT ?nimdb ?person ?personLabel ?birth ?birthPrec ?death ?deathPrec
+WHERE {
+  VALUES ?nimdb { ${quoted(nconsts)} }
+  ?person wdt:P345 ?nimdb .
+  OPTIONAL { ?person wdt:P569 ?birth . OPTIONAL { ?person p:P569 / psv:P569 / wikibase:timePrecision ?birthPrec } }
+  OPTIONAL { ?person wdt:P570 ?death . OPTIONAL { ?person p:P570 / psv:P570 / wikibase:timePrecision ?deathPrec } }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+}
+`;
+
+  for (const row of await runSparql(q, 4, signal)) {
+    const nimdb = val(row, 'nimdb');
+    if (!nimdb) continue;
+    const bp = val(row, 'birthPrec');
+    const dp = val(row, 'deathPrec');
+    out[nimdb] = {
+      qid: qidFromUri(val(row, 'person')),
+      name: val(row, 'personLabel'),
+      nconst: nimdb,
+      birth: applyPrecision(parseDt(val(row, 'birth')), bp),
+      birth_precision: bp ? Math.trunc(Number(bp)) : null,
+      death: applyPrecision(parseDt(val(row, 'death')), dp),
+      death_precision: dp ? Math.trunc(Number(dp)) : null,
+    };
+  }
+  return out;
+}
+
+export async function fetchPeopleByQid(
+  qids: string[],
+  signal?: AbortSignal
+): Promise<Record<string, PersonCacheRecord>> {
+  const valid = qids.filter((q) => q && q.startsWith('Q'));
+  if (valid.length === 0) return {};
+  const values = valid.map((q) => `wd:${q}`).join(' ');
+  const out: Record<string, PersonCacheRecord> = {};
+  const q = `
+SELECT ?person ?personLabel ?nimdb ?birth ?birthPrec ?death ?deathPrec
+WHERE {
+  VALUES ?person { ${values} }
+  OPTIONAL { ?person wdt:P345 ?nimdb }
+  OPTIONAL { ?person wdt:P569 ?birth . OPTIONAL { ?person p:P569 / psv:P569 / wikibase:timePrecision ?birthPrec } }
+  OPTIONAL { ?person wdt:P570 ?death . OPTIONAL { ?person p:P570 / psv:P570 / wikibase:timePrecision ?deathPrec } }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+}
+`;
+
+  for (const row of await runSparql(q, 4, signal)) {
+    const qid = qidFromUri(val(row, 'person'));
+    if (!qid) continue;
+    const bp = val(row, 'birthPrec');
+    const dp = val(row, 'deathPrec');
+    const rec: PersonCacheRecord = {
+      qid,
+      name: val(row, 'personLabel'),
+      nconst: val(row, 'nimdb'),
+      birth: applyPrecision(parseDt(val(row, 'birth')), bp),
+      birth_precision: bp ? Math.trunc(Number(bp)) : null,
+      death: applyPrecision(parseDt(val(row, 'death')), dp),
+      death_precision: dp ? Math.trunc(Number(dp)) : null,
+    };
+    out[qid] = rec;
+    if (rec.nconst) {
+      out[rec.nconst] = rec;
+    }
+  }
+  return out;
+}

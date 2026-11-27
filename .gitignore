@@ -1,15 +1,13 @@
-__pycache__/
-*.py[cod]
-*$py.class
-.venv/
-venv/
 .DS_Store
 *.log
-_probe*
 .env
 .env.*
 
-# Regenerable Wikidata/TMDB scrapes
+# Web build & dependencies
+node_modules/
+dist/
+
+# Local cache (if any)
 data/cache/
 
 # Personal lists (keep the public sample)
