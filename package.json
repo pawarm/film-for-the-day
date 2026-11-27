@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:sample": "vite-node scripts/build-sample.ts"
+    "build:sample": "vite-node scripts/build-sample.ts",
+    "refresh:sample": "vite-node scripts/refresh-sample-cache.ts"
   },
   "dependencies": {
     "lucide-react": "^1.16.0",
