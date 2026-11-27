@@ -5,6 +5,7 @@ import {
   buildUserDate,
   datasetForExport,
   dateFingerprint,
+  defaultIncludeYear,
   hideDate,
   showDate,
   visibleDates,
@@ -120,5 +121,21 @@ describe('date fingerprints and overlay', () => {
     });
     expect(born?.person).toBe('Sidney Lumet');
     expect(born?.role).toBe('director');
+  });
+});
+
+describe('defaultIncludeYear', () => {
+  it('leaves the year out while the date is still in the year on screen', () => {
+    expect(defaultIncludeYear('2026-11-26', '2026-11-26')).toBe(false);
+    expect(defaultIncludeYear('2026-02-09', '2026-11-26')).toBe(false);
+  });
+
+  it('counts the year once the user picks a different one', () => {
+    expect(defaultIncludeYear('2018-02-09', '2026-11-26')).toBe(true);
+  });
+
+  it('does not count a year from an unfinished date', () => {
+    expect(defaultIncludeYear('', '2026-11-26')).toBe(false);
+    expect(defaultIncludeYear('2018-02-30', '2026-11-26')).toBe(false);
   });
 });

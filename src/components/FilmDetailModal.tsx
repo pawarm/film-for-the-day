@@ -3,6 +3,7 @@ import { Calendar, ExternalLink, Eye, EyeOff, Plus, X } from 'lucide-react';
 import {
   buildUserDate,
   dateNeedsPerson,
+  defaultIncludeYear,
   USER_DATE_KINDS,
   visibleDates,
 } from '../engine/dateEdits';
@@ -98,7 +99,8 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   const [note, setNote] = useState('');
   const [person, setPerson] = useState('');
   const [role, setRole] = useState<PersonRole>('director');
-  const [includeYear, setIncludeYear] = useState(true);
+  /** Null until the user ticks or unticks the box; then their choice sticks. */
+  const [yearChoice, setYearChoice] = useState<boolean | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const dialogRef = useDialogFocus(film !== null, onClose);
 
@@ -108,7 +110,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
     setNote('');
     setPerson('');
     setRole('director');
-    setIncludeYear(true);
+    setYearChoice(null);
     setFormError(null);
   }, [film?.id, defaultIso]);
 
@@ -122,6 +124,8 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   const visibleCount = visibleDates(film.dates).length;
   const needsPerson = dateNeedsPerson(kind);
   const onScreen = parseIsoDateString(defaultIso);
+  const includeYear = yearChoice ?? defaultIncludeYear(iso, defaultIso);
+  const pickedYear = /^\d{4}/.exec(iso)?.[0];
 
   const submitAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -413,9 +417,9 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
             <input
               type="checkbox"
               checked={includeYear}
-              onChange={(e) => setIncludeYear(e.target.checked)}
+              onChange={(e) => setYearChoice(e.target.checked)}
             />
-            Count the year (anniversary)
+            {pickedYear ? `Count years since ${pickedYear} (anniversaries)` : 'Count the year (anniversaries)'}
           </label>
           {formError && <p className="date-add-error">{formError}</p>}
           <button className="btn btn-sm btn-primary" type="submit">

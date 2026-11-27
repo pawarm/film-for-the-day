@@ -165,6 +165,26 @@ function defaultDescription(
   return `Tied to ${when}.`;
 }
 
+/** The year of a YYYY-MM-DD string, or null when it isn't a valid date. */
+function isoYear(iso: string): number | null {
+  try {
+    return parseIsoDateString(iso).year;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether a new date should count its year (for anniversaries) before the user
+ * decides. The form starts on the day on screen, so that year is almost never
+ * the real one: counting it would turn a quick add into "1st anniversary" next
+ * year. A year the user picked themselves is meant to count.
+ */
+export function defaultIncludeYear(iso: string, onScreenIso: string): boolean {
+  const year = isoYear(iso);
+  return year !== null && year !== isoYear(onScreenIso);
+}
+
 export function buildUserDate(draft: UserDateDraft): DateEntry | null {
   let cal;
   try {
