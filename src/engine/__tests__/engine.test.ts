@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseContent } from '../adapters';
 import { buildOneRecord } from '../build';
+import { generateIcsCalendar } from '../ics';
 import {
   addDays,
   collect,
@@ -9,7 +10,6 @@ import {
   exactMatchIndex,
   findNextMatch,
   formatIsoDate,
-  generateIcsCalendar,
   midsummerEveSweden,
   reasonSentence,
   scoreItem,
