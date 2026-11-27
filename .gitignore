@@ -14,3 +14,6 @@ data/cache/
 lists/*
 !lists/sample/
 !lists/sample/**
+
+# TypeScript incremental build info
+*.tsbuildinfo
