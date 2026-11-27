@@ -1,5 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   displayReasons,
   fmtDmy,
@@ -9,7 +8,9 @@ import {
   weekdayMon0,
 } from '../engine/pick';
 import type { CalDate, NextMatch } from '../engine/pick';
-import type { PickResult } from '../engine/types';
+import type { PickResult, ScoredReason } from '../engine/types';
+import { MAX_FACTS, MAX_FILMS } from '../cardContent';
+import { withViewTransition } from '../viewTransition';
 
 interface TitleCardProps {
   /** Ranked picks for the selected day, best first. */
@@ -18,13 +19,70 @@ interface TitleCardProps {
   next: NextMatch | null;
   selectedDate: CalDate;
   isToday: boolean;
+  /** When false, only the headline film and its main fact are shown. */
+  showExtras: boolean;
+  /** Permalink for this day and list (`?date=…&list=…`). */
+  shareUrl: string;
   onShiftDay: (delta: number) => void;
   onJumpTo: (date: CalDate) => void;
   onInspect: (id: string) => void;
 }
 
-const OTHERS_SHOWN = 6;
-const EXTRA_REASONS_SHOWN = 2;
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.left = '-9999px';
+      document.body.appendChild(field);
+      field.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(field);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
+
+function CopyLink({ url }: { url: string }) {
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
+    },
+    []
+  );
+
+  const copy = async () => {
+    const ok = await copyText(url);
+    if (!ok) return;
+    setCopied(true);
+    if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => {
+      setCopied(false);
+      copiedTimer.current = null;
+    }, 2000);
+  };
+
+  return (
+    <button
+      className="card-link"
+      onClick={() => void copy()}
+      aria-live="polite"
+    >
+      {copied ? 'Copied' : 'Copy link'}
+    </button>
+  );
+}
+
 const SWIPE_MIN_PX = 60;
 
 function titleSize(title: string): 'xl' | 'lg' | 'md' | 'sm' {
@@ -40,6 +98,33 @@ function transitionName(id: string): string {
   return `film-${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
 }
 
+function factKey(r: ScoredReason): string {
+  return `${r.kind}|${r.date ?? ''}|${r.delta}|${r.person ?? ''}`;
+}
+
+/** A CSS-safe name per fact; people's names may hold any characters, so hash the key. */
+function factTransitionName(key: string): string {
+  let h = 5381;
+  for (let i = 0; i < key.length; i++) {
+    h = ((h * 33) ^ key.charCodeAt(i)) >>> 0;
+  }
+  return `fact-${h.toString(36)}`;
+}
+
+/** Moves `list[index]` to the front and the front item into its slot. */
+function tradeWithFirst<T>(list: T[], index: number): T[] {
+  const next = [...list];
+  [next[0], next[index]] = [next[index], next[0]];
+  return next;
+}
+
+function inOrder<T>(items: T[], keyOf: (item: T) => string, order: string[] | undefined): T[] {
+  if (!order) return items;
+  const byKey = new Map(items.map((item) => [keyOf(item), item]));
+  const known = order.flatMap((key) => byKey.get(key) ?? []);
+  return [...known, ...items.filter((item) => !order.includes(keyOf(item)))];
+}
+
 function longDate(d: CalDate, withYear: boolean): string {
   return `${WEEKDAYS[weekdayMon0(d)]} ${fmtDmy(d.day, d.month, withYear ? d.year : null)}`;
 }
@@ -49,46 +134,62 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   next,
   selectedDate,
   isToday,
+  showExtras,
+  shareUrl,
   onShiftDay,
   onJumpTo,
   onInspect,
 }) => {
-  // Film ids in display order, once the user has swapped; the first is the headline.
-  const [order, setOrder] = useState<string[] | null>(null);
-  // The film that was the headline before the last swap; the animation treats it differently.
-  const [outgoingId, setOutgoingId] = useState<string | null>(null);
-  const [showAllOthers, setShowAllOthers] = useState(false);
+  // Film ids in display order once the user has swapped; the first is the headline.
+  const [filmOrder, setFilmOrder] = useState<string[] | undefined>(undefined);
+  // Per film, fact keys in display order once the user has swapped; the first leads.
+  const [factOrders, setFactOrders] = useState<Record<string, string[]>>({});
+  // What led before the last swap; it shrinks back into a link instead of fading.
+  const [outgoingFilm, setOutgoingFilm] = useState<string | null>(null);
+  const [outgoingFact, setOutgoingFact] = useState<string | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
-  const ordered = useMemo(() => {
-    if (!order) return picks;
-    const byId = new Map(picks.map((p) => [p.id, p]));
-    const known = order.flatMap((id) => byId.get(id) ?? []);
-    return [...known, ...picks.filter((p) => !order.includes(p.id))];
-  }, [picks, order]);
+  const films = useMemo(
+    () => inOrder(picks.slice(0, MAX_FILMS), (p) => p.id, filmOrder),
+    [picks, filmOrder]
+  );
+  const lead = films[0] || null;
+  const others = showExtras ? films.slice(1) : [];
 
-  const lead = ordered[0] || null;
-  const others = ordered.slice(1);
-  const shownOthers = showAllOthers ? others : others.slice(0, OTHERS_SHOWN);
-  const hiddenOthers = others.length - shownOthers.length;
+  const allFacts = useMemo(
+    () =>
+      lead
+        ? inOrder(displayReasons(lead.reasons).slice(0, MAX_FACTS), factKey, factOrders[lead.id])
+        : [],
+    [lead, factOrders]
+  );
+  const facts = showExtras ? allFacts : allFacts.slice(0, 1);
 
   /** Trade places: the chosen film becomes the headline, the headline takes its slot. */
-  const swapWithLead = (id: string) => {
-    const ids = ordered.map((p) => p.id);
-    const index = ids.indexOf(id);
+  const swapFilm = (id: string) => {
+    const index = films.findIndex((p) => p.id === id);
     if (index <= 0) return;
-    [ids[0], ids[index]] = [ids[index], ids[0]];
-    const apply = () => {
-      setOrder(ids);
-      setOutgoingId(ids[index]);
-    };
+    const ids = tradeWithFirst(
+      films.map((p) => p.id),
+      index
+    );
+    withViewTransition('film', () => {
+      setFilmOrder(ids);
+      setOutgoingFilm(ids[index]);
+    });
+  };
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion || typeof document.startViewTransition !== 'function') {
-      apply();
-      return;
-    }
-    document.startViewTransition(() => flushSync(apply));
+  /** The same for facts: the chosen fact leads, the leading one takes its line. */
+  const swapFact = (key: string) => {
+    if (!lead) return;
+    const keys = allFacts.map(factKey);
+    const index = keys.indexOf(key);
+    if (index <= 0) return;
+    const swapped = tradeWithFirst(keys, index);
+    withViewTransition('fact', () => {
+      setFactOrders((prev) => ({ ...prev, [lead.id]: swapped }));
+      setOutgoingFact(swapped[index]);
+    });
   };
 
   const swipeHandlers = {
@@ -127,17 +228,23 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         ) : (
           <p className="card-reason">This list has no dates in the coming year.</p>
         )}
+        <p className="card-meta">
+          <CopyLink url={shareUrl} />
+        </p>
       </main>
     );
   }
 
-  const [mainReason, ...extraReasons] = displayReasons(lead.reasons);
+  const [mainFact, ...extraFacts] = facts;
   const meta = [
     lead.title_pl && lead.title_pl !== lead.title ? lead.title_pl : null,
     lead.year ? String(lead.year) : null,
     lead.directors.slice(0, 2).join(', ') || null,
     lead.type && lead.type !== 'movie' ? typeLabel(lead.type) : null,
   ].filter((part): part is string => Boolean(part));
+
+  const factStyle = (r: ScoredReason) =>
+    ({ '--vt-name': factTransitionName(factKey(r)) }) as React.CSSProperties;
 
   return (
     <main className="card" {...swipeHandlers}>
@@ -149,14 +256,25 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         {lead.title}
       </h1>
       <div className="card-detail">
-        <p className={`card-reason ${mainReason.delta === 0 ? 'is-exact' : ''}`}>
-          {reasonSentence(mainReason, { isToday })}
+        <p
+          className={`card-reason card-fact ${mainFact.delta === 0 ? 'is-exact' : ''}`}
+          style={factStyle(mainFact)}
+        >
+          {reasonSentence(mainFact, { isToday })}
         </p>
-        {extraReasons.slice(0, EXTRA_REASONS_SHOWN).map((r, i) => (
-          <p key={`${r.kind}-${r.date}-${i}`} className="card-reason-extra">
-            {reasonSentence(r, { isToday })}
-          </p>
-        ))}
+        {extraFacts.map((r) => {
+          const key = factKey(r);
+          return (
+            <button
+              key={key}
+              className={`card-reason-extra card-fact ${key === outgoingFact ? 'was-main' : ''}`}
+              style={factStyle(r)}
+              onClick={() => swapFact(key)}
+            >
+              {reasonSentence(r, { isToday })}
+            </button>
+          );
+        })}
 
         <p className="card-meta">
           {meta.length > 0 && <span>{meta.join(' · ')}</span>}
@@ -171,27 +289,23 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           >
             IMDb ↗
           </a>
+          <CopyLink url={shareUrl} />
         </p>
       </div>
 
       {others.length > 0 && (
         <p className="card-others">
           <span className="card-others-label">Or</span>
-          {shownOthers.map((p) => (
+          {others.map((p) => (
             <button
               key={p.id}
-              className={`card-link ${p.id === outgoingId ? 'was-headline' : ''}`}
+              className={`card-link ${p.id === outgoingFilm ? 'was-headline' : ''}`}
               style={{ viewTransitionName: transitionName(p.id) }}
-              onClick={() => swapWithLead(p.id)}
+              onClick={() => swapFilm(p.id)}
             >
               {p.title}
             </button>
           ))}
-          {hiddenOthers > 0 && (
-            <button className="card-link is-dim" onClick={() => setShowAllOthers(true)}>
-              and {hiddenOthers} more
-            </button>
-          )}
         </p>
       )}
     </main>

@@ -1,21 +1,21 @@
 {
   "meta": {
     "list": "sample",
-    "title_count": 5,
+    "title_count": 27,
     "coverage": {
-      "titles": 5,
-      "with_any_date": 5,
-      "with_release_day": 5,
-      "with_polish_premiere": 1,
-      "with_person_day": 5,
-      "with_story_or_event": 0,
-      "people_looked_up": 40,
-      "people_matched": 40
+      "titles": 27,
+      "with_any_date": 27,
+      "with_release_day": 26,
+      "with_polish_premiere": 3,
+      "with_person_day": 27,
+      "with_story_or_event": 21,
+      "people_looked_up": 68,
+      "people_matched": 68
     },
     "built_at": "2026-11-27",
     "coverage_people": {
-      "people_looked_up": 40,
-      "people_matched": 40
+      "people_looked_up": 68,
+      "people_matched": 68
     }
   },
   "titles": [
@@ -766,6 +766,1454 @@
           "role": "composer",
           "confidence": "high",
           "source": "wikidata"
+        }
+      ]
+    },
+    {
+      "title": "It's a Wonderful Life",
+      "title_pl": "To wspaniałe życie",
+      "original_title": "It's a Wonderful Life",
+      "year": 1946,
+      "id": "tt0038650",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Frank Capra"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "12-20",
+          "year": 1946,
+          "kind": "premiere",
+          "description": "World premiere (United States) 20 December 1946",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-07",
+          "year": 1947,
+          "kind": "release_us",
+          "description": "US premiere 7 January 1947",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-20",
+          "year": 1946,
+          "kind": "release_us",
+          "description": "US premiere 20 December 1946",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-18",
+          "year": 1897,
+          "kind": "birth",
+          "description": "Frank Capra was born 18 May 1897",
+          "person": "Frank Capra",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-03",
+          "year": 1991,
+          "kind": "death",
+          "description": "Frank Capra died 3 September 1991",
+          "person": "Frank Capra",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-24",
+          "year": 1945,
+          "kind": "story",
+          "description": "The story takes place on Christmas Eve 1945 in Bedford Falls.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "12-25",
+          "kind": "thematic",
+          "description": "A classic Christmas film.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    {
+      "title": "Elf",
+      "title_pl": "Elf",
+      "original_title": "Elf",
+      "year": 2003,
+      "id": "tt0319343",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Jon Favreau"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "11-07",
+          "year": 2003,
+          "kind": "premiere",
+          "description": "World premiere (Canada) 7 November 2003",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-07",
+          "year": 2003,
+          "kind": "release_us",
+          "description": "US premiere 7 November 2003",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-19",
+          "year": 1966,
+          "kind": "birth",
+          "description": "Jon Favreau was born 19 October 1966",
+          "person": "Jon Favreau",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-24",
+          "kind": "story",
+          "description": "A Christmas comedy; the story leads to Christmas Eve in New York.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "12-25",
+          "kind": "thematic",
+          "description": "A classic Christmas film.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    {
+      "title": "How the Grinch Stole Christmas",
+      "title_pl": "Grinch: Świąt nie będzie",
+      "original_title": "How the Grinch Stole Christmas",
+      "year": 2000,
+      "id": "tt0170016",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Ron Howard"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "11-08",
+          "year": 2000,
+          "kind": "premiere",
+          "description": "World premiere (United States) 8 November 2000",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-08",
+          "year": 2000,
+          "kind": "release_us",
+          "description": "US premiere 8 November 2000",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-01",
+          "year": 1954,
+          "kind": "birth",
+          "description": "Ron Howard was born 1 March 1954",
+          "person": "Ron Howard",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-24",
+          "kind": "story",
+          "description": "On Christmas Eve the Grinch steals Christmas from the people of Whoville.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "12-25",
+          "kind": "story",
+          "description": "The film culminates on Christmas Day.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "12-24",
+          "year": null,
+          "kind": "holiday",
+          "description": "Christmas Eve.",
+          "person": null,
+          "confidence": "medium",
+          "source": "calendar"
+        },
+        {
+          "date": "12-25",
+          "year": null,
+          "kind": "holiday",
+          "description": "Christmas.",
+          "person": null,
+          "confidence": "medium",
+          "source": "calendar"
+        }
+      ]
+    },
+    {
+      "title": "The Batman",
+      "title_pl": "The Batman",
+      "original_title": "The Batman",
+      "year": 2022,
+      "id": "tt1877830",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Matt Reeves"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "02-23",
+          "year": 2022,
+          "kind": "premiere",
+          "description": "World premiere (BFI IMAX) 23 February 2022",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-04",
+          "year": 2022,
+          "kind": "release_us",
+          "description": "US premiere 4 March 2022",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-27",
+          "year": 1966,
+          "kind": "birth",
+          "description": "Matt Reeves was born 27 April 1966",
+          "person": "Matt Reeves",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-31",
+          "kind": "story",
+          "description": "The story begins on Halloween: the Riddler murders the mayor of Gotham.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    {
+      "title": "The Rocky Horror Picture Show",
+      "title_pl": "The Rocky Horror Picture Show",
+      "original_title": "The Rocky Horror Picture Show",
+      "year": 1975,
+      "id": "tt0073629",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Jim Sharman"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "06-24",
+          "year": 1977,
+          "kind": "premiere",
+          "description": "World premiere (Germany) 24 June 1977",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-12",
+          "year": 1945,
+          "kind": "birth",
+          "description": "Jim Sharman was born 12 March 1945",
+          "person": "Jim Sharman",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-31",
+          "kind": "thematic",
+          "description": "A cult film often screened at midnight on Halloween.",
+          "person": null,
+          "confidence": "medium",
+          "source": "curated"
+        }
+      ]
+    },
+    {
+      "title": "Frankenweenie",
+      "title_pl": "Frankenweenie",
+      "original_title": "Frankenweenie",
+      "year": 2012,
+      "id": "tt1142977",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Tim Burton"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "09-20",
+          "year": 2012,
+          "kind": "premiere",
+          "description": "World premiere 20 September 2012",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-05",
+          "year": 2012,
+          "kind": "release_us",
+          "description": "US premiere 5 October 2012",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-25",
+          "year": 1958,
+          "kind": "birth",
+          "description": "Tim Burton was born 25 August 1958",
+          "person": "Tim Burton",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-18",
+          "year": 1928,
+          "kind": "thematic",
+          "description": "On 18 November 1928 Steamboat Willie premiered — Mickey Mouse's unofficial birthday, celebrated by Disney.",
+          "person": null,
+          "confidence": "medium",
+          "source": "curated"
+        },
+        {
+          "date": "10-31",
+          "kind": "thematic",
+          "description": "Burton's tale of a dog brought back to life — a film with a Halloween mood.",
+          "person": null,
+          "confidence": "medium",
+          "source": "curated"
+        }
+      ]
+    },
+    {
+      "title": "Network",
+      "title_pl": "Sieć",
+      "original_title": "Network",
+      "year": 1976,
+      "id": "tt0074958",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Sidney Lumet"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "11-14",
+          "year": 1976,
+          "kind": "premiere",
+          "description": "World premiere (Sutton Theatre, New York) 14 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "11-19",
+          "year": 1976,
+          "kind": "release_us",
+          "description": "Los Angeles premiere (Regent, Westwood) 19 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "11-27",
+          "year": 1976,
+          "kind": "release_us",
+          "description": "US nationwide premiere 27 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "tmdb"
+        },
+        {
+          "date": "11-27",
+          "year": 1976,
+          "kind": "release_imdb",
+          "description": "Nationwide premiere date according to IMDb 27 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "imdb"
+        },
+        {
+          "date": "06-25",
+          "year": 1924,
+          "kind": "birth",
+          "description": "Sidney Lumet was born 25 June 1924",
+          "person": "Sidney Lumet",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-09",
+          "year": 2011,
+          "kind": "death",
+          "description": "Sidney Lumet died 9 April 2011",
+          "person": "Sidney Lumet",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        }
+      ]
+    },
+    {
+      "title": "Rocky",
+      "title_pl": "Rocky",
+      "original_title": "Rocky",
+      "year": 1976,
+      "id": "tt0075148",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "John G. Avildsen"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "11-21",
+          "year": 1976,
+          "kind": "premiere",
+          "description": "World premiere (United States) 21 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-21",
+          "year": 1976,
+          "kind": "release_us",
+          "description": "US premiere 21 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-21",
+          "year": 1935,
+          "kind": "birth",
+          "description": "John G. Avildsen was born 21 December 1935",
+          "person": "John G. Avildsen",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-16",
+          "year": 2017,
+          "kind": "death",
+          "description": "John G. Avildsen died 16 June 2017",
+          "person": "John G. Avildsen",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-01",
+          "kind": "story",
+          "description": "Rocky's fight with Apollo Creed takes place on New Year's Day.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    {
+      "title": "Prisoners",
+      "title_pl": "Labirynt",
+      "original_title": "Prisoners",
+      "year": 2013,
+      "id": "tt1392214",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Denis Villeneuve"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "08-30",
+          "year": 2013,
+          "kind": "premiere",
+          "description": "World premiere (Telluride Film Festival) 30 August 2013",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-12",
+          "year": 2013,
+          "kind": "release_us",
+          "description": "US premiere (Beverly Hills) 12 September 2013",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-20",
+          "year": 2013,
+          "kind": "release_us",
+          "description": "US premiere 20 September 2013",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-03",
+          "year": 1967,
+          "kind": "birth",
+          "description": "Denis Villeneuve was born 3 October 1967",
+          "person": "Denis Villeneuve",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "kind": "holiday",
+          "description": "The girls disappear on Thanksgiving, while the families are celebrating dinner together.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia",
+          "holiday_name": "thanksgiving"
+        }
+      ]
+    },
+    {
+      "title": "Midsommar",
+      "title_pl": "Midsommar. W biały dzień",
+      "original_title": "Midsommar",
+      "year": 2019,
+      "id": "tt8772262",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Ari Aster"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "07-03",
+          "year": 2019,
+          "kind": "premiere",
+          "description": "World premiere (United States) 3 July 2019",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-03",
+          "year": 2019,
+          "kind": "release_us",
+          "description": "US premiere 3 July 2019",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-15",
+          "year": 1986,
+          "kind": "birth",
+          "description": "Ari Aster was born 15 July 1986",
+          "person": "Ari Aster",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "kind": "holiday",
+          "description": "The story takes place during the Swedish midsummer festival (Midsommar).",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia",
+          "holiday_name": "midsummer_eve"
+        }
+      ]
+    },
+    {
+      "title": "The Mandalorian",
+      "title_pl": "The Mandalorian",
+      "original_title": "The Mandalorian",
+      "year": 2019,
+      "id": "tt8111088",
+      "type": "tvSeries",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Robert Rodriguez",
+        "Bryce Dallas Howard",
+        "Jon Favreau",
+        "Carl Weathers",
+        "Peyton Reed",
+        "Taika Waititi",
+        "Dave Filoni",
+        "Deborah Chow"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "06-20",
+          "year": 1968,
+          "kind": "birth",
+          "description": "Robert Rodriguez was born 20 June 1968",
+          "person": "Robert Rodriguez",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-02",
+          "year": 1981,
+          "kind": "birth",
+          "description": "Bryce Dallas Howard was born 2 March 1981",
+          "person": "Bryce Dallas Howard",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-19",
+          "year": 1966,
+          "kind": "birth",
+          "description": "Jon Favreau was born 19 October 1966",
+          "person": "Jon Favreau",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-14",
+          "year": 1948,
+          "kind": "birth",
+          "description": "Carl Weathers was born 14 January 1948",
+          "person": "Carl Weathers",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-02",
+          "year": 2024,
+          "kind": "death",
+          "description": "Carl Weathers died 2 February 2024",
+          "person": "Carl Weathers",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-03",
+          "year": 1964,
+          "kind": "birth",
+          "description": "Peyton Reed was born 3 July 1964",
+          "person": "Peyton Reed",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-16",
+          "year": 1975,
+          "kind": "birth",
+          "description": "Taika Waititi was born 16 August 1975",
+          "person": "Taika Waititi",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-07",
+          "year": 1974,
+          "kind": "birth",
+          "description": "Dave Filoni was born 7 June 1974",
+          "person": "Dave Filoni",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-16",
+          "year": 1972,
+          "kind": "birth",
+          "description": "Deborah Chow was born 16 June 1972",
+          "person": "Deborah Chow",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-04",
+          "kind": "thematic",
+          "description": "Star Wars Day (May the 4th) — a natural day for a series set in the Star Wars universe.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
+        }
+      ]
+    },
+    {
+      "title": "Pi",
+      "title_pl": "Pi",
+      "original_title": "Pi",
+      "year": 1998,
+      "id": "tt0138704",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Darren Aronofsky"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "07-10",
+          "year": 1998,
+          "kind": "premiere",
+          "description": "World premiere (United States) 10 July 1998",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-10",
+          "year": 1998,
+          "kind": "release_us",
+          "description": "US premiere 10 July 1998",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-12",
+          "year": 1969,
+          "kind": "birth",
+          "description": "Darren Aronofsky was born 12 February 1969",
+          "person": "Darren Aronofsky",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-14",
+          "kind": "thematic",
+          "description": "Pi Day (14 March, 3.14) — a natural day for Aronofsky's film about an obsession with the number π.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
+        }
+      ]
+    },
+    {
+      "title": "Alien: Romulus",
+      "title_pl": "Obcy: Romulus",
+      "original_title": "Alien: Romulus",
+      "year": 2024,
+      "id": "tt18412256",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Fede Álvarez"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "08-15",
+          "year": 2024,
+          "kind": "premiere",
+          "description": "World premiere (Hungary) 15 August 2024",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-16",
+          "year": 2024,
+          "kind": "release_us",
+          "description": "US premiere 16 August 2024",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-15",
+          "year": 2024,
+          "kind": "release_pl",
+          "description": "Polish premiere 15 August 2024",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-09",
+          "year": 1978,
+          "kind": "birth",
+          "description": "Fede Álvarez was born 9 February 1978",
+          "person": "Fede Álvarez",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-26",
+          "kind": "thematic",
+          "description": "Alien Day (26 April, “AM 4/26”) — the fandom day for the Alien series.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
+        }
+      ]
+    },
+    {
+      "title": "Godzilla Minus One",
+      "title_pl": "Godzilla Minus One",
+      "original_title": "Godzilla Minus One",
+      "year": 2023,
+      "id": "tt23289160",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Takashi Yamazaki"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "11-01",
+          "year": 2023,
+          "kind": "premiere",
+          "description": "World premiere (Tokyo International Film Festival) 1 November 2023",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-01",
+          "year": 2023,
+          "kind": "release_us",
+          "description": "US premiere 1 December 2023",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-07",
+          "year": 2023,
+          "kind": "release_us",
+          "description": "US premiere (Puerto Rico) 7 December 2023",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-01",
+          "year": 2023,
+          "kind": "release_pl",
+          "description": "Polish premiere 1 December 2023",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-12",
+          "year": 1964,
+          "kind": "birth",
+          "description": "Takashi Yamazaki was born 12 June 1964",
+          "person": "Takashi Yamazaki",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-03",
+          "kind": "thematic",
+          "description": "Godzilla Day (3 November) — the anniversary of the Japanese premiere of the original 1954 Godzilla.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
+        }
+      ]
+    },
+    {
+      "title": "Titanic",
+      "title_pl": "Titanic (film 1997)",
+      "original_title": "Titanic",
+      "year": 1997,
+      "id": "tt0120338",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "James Cameron"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "11-01",
+          "year": 1997,
+          "kind": "premiere",
+          "description": "World premiere (Tokyo) 1 November 1997",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-19",
+          "year": 1997,
+          "kind": "release_us",
+          "description": "US premiere 19 December 1997",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-16",
+          "year": 1954,
+          "kind": "birth",
+          "description": "James Cameron was born 16 August 1954",
+          "person": "James Cameron",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-14",
+          "year": 1912,
+          "kind": "event",
+          "description": "The film depicts the sinking of the Titanic on the night of 14/15 April 1912.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "04-15",
+          "year": 1912,
+          "kind": "event",
+          "description": "The Titanic sank in the early hours of 15 April 1912.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    {
+      "title": "Saving Private Ryan",
+      "title_pl": "Szeregowiec Ryan",
+      "original_title": "Saving Private Ryan",
+      "year": 1998,
+      "id": "tt0120815",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Steven Spielberg"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "07-24",
+          "year": 1998,
+          "kind": "premiere",
+          "description": "World premiere (United States) 24 July 1998",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-24",
+          "year": 1998,
+          "kind": "release_us",
+          "description": "US premiere 24 July 1998",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-18",
+          "year": 1946,
+          "kind": "birth",
+          "description": "Steven Spielberg was born 18 December 1946",
+          "person": "Steven Spielberg",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-06",
+          "year": 1944,
+          "kind": "event",
+          "description": "The film opens with the Normandy landings on D-Day, 6 June 1944.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    {
+      "title": "Dunkirk",
+      "title_pl": "Dunkierka",
+      "original_title": "Dunkirk",
+      "year": 2017,
+      "id": "tt5013056",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Q25191"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "07-13",
+          "year": 2017,
+          "kind": "premiere",
+          "description": "World premiere (London) 13 July 2017",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-21",
+          "year": 2017,
+          "kind": "release_us",
+          "description": "US premiere 21 July 2017",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-30",
+          "year": 1970,
+          "kind": "birth",
+          "description": "Q25191 was born 30 July 1970",
+          "person": "Q25191",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-26",
+          "year": 1940,
+          "kind": "event",
+          "description": "Start of the Dunkirk evacuation (Operation Dynamo), 26 May 1940.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-04",
+          "year": 1940,
+          "kind": "event",
+          "description": "End of the Dunkirk evacuation, 4 June 1940.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        }
+      ]
+    },
+    {
+      "title": "Before Sunrise",
+      "title_pl": "Przed wschodem słońca",
+      "original_title": "Before Sunrise",
+      "year": 1995,
+      "id": "tt0112471",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Richard Linklater"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "01-27",
+          "year": 1995,
+          "kind": "premiere",
+          "description": "World premiere (United States) 27 January 1995",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-27",
+          "year": 1995,
+          "kind": "release_us",
+          "description": "US premiere 27 January 1995",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-30",
+          "year": 1960,
+          "kind": "birth",
+          "description": "Richard Linklater was born 30 July 1960",
+          "person": "Richard Linklater",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-16",
+          "year": 1994,
+          "kind": "story",
+          "description": "The story takes place on 16 June (Bloomsday) in Vienna.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    {
+      "title": "1917",
+      "title_pl": "1917",
+      "original_title": "1917",
+      "year": 2019,
+      "id": "tt8579674",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Sam Mendes"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "12-25",
+          "year": 2019,
+          "kind": "premiere",
+          "description": "World premiere (Canada) 25 December 2019",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-10",
+          "year": 2020,
+          "kind": "release_us",
+          "description": "US premiere 10 January 2020",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-25",
+          "year": 2019,
+          "kind": "release_us",
+          "description": "US premiere 25 December 2019",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-01",
+          "year": 1965,
+          "kind": "birth",
+          "description": "Sam Mendes was born 1 August 1965",
+          "person": "Sam Mendes",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-06",
+          "year": 1917,
+          "kind": "story",
+          "description": "The film's story begins on 6 April 1917.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    {
+      "title": "The Shining",
+      "title_pl": "Lśnienie",
+      "original_title": "The Shining",
+      "year": 1980,
+      "id": "tt0081505",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Stanley Kubrick"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "05-23",
+          "year": 1980,
+          "kind": "premiere",
+          "description": "World premiere (United States) 23 May 1980",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-23",
+          "year": 1980,
+          "kind": "release_us",
+          "description": "US premiere 23 May 1980",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-13",
+          "year": 1980,
+          "kind": "release_us",
+          "description": "US premiere 13 June 1980",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-26",
+          "year": 1928,
+          "kind": "birth",
+          "description": "Stanley Kubrick was born 26 July 1928",
+          "person": "Stanley Kubrick",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-07",
+          "year": 1999,
+          "kind": "death",
+          "description": "Stanley Kubrick died 7 March 1999",
+          "person": "Stanley Kubrick",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-04",
+          "year": 1921,
+          "kind": "story",
+          "description": "The famous closing photograph is captioned: Overlook Hotel ball, 4 July 1921.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    {
+      "title": "The Godfather Part II",
+      "title_pl": "Ojciec chrzestny II",
+      "original_title": "The Godfather Part II",
+      "year": 1974,
+      "id": "tt0071562",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Francis Ford Coppola"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "12-12",
+          "year": 1974,
+          "kind": "premiere",
+          "description": "World premiere (United States) 12 December 1974",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-12",
+          "year": 1974,
+          "kind": "release_us",
+          "description": "US premiere 12 December 1974",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-07",
+          "year": 1939,
+          "kind": "birth",
+          "description": "Francis Ford Coppola was born 7 April 1939",
+          "person": "Francis Ford Coppola",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-31",
+          "year": 1958,
+          "kind": "story",
+          "description": "The famous Havana sequence takes place on New Year's Eve 1958, on the eve of the Cuban Revolution.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "01-01",
+          "year": 1959,
+          "kind": "event",
+          "description": "New Year 1959: the fall of Batista's regime, the backdrop of the film's Havana and Cuba section.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        }
+      ]
+    },
+    {
+      "title": "The Death of Stalin",
+      "title_pl": "Śmierć Stalina",
+      "original_title": "The Death of Stalin",
+      "year": 2017,
+      "id": "tt4686844",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [],
+      "directors": [
+        "Armando Iannucci"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [],
+      "dates": [
+        {
+          "date": "09-08",
+          "year": 2017,
+          "kind": "premiere",
+          "description": "World premiere (2017 Toronto International Film Festival) 8 September 2017",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-09",
+          "year": 2018,
+          "kind": "release_us",
+          "description": "US premiere 9 March 2018",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-28",
+          "year": 1963,
+          "kind": "birth",
+          "description": "Armando Iannucci was born 28 November 1963",
+          "person": "Armando Iannucci",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-05",
+          "year": 1953,
+          "kind": "event",
+          "description": "The film revolves around the death of Joseph Stalin on 5 March 1953 and the power struggle that followed.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
         }
       ]
     }

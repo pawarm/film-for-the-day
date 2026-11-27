@@ -306,11 +306,25 @@ textarea {
   color: var(--accent);
 }
 
+/* A secondary fact; clicking it makes it the main one. */
 .card-reason-extra {
+  display: block;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-sans);
   font-size: 1rem;
+  line-height: 1.5;
   color: var(--text-muted);
   margin: 0.75rem 0 0;
   max-width: 60ch;
+  transition: color 0.15s ease;
+}
+
+.card-reason-extra:hover {
+  color: var(--text);
 }
 
 .card-meta,
@@ -362,21 +376,40 @@ textarea {
   color: var(--text-muted);
 }
 
-/* Swapping the headline with an "Or" film: each title travels to the other's place. */
+/* Swaps: a film from the "Or" line trades places with the headline, or a smaller
+   fact with the main sentence. The two travelling items get the classes below;
+   html[data-swap] says which kind of swap is running. */
 ::view-transition-group(*) {
   animation-duration: 0.6s;
   animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-.card-title {
+.card-title,
+.card-reason.card-fact {
   view-transition-class: to-headline;
 }
 
-.card-link.was-headline {
+.card-link.was-headline,
+.card-fact.was-main {
   view-transition-class: from-headline;
 }
 
-/* The film coming up sets off a moment after the headline starts to recede. */
+/* Facts are named only while facts swap, so a film swap fades them as one block. */
+[data-swap='fact'] .card-fact {
+  view-transition-name: var(--vt-name);
+}
+
+/* Whatever sits below the facts slides to its new place instead of cross-fading. */
+[data-swap='fact'] .card-meta {
+  view-transition-name: card-meta;
+}
+
+[data-swap='fact'] .card-others,
+[data-swap='film'] .card-others {
+  view-transition-name: card-others;
+}
+
+/* The item coming up sets off a moment after the leading one starts to recede. */
 ::view-transition-group(.to-headline) {
   animation-delay: 0.08s;
 }
@@ -411,8 +444,8 @@ textarea {
   animation: swap-fade-in 0.15s linear 0.45s both;
 }
 
-/* The sentence and credits change in place: the old ones leave before the new arrive. */
-.card-detail {
+/* On a film swap the facts and credits change in place: the old leave before the new arrive. */
+[data-swap='film'] .card-detail {
   view-transition-name: card-detail;
 }
 
@@ -457,7 +490,12 @@ textarea {
 
 .day-nav-arrows {
   display: flex;
+  align-items: center;
   gap: 0.25rem;
+}
+
+.day-nav-toggle {
+  margin-right: 1.25rem;
 }
 
 .day-arrow {

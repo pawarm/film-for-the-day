@@ -21,6 +21,14 @@ import type { CalDate } from './engine/pick';
 import { getBuiltinSampleList, loadAllLists } from './engine/storage';
 import type { StoredList } from './engine/storage';
 import type { TitleRecord } from './engine/types';
+import { hasExtras } from './cardContent';
+import {
+  buildShareSearch,
+  parseShareSearch,
+  replaceShareSearch,
+  shareHref,
+} from './urlState';
+import { withViewTransition } from './viewTransition';
 
 type View = 'card' | 'list';
 
@@ -36,36 +44,62 @@ function relativeDay(daysFromToday: number): string {
   return daysFromToday > 0 ? `in ${daysFromToday} days` : `${-daysFromToday} days ago`;
 }
 
+const ACTIVE_LIST_KEY = 'fftd.activeList';
+const SHOW_EXTRAS_KEY = 'fftd.showExtras';
+
+function readSetting(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeSetting(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // private mode or storage disabled: the setting lasts for this visit only
+  }
+}
+
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
 export const App: React.FC = () => {
+  const [bootShare] = useState(() => parseShareSearch(window.location.search));
   const [lists, setLists] = useState<StoredList[]>(() => [getBuiltinSampleList()]);
-  const [activeListName, setActiveListName] = useState<string>('sample');
+  const [activeListName, setActiveListName] = useState<string>(
+    () => bootShare.list ?? readSetting(ACTIVE_LIST_KEY) ?? 'sample'
+  );
+  const [listsLoaded, setListsLoaded] = useState(false);
+  const [showExtras, setShowExtras] = useState(() => readSetting(SHOW_EXTRAS_KEY) !== 'no');
   const [view, setView] = useState<View>('card');
-  const [selectedDate, setSelectedDate] = useState<CalDate>(() => {
-    const dParam = new URLSearchParams(window.location.search).get('date');
-    if (dParam) {
-      try {
-        return parseIsoDateString(dParam);
-      } catch {
-        // ignore invalid query param
-      }
-    }
-    return todayCalDate();
-  });
+  const [selectedDate, setSelectedDate] = useState<CalDate>(
+    () => bootShare.date ?? todayCalDate()
+  );
   const [inspectedFilm, setInspectedFilm] = useState<TitleRecord | null>(null);
+
+  const selectList = useCallback((name: string) => {
+    setActiveListName(name);
+    writeSetting(ACTIVE_LIST_KEY, name);
+  }, []);
 
   const refreshLists = useCallback(async () => {
     const loaded = await loadAllLists();
     setLists(loaded);
-    if (loaded.length > 1 && activeListName === 'sample') {
-      const watch = loaded.find((l) => l.name === 'watchlist');
-      if (watch) setActiveListName('watchlist');
+    setListsLoaded(true);
+    // A list in the URL is an explicit choice; don't override it with the watchlist default.
+    if (
+      bootShare.list === null &&
+      readSetting(ACTIVE_LIST_KEY) === null &&
+      loaded.some((l) => l.name === 'watchlist')
+    ) {
+      selectList('watchlist');
     }
-  }, [activeListName]);
+  }, [bootShare.list, selectList]);
 
   useEffect(() => {
     void refreshLists();
@@ -75,6 +109,20 @@ export const App: React.FC = () => {
     () => lists.find((l) => l.name === activeListName) || lists[0],
     [lists, activeListName]
   );
+
+  useEffect(() => {
+    if (!listsLoaded) return;
+    if (!lists.some((l) => l.name === activeListName)) {
+      selectList(lists[0]?.name ?? 'sample');
+    }
+  }, [listsLoaded, lists, activeListName, selectList]);
+
+  useEffect(() => {
+    replaceShareSearch(window.location, window.history, buildShareSearch(selectedDate, activeListName));
+  }, [selectedDate, activeListName]);
+
+  // The remembered list lives in IndexedDB; until it loads, show no card rather than the sample's.
+  const waitingForList = !listsLoaded && activeList?.name !== activeListName;
 
   const titles = useMemo(() => activeList?.dataset?.titles || [], [activeList]);
 
@@ -122,6 +170,15 @@ export const App: React.FC = () => {
     setView('card');
   };
 
+  const toggleExtras = () => {
+    withViewTransition('extras', () => {
+      setShowExtras((shown) => {
+        writeSetting(SHOW_EXTRAS_KEY, shown ? 'no' : 'yes');
+        return !shown;
+      });
+    });
+  };
+
   /** Any date, however far away, through the browser's own date picker. */
   const openDatePicker = () => {
     const input = dateInputRef.current;
@@ -137,7 +194,9 @@ export const App: React.FC = () => {
   const today = todayCalDate();
   const daysFromToday = diffDays(selectedDate, today);
   const isToday = daysFromToday === 0;
-  const listLabel = activeList?.isBuiltin
+  const listLabel = waitingForList
+    ? ''
+    : activeList?.isBuiltin
     ? `${activeList.name} list · add yours`
     : activeList?.name;
 
@@ -180,7 +239,7 @@ export const App: React.FC = () => {
         </button>
       </header>
 
-      {view === 'card' && (
+      {view === 'card' && !waitingForList && (
         <>
           <DayStrip
             selectedDate={selectedDate}
@@ -195,6 +254,8 @@ export const App: React.FC = () => {
             next={nextMatch}
             selectedDate={selectedDate}
             isToday={isToday}
+            showExtras={showExtras}
+            shareUrl={shareHref(window.location, selectedDate, activeListName)}
             onShiftDay={shiftDay}
             onJumpTo={setSelectedDate}
             onInspect={(id) => setInspectedFilm(titleById.get(id) || null)}
@@ -208,6 +269,11 @@ export const App: React.FC = () => {
               </button>
             )}
             <div className="day-nav-arrows">
+              {hasExtras(picks) && (
+                <button className="text-btn day-nav-toggle" onClick={toggleExtras}>
+                  {showExtras ? 'Hide extras' : 'Show extras'}
+                </button>
+              )}
               <button className="day-arrow" onClick={() => shiftDay(-1)} aria-label="Previous day">
                 ←
               </button>
@@ -224,7 +290,7 @@ export const App: React.FC = () => {
           lists={lists}
           activeList={activeList}
           onSelectList={(name) => {
-            setActiveListName(name);
+            selectList(name);
             setView('card');
           }}
           onListsChanged={refreshLists}

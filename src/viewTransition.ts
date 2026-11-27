@@ -1,0 +1,26 @@
+import { flushSync } from 'react-dom';
+
+/** Which change is animating; the stylesheet picks the choreography from `html[data-swap]`. */
+export type SwapKind = 'film' | 'fact' | 'extras';
+
+let latest = 0;
+
+/**
+ * Applies a React state change inside a view transition. Without browser support,
+ * or with reduced motion, the change is applied at once.
+ */
+export function withViewTransition(kind: SwapKind, apply: () => void): void {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion || typeof document.startViewTransition !== 'function') {
+    apply();
+    return;
+  }
+  const root = document.documentElement;
+  const token = ++latest;
+  root.dataset.swap = kind;
+  const transition = document.startViewTransition(() => flushSync(apply));
+  void transition.finished.finally(() => {
+    // A newer transition may have started meanwhile; it owns the attribute now.
+    if (token === latest) delete root.dataset.swap;
+  });
+}
