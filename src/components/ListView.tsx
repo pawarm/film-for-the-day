@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
 import { ImportBuildPanel } from './ImportBuildPanel';
+import { visibleDates } from '../engine/dateEdits';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { StoredList } from '../engine/storage';
 import type { TitleRecord } from '../engine/types';
@@ -8,6 +9,7 @@ import type { TitleRecord } from '../engine/types';
 interface ListViewProps {
   lists: StoredList[];
   activeList: StoredList;
+  titles: TitleRecord[];
   homeRegion: HomeRegion;
   onHomeRegionChange: (region: HomeRegion) => void;
   onSelectList: (name: string) => void;
@@ -20,6 +22,7 @@ type ListTab = 'titles' | 'import';
 export const ListView: React.FC<ListViewProps> = ({
   lists,
   activeList,
+  titles,
   homeRegion,
   onHomeRegionChange,
   onSelectList,
@@ -30,7 +33,6 @@ export const ListView: React.FC<ListViewProps> = ({
   const [tab, setTab] = useState<ListTab>(activeList.isBuiltin ? 'import' : 'titles');
   const [query, setQuery] = useState('');
 
-  const titles = activeList.dataset?.titles || [];
   const q = query.trim().toLowerCase();
   const shownTitles = q
     ? titles.filter((t) =>
@@ -98,7 +100,9 @@ export const ListView: React.FC<ListViewProps> = ({
                       <div className="film-subtitle-pl">{localized}</div>
                     )}
                   </div>
-                  <span className="badge badge-score">{(t.dates || []).length} dates</span>
+                  <span className="badge badge-score">
+                    {visibleDates(t.dates).length} dates
+                  </span>
                 </div>
                 <div className="catalogue-card-credits">
                   {(t.directors || []).length > 0 && (

@@ -1,5 +1,6 @@
 import sampleDatesJson from '../../lists/sample/dates.json';
 import sampleTitlesJson from '../../lists/sample/titles.json';
+import type { ListDateEdits } from './dateEdits';
 import { LABELS_VERSION } from './wikidata';
 import type {
   DatesDataset,
@@ -219,4 +220,28 @@ export async function saveStoredList(list: StoredList): Promise<void> {
 export async function deleteStoredList(name: string): Promise<void> {
   if (name === 'sample') return;
   await idbDelete(STORE_LISTS, name);
+  await idbDelete(STORE_CACHE, dateEditsKey(name));
+}
+
+function dateEditsKey(listName: string): string {
+  return `dateEdits:${listName}`;
+}
+
+export async function loadDateEdits(listName: string): Promise<ListDateEdits> {
+  try {
+    const rec = await idbGet<ListDateEdits>(STORE_CACHE, dateEditsKey(listName));
+    if (rec && typeof rec === 'object' && !Array.isArray(rec)) return rec;
+  } catch {
+    // private mode or missing store
+  }
+  return {};
+}
+
+export async function saveDateEdits(listName: string, edits: ListDateEdits): Promise<void> {
+  const key = dateEditsKey(listName);
+  if (Object.keys(edits).length === 0) {
+    await idbDelete(STORE_CACHE, key);
+    return;
+  }
+  await idbPut(STORE_CACHE, edits, key);
 }

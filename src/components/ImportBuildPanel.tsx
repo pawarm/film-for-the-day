@@ -14,8 +14,10 @@ import {
 import { parseContent } from '../engine/adapters';
 import { buildDatasetInBrowser } from '../engine/build';
 import { LABELS_VERSION } from '../engine/wikidata';
+import { datasetForExport } from '../engine/dateEdits';
 import {
   deleteStoredList,
+  loadDateEdits,
   saveStoredList,
   SharedCache,
   StoredList,
@@ -223,9 +225,11 @@ export const ImportBuildPanel: React.FC<ImportBuildPanelProps> = ({
     }
   };
 
-  const handleDownloadDatesJson = (list: StoredList) => {
+  const handleDownloadDatesJson = async (list: StoredList) => {
     if (!list.dataset) return;
-    const json = JSON.stringify(list.dataset, null, 2) + '\n';
+    const edits = await loadDateEdits(list.name);
+    const dataset = datasetForExport(list.dataset, edits);
+    const json = JSON.stringify(dataset, null, 2) + '\n';
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -344,7 +348,7 @@ export const ImportBuildPanel: React.FC<ImportBuildPanelProps> = ({
                   {l.dataset && (
                     <button
                       className="btn btn-sm"
-                      onClick={() => handleDownloadDatesJson(l)}
+                      onClick={() => void handleDownloadDatesJson(l)}
                       title="Download built dates.json"
                     >
                       <Download size={13} /> dates.json

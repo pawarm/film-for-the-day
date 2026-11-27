@@ -1,28 +1,87 @@
-import React from 'react';
-import { ExternalLink, X, Calendar } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Calendar, ExternalLink, Eye, EyeOff, Plus, X } from 'lucide-react';
+import {
+  buildUserDate,
+  dateNeedsPerson,
+  USER_DATE_KINDS,
+  visibleDates,
+} from '../engine/dateEdits';
 import { fmtDmy, parseMmdd, typeLabel } from '../engine/pick';
 import { localTitle, type HomeRegion } from '../engine/region';
-import type { TitleRecord } from '../engine/types';
+import type { DateEntry, DateKind, PersonRole, TitleRecord } from '../engine/types';
 
 interface FilmDetailModalProps {
   film: TitleRecord | null;
   homeRegion: HomeRegion;
+  defaultIso: string;
   onClose: () => void;
   onJumpToMmdd: (mmdd: string) => void;
+  onHideDate: (titleId: string, item: DateEntry) => void;
+  onShowDate: (titleId: string, item: DateEntry) => void;
+  onAddDate: (titleId: string, item: DateEntry) => void;
 }
+
+const ROLES: PersonRole[] = ['director', 'writer', 'composer', 'cast'];
 
 export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   film,
   homeRegion,
+  defaultIso,
   onClose,
   onJumpToMmdd,
+  onHideDate,
+  onShowDate,
+  onAddDate,
 }) => {
+  const [iso, setIso] = useState(defaultIso);
+  const [kind, setKind] = useState<DateKind>('story');
+  const [note, setNote] = useState('');
+  const [person, setPerson] = useState('');
+  const [role, setRole] = useState<PersonRole>('director');
+  const [includeYear, setIncludeYear] = useState(true);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIso(defaultIso);
+    setKind('story');
+    setNote('');
+    setPerson('');
+    setRole('director');
+    setIncludeYear(true);
+    setFormError(null);
+  }, [film?.id, defaultIso]);
+
   if (!film) return null;
   const localized = localTitle(film.title, film.title_pl, homeRegion);
 
-  const sortedDates = [...(film.dates || [])].sort((a, b) =>
-    (a.date || '99-99').localeCompare(b.date || '99-99')
-  );
+  const sortedDates = [...(film.dates || [])].sort((a, b) => {
+    if (!!a.hidden !== !!b.hidden) return a.hidden ? 1 : -1;
+    return (a.date || '99-99').localeCompare(b.date || '99-99');
+  });
+  const visibleCount = visibleDates(film.dates).length;
+  const needsPerson = dateNeedsPerson(kind);
+
+  const submitAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    const item = buildUserDate({
+      iso,
+      kind,
+      description: note,
+      person,
+      role: needsPerson ? role : null,
+      includeYear,
+    });
+    if (!item) {
+      setFormError(
+        needsPerson ? 'Pick a date and name the person.' : 'Pick a valid date.'
+      );
+      return;
+    }
+    onAddDate(film.id, item);
+    setNote('');
+    setPerson('');
+    setFormError(null);
+  };
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -128,60 +187,163 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
             margin: '0 0 0.75rem',
           }}
         >
-          All Stored Date Connections ({sortedDates.length})
+          Dates ({visibleCount}
+          {sortedDates.length > visibleCount
+            ? `, ${sortedDates.length - visibleCount} hidden`
+            : ''}
+          )
         </h3>
 
         {sortedDates.length === 0 ? (
           <p style={{ color: 'var(--text-muted)' }}>No dates recorded for this title.</p>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+          <div className="date-rows">
             {sortedDates.map((d, idx) => {
               const [m, day] = parseMmdd(d.date);
               const labelDate = m && day ? fmtDmy(day, m, d.year) : d.holiday_name || 'Movable';
               return (
                 <div
-                  key={`${d.date}-${d.kind}-${d.person}-${idx}`}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '0.75rem',
-                    padding: '0.55rem 0.75rem',
-                    borderRadius: '8px',
-                    background: 'var(--bg-card)',
-                    border: '1px solid var(--border)',
-                    fontSize: '0.86rem',
-                  }}
+                  key={`${d.id || d.date}-${d.kind}-${d.person}-${idx}`}
+                  className={`date-row ${d.hidden ? 'is-hidden' : ''}`}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                  <div className="date-row-main">
                     <span className={`kind-pill kind-${d.kind}`}>{d.kind}</span>
                     <div>
                       <div>{d.description || labelDate}</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                      <div className="date-row-meta">
                         {labelDate}
                         {d.role ? ` • role: ${d.role}` : ''}
                         {d.source ? ` • source: ${d.source}` : ''}
+                        {d.hidden ? ' • hidden' : ''}
                       </div>
                     </div>
                   </div>
-                  {d.date && (
-                    <button
-                      className="btn btn-sm"
-                      onClick={() => {
-                        onJumpToMmdd(d.date!);
-                        onClose();
-                      }}
-                      title={`Jump to ${d.date} in Daily Pick`}
-                    >
-                      <Calendar size={13} />
-                      {d.date}
-                    </button>
-                  )}
+                  <div className="date-row-actions">
+                    {d.date && (
+                      <button
+                        className="btn btn-sm"
+                        onClick={() => {
+                          onJumpToMmdd(d.date!);
+                          onClose();
+                        }}
+                        title={`Jump to ${d.date} in Daily Pick`}
+                      >
+                        <Calendar size={13} />
+                        {d.date}
+                      </button>
+                    )}
+                    {d.hidden ? (
+                      <button
+                        className="btn btn-sm"
+                        onClick={() => onShowDate(film.id, d)}
+                        title="Show this date again"
+                      >
+                        <Eye size={13} />
+                        Show
+                      </button>
+                    ) : (
+                      <button
+                        className="btn btn-sm"
+                        onClick={() => onHideDate(film.id, d)}
+                        title="Hide this date from daily picks"
+                      >
+                        <EyeOff size={13} />
+                        Hide
+                      </button>
+                    )}
+                  </div>
                 </div>
               );
             })}
           </div>
         )}
+
+        <form className="date-add" onSubmit={submitAdd}>
+          <h3>
+            <Plus size={16} />
+            Add a date
+          </h3>
+          <p>
+            Stored in this browser with the list. Hidden and added dates survive a rebuild.
+          </p>
+          <div className="date-add-grid">
+            <label>
+              Day
+              <input
+                className="input-control"
+                type="date"
+                value={iso}
+                onChange={(e) => setIso(e.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Kind
+              <select
+                className="input-control"
+                value={kind}
+                onChange={(e) => setKind(e.target.value as DateKind)}
+              >
+                {USER_DATE_KINDS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="date-add-note">
+              Note
+              <input
+                className="input-control"
+                type="text"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="What happened, or leave blank"
+              />
+            </label>
+            {needsPerson && (
+              <>
+                <label>
+                  Person
+                  <input
+                    className="input-control"
+                    type="text"
+                    value={person}
+                    onChange={(e) => setPerson(e.target.value)}
+                    placeholder="Name"
+                    required
+                  />
+                </label>
+                <label>
+                  Role
+                  <select
+                    className="input-control"
+                    value={role || 'cast'}
+                    onChange={(e) => setRole(e.target.value as PersonRole)}
+                  >
+                    {ROLES.map((r) => (
+                      <option key={r} value={r || ''}>
+                        {r}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            )}
+          </div>
+          <label className="date-add-year">
+            <input
+              type="checkbox"
+              checked={includeYear}
+              onChange={(e) => setIncludeYear(e.target.checked)}
+            />
+            Count the year (anniversary)
+          </label>
+          {formError && <p className="date-add-error">{formError}</p>}
+          <button className="btn btn-sm btn-primary" type="submit">
+            Add date
+          </button>
+        </form>
 
         <div
           style={{

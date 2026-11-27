@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { DayStrip } from './components/DayStrip';
 import { FilmDetailModal } from './components/FilmDetailModal';
 import { ListView } from './components/ListView';
@@ -19,13 +19,25 @@ import {
 } from './engine/pick';
 import type { CalDate } from './engine/pick';
 import {
+  addUserDate,
+  applyDateEdits,
+  hideDate,
+  showDate,
+  type ListDateEdits,
+} from './engine/dateEdits';
+import {
   readHomeRegion,
   writeHomeRegion,
   type HomeRegion,
 } from './engine/region';
-import { getBuiltinSampleList, loadAllLists } from './engine/storage';
+import {
+  getBuiltinSampleList,
+  loadAllLists,
+  loadDateEdits,
+  saveDateEdits,
+} from './engine/storage';
 import type { StoredList } from './engine/storage';
-import type { TitleRecord } from './engine/types';
+import type { DateEntry, TitleRecord } from './engine/types';
 import { hasExtras } from './cardContent';
 import {
   buildShareSearch,
@@ -87,6 +99,7 @@ export const App: React.FC = () => {
   );
   const [inspectedFilm, setInspectedFilm] = useState<TitleRecord | null>(null);
   const [homeRegion, setHomeRegion] = useState<HomeRegion>(() => readHomeRegion());
+  const [dateEdits, setDateEdits] = useState<ListDateEdits>({});
 
   const selectHomeRegion = useCallback((region: HomeRegion) => {
     writeHomeRegion(region);
@@ -135,7 +148,29 @@ export const App: React.FC = () => {
   // The remembered list lives in IndexedDB; until it loads, show no card rather than the sample's.
   const waitingForList = !listsLoaded && activeList?.name !== activeListName;
 
-  const titles = useMemo(() => activeList?.dataset?.titles || [], [activeList]);
+  useEffect(() => {
+    let cancelled = false;
+    setDateEdits({});
+    void loadDateEdits(activeListName).then((edits) => {
+      if (!cancelled) setDateEdits(edits);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeListName]);
+
+  const persistDateEdits = useCallback(
+    (next: ListDateEdits) => {
+      setDateEdits(next);
+      void saveDateEdits(activeListName, next);
+    },
+    [activeListName]
+  );
+
+  const titles = useMemo(
+    () => applyDateEdits(activeList?.dataset?.titles || [], dateEdits),
+    [activeList, dateEdits]
+  );
 
   const titleById = useMemo(() => {
     const map = new Map<string, TitleRecord>();
@@ -151,7 +186,6 @@ export const App: React.FC = () => {
   );
 
   const hasMatch = useMemo(() => exactMatchIndex(titles, homeRegion), [titles, homeRegion]);
-  const dateInputRef = useRef<HTMLInputElement>(null);
 
   const nextMatch = useMemo(
     () => (picks.length === 0 ? findNextMatch(titles, selectedDate, 366, homeRegion) : null),
@@ -184,6 +218,25 @@ export const App: React.FC = () => {
     setView('card');
   };
 
+  const handleHideDate = (titleId: string, item: DateEntry) => {
+    persistDateEdits(hideDate(dateEdits, titleId, item));
+  };
+
+  const handleShowDate = (titleId: string, item: DateEntry) => {
+    persistDateEdits(showDate(dateEdits, titleId, item));
+  };
+
+  const handleAddDate = (titleId: string, item: DateEntry) => {
+    persistDateEdits(addUserDate(dateEdits, titleId, item));
+  };
+
+  useEffect(() => {
+    setInspectedFilm((current) => {
+      if (!current) return current;
+      return titleById.get(current.id) ?? current;
+    });
+  }, [titleById]);
+
   const toggleExtras = () => {
     withViewTransition('extras', () => {
       setShowExtras((shown) => {
@@ -193,14 +246,11 @@ export const App: React.FC = () => {
     });
   };
 
-  /** Any date, however far away, through the browser's own date picker. */
-  const openDatePicker = () => {
-    const input = dateInputRef.current;
-    if (!input) return;
+  const applyPickedDate = (value: string) => {
     try {
-      input.showPicker();
+      setSelectedDate(parseIsoDateString(value));
     } catch {
-      input.focus();
+      // ignore a cleared or partial date
     }
   };
 
@@ -219,24 +269,22 @@ export const App: React.FC = () => {
       <header className="topbar">
         {view === 'card' ? (
           <div className="topbar-date">
-            <button className="text-btn is-strong" onClick={openDatePicker} title="Choose a date">
-              {shortDate(selectedDate)}
-            </button>
-            <input
-              ref={dateInputRef}
-              className="date-input"
-              type="date"
-              value={iso}
-              tabIndex={-1}
-              aria-hidden="true"
-              onChange={(e) => {
-                try {
-                  setSelectedDate(parseIsoDateString(e.target.value));
-                } catch {
-                  // ignore a cleared or partial date
-                }
-              }}
-            />
+            <label className="date-picker-hit">
+              <span className="text-btn is-strong" aria-hidden="true">
+                {shortDate(selectedDate)}
+              </span>
+              <input
+                className="date-input"
+                type="date"
+                value={iso}
+                aria-label={`Choose a date, currently ${shortDate(selectedDate)}`}
+                onInput={(e) => applyPickedDate(e.currentTarget.value)}
+                onChange={(e) => {
+                  applyPickedDate(e.currentTarget.value);
+                  e.currentTarget.blur();
+                }}
+              />
+            </label>
             {!isToday && <span className="date-relative">{relativeDay(daysFromToday)}</span>}
           </div>
         ) : (
@@ -304,6 +352,7 @@ export const App: React.FC = () => {
         <ListView
           lists={lists}
           activeList={activeList}
+          titles={titles}
           homeRegion={homeRegion}
           onHomeRegionChange={selectHomeRegion}
           onSelectList={(name) => {
@@ -318,8 +367,12 @@ export const App: React.FC = () => {
       <FilmDetailModal
         film={inspectedFilm}
         homeRegion={homeRegion}
+        defaultIso={iso}
         onClose={() => setInspectedFilm(null)}
         onJumpToMmdd={handleJumpToMmdd}
+        onHideDate={handleHideDate}
+        onShowDate={handleShowDate}
+        onAddDate={handleAddDate}
       />
     </div>
   );

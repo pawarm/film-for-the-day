@@ -35,7 +35,7 @@ export const WEEKDAYS = [
 ];
 
 /** A film also counts for a day when one of its dates is this many days before or after. */
-export const NEAR_DAYS = 1;
+const NEAR_DAYS = 1;
 
 export const STRONG_ROUNDS = new Set([5, 10, 25, 50, 75, 100]);
 export const SOFT_ROUNDS = new Set([20, 30, 40, 60, 80, 150, 200]);
@@ -570,7 +570,7 @@ export function collect(
   for (const t of titles) {
     const reasons: ScoredReason[] = [];
     for (const rawItem of t.dates || []) {
-      if (!dateVisibleInRegion(rawItem, region)) continue;
+      if (rawItem.hidden || !dateVisibleInRegion(rawItem, region)) continue;
       let item = rawItem;
       if (item.holiday_name) {
         const [mm, yr] = expandHolidayDates(item, on);
@@ -698,7 +698,7 @@ export function exactMatchIndex(
   const movableHolidays = new Set<string>();
   for (const t of titles) {
     for (const item of t.dates || []) {
-      if (!dateVisibleInRegion(item, region)) continue;
+      if (item.hidden || !dateVisibleInRegion(item, region)) continue;
       if (item.holiday_name) {
         movableHolidays.add(item.holiday_name);
         continue;
@@ -788,7 +788,7 @@ export function findRoundAnniversariesInYear(
   const highlights: RoundAnniversaryHighlight[] = [];
   for (const t of titles) {
     for (const item of t.dates || []) {
-      if (!dateVisibleInRegion(item, region)) continue;
+      if (item.hidden || !dateVisibleInRegion(item, region)) continue;
       const [m, d] = parseMmdd(item.date);
       if (!m || !d || !item.year) continue;
       if (!isValidCalDate(year, m, d)) continue;

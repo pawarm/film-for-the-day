@@ -1,4 +1,4 @@
-type DateKind =
+export type DateKind =
   | 'premiere'
   | 'release_pl'
   | 'release_us'
@@ -11,7 +11,7 @@ type DateKind =
   | 'thematic'
   | 'holiday';
 
-type PersonRole = 'director' | 'writer' | 'composer' | 'cast' | null;
+export type PersonRole = 'director' | 'writer' | 'composer' | 'cast' | null;
 
 type ConfidenceLevel = 'high' | 'medium' | 'low';
 
@@ -30,6 +30,10 @@ export interface DateEntry {
   country?: string | null;
   /** Calendar tags such as `*` or `PL`. Only on `source: 'calendar'` dates. */
   regions?: string[] | null;
+  /** Set on a user-added date so hide/show can target it after rebuild. */
+  id?: string;
+  /** Runtime only: applied from the per-list overlay, not stored on the dataset. */
+  hidden?: boolean;
 }
 
 export interface PersonCredit {

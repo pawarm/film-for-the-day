@@ -49,26 +49,28 @@ export const DayStrip: React.FC<DayStripProps> = ({
 
   return (
     <div className={`day-strip ${active ? 'is-active' : ''}`} inert={!active}>
-      <div className="day-strip-row" ref={rowRef}>
-        {days.map((d, i) => {
-          const iso = formatIsoDate(d);
-          const isSelected = i === SPAN;
-          const isToday = iso === todayIso;
-          const weekday = WEEKDAYS[weekdayMon0(d)];
-          return (
-            <button
-              key={iso}
-              className={`strip-day ${isSelected ? 'is-selected' : ''} ${isToday ? 'is-today' : ''}`}
-              onClick={() => onSelect(d)}
-              aria-label={`${weekday} ${fmtDmy(d.day, d.month, d.year)}${isToday ? ', today' : ''}`}
-              aria-current={isSelected ? 'date' : undefined}
-            >
-              <span className="strip-weekday">{isToday ? 'Today' : weekday.slice(0, 3)}</span>
-              <span className="strip-num">{d.day}</span>
-              <span className={`strip-dot ${hasMatch(d) ? 'is-on' : ''}`} />
-            </button>
-          );
-        })}
+      <div className="day-strip-track">
+        <div className="day-strip-row" ref={rowRef}>
+          {days.map((d, i) => {
+            const iso = formatIsoDate(d);
+            const isSelected = i === SPAN;
+            const isToday = iso === todayIso;
+            const weekday = WEEKDAYS[weekdayMon0(d)];
+            return (
+              <button
+                key={iso}
+                className={`strip-day ${isSelected ? 'is-selected' : ''} ${isToday ? 'is-today' : ''}`}
+                onClick={() => onSelect(d)}
+                aria-label={`${weekday} ${fmtDmy(d.day, d.month, d.year)}${isToday ? ', today' : ''}`}
+                aria-current={isSelected ? 'date' : undefined}
+              >
+                <span className="strip-weekday">{isToday ? 'Today' : weekday.slice(0, 3)}</span>
+                <span className="strip-num">{d.day}</span>
+                <span className={`strip-dot ${hasMatch(d) ? 'is-on' : ''}`} />
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
