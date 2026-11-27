@@ -318,6 +318,38 @@ describe('Title card: display reasons, sentences, and next match', () => {
     expect(matchDays).toBe(9);
   });
 
+  it('ranks a film set on the holiday above an ordinary premiere anniversary', () => {
+    const turkey = makeTitle('turkey', 'Turkey', [
+      { kind: 'holiday', holiday_name: 'thanksgiving', description: 'Set on Thanksgiving' },
+    ]);
+    // Thanksgiving 2026 is 26 November, Casablanca's 84th premiere anniversary.
+    const thanksgiving = { year: 2026, month: 11, day: 26 };
+    expect(collect([casablanca, turkey], thanksgiving).map((p) => p.id)).toEqual([
+      'turkey',
+      casablanca.id,
+    ]);
+
+    // A round anniversary still wins: 26 November 1951 would be the 75th.
+    const roundPremiere = makeTitle('round', 'Round', [
+      { date: '11-26', year: 1951, kind: 'premiere', description: 'World premiere' },
+    ]);
+    expect(collect([roundPremiere, turkey], thanksgiving)[0].id).toBe('round');
+  });
+
+  it('ranks a film that belongs to the day above an ordinary premiere anniversary', () => {
+    const classic = makeTitle('classic', 'Classic', [
+      { date: '11-26', kind: 'thematic', description: 'A classic for this day.' },
+    ]);
+    const day = { year: 2026, month: 11, day: 26 };
+    expect(collect([casablanca, classic], day)[0].id).toBe('classic');
+
+    // A loose tie (medium confidence) does not.
+    const loose = makeTitle('loose', 'Loose', [
+      { date: '11-26', kind: 'thematic', description: 'Loosely tied.', confidence: 'medium' },
+    ]);
+    expect(collect([casablanca, loose], day)[0].id).toBe(casablanca.id);
+  });
+
   it('finds the next day with an exact match', () => {
     const matrix = makeTitle('tt0133093', 'The Matrix', [
       { date: '03-31', year: 1999, kind: 'premiere', description: 'World premiere' },

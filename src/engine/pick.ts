@@ -50,8 +50,14 @@ export const KIND_BASE: Record<string, number> = {
   death: 0,
   story: 58,
   event: 58,
-  thematic: 32,
-  holiday: 50,
+  // A day the film belongs to (Christmas for a Christmas classic, Pi Day for Pi):
+  // above an ordinary premiere anniversary (55), below a story date (58) or a
+  // holiday the film is set on (60). Weaker ties carry medium confidence (42).
+  thematic: 56,
+  // A film set on a holiday is the strongest reason to watch it that day: on the
+  // day itself it should beat any anniversary that isn't a round number (premiere
+  // 55, story 58), and still lose to round ones (a 25th premiere scores 95).
+  holiday: 60,
 };
 
 export const ROLE_BIRTH: Record<string, number> = {
