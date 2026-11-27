@@ -1,21 +1,21 @@
 {
   "meta": {
     "list": "sample",
-    "title_count": 27,
+    "title_count": 26,
     "coverage": {
-      "titles": 27,
-      "with_any_date": 27,
+      "titles": 26,
+      "with_any_date": 26,
       "with_release_day": 26,
       "with_polish_premiere": 3,
-      "with_person_day": 27,
-      "with_story_or_event": 21,
-      "people_looked_up": 214,
-      "people_matched": 214
+      "with_person_day": 26,
+      "with_story_or_event": 20,
+      "people_looked_up": 198,
+      "people_matched": 198
     },
     "built_at": "2026-11-27",
     "coverage_people": {
-      "people_looked_up": 214,
-      "people_matched": 214
+      "people_looked_up": 198,
+      "people_matched": 198
     }
   },
   "titles": [
@@ -2443,213 +2443,6 @@
           "confidence": "high",
           "source": "wikipedia",
           "holiday_name": "midsummer_eve"
-        }
-      ]
-    },
-    {
-      "title": "The Mandalorian",
-      "title_pl": "The Mandalorian",
-      "original_title": "The Mandalorian",
-      "year": 2019,
-      "id": "tt8111088",
-      "type": "tvSeries",
-      "imdb_rating": null,
-      "genres": [],
-      "directors": [
-        "Robert Rodriguez",
-        "Bryce Dallas Howard",
-        "Jon Favreau",
-        "Carl Weathers",
-        "Peyton Reed",
-        "Taika Waititi",
-        "Dave Filoni",
-        "Deborah Chow"
-      ],
-      "writers": [
-        "Jon Favreau",
-        "Dave Filoni",
-        "Christopher Lee Yost",
-        "Rick Famuyiwa",
-        "Noah Kloor"
-      ],
-      "composers": [
-        "Ludwig Göransson"
-      ],
-      "cast": [
-        "Werner Herzog",
-        "Nick Nolte",
-        "Mark Hamill",
-        "Rosario Dawson",
-        "Katee Sackhoff"
-      ],
-      "dates": [
-        {
-          "date": "06-20",
-          "year": 1968,
-          "kind": "birth",
-          "description": "Robert Rodriguez was born 20 June 1968",
-          "person": "Robert Rodriguez",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-02",
-          "year": 1981,
-          "kind": "birth",
-          "description": "Bryce Dallas Howard was born 2 March 1981",
-          "person": "Bryce Dallas Howard",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-19",
-          "year": 1966,
-          "kind": "birth",
-          "description": "Jon Favreau was born 19 October 1966",
-          "person": "Jon Favreau",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-14",
-          "year": 1948,
-          "kind": "birth",
-          "description": "Carl Weathers was born 14 January 1948",
-          "person": "Carl Weathers",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-02",
-          "year": 2024,
-          "kind": "death",
-          "description": "Carl Weathers died 2 February 2024",
-          "person": "Carl Weathers",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-03",
-          "year": 1964,
-          "kind": "birth",
-          "description": "Peyton Reed was born 3 July 1964",
-          "person": "Peyton Reed",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-16",
-          "year": 1975,
-          "kind": "birth",
-          "description": "Taika Waititi was born 16 August 1975",
-          "person": "Taika Waititi",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-07",
-          "year": 1974,
-          "kind": "birth",
-          "description": "Dave Filoni was born 7 June 1974",
-          "person": "Dave Filoni",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-16",
-          "year": 1972,
-          "kind": "birth",
-          "description": "Deborah Chow was born 16 June 1972",
-          "person": "Deborah Chow",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-21",
-          "year": 1973,
-          "kind": "birth",
-          "description": "Christopher Lee Yost was born 21 February 1973",
-          "person": "Christopher Lee Yost",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-01",
-          "year": 1984,
-          "kind": "birth",
-          "description": "Ludwig Göransson was born 1 September 1984",
-          "person": "Ludwig Göransson",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-05",
-          "year": 1942,
-          "kind": "birth",
-          "description": "Werner Herzog was born 5 September 1942",
-          "person": "Werner Herzog",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-08",
-          "year": 1941,
-          "kind": "birth",
-          "description": "Nick Nolte was born 8 February 1941",
-          "person": "Nick Nolte",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-25",
-          "year": 1951,
-          "kind": "birth",
-          "description": "Mark Hamill was born 25 September 1951",
-          "person": "Mark Hamill",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-09",
-          "year": 1979,
-          "kind": "birth",
-          "description": "Rosario Dawson was born 9 May 1979",
-          "person": "Rosario Dawson",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-08",
-          "year": 1980,
-          "kind": "birth",
-          "description": "Katee Sackhoff was born 8 April 1980",
-          "person": "Katee Sackhoff",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-04",
-          "kind": "thematic",
-          "description": "Star Wars Day (May the 4th) — a natural day for a series set in the Star Wars universe.",
-          "person": null,
-          "confidence": "high",
-          "source": "curated"
         }
       ]
     },

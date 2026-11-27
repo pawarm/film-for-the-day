@@ -1,12 +1,12 @@
 {
   "meta": {
     "list": "sample",
-    "title_count": 27,
+    "title_count": 26,
     "imported_at": "2026-11-27",
     "source": {
       "kind": "letterboxd_csv",
       "file": "samples/letterboxd_sample.csv",
-      "resolved": 27,
+      "resolved": 26,
       "unresolved": 0
     }
   },
@@ -358,29 +358,6 @@
     },
     {
       "position": 16,
-      "id": "tt8111088",
-      "title": "The Mandalorian",
-      "original_title": "The Mandalorian",
-      "type": "tvSeries",
-      "type_text": null,
-      "year": 2019,
-      "end_year": null,
-      "imdb_rating": null,
-      "votes": null,
-      "imdb_release": null,
-      "genres": [],
-      "plot": null,
-      "directors": [],
-      "cast": [],
-      "writers": [],
-      "composers": [],
-      "runtime_seconds": null,
-      "letterboxd_uri": "https://letterboxd.com/film/the-mandalorian/",
-      "source": "letterboxd_csv",
-      "resolved_via": "cache"
-    },
-    {
-      "position": 17,
       "id": "tt0138704",
       "title": "Pi",
       "original_title": "Pi",
@@ -403,7 +380,7 @@
       "resolved_via": "cache"
     },
     {
-      "position": 18,
+      "position": 17,
       "id": "tt18412256",
       "title": "Alien: Romulus",
       "original_title": "Alien: Romulus",
@@ -426,7 +403,7 @@
       "resolved_via": "cache"
     },
     {
-      "position": 19,
+      "position": 18,
       "id": "tt23289160",
       "title": "Godzilla Minus One",
       "original_title": "Godzilla Minus One",
@@ -449,7 +426,7 @@
       "resolved_via": "cache"
     },
     {
-      "position": 20,
+      "position": 19,
       "id": "tt0120338",
       "title": "Titanic",
       "original_title": "Titanic",
@@ -472,7 +449,7 @@
       "resolved_via": "cache"
     },
     {
-      "position": 21,
+      "position": 20,
       "id": "tt0120815",
       "title": "Saving Private Ryan",
       "original_title": "Saving Private Ryan",
@@ -495,7 +472,7 @@
       "resolved_via": "cache"
     },
     {
-      "position": 22,
+      "position": 21,
       "id": "tt5013056",
       "title": "Dunkirk",
       "original_title": "Dunkirk",
@@ -518,7 +495,7 @@
       "resolved_via": "cache"
     },
     {
-      "position": 23,
+      "position": 22,
       "id": "tt0112471",
       "title": "Before Sunrise",
       "original_title": "Before Sunrise",
@@ -541,7 +518,7 @@
       "resolved_via": "cache"
     },
     {
-      "position": 24,
+      "position": 23,
       "id": "tt8579674",
       "title": "1917",
       "original_title": "1917",
@@ -564,7 +541,7 @@
       "resolved_via": "cache"
     },
     {
-      "position": 25,
+      "position": 24,
       "id": "tt0081505",
       "title": "The Shining",
       "original_title": "The Shining",
@@ -587,7 +564,7 @@
       "resolved_via": "cache"
     },
     {
-      "position": 26,
+      "position": 25,
       "id": "tt0071562",
       "title": "The Godfather Part II",
       "original_title": "The Godfather Part II",
@@ -610,7 +587,7 @@
       "resolved_via": "cache"
     },
     {
-      "position": 27,
+      "position": 26,
       "id": "tt4686844",
       "title": "The Death of Stalin",
       "original_title": "The Death of Stalin",

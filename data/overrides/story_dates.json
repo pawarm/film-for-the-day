@@ -892,19 +892,6 @@
         }
       ]
     },
-    "tt8111088": {
-      "title": "The Mandalorian",
-      "year": 2019,
-      "dates": [
-        {
-          "date": "05-04",
-          "kind": "thematic",
-          "confidence": "high",
-          "description": "Star Wars Day (May the 4th) — a natural day for a series set in the Star Wars universe.",
-          "source": "curated"
-        }
-      ]
-    },
     "tt18412256": {
       "title": "Alien: Romulus",
       "year": 2024,

@@ -41,7 +41,6 @@ const SAMPLE: Array<{
   { id: 'tt0075148', title: 'Rocky', year: 1976, letterboxd: 'rocky' },
   { id: 'tt1392214', title: 'Prisoners', year: 2013, letterboxd: 'prisoners-2013' },
   { id: 'tt8772262', title: 'Midsommar', year: 2019, letterboxd: 'midsommar' },
-  { id: 'tt8111088', title: 'The Mandalorian', year: 2019, type: 'tvSeries', letterboxd: 'the-mandalorian' },
   { id: 'tt0138704', title: 'Pi', year: 1998, letterboxd: 'pi' },
   { id: 'tt18412256', title: 'Alien: Romulus', year: 2024, letterboxd: 'alien-romulus' },
   { id: 'tt23289160', title: 'Godzilla Minus One', year: 2023, letterboxd: 'godzilla-minus-one' },

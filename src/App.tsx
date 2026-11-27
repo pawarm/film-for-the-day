@@ -38,6 +38,7 @@ import {
 import type { StoredList } from './engine/storage';
 import type { DateEntry, TitleRecord } from './engine/types';
 import { hasExtras } from './cardContent';
+import { withoutSeries } from './engine/titleTypes';
 import {
   buildShareSearch,
   parseShareSearch,
@@ -166,8 +167,9 @@ export const App: React.FC = () => {
     [activeListName]
   );
 
+  // Films only: lists built before series were left out may still hold some.
   const titles = useMemo(
-    () => applyDateEdits(activeList?.dataset?.titles || [], dateEdits),
+    () => applyDateEdits(withoutSeries(activeList?.dataset?.titles || []).films, dateEdits),
     [activeList, dateEdits]
   );
 

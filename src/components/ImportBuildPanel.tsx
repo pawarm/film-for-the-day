@@ -31,7 +31,7 @@ import {
 import { getTmdbApiKey, setTmdbApiKey } from '../engine/tmdb';
 import type { BuildProgress } from '../engine/types';
 
-/** A list built in the browser before "mul" labels were read from Wikidata. */
+/** A list built with older Wikidata fetching (before "mul" labels or series detection). */
 function needsLabelRebuild(list: StoredList): boolean {
   if (list.isBuiltin || !list.dataset) return false;
   return (list.dataset.meta.labels_version ?? 0) < LABELS_VERSION;
@@ -129,6 +129,7 @@ export const ImportBuildPanel: React.FC<ImportBuildPanelProps> = ({
         meta: {
           ...parsed.prebuiltDataset.meta,
           list: cleanName,
+          ...(parsed.skippedSeries > 0 ? { skipped_series: parsed.skippedSeries } : {}),
         },
       };
       await saveStoredList({
@@ -162,6 +163,7 @@ export const ImportBuildPanel: React.FC<ImportBuildPanelProps> = ({
           cache,
           onProgress: (p) => setProgress(p),
           signal: controller.signal,
+          skippedSeries: parsed.skippedSeries,
         }
       );
 
@@ -206,6 +208,7 @@ export const ImportBuildPanel: React.FC<ImportBuildPanelProps> = ({
           cache,
           onProgress: (p) => setProgress(p),
           signal: controller.signal,
+          skippedSeries: list.dataset?.meta.skipped_series,
         }
       );
       await saveStoredList({
@@ -334,12 +337,18 @@ export const ImportBuildPanel: React.FC<ImportBuildPanelProps> = ({
                       <span className="badge">
                         Story/Holiday: {cov.with_story_or_event}
                       </span>
+                      {(l.dataset?.meta.skipped_series ?? 0) > 0 && (
+                        <span className="badge" title="TV series, miniseries and episodes are left out">
+                          Series left out: {l.dataset?.meta.skipped_series}
+                        </span>
+                      )}
                     </div>
                   )}
                   {needsLabelRebuild(l) && (
                     <p className="list-stale-note">
-                      Built before a title fix: some titles may show in Polish or as tt… IDs,
-                      and some cast names as Q… IDs. Rebuild to fix them.
+                      Built with older data: some titles may show in Polish or as tt… IDs, some
+                      cast names as Q… IDs, and TV series may still be listed. Rebuild to fix
+                      them.
                     </p>
                   )}
                 </div>

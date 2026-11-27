@@ -19,6 +19,7 @@ import type {
   ThemedDay,
   TitleRecord,
 } from './types';
+import { isSeriesType } from './titleTypes';
 import * as wikidata from './wikidata';
 
 const POLAND_QIDS = new Set(['Q36']);
@@ -647,6 +648,8 @@ export async function buildDatasetInBrowser(
     cache?: SharedCache;
     onProgress?: (p: BuildProgress) => void;
     signal?: AbortSignal;
+    /** Series already left out before the build (by the import), added to the count. */
+    skippedSeries?: number;
   }
 ): Promise<{ dataset: DatesDataset; resolvedTitles: ImportedTitle[] }> {
   const force = options?.force ?? false;
@@ -700,9 +703,9 @@ export async function buildDatasetInBrowser(
     }
   }
 
-  const usable = titles.filter((t): t is ImportedTitle & { id: string } => Boolean(t.id));
+  const withIds = titles.filter((t): t is ImportedTitle & { id: string } => Boolean(t.id));
   const missingFilms = Array.from(
-    new Set(usable.map((t) => t.id).filter((tt) => force || !cache.films[tt]))
+    new Set(withIds.map((t) => t.id).filter((tt) => force || !cache.films[tt]))
   );
 
   if (missingFilms.length > 0) {
@@ -727,6 +730,13 @@ export async function buildDatasetInBrowser(
       }
     }
   }
+
+  // Films only: leave out what the import or Wikidata says is a TV series or episode.
+  const isSeries = (t: ImportedTitle & { id: string }) =>
+    isSeriesType(t.type) || cache.films[t.id]?.is_series === true;
+  const seriesIds = new Set(withIds.filter(isSeries).map((t) => t.id));
+  const usable = withIds.filter((t) => !seriesIds.has(t.id));
+  const skippedSeries = (options?.skippedSeries ?? 0) + seriesIds.size;
 
   // Collect missing people (nconsts, qids, and TMDB person IDs)
   const nconsts: string[] = [];
@@ -863,16 +873,22 @@ export async function buildDatasetInBrowser(
         people_matched: matched.size,
       },
       labels_version: wikidata.LABELS_VERSION,
+      ...(skippedSeries > 0 ? { skipped_series: skippedSeries } : {}),
     },
     titles: records,
   };
 
   onProgress?.({
     phase: 'done',
-    message: `Built ${records.length} titles (${stats.with_any_date} with dates).`,
+    message:
+      `Built ${records.length} titles (${stats.with_any_date} with dates)` +
+      (skippedSeries > 0 ? `, left out ${skippedSeries} TV series.` : '.'),
     current: 1,
     total: 1,
   });
 
-  return { dataset, resolvedTitles: titles };
+  return {
+    dataset,
+    resolvedTitles: titles.filter((t) => !(t.id && seriesIds.has(t.id)) && !isSeriesType(t.type)),
+  };
 }

@@ -119,6 +119,8 @@ interface DatasetMeta {
   };
   /** LABELS_VERSION of the build; lists built before it may show Polish or tt… titles. */
   labels_version?: number;
+  /** TV series, miniseries and episodes left out of the list. */
+  skipped_series?: number;
 }
 
 export interface DatesDataset {
@@ -195,6 +197,8 @@ export interface FilmCacheRecord {
   credits_enriched?: boolean;
   /** LABELS_VERSION when fetched; older records may lack "mul" titles and names. */
   labels_version?: number;
+  /** Wikidata says this is a TV series, miniseries or episode; builds leave it out. */
+  is_series?: boolean;
 }
 
 export interface PersonCacheRecord {

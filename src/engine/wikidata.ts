@@ -88,8 +88,14 @@ function val(row: SparqlBinding, key: string): string | null {
  */
 const LABEL_LANGUAGES = 'en,mul,pl';
 
-/** Bumped when label fetching changes, so older cached records and lists get refreshed. */
-export const LABELS_VERSION = 2;
+/**
+ * Bumped when what we fetch per film changes, so older cached records and lists
+ * get refreshed: 2 read "mul" labels, 3 detects TV series.
+ */
+export const LABELS_VERSION = 3;
+
+/** Wikidata classes for TV series, miniseries, episodes and web series. */
+const SERIES_CLASSES = 'wd:Q5398426 wd:Q1259759 wd:Q21191270 wd:Q526877';
 
 const BARE_QID_RE = /^Q\d+$/;
 
@@ -260,13 +266,14 @@ export async function fetchFilmData(
   }
 
   const q1 = `
-SELECT ?imdb ?item ?itemLabelEn ?itemLabelPl ?itemLabelMul ?pubDate ?prec ?place ?placeLabel ?placeCountry ?placeCountryLabel
+SELECT ?imdb ?item ?itemLabelEn ?itemLabelPl ?itemLabelMul ?isSeries ?pubDate ?prec ?place ?placeLabel ?placeCountry ?placeCountryLabel
 WHERE {
   VALUES ?imdb { ${quoted(ttids)} }
   ?item wdt:P345 ?imdb .
   OPTIONAL { ?item rdfs:label ?itemLabelEn FILTER(LANG(?itemLabelEn)="en") }
   OPTIONAL { ?item rdfs:label ?itemLabelPl FILTER(LANG(?itemLabelPl)="pl") }
   OPTIONAL { ?item rdfs:label ?itemLabelMul FILTER(LANG(?itemLabelMul)="mul") }
+  BIND(EXISTS { ?item wdt:P31/wdt:P279* ?seriesClass . VALUES ?seriesClass { ${SERIES_CLASSES} } } AS ?isSeries)
   OPTIONAL {
     ?item p:P577 ?stmt .
     ?stmt ps:P577 ?pubDate .
@@ -287,6 +294,7 @@ WHERE {
     rec.qid = qidFromUri(val(row, 'item'));
     // No English label usually means the English title lives under "mul".
     rec.label_en = rec.label_en || val(row, 'itemLabelEn') || val(row, 'itemLabelMul');
+    if (val(row, 'isSeries') === 'true') rec.is_series = true;
     rec.label_pl = rec.label_pl || val(row, 'itemLabelPl');
     const dt = parseDt(val(row, 'pubDate'));
     if (dt) {

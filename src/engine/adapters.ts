@@ -1,3 +1,4 @@
+import { withoutSeries } from './titleTypes';
 import type { DatesDataset, ImportedTitle } from './types';
 
 const TT_RE = /(tt\d{7,})/;
@@ -15,6 +16,8 @@ export interface ParsedImport {
   kind: ImportFormat;
   titles: ImportedTitle[];
   prebuiltDataset?: DatesDataset;
+  /** TV series, miniseries and episodes left out because the import named their type. */
+  skippedSeries: number;
 }
 
 /**
@@ -156,6 +159,7 @@ function typeFromImdb(s?: string | null): string {
     'tv series': 'tvSeries',
     'tv mini series': 'tvMiniSeries',
     'tv miniseries': 'tvMiniSeries',
+    'tv episode': 'tvEpisode',
     'tv special': 'tvSpecial',
     'tv movie': 'movie',
     video: 'movie',
@@ -344,7 +348,23 @@ function parseTextIds(text: string): ImportedTitle[] {
   return titles;
 }
 
+/** Parses an import and leaves out the TV series it can recognise by type. */
 export function parseContent(raw: string, listName = 'custom'): ParsedImport {
+  const parsed = parseAnyFormat(raw, listName);
+  const { films, skipped } = withoutSeries(parsed.titles);
+  const result: ParsedImport = { ...parsed, titles: films, skippedSeries: skipped };
+  if (parsed.prebuiltDataset) {
+    const kept = withoutSeries(parsed.prebuiltDataset.titles).films;
+    result.prebuiltDataset = {
+      ...parsed.prebuiltDataset,
+      meta: { ...parsed.prebuiltDataset.meta, title_count: kept.length },
+      titles: kept,
+    };
+  }
+  return result;
+}
+
+function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skippedSeries'> {
   const kind = sniffFormat(raw);
   if (kind === 'dates_json') {
     const parsed = JSON.parse(raw.replace(/^\ufeff/, '').trim());
