@@ -25,8 +25,16 @@ const POLAND_QIDS = new Set(['Q36']);
 const POLAND_NAMES = new Set(['Poland', 'Polska', "Polish People's Republic"]);
 const US_QIDS = new Set(['Q30']);
 const US_NAMES = new Set(['United States', 'USA', 'United States of America']);
+const UK_QIDS = new Set(['Q145']);
+const UK_NAMES = new Set(['United Kingdom', 'Great Britain', 'UK', 'England', 'Scotland', 'Wales']);
 const FIRST_CYCLE_YEARS = 2;
-const RELEASE_KINDS = new Set(['premiere', 'release_pl', 'release_us', 'release_imdb']);
+const RELEASE_KINDS = new Set([
+  'premiere',
+  'release_pl',
+  'release_us',
+  'release_gb',
+  'release_imdb',
+]);
 const FILM_BATCH = 60;
 const PEOPLE_BATCH = 120;
 
@@ -34,18 +42,18 @@ const GENERIC_SUBJECT_RE =
   /^(world\s+war\s*(i{1,2}|1|2|one|two)|pierwsza\s+wojna\s+światowa|druga\s+wojna\s+światowa|ww[i1]{1,2}|cold\s+war|wojna\s+korea[nń]ska|vietnam\s+war|contemporary\s+(era|history|times)|modern\s+(era|times|history)|middle\s+ages|średniowiecze|\d{1,2}(st|nd|rd|th)\s+century|[xvi]+\s+wiek|\d{4}s|lata\s+\d{2})$/i;
 const DECADE_RE = /^\d{3}0s$|^\d{4}s$|^lata\s+\d{2}/i;
 
-export function mmdd(month?: number | null, day?: number | null): string | null {
+function mmdd(month?: number | null, day?: number | null): string | null {
   if (!month || !day) return null;
   return `${String(Math.trunc(month)).padStart(2, '0')}-${String(Math.trunc(day)).padStart(2, '0')}`;
 }
 
-export function isDay(dt?: ParsedIsoDate | null, precision?: number | null): dt is ParsedIsoDate & { month: number; day: number } {
+function isDay(dt?: ParsedIsoDate | null, precision?: number | null): dt is ParsedIsoDate & { month: number; day: number } {
   if (!dt || !dt.month || !dt.day) return false;
   if (precision !== null && precision !== undefined && precision < 11) return false;
   return true;
 }
 
-export function earliestDayRelease(releases: ReleaseFact[]): ReleaseFact | null {
+function earliestDayRelease(releases: ReleaseFact[]): ReleaseFact | null {
   let bestKey: [number, number, number] | null = null;
   let bestRel: ReleaseFact | null = null;
   for (const r of releases) {
@@ -107,6 +115,16 @@ function isFestival(r: ReleaseFact): boolean {
   return hints.some((h) => place.includes(h)) || r.kind_hint === 'festival';
 }
 
+function isUk(r: ReleaseFact): boolean {
+  if ((r.country_qid && UK_QIDS.has(r.country_qid)) || (r.place_qid && UK_QIDS.has(r.place_qid))) {
+    return true;
+  }
+  const code = (r.country_code || '').toUpperCase();
+  if (code === 'GB' || code === 'UK') return true;
+  if (UK_NAMES.has(r.country || '') || UK_NAMES.has(r.place || '')) return true;
+  return false;
+}
+
 function isUsNationalOrCity(r: ReleaseFact): boolean {
   if (US_NAMES.has(r.country || '') || (r.country_qid && US_QIDS.has(r.country_qid))) {
     return true;
@@ -133,7 +151,7 @@ function addDate(dates: DateEntry[], item: DateEntry): void {
   dates.push(item);
 }
 
-export function loadStoryOverrides(): Record<string, DateEntry[]> {
+function loadStoryOverrides(): Record<string, DateEntry[]> {
   const raw = (storyOverrideJson as { titles?: Record<string, { dates?: DateEntry[] } | DateEntry[]> })
     .titles || {};
   const out: Record<string, DateEntry[]> = {};
@@ -147,7 +165,7 @@ export function loadStoryOverrides(): Record<string, DateEntry[]> {
   return out;
 }
 
-export function loadReleaseOverrides(): Record<string, DateEntry[]> {
+function loadReleaseOverrides(): Record<string, DateEntry[]> {
   const raw =
     (releasesOverrideJson as { titles?: Record<string, { dates?: DateEntry[] } | DateEntry[]> })
       .titles || {};
@@ -174,7 +192,7 @@ function applyReleaseOverrides(
   return [...ov.map((x) => ({ ...x })), ...kept];
 }
 
-export function isGenericSubject(label?: string | null): boolean {
+function isGenericSubject(label?: string | null): boolean {
   const lab = (label || '').trim();
   if (!lab) return true;
   if (GENERIC_SUBJECT_RE.test(lab) || DECADE_RE.test(lab)) return true;
@@ -196,7 +214,7 @@ export function isGenericSubject(label?: string | null): boolean {
   return false;
 }
 
-export function autoStoryDates(subjects: SubjectFact[]): DateEntry[] {
+function autoStoryDates(subjects: SubjectFact[]): DateEntry[] {
   const out: DateEntry[] = [];
   for (const s of subjects || []) {
     const label = s.label || '';
@@ -232,7 +250,7 @@ export function autoStoryDates(subjects: SubjectFact[]): DateEntry[] {
   return out;
 }
 
-export function emitReleases(
+function emitReleases(
   dates: DateEntry[],
   releases: ReleaseFact[],
   imdbRelease?: { year: number | null; month: number | null; day: number | null } | null
@@ -271,6 +289,18 @@ export function emitReleases(
         person: null,
         confidence: 'high',
         source: src,
+        country: 'PL',
+      });
+    } else if (isUk(r) && !isFestival(r)) {
+      addDate(dates, {
+        date: mmdd(d.month, d.day),
+        year: d.year,
+        kind: 'release_gb',
+        description: `UK premiere ${fmtDmy(d.day, d.month, d.year)}`,
+        person: null,
+        confidence: 'high',
+        source: src,
+        country: 'GB',
       });
     } else if (isUsNationalOrCity(r) && !isFestival(r)) {
       const where = r.place || r.country;
@@ -286,6 +316,7 @@ export function emitReleases(
         person: null,
         confidence: 'high',
         source: src,
+        country: 'US',
       });
     }
   }
@@ -518,7 +549,7 @@ export function coverageStats(records: TitleRecord[]): CoverageStats {
   return stats;
 }
 
-export function resolveFromFilmCache(
+function resolveFromFilmCache(
   cache: SharedCache,
   title: string,
   year?: number | null

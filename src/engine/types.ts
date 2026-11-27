@@ -1,7 +1,8 @@
-export type DateKind =
+type DateKind =
   | 'premiere'
   | 'release_pl'
   | 'release_us'
+  | 'release_gb'
   | 'release_imdb'
   | 'birth'
   | 'death'
@@ -10,9 +11,9 @@ export type DateKind =
   | 'thematic'
   | 'holiday';
 
-export type PersonRole = 'director' | 'writer' | 'composer' | 'cast' | null;
+type PersonRole = 'director' | 'writer' | 'composer' | 'cast' | null;
 
-export type ConfidenceLevel = 'high' | 'medium' | 'low';
+type ConfidenceLevel = 'high' | 'medium' | 'low';
 
 export interface DateEntry {
   date?: string | null; // "MM-DD"
@@ -25,6 +26,10 @@ export interface DateEntry {
   source?: string | null;
   holiday_name?: string | null;
   subject_qid?: string | null;
+  /** ISO 3166-1 alpha-2 for national premieres (`release_pl` → PL, …). */
+  country?: string | null;
+  /** Calendar tags such as `*` or `PL`. Only on `source: 'calendar'` dates. */
+  regions?: string[] | null;
 }
 
 export interface PersonCredit {
@@ -97,7 +102,7 @@ export interface CoverageStats {
   people_matched?: number;
 }
 
-export interface DatasetMeta {
+interface DatasetMeta {
   list: string;
   title_count: number;
   coverage?: CoverageStats;
@@ -211,6 +216,8 @@ export interface ThemedDay {
   subjects?: string[];
   genres_with_keyword?: string[];
   description?: string;
+  /** `*` = every home region. `WORLD` only sees `*`. */
+  regions?: string[];
 }
 
 export interface BuildProgress {

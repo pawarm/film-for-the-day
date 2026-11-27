@@ -39,7 +39,7 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 
 type SparqlBinding = Record<string, { value: string; type?: string } | undefined>;
 
-export async function runSparql(
+async function runSparql(
   query: string,
   retries = 4,
   signal?: AbortSignal
@@ -115,7 +115,7 @@ function qidFromUri(uri: string | null): string | null {
   return idx >= 0 ? uri.slice(idx + 1) : uri;
 }
 
-export function applyPrecision(
+function applyPrecision(
   dt: ParsedIsoDate | null,
   prec: string | number | null
 ): ParsedIsoDate | null {

@@ -1,0 +1,178 @@
+import { describe, expect, it } from 'vitest';
+import {
+  collect,
+  exactMatchIndex,
+  scoreItem,
+  thanksgivingDate,
+} from '../pick';
+import {
+  countHomePremieres,
+  dateVisibleInRegion,
+  detectHomeRegion,
+  localTitle,
+  nationalReleaseWeight,
+  parseHomeRegion,
+} from '../region';
+import type { DateEntry, TitleRecord } from '../types';
+
+function makeTitle(id: string, title: string, dates: DateEntry[]): TitleRecord {
+  return { id, title, dates };
+}
+
+const on = { year: 2026, month: 1, day: 15 };
+const pl: DateEntry = { date: '01-15', year: 2000, kind: 'release_pl', country: 'PL' };
+const us: DateEntry = { date: '01-15', year: 2000, kind: 'release_us', country: 'US' };
+const gb: DateEntry = { date: '01-15', year: 2000, kind: 'release_gb', country: 'GB' };
+
+const calendarThanksgiving: DateEntry = {
+  kind: 'holiday',
+  holiday_name: 'thanksgiving',
+  source: 'calendar',
+  description: 'American Thanksgiving.',
+};
+
+const curatedThanksgiving: DateEntry = {
+  kind: 'holiday',
+  holiday_name: 'thanksgiving',
+  source: 'wikipedia',
+  description: 'The girls disappear on Thanksgiving.',
+};
+
+const calendarChristmas: DateEntry = {
+  date: '12-25',
+  kind: 'holiday',
+  source: 'calendar',
+  description: 'Christmas.',
+};
+
+const calendarEpiphany: DateEntry = {
+  date: '01-06',
+  kind: 'holiday',
+  source: 'calendar',
+  description: 'Epiphany (Three Kings).',
+};
+
+describe('home region storage helpers', () => {
+  it('parses known region ids and rejects junk', () => {
+    expect(parseHomeRegion('pl')).toBe('PL');
+    expect(parseHomeRegion('US')).toBe('US');
+    expect(parseHomeRegion('gb')).toBe('GB');
+    expect(parseHomeRegion('WORLD')).toBe('WORLD');
+    expect(parseHomeRegion('de')).toBeNull();
+    expect(parseHomeRegion('')).toBeNull();
+  });
+
+  it('hints from the browser language only on first visit', () => {
+    expect(detectHomeRegion('pl-PL')).toBe('PL');
+    expect(detectHomeRegion('en-US')).toBe('US');
+    expect(detectHomeRegion('en_GB')).toBe('GB');
+    expect(detectHomeRegion('en')).toBe('PL');
+    expect(detectHomeRegion('de-DE')).toBe('PL');
+  });
+
+  it('shows the Polish title only when Poland is home', () => {
+    expect(localTitle('Network', 'Sieć', 'PL')).toBe('Sieć');
+    expect(localTitle('Network', 'Sieć', 'US')).toBeNull();
+    expect(localTitle('Casablanca', 'Casablanca', 'PL')).toBeNull();
+    expect(localTitle('Casablanca', null, 'PL')).toBeNull();
+  });
+});
+
+describe('national premiere weights', () => {
+  it('gives home 50, the US 42 when it is not home, and 36 otherwise', () => {
+    expect(nationalReleaseWeight('PL', 'PL')).toBe(50);
+    expect(nationalReleaseWeight('US', 'PL')).toBe(42);
+    expect(nationalReleaseWeight('GB', 'PL')).toBe(36);
+
+    expect(nationalReleaseWeight('US', 'US')).toBe(50);
+    expect(nationalReleaseWeight('PL', 'US')).toBe(36);
+    expect(nationalReleaseWeight('GB', 'US')).toBe(36);
+
+    expect(nationalReleaseWeight('GB', 'GB')).toBe(50);
+    expect(nationalReleaseWeight('US', 'GB')).toBe(42);
+    expect(nationalReleaseWeight('PL', 'GB')).toBe(36);
+
+    expect(nationalReleaseWeight('PL', 'WORLD')).toBe(36);
+    expect(nationalReleaseWeight('US', 'WORLD')).toBe(36);
+    expect(nationalReleaseWeight('GB', 'WORLD')).toBe(36);
+  });
+
+  it('scores national premieres through the home region', () => {
+    expect(scoreItem(pl, on, 0, 'PL')).toBe(50);
+    expect(scoreItem(us, on, 0, 'PL')).toBe(42);
+    expect(scoreItem(gb, on, 0, 'PL')).toBe(36);
+
+    expect(scoreItem(us, on, 0, 'US')).toBe(50);
+    expect(scoreItem(pl, on, 0, 'US')).toBe(36);
+
+    expect(scoreItem(gb, on, 0, 'GB')).toBe(50);
+    expect(scoreItem(pl, on, 0, 'WORLD')).toBe(36);
+    expect(scoreItem(us, on, 0, 'WORLD')).toBe(36);
+  });
+
+  it('ranks a home premiere above a foreign one, and flips when home changes', () => {
+    const titles = [
+      makeTitle('pl', 'Polish open', [pl]),
+      makeTitle('us', 'US open', [us]),
+    ];
+    expect(collect(titles, on, 0, 'PL').map((p) => p.title)).toEqual(['Polish open', 'US open']);
+    expect(collect(titles, on, 0, 'US').map((p) => p.title)).toEqual(['US open', 'Polish open']);
+    expect(collect(titles, on, 0, 'WORLD').map((p) => p.score)).toEqual([36, 36]);
+  });
+
+  it('counts home premieres for the coverage badge', () => {
+    const titles = [
+      makeTitle('a', 'A', [pl, us]),
+      makeTitle('b', 'B', [us]),
+      makeTitle('c', 'C', [gb]),
+    ];
+    expect(countHomePremieres(titles, 'PL')).toBe(1);
+    expect(countHomePremieres(titles, 'US')).toBe(2);
+    expect(countHomePremieres(titles, 'GB')).toBe(1);
+    expect(countHomePremieres(titles, 'WORLD')).toBe(0);
+  });
+});
+
+describe('calendar region tags', () => {
+  it('hides calendar-tagged holidays that are not for this home', () => {
+    expect(dateVisibleInRegion(calendarThanksgiving, 'US')).toBe(true);
+    expect(dateVisibleInRegion(calendarThanksgiving, 'PL')).toBe(false);
+    expect(dateVisibleInRegion(calendarThanksgiving, 'GB')).toBe(false);
+    expect(dateVisibleInRegion(calendarThanksgiving, 'WORLD')).toBe(false);
+
+    expect(dateVisibleInRegion(calendarEpiphany, 'PL')).toBe(true);
+    expect(dateVisibleInRegion(calendarEpiphany, 'US')).toBe(false);
+    expect(dateVisibleInRegion(calendarEpiphany, 'WORLD')).toBe(false);
+
+    expect(dateVisibleInRegion(calendarChristmas, 'PL')).toBe(true);
+    expect(dateVisibleInRegion(calendarChristmas, 'US')).toBe(true);
+    expect(dateVisibleInRegion(calendarChristmas, 'WORLD')).toBe(true);
+  });
+
+  it('always shows curated and wikipedia dates, including Thanksgiving in Prisoners', () => {
+    expect(dateVisibleInRegion(curatedThanksgiving, 'PL')).toBe(true);
+    expect(dateVisibleInRegion(curatedThanksgiving, 'US')).toBe(true);
+    expect(dateVisibleInRegion(curatedThanksgiving, 'WORLD')).toBe(true);
+    expect(
+      dateVisibleInRegion({ date: '11-26', year: 1942, kind: 'premiere' }, 'WORLD')
+    ).toBe(true);
+  });
+
+  it('collects calendar Thanksgiving only for the US, and curated Thanksgiving everywhere', () => {
+    const thanks = thanksgivingDate(2026);
+    const calendarFilm = makeTitle('cal', 'Calendar Turkey', [calendarThanksgiving]);
+    const prisoners = makeTitle('tt1392214', 'Prisoners', [curatedThanksgiving]);
+
+    expect(collect([calendarFilm], thanks, 0, 'PL')).toEqual([]);
+    expect(collect([calendarFilm], thanks, 0, 'US')[0]?.title).toBe('Calendar Turkey');
+    expect(collect([calendarFilm], thanks, 0, 'WORLD')).toEqual([]);
+
+    expect(collect([prisoners], thanks, 0, 'PL')[0]?.title).toBe('Prisoners');
+    expect(collect([prisoners], thanks, 0, 'US')[0]?.title).toBe('Prisoners');
+
+    const hasMatchPl = exactMatchIndex([calendarFilm], 'PL');
+    const hasMatchUs = exactMatchIndex([calendarFilm], 'US');
+    expect(hasMatchPl(thanks)).toBe(false);
+    expect(hasMatchUs(thanks)).toBe(true);
+  });
+});

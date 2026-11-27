@@ -1,20 +1,24 @@
 import React from 'react';
 import { ExternalLink, X, Calendar } from 'lucide-react';
 import { fmtDmy, parseMmdd, typeLabel } from '../engine/pick';
+import { localTitle, type HomeRegion } from '../engine/region';
 import type { TitleRecord } from '../engine/types';
 
 interface FilmDetailModalProps {
   film: TitleRecord | null;
+  homeRegion: HomeRegion;
   onClose: () => void;
   onJumpToMmdd: (mmdd: string) => void;
 }
 
 export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   film,
+  homeRegion,
   onClose,
   onJumpToMmdd,
 }) => {
   if (!film) return null;
+  const localized = localTitle(film.title, film.title_pl, homeRegion);
 
   const sortedDates = [...(film.dates || [])].sort((a, b) =>
     (a.date || '99-99').localeCompare(b.date || '99-99')
@@ -49,9 +53,9 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
                 </span>
               ) : null}
             </h2>
-            {film.title_pl && film.title_pl !== film.title && (
+            {localized && (
               <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                Polish title: <em>{film.title_pl}</em>
+                Local title: <em>{localized}</em>
               </div>
             )}
             <div

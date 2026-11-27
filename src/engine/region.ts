@@ -1,0 +1,122 @@
+import type { DateEntry } from './types';
+import { calendarRegionsFor } from './themed';
+
+export type HomeRegion = 'PL' | 'US' | 'GB' | 'WORLD';
+
+export const DEFAULT_HOME_REGION: HomeRegion = 'PL';
+export const HOME_REGION_KEY = 'fftd.homeRegion';
+
+export const HOME_REGION_OPTIONS: Array<{ id: HomeRegion; label: string }> = [
+  { id: 'PL', label: 'Poland' },
+  { id: 'US', label: 'United States' },
+  { id: 'GB', label: 'United Kingdom' },
+  { id: 'WORLD', label: 'World' },
+];
+
+const REGION_IDS = new Set<HomeRegion>(HOME_REGION_OPTIONS.map((o) => o.id));
+
+/** Home national premiere — same weight `release_pl` used to have. */
+export const HOME_RELEASE_WEIGHT = 50;
+/** US as a major market when it is not home. */
+export const MAJOR_MARKET_WEIGHT = 42;
+/** Other national premieres, and every national date when home is World. */
+export const OTHER_RELEASE_WEIGHT = 36;
+
+export function parseHomeRegion(raw?: string | null): HomeRegion | null {
+  const v = (raw || '').trim().toUpperCase();
+  if (REGION_IDS.has(v as HomeRegion)) return v as HomeRegion;
+  return null;
+}
+
+/** First-visit hint only. Unknown locales stay Poland so existing ranking does not jump. */
+export function detectHomeRegion(lang?: string | null): HomeRegion {
+  const l = (lang || '').toLowerCase().replace('_', '-');
+  if (l.startsWith('pl')) return 'PL';
+  if (l.startsWith('en-us')) return 'US';
+  if (l.startsWith('en-gb')) return 'GB';
+  return DEFAULT_HOME_REGION;
+}
+
+export function readHomeRegion(): HomeRegion {
+  try {
+    const stored = parseHomeRegion(localStorage.getItem(HOME_REGION_KEY));
+    if (stored) return stored;
+  } catch {
+    // private mode
+  }
+  return detectHomeRegion(typeof navigator === 'undefined' ? '' : navigator.language);
+}
+
+export function writeHomeRegion(region: HomeRegion): void {
+  try {
+    localStorage.setItem(HOME_REGION_KEY, region);
+  } catch {
+    // private mode
+  }
+}
+
+export function regionLabel(region: HomeRegion): string {
+  return HOME_REGION_OPTIONS.find((o) => o.id === region)?.label || region;
+}
+
+export function countryFromRelease(item: {
+  kind: string;
+  country?: string | null;
+}): string | null {
+  if (item.country) return item.country.toUpperCase();
+  if (item.kind === 'release_pl') return 'PL';
+  if (item.kind === 'release_us') return 'US';
+  if (item.kind === 'release_gb') return 'GB';
+  return null;
+}
+
+export function isNationalReleaseKind(kind: string): boolean {
+  return kind === 'release_pl' || kind === 'release_us' || kind === 'release_gb';
+}
+
+export function isReleaseKind(kind: string): boolean {
+  return kind === 'premiere' || kind === 'release_imdb' || isNationalReleaseKind(kind);
+}
+
+export function nationalReleaseWeight(
+  country: string | null | undefined,
+  region: HomeRegion
+): number {
+  if (!country) return OTHER_RELEASE_WEIGHT;
+  if (region === 'WORLD') return OTHER_RELEASE_WEIGHT;
+  if (country === region) return HOME_RELEASE_WEIGHT;
+  if (country === 'US') return MAJOR_MARKET_WEIGHT;
+  return OTHER_RELEASE_WEIGHT;
+}
+
+export function regionIncludes(home: HomeRegion, tags: string[]): boolean {
+  if (tags.includes('*')) return true;
+  if (home === 'WORLD') return false;
+  return tags.includes(home);
+}
+
+/** Calendar-tagged dates follow the home region; curated story dates always show. */
+export function dateVisibleInRegion(item: DateEntry, region: HomeRegion): boolean {
+  const tags = calendarRegionsFor(item);
+  if (tags === null) return true;
+  return regionIncludes(region, tags);
+}
+
+export function countHomePremieres(
+  titles: Array<{ dates?: DateEntry[] }>,
+  region: HomeRegion
+): number {
+  if (region === 'WORLD') return 0;
+  return titles.filter((t) => (t.dates || []).some((d) => countryFromRelease(d) === region)).length;
+}
+
+/** Polish Wikidata label only when Poland is home. */
+export function localTitle(
+  title: string,
+  titlePl: string | null | undefined,
+  region: HomeRegion
+): string | null {
+  if (region !== 'PL') return null;
+  if (!titlePl || titlePl === title) return null;
+  return titlePl;
+}

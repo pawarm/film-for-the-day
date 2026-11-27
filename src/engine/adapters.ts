@@ -4,7 +4,7 @@ const TT_RE = /(tt\d{7,})/;
 const TT_FULL_RE = /^tt\d{7,}$/;
 const YEAR_RE = /(19\d{2}|20\d{2})/;
 
-export type ImportFormat =
+type ImportFormat =
   | 'dates_json'
   | 'titles_json'
   | 'imdb_csv'
@@ -20,7 +20,7 @@ export interface ParsedImport {
 /**
  * RFC-4180 compliant CSV parser that handles quoted fields, commas, and newlines inside quotes.
  */
-export function parseCsvRows(text: string): Record<string, string>[] {
+function parseCsvRows(text: string): Record<string, string>[] {
   const cleaned = text.replace(/^\ufeff/, '');
   const rows: string[][] = [];
   let curRow: string[] = [];
@@ -83,7 +83,7 @@ export function parseCsvRows(text: string): Record<string, string>[] {
   return result;
 }
 
-export function sniffFormat(raw: string): ImportFormat {
+function sniffFormat(raw: string): ImportFormat {
   const trimmed = raw.replace(/^\ufeff/, '').trim();
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
     try {
@@ -211,7 +211,7 @@ function parseRelease(
   return y ? { year: y, month: null, day: null } : null;
 }
 
-export function parseImdbCsv(text: string): ImportedTitle[] {
+function parseImdbCsv(text: string): ImportedTitle[] {
   const rows = parseCsvRows(text);
   const titles: ImportedTitle[] = [];
   let pos = 0;
@@ -267,7 +267,7 @@ export function parseImdbCsv(text: string): ImportedTitle[] {
   return titles;
 }
 
-export function parseLetterboxdCsv(text: string): ImportedTitle[] {
+function parseLetterboxdCsv(text: string): ImportedTitle[] {
   const rows = parseCsvRows(text);
   const titles: ImportedTitle[] = [];
   let pos = 0;
@@ -305,7 +305,7 @@ export function parseLetterboxdCsv(text: string): ImportedTitle[] {
   return titles;
 }
 
-export function parseTextIds(text: string): ImportedTitle[] {
+function parseTextIds(text: string): ImportedTitle[] {
   const titles: ImportedTitle[] = [];
   const seen = new Set<string>();
   let pos = 0;

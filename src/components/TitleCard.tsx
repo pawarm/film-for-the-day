@@ -8,6 +8,7 @@ import {
   weekdayMon0,
 } from '../engine/pick';
 import type { CalDate, NextMatch } from '../engine/pick';
+import { localTitle, type HomeRegion } from '../engine/region';
 import type { PickResult, ScoredReason } from '../engine/types';
 import { MAX_FACTS, MAX_FILMS } from '../cardContent';
 import { withViewTransition } from '../viewTransition';
@@ -21,6 +22,7 @@ interface TitleCardProps {
   isToday: boolean;
   /** When false, only the headline film and its main fact are shown. */
   showExtras: boolean;
+  homeRegion: HomeRegion;
   /** Permalink for this day and list (`?date=…&list=…`). */
   shareUrl: string;
   onShiftDay: (delta: number) => void;
@@ -135,6 +137,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   selectedDate,
   isToday,
   showExtras,
+  homeRegion,
   shareUrl,
   onShiftDay,
   onJumpTo,
@@ -237,7 +240,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
 
   const [mainFact, ...extraFacts] = facts;
   const meta = [
-    lead.title_pl && lead.title_pl !== lead.title ? lead.title_pl : null,
+    localTitle(lead.title, lead.title_pl, homeRegion),
     lead.year ? String(lead.year) : null,
     lead.directors.slice(0, 2).join(', ') || null,
     lead.type && lead.type !== 'movie' ? typeLabel(lead.type) : null,

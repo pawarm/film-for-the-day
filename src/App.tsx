@@ -18,6 +18,11 @@ import {
   weekdayMon0,
 } from './engine/pick';
 import type { CalDate } from './engine/pick';
+import {
+  readHomeRegion,
+  writeHomeRegion,
+  type HomeRegion,
+} from './engine/region';
 import { getBuiltinSampleList, loadAllLists } from './engine/storage';
 import type { StoredList } from './engine/storage';
 import type { TitleRecord } from './engine/types';
@@ -81,6 +86,12 @@ export const App: React.FC = () => {
     () => bootShare.date ?? todayCalDate()
   );
   const [inspectedFilm, setInspectedFilm] = useState<TitleRecord | null>(null);
+  const [homeRegion, setHomeRegion] = useState<HomeRegion>(() => readHomeRegion());
+
+  const selectHomeRegion = useCallback((region: HomeRegion) => {
+    writeHomeRegion(region);
+    setHomeRegion(region);
+  }, []);
 
   const selectList = useCallback((name: string) => {
     setActiveListName(name);
@@ -134,14 +145,17 @@ export const App: React.FC = () => {
     return map;
   }, [titles]);
 
-  const picks = useMemo(() => collect(titles, selectedDate), [titles, selectedDate]);
+  const picks = useMemo(
+    () => collect(titles, selectedDate, undefined, homeRegion),
+    [titles, selectedDate, homeRegion]
+  );
 
-  const hasMatch = useMemo(() => exactMatchIndex(titles), [titles]);
+  const hasMatch = useMemo(() => exactMatchIndex(titles, homeRegion), [titles, homeRegion]);
   const dateInputRef = useRef<HTMLInputElement>(null);
 
   const nextMatch = useMemo(
-    () => (picks.length === 0 ? findNextMatch(titles, selectedDate) : null),
-    [picks, titles, selectedDate]
+    () => (picks.length === 0 ? findNextMatch(titles, selectedDate, 366, homeRegion) : null),
+    [picks, titles, selectedDate, homeRegion]
   );
 
   const shiftDay = useCallback((delta: number) => {
@@ -249,12 +263,13 @@ export const App: React.FC = () => {
             onSelect={setSelectedDate}
           />
           <TitleCard
-            key={`${activeList?.name}|${iso}`}
+            key={`${activeList?.name}|${iso}|${homeRegion}`}
             picks={picks}
             next={nextMatch}
             selectedDate={selectedDate}
             isToday={isToday}
             showExtras={showExtras}
+            homeRegion={homeRegion}
             shareUrl={shareHref(window.location, selectedDate, activeListName)}
             onShiftDay={shiftDay}
             onJumpTo={setSelectedDate}
@@ -289,6 +304,8 @@ export const App: React.FC = () => {
         <ListView
           lists={lists}
           activeList={activeList}
+          homeRegion={homeRegion}
+          onHomeRegionChange={selectHomeRegion}
           onSelectList={(name) => {
             selectList(name);
             setView('card');
@@ -300,6 +317,7 @@ export const App: React.FC = () => {
 
       <FilmDetailModal
         film={inspectedFilm}
+        homeRegion={homeRegion}
         onClose={() => setInspectedFilm(null)}
         onJumpToMmdd={handleJumpToMmdd}
       />

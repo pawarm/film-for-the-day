@@ -5,6 +5,7 @@ import {
   Database,
   Download,
   FileUp,
+  Globe,
   KeyRound,
   Play,
   RefreshCw,
@@ -18,12 +19,20 @@ import {
   SharedCache,
   StoredList,
 } from '../engine/storage';
+import {
+  countHomePremieres,
+  HOME_REGION_OPTIONS,
+  regionLabel,
+  type HomeRegion,
+} from '../engine/region';
 import { getTmdbApiKey, setTmdbApiKey } from '../engine/tmdb';
 import type { BuildProgress } from '../engine/types';
 
 interface ImportBuildPanelProps {
   lists: StoredList[];
   activeListName: string;
+  homeRegion: HomeRegion;
+  onHomeRegionChange: (region: HomeRegion) => void;
   onSelectList: (name: string) => void;
   onListsChanged: () => Promise<void>;
 }
@@ -50,6 +59,8 @@ const IMDB_CONSOLE_SNIPPET = `(() => {
 export const ImportBuildPanel: React.FC<ImportBuildPanelProps> = ({
   lists,
   activeListName,
+  homeRegion,
+  onHomeRegionChange,
   onSelectList,
   onListsChanged,
 }) => {
@@ -300,9 +311,12 @@ export const ImportBuildPanel: React.FC<ImportBuildPanelProps> = ({
                       <span className="badge">
                         Premieres: {cov.with_release_day}/{cov.titles}
                       </span>
-                      <span className="badge">
-                        PL: {cov.with_polish_premiere}
-                      </span>
+                      {homeRegion !== 'WORLD' && (
+                        <span className="badge">
+                          {regionLabel(homeRegion)}:{' '}
+                          {countHomePremieres(l.dataset?.titles || [], homeRegion)}
+                        </span>
+                      )}
                       <span className="badge">
                         People: {cov.with_person_day}/{cov.titles}
                       </span>
@@ -545,6 +559,31 @@ export const ImportBuildPanel: React.FC<ImportBuildPanelProps> = ({
               {copiedSnippet ? <Check size={14} /> : <Copy size={14} />}
               {copiedSnippet ? 'Copied Snippet!' : 'Copy Extractor Snippet'}
             </button>
+          </div>
+
+          <div className="panel-card">
+            <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+              <Globe size={17} style={{ color: 'var(--accent)' }} />
+              Home region
+            </h3>
+            <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)', marginTop: 0 }}>
+              Which national premiere ranks highest, which holidays count, and whether
+              to show a local title. Stored in this browser. Existing lists only
+              recorded Polish and US premieres — rebuild a list to pick up UK dates.
+            </p>
+            <select
+              className="input-control"
+              style={{ width: '100%' }}
+              value={homeRegion}
+              onChange={(e) => onHomeRegionChange(e.target.value as HomeRegion)}
+              aria-label="Home region"
+            >
+              {HOME_REGION_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="panel-card">

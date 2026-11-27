@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
 import { ImportBuildPanel } from './ImportBuildPanel';
+import { localTitle, type HomeRegion } from '../engine/region';
 import type { StoredList } from '../engine/storage';
 import type { TitleRecord } from '../engine/types';
 
 interface ListViewProps {
   lists: StoredList[];
   activeList: StoredList;
+  homeRegion: HomeRegion;
+  onHomeRegionChange: (region: HomeRegion) => void;
   onSelectList: (name: string) => void;
   onListsChanged: () => Promise<void>;
   onInspect: (film: TitleRecord) => void;
@@ -17,6 +20,8 @@ type ListTab = 'titles' | 'import';
 export const ListView: React.FC<ListViewProps> = ({
   lists,
   activeList,
+  homeRegion,
+  onHomeRegionChange,
   onSelectList,
   onListsChanged,
   onInspect,
@@ -63,7 +68,11 @@ export const ListView: React.FC<ListViewProps> = ({
               <Search size={15} style={{ color: 'var(--text-muted)' }} />
               <input
                 type="text"
-                placeholder="Search titles, directors, cast, or Polish title…"
+                placeholder={
+                  homeRegion === 'PL'
+                    ? 'Search titles, directors, cast, or local title…'
+                    : 'Search titles, directors, or cast…'
+                }
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -71,7 +80,9 @@ export const ListView: React.FC<ListViewProps> = ({
           </div>
 
           <div className="catalogue-grid">
-            {shownTitles.map((t) => (
+            {shownTitles.map((t) => {
+              const localized = localTitle(t.title, t.title_pl, homeRegion);
+              return (
               <button
                 key={t.id}
                 className="film-card catalogue-card"
@@ -83,8 +94,8 @@ export const ListView: React.FC<ListViewProps> = ({
                       {t.title}{' '}
                       {t.year && <span className="film-year">({t.year})</span>}
                     </h3>
-                    {t.title_pl && t.title_pl !== t.title && (
-                      <div className="film-subtitle-pl">{t.title_pl}</div>
+                    {localized && (
+                      <div className="film-subtitle-pl">{localized}</div>
                     )}
                   </div>
                   <span className="badge badge-score">{(t.dates || []).length} dates</span>
@@ -98,7 +109,8 @@ export const ListView: React.FC<ListViewProps> = ({
                   )}
                 </div>
               </button>
-            ))}
+              );
+            })}
           </div>
         </>
       )}
@@ -107,6 +119,8 @@ export const ListView: React.FC<ListViewProps> = ({
         <ImportBuildPanel
           lists={lists}
           activeListName={activeList.name}
+          homeRegion={homeRegion}
+          onHomeRegionChange={onHomeRegionChange}
           onSelectList={onSelectList}
           onListsChanged={onListsChanged}
         />

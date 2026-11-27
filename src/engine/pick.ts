@@ -1,3 +1,12 @@
+import {
+  countryFromRelease,
+  dateVisibleInRegion,
+  DEFAULT_HOME_REGION,
+  isNationalReleaseKind,
+  isReleaseKind,
+  nationalReleaseWeight,
+  type HomeRegion,
+} from './region';
 import type { DateEntry, PickResult, ScoredReason, TitleRecord } from './types';
 
 export const MONTHS: Record<number, string> = {
@@ -35,6 +44,7 @@ export const KIND_BASE: Record<string, number> = {
   premiere: 55,
   release_pl: 50,
   release_us: 42,
+  release_gb: 50,
   release_imdb: 40,
   birth: 0,
   death: 0,
@@ -77,7 +87,7 @@ export function isLeapYear(year: number): boolean {
   return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 }
 
-export function daysInMonth(year: number, month: number): number {
+function daysInMonth(year: number, month: number): number {
   if (month === 2) return isLeapYear(year) ? 29 : 28;
   if ([4, 6, 9, 11].includes(month)) return 30;
   return 31;
@@ -288,13 +298,7 @@ export function reasonText(item: DateEntry, on: CalDate, delta: number): string 
     return `Anniversary of the death of ${person} (${when})${near}`;
   }
 
-  if (
-    (kind === 'premiere' ||
-      kind === 'release_pl' ||
-      kind === 'release_us' ||
-      kind === 'release_imdb') &&
-    when
-  ) {
+  if (isReleaseKind(kind) && when) {
     if (desc) {
       const label = desc.replace(/\.+$/, '');
       if (age === 0) return `${label} — today${near}`;
@@ -305,6 +309,7 @@ export function reasonText(item: DateEntry, on: CalDate, delta: number): string 
       premiere: 'World premiere',
       release_pl: 'Polish premiere',
       release_us: 'US premiere',
+      release_gb: 'UK premiere',
       release_imdb: 'Premiere (IMDb date)',
     };
     const label = labelMap[kind] || 'Premiere';
@@ -324,7 +329,12 @@ export function reasonText(item: DateEntry, on: CalDate, delta: number): string 
   return text + near;
 }
 
-export function scoreItem(item: DateEntry, on: CalDate, delta: number): number {
+export function scoreItem(
+  item: DateEntry,
+  on: CalDate,
+  delta: number,
+  region: HomeRegion = DEFAULT_HOME_REGION
+): number {
   const kind = item.kind;
   const role = item.role || null;
   const conf = CONF_MULT[item.confidence || 'high'] ?? 1.0;
@@ -336,6 +346,8 @@ export function scoreItem(item: DateEntry, on: CalDate, delta: number): number {
     base = role ? (ROLE_BIRTH[role] ?? 20) : 20;
   } else if (kind === 'death') {
     base = role ? (ROLE_DEATH[role] ?? 22) : 22;
+  } else if (isNationalReleaseKind(kind)) {
+    base = nationalReleaseWeight(countryFromRelease(item), region);
   } else {
     base = KIND_BASE[kind] ?? 20;
   }
@@ -344,11 +356,7 @@ export function scoreItem(item: DateEntry, on: CalDate, delta: number): number {
   const occ = addDays(on, delta);
   const age = month && day ? anniversaryAge(year, month, day, occ) : null;
   if (month && day && year !== null && year !== undefined && age !== null) {
-    const isRelease =
-      kind === 'premiere' ||
-      kind === 'release_pl' ||
-      kind === 'release_us' ||
-      kind === 'release_imdb';
+    const isRelease = isReleaseKind(kind);
     if (age === 0 && isRelease) {
       bonus += 25;
     }
@@ -464,6 +472,7 @@ const RELEASE_VERBS: Record<string, [string, string]> = {
   premiere: ['premiered', 'premieres'],
   release_pl: ['premiered in Poland', 'premieres in Poland'],
   release_us: ['premiered in the US', 'premieres in the US'],
+  release_gb: ['premiered in the UK', 'premieres in the UK'],
   release_imdb: ['was released', 'is released'],
 };
 
@@ -554,12 +563,14 @@ function candidateForYear(year: number, month: number, day: number): CalDate | n
 export function collect(
   titles: TitleRecord[],
   on: CalDate,
-  near = NEAR_DAYS
+  near = NEAR_DAYS,
+  region: HomeRegion = DEFAULT_HOME_REGION
 ): PickResult[] {
   const results: PickResult[] = [];
   for (const t of titles) {
     const reasons: ScoredReason[] = [];
     for (const rawItem of t.dates || []) {
+      if (!dateVisibleInRegion(rawItem, region)) continue;
       let item = rawItem;
       if (item.holiday_name) {
         const [mm, yr] = expandHolidayDates(item, on);
@@ -597,7 +608,7 @@ export function collect(
       }
       if (bestDelta === null) continue;
 
-      const sc = scoreItem(item, on, bestDelta);
+      const sc = scoreItem(item, on, bestDelta, region);
       const text = reasonText(item, on, bestDelta);
       const occ = addDays(on, bestDelta);
       const age = anniversaryAge(item.year, month, day, occ);
@@ -662,11 +673,12 @@ export interface NextMatch {
 export function findNextMatch(
   titles: TitleRecord[],
   from: CalDate,
-  maxDays = 366
+  maxDays = 366,
+  region: HomeRegion = DEFAULT_HOME_REGION
 ): NextMatch | null {
   for (let daysAhead = 1; daysAhead <= maxDays; daysAhead++) {
     const date = addDays(from, daysAhead);
-    const picks = collect(titles, date, 0);
+    const picks = collect(titles, date, 0, region);
     if (picks.length > 0) {
       return { date, daysAhead, pick: picks[0] };
     }
@@ -678,11 +690,15 @@ export function findNextMatch(
  * A fast test for "does this day have an exact match?", for marking many days at once.
  * Agrees with `collect(titles, day, 0).length > 0`.
  */
-export function exactMatchIndex(titles: TitleRecord[]): (on: CalDate) => boolean {
+export function exactMatchIndex(
+  titles: TitleRecord[],
+  region: HomeRegion = DEFAULT_HOME_REGION
+): (on: CalDate) => boolean {
   const fixedDays = new Set<string>();
   const movableHolidays = new Set<string>();
   for (const t of titles) {
     for (const item of t.dates || []) {
+      if (!dateVisibleInRegion(item, region)) continue;
       if (item.holiday_name) {
         movableHolidays.add(item.holiday_name);
         continue;
@@ -714,7 +730,7 @@ export function typeLabel(t?: string | null): string {
   return map[t] || t;
 }
 
-export interface DaySummary {
+interface DaySummary {
   date: CalDate;
   iso: string;
   topPick: PickResult | null;
@@ -726,13 +742,14 @@ export interface DaySummary {
 export function collectMonthSummaries(
   titles: TitleRecord[],
   year: number,
-  month: number
+  month: number,
+  region: HomeRegion = DEFAULT_HOME_REGION
 ): DaySummary[] {
   const numDays = daysInMonth(year, month);
   const out: DaySummary[] = [];
   for (let day = 1; day <= numDays; day++) {
     const d: CalDate = { year, month, day };
-    const picks = collect(titles, d);
+    const picks = collect(titles, d, NEAR_DAYS, region);
     const exact = picks.filter((p) => p.has_exact);
     const near = picks.filter((p) => !p.has_exact);
     const topPick = picks[0] || null;
@@ -751,7 +768,7 @@ export function collectMonthSummaries(
   return out;
 }
 
-export interface RoundAnniversaryHighlight {
+interface RoundAnniversaryHighlight {
   date: CalDate;
   iso: string;
   title: string;
@@ -765,11 +782,13 @@ export interface RoundAnniversaryHighlight {
 
 export function findRoundAnniversariesInYear(
   titles: TitleRecord[],
-  year: number
+  year: number,
+  region: HomeRegion = DEFAULT_HOME_REGION
 ): RoundAnniversaryHighlight[] {
   const highlights: RoundAnniversaryHighlight[] = [];
   for (const t of titles) {
     for (const item of t.dates || []) {
+      if (!dateVisibleInRegion(item, region)) continue;
       const [m, d] = parseMmdd(item.date);
       if (!m || !d || !item.year) continue;
       if (!isValidCalDate(year, m, d)) continue;
@@ -785,7 +804,7 @@ export function findRoundAnniversariesInYear(
           age,
           kind: item.kind,
           reasonText: reasonText(item, cal, 0),
-          score: scoreItem(item, cal, 0),
+          score: scoreItem(item, cal, 0, region),
         });
       }
     }
@@ -810,7 +829,8 @@ export function generateIcsCalendar(
   titles: TitleRecord[],
   year: number,
   month?: number | null,
-  listName = 'watchlist'
+  listName = 'watchlist',
+  region: HomeRegion = DEFAULT_HOME_REGION
 ): string {
   const lines = [
     'BEGIN:VCALENDAR',
@@ -824,7 +844,7 @@ export function generateIcsCalendar(
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
   for (const m of months) {
-    const summaries = collectMonthSummaries(titles, year, m);
+    const summaries = collectMonthSummaries(titles, year, m, region);
     for (const daySummary of summaries) {
       const top = daySummary.topPick;
       if (!top || !top.has_exact) continue;

@@ -15,7 +15,7 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-export function keywordHit(hay: string, kw: string): boolean {
+function keywordHit(hay: string, kw: string): boolean {
   if (!kw) return false;
   // Unicode-aware word boundary equivalent to Python's (?<!\w)...(?!\w)
   const pattern = new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegExp(kw)}(?![\\p{L}\\p{N}_])`, 'iu');
@@ -130,6 +130,7 @@ export function themedDatesFor(
       person: null,
       confidence: day.confidence || 'medium',
       source: 'calendar',
+      regions: day.regions?.length ? [...day.regions] : ['*'],
     };
     if (day.holiday_name) {
       item.holiday_name = day.holiday_name;
@@ -137,4 +138,26 @@ export function themedDatesFor(
     out.push(item);
   }
   return out;
+}
+
+/**
+ * Region tags for a baked calendar date, or `null` if the date is not
+ * calendar-gated (premieres, people, curated story dates).
+ */
+export function calendarRegionsFor(item: DateEntry): string[] | null {
+  if (item.source !== 'calendar') return null;
+  if (item.regions && item.regions.length > 0) return item.regions;
+
+  const cal = loadDefaultCalendar();
+  const byHoliday = item.holiday_name
+    ? cal.find((d) => d.holiday_name === item.holiday_name)
+    : undefined;
+  if (byHoliday?.regions?.length) return byHoliday.regions;
+
+  const byDate = item.date
+    ? cal.find((d) => d.date === item.date && (d.kind || 'thematic') === (item.kind || 'thematic'))
+    : undefined;
+  if (byDate?.regions?.length) return byDate.regions;
+
+  return ['*'];
 }

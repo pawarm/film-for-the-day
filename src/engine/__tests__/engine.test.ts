@@ -392,6 +392,40 @@ describe('Import adapters & build record backfill', () => {
     expect(rec.year).toBe(1999);
   });
 
+  it('emits a UK premiere with country GB', () => {
+    const rec = buildOneRecord(
+      { id: 'tt0133093', title: 'The Matrix', year: 1999 },
+      {
+        id: 'tt0133093',
+        label_en: 'The Matrix',
+        releases: [
+          {
+            date: { year: 1999, month: 6, day: 11, iso: '1999-06-11' },
+            precision: 11,
+            country: 'United Kingdom',
+            country_code: 'GB',
+          },
+        ],
+        directors: [],
+        writers: [],
+        composers: [],
+        cast: [],
+        subjects: [],
+      },
+      {}
+    );
+    expect(rec.dates).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'release_gb',
+          country: 'GB',
+          date: '06-11',
+          year: 1999,
+        }),
+      ])
+    );
+  });
+
   it('generates valid iCalendar (.ics) output', () => {
     const t = makeTitle('tt0133093', 'The Matrix', [
       {

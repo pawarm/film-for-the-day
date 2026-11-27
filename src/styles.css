@@ -731,6 +731,7 @@ textarea {
 .kind-premiere,
 .kind-release_pl,
 .kind-release_us,
+.kind-release_gb,
 .kind-release_imdb {
   background: var(--blue-soft);
   color: var(--blue);
