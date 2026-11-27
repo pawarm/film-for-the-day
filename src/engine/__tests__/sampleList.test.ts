@@ -1,9 +1,9 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseContent } from '../adapters';
 import { addDays, collect, thanksgivingDate } from '../pick';
 import type { DatesDataset } from '../types';
 import sampleDates from '../../../lists/sample/dates.json';
+import letterboxdCsv from '../../../samples/letterboxd_sample.csv?raw';
 
 const dataset = sampleDates as unknown as DatesDataset;
 const titles = dataset.titles;
@@ -65,8 +65,7 @@ describe('bundled sample list', () => {
   });
 
   it('matches the Letterboxd sample CSV', () => {
-    const csv = readFileSync('samples/letterboxd_sample.csv', 'utf8');
-    const parsed = parseContent(csv);
+    const parsed = parseContent(letterboxdCsv);
     expect(parsed.kind).toBe('letterboxd_csv');
     expect(parsed.titles.map((t) => t.title)).toEqual(titles.map((t) => t.title));
   });

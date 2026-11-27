@@ -1,5 +1,6 @@
 import sampleDatesJson from '../../lists/sample/dates.json';
 import sampleTitlesJson from '../../lists/sample/titles.json';
+import { LABELS_VERSION } from './wikidata';
 import type {
   DatesDataset,
   FilmCacheRecord,
@@ -88,6 +89,27 @@ async function idbDelete(storeName: string, key: string): Promise<void> {
   });
 }
 
+const BARE_QID_RE = /^Q\d+$/;
+
+/**
+ * Drops cache entries fetched before "mul" labels were read: films (their titles
+ * and credit names may be wrong) and people whose name is a bare Q-id. The next
+ * build fetches them again.
+ */
+export function dropStaleLabels(
+  films: Record<string, FilmCacheRecord>,
+  people: Record<string, PersonCacheRecord>,
+  version: number
+): { films: Record<string, FilmCacheRecord>; people: Record<string, PersonCacheRecord> } {
+  const freshFilms = Object.fromEntries(
+    Object.entries(films).filter(([, rec]) => (rec.labels_version ?? 0) >= version)
+  );
+  const freshPeople = Object.fromEntries(
+    Object.entries(people).filter(([, rec]) => !(rec.name && BARE_QID_RE.test(rec.name)))
+  );
+  return { films: freshFilms, people: freshPeople };
+}
+
 export class SharedCache {
   films: Record<string, FilmCacheRecord> = {};
   people: Record<string, PersonCacheRecord> = {};
@@ -101,8 +123,9 @@ export class SharedCache {
         idbGet<Record<string, PersonCacheRecord>>(STORE_CACHE, 'people'),
         idbGet<Record<string, string>>(STORE_CACHE, 'resolve'),
       ]);
-      if (films) c.films = films;
-      if (people) c.people = people;
+      const fresh = dropStaleLabels(films || {}, people || {}, LABELS_VERSION);
+      c.films = fresh.films;
+      c.people = fresh.people;
       if (resolve) c.resolve = resolve;
     } catch {
       // fallback to empty in-memory cache

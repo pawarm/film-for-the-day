@@ -1851,7 +1851,7 @@
       "imdb_rating": null,
       "genres": [],
       "directors": [
-        "Q25191"
+        "Christopher Nolan"
       ],
       "writers": [],
       "composers": [],
@@ -1879,8 +1879,8 @@
           "date": "07-30",
           "year": 1970,
           "kind": "birth",
-          "description": "Q25191 was born 30 July 1970",
-          "person": "Q25191",
+          "description": "Christopher Nolan was born 30 July 1970",
+          "person": "Christopher Nolan",
           "role": "director",
           "confidence": "high",
           "source": "wikidata"

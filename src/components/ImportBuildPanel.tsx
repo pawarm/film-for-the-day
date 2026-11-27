@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { parseContent } from '../engine/adapters';
 import { buildDatasetInBrowser } from '../engine/build';
+import { LABELS_VERSION } from '../engine/wikidata';
 import {
   deleteStoredList,
   saveStoredList,
@@ -27,6 +28,12 @@ import {
 } from '../engine/region';
 import { getTmdbApiKey, setTmdbApiKey } from '../engine/tmdb';
 import type { BuildProgress } from '../engine/types';
+
+/** A list built in the browser before "mul" labels were read from Wikidata. */
+function needsLabelRebuild(list: StoredList): boolean {
+  if (list.isBuiltin || !list.dataset) return false;
+  return (list.dataset.meta.labels_version ?? 0) < LABELS_VERSION;
+}
 
 interface ImportBuildPanelProps {
   lists: StoredList[];
@@ -325,6 +332,12 @@ export const ImportBuildPanel: React.FC<ImportBuildPanelProps> = ({
                       </span>
                     </div>
                   )}
+                  {needsLabelRebuild(l) && (
+                    <p className="list-stale-note">
+                      Built before a title fix: some titles may show in Polish or as tt… IDs,
+                      and some cast names as Q… IDs. Rebuild to fix them.
+                    </p>
+                  )}
                 </div>
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
@@ -338,7 +351,7 @@ export const ImportBuildPanel: React.FC<ImportBuildPanelProps> = ({
                     </button>
                   )}
                   <button
-                    className="btn btn-sm"
+                    className={`btn btn-sm ${needsLabelRebuild(l) ? 'btn-primary' : ''}`}
                     disabled={isBuilding}
                     onClick={() => handleRebuildExisting(l, false)}
                     title="Rebuild date set using cache + Wikidata"

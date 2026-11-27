@@ -349,6 +349,21 @@ function personInfo(
   return null;
 }
 
+/** Older caches hold bare Q-ids where Wikidata had no English or Polish name. */
+function usableName(name: string | null | undefined): string | null {
+  const n = (name || '').trim();
+  return n && !/^Q\d+$/.test(n) ? n : null;
+}
+
+/** The person's display name: the people cache first, then the credit itself. */
+function creditName(
+  p: PersonCredit,
+  people: Record<string, PersonCacheRecord>
+): string | null {
+  const info = personInfo(p, people);
+  return usableName(info && !info.unmatched ? info.name : null) || usableName(p.name);
+}
+
 function emitPerson(
   dates: DateEntry[],
   p: PersonCredit,
@@ -358,7 +373,7 @@ function emitPerson(
   matched?: Set<string>
 ): void {
   const personKey = p.nconst || p.qid || (p.tmdb_id ? `tmdb:${p.tmdb_id}` : null);
-  let name = p.name;
+  const name = creditName(p, people);
   if (personKey && looked) looked.add(personKey);
 
   const info = personInfo(p, people);
@@ -369,7 +384,6 @@ function emitPerson(
 
   if (info && !info.unmatched) {
     if (personKey && matched) matched.add(personKey);
-    name = info.name || name;
     birth = info.birth;
     death = info.death;
     bp = info.birth_precision;
@@ -380,6 +394,9 @@ function emitPerson(
     bp = p.birth_precision;
     dp = p.death_precision;
   }
+
+  // Without a name the sentence would read "null was born…"; skip the person.
+  if (!name) return;
 
   if (isDay(birth, bp) && !(birth.month === 1 && birth.day === 1)) {
     addDate(dates, {
@@ -513,10 +530,10 @@ export function buildOneRecord(
     type: t.type || 'movie',
     imdb_rating: t.imdb_rating ?? null,
     genres: t.genres || [],
-    directors: directors.map((d) => d.name).filter((n): n is string => Boolean(n)),
-    writers: writers.map((w) => w.name).filter((n): n is string => Boolean(n)),
-    composers: composers.map((c) => c.name).filter((n): n is string => Boolean(n)),
-    cast: cast.map((c) => c.name).filter((n): n is string => Boolean(n)),
+    directors: directors.map((d) => creditName(d, peopleMap)).filter((n): n is string => Boolean(n)),
+    writers: writers.map((w) => creditName(w, peopleMap)).filter((n): n is string => Boolean(n)),
+    composers: composers.map((c) => creditName(c, peopleMap)).filter((n): n is string => Boolean(n)),
+    cast: cast.map((c) => creditName(c, peopleMap)).filter((n): n is string => Boolean(n)),
     dates: finalDates,
   };
 }
@@ -845,6 +862,7 @@ export async function buildDatasetInBrowser(
         people_looked_up: looked.size,
         people_matched: matched.size,
       },
+      labels_version: wikidata.LABELS_VERSION,
     },
     titles: records,
   };

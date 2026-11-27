@@ -81,6 +81,24 @@ function val(row: SparqlBinding, key: string): string | null {
   return v ? v.value : null;
 }
 
+/**
+ * Label languages, in order. Wikidata keeps a name that is the same in every
+ * language under "mul" and often drops the matching "en" label, so "mul" must
+ * come before the Polish fallback.
+ */
+const LABEL_LANGUAGES = 'en,mul,pl';
+
+/** Bumped when label fetching changes, so older cached records and lists get refreshed. */
+export const LABELS_VERSION = 2;
+
+const BARE_QID_RE = /^Q\d+$/;
+
+/** A label-service value, or null when the service only had the bare Q-id to give. */
+export function labelVal(row: SparqlBinding, key: string): string | null {
+  const v = val(row, key);
+  return v && !BARE_QID_RE.test(v) ? v : null;
+}
+
 export function parseDt(iso: string | null): ParsedIsoDate | null {
   if (!iso) return null;
   let s = iso.replace('T00:00:00Z', '').replace('T00:00:00+00:00', '');
@@ -163,7 +181,7 @@ SELECT DISTINCT ?item ?imdb ?itemLabel ?year WHERE {
   FILTER(STRSTARTS(?imdb, "tt"))
   OPTIONAL { ?item wdt:P577 ?d . BIND(YEAR(?d) AS ?year) }
   ${yearFilter}
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "${LABEL_LANGUAGES}". }
 }
 LIMIT 20
 `,
@@ -178,7 +196,7 @@ SELECT DISTINCT ?item ?imdb ?itemLabel ?year WHERE {
   FILTER(STRSTARTS(?imdb, "tt"))
   OPTIONAL { ?item wdt:P577 ?d . BIND(YEAR(?d) AS ?year) }
   ${yearFilter}
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "${LABEL_LANGUAGES}". }
 }
 LIMIT 20
 `);
@@ -206,7 +224,7 @@ LIMIT 20
     out.push({
       id: tt,
       qid: qidFromUri(val(row, 'item')),
-      label: val(row, 'itemLabel') || clean,
+      label: labelVal(row, 'itemLabel') || clean,
       year: y ? Math.trunc(Number(y)) : null,
     });
   }
@@ -237,16 +255,18 @@ export async function fetchFilmData(
       cast: [],
       subjects: [],
       credits_enriched: false,
+      labels_version: LABELS_VERSION,
     };
   }
 
   const q1 = `
-SELECT ?imdb ?item ?itemLabelEn ?itemLabelPl ?pubDate ?prec ?place ?placeLabel ?placeCountry ?placeCountryLabel
+SELECT ?imdb ?item ?itemLabelEn ?itemLabelPl ?itemLabelMul ?pubDate ?prec ?place ?placeLabel ?placeCountry ?placeCountryLabel
 WHERE {
   VALUES ?imdb { ${quoted(ttids)} }
   ?item wdt:P345 ?imdb .
   OPTIONAL { ?item rdfs:label ?itemLabelEn FILTER(LANG(?itemLabelEn)="en") }
   OPTIONAL { ?item rdfs:label ?itemLabelPl FILTER(LANG(?itemLabelPl)="pl") }
+  OPTIONAL { ?item rdfs:label ?itemLabelMul FILTER(LANG(?itemLabelMul)="mul") }
   OPTIONAL {
     ?item p:P577 ?stmt .
     ?stmt ps:P577 ?pubDate .
@@ -256,7 +276,7 @@ WHERE {
       OPTIONAL { ?place wdt:P17 ?placeCountry }
     }
   }
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "${LABEL_LANGUAGES}". }
 }
 `;
 
@@ -265,7 +285,8 @@ WHERE {
     if (!imdb || !out[imdb]) continue;
     const rec = out[imdb];
     rec.qid = qidFromUri(val(row, 'item'));
-    rec.label_en = rec.label_en || val(row, 'itemLabelEn');
+    // No English label usually means the English title lives under "mul".
+    rec.label_en = rec.label_en || val(row, 'itemLabelEn') || val(row, 'itemLabelMul');
     rec.label_pl = rec.label_pl || val(row, 'itemLabelPl');
     const dt = parseDt(val(row, 'pubDate'));
     if (dt) {
@@ -273,9 +294,9 @@ WHERE {
       rec.releases.push({
         date: dt,
         precision: prec ? Math.trunc(Number(prec)) : null,
-        place: val(row, 'placeLabel'),
+        place: labelVal(row, 'placeLabel'),
         place_qid: qidFromUri(val(row, 'place')),
-        country: val(row, 'placeCountryLabel'),
+        country: labelVal(row, 'placeCountryLabel'),
         country_qid: qidFromUri(val(row, 'placeCountry')),
       });
     }
@@ -300,7 +321,7 @@ WHERE {
     ?st ps:P161 ?person . OPTIONAL { ?st pq:P1545 ?ord }
   }
   OPTIONAL { ?person wdt:P345 ?nimdb }
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "${LABEL_LANGUAGES}". }
 }
 `;
 
@@ -328,7 +349,7 @@ WHERE {
     }
     out[imdb][key].push({
       qid: qidFromUri(val(row, 'person')),
-      name: val(row, 'personLabel'),
+      name: labelVal(row, 'personLabel'),
       nconst: val(row, 'nimdb'),
       order,
     });
@@ -346,7 +367,7 @@ WHERE {
   OPTIONAL { ?thing wdt:P580 ?start . OPTIONAL { ?thing p:P580 / psv:P580 / wikibase:timePrecision ?startPrec } }
   OPTIONAL { ?thing wdt:P582 ?end . OPTIONAL { ?thing p:P582 / psv:P582 / wikibase:timePrecision ?endPrec } }
   OPTIONAL { ?thing wdt:P837 ?dayInYear }
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "${LABEL_LANGUAGES}". }
 }
 `;
 
@@ -368,12 +389,12 @@ WHERE {
     out[imdb].subjects.push({
       rel: relMap[relUri] || relUri,
       qid: qidFromUri(val(row, 'thing')),
-      label: val(row, 'thingLabel'),
+      label: labelVal(row, 'thingLabel'),
       point,
       start,
       end,
       day_in_year_qid: qidFromUri(val(row, 'dayInYear')),
-      day_in_year: val(row, 'dayInYearLabel'),
+      day_in_year: labelVal(row, 'dayInYearLabel'),
     });
   }
 
@@ -430,7 +451,7 @@ WHERE {
   ?person wdt:P345 ?nimdb .
   OPTIONAL { ?person wdt:P569 ?birth . OPTIONAL { ?person p:P569 / psv:P569 / wikibase:timePrecision ?birthPrec } }
   OPTIONAL { ?person wdt:P570 ?death . OPTIONAL { ?person p:P570 / psv:P570 / wikibase:timePrecision ?deathPrec } }
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "${LABEL_LANGUAGES}". }
 }
 `;
 
@@ -441,7 +462,7 @@ WHERE {
     const dp = val(row, 'deathPrec');
     out[nimdb] = {
       qid: qidFromUri(val(row, 'person')),
-      name: val(row, 'personLabel'),
+      name: labelVal(row, 'personLabel'),
       nconst: nimdb,
       birth: applyPrecision(parseDt(val(row, 'birth')), bp),
       birth_precision: bp ? Math.trunc(Number(bp)) : null,
@@ -467,7 +488,7 @@ WHERE {
   OPTIONAL { ?person wdt:P345 ?nimdb }
   OPTIONAL { ?person wdt:P569 ?birth . OPTIONAL { ?person p:P569 / psv:P569 / wikibase:timePrecision ?birthPrec } }
   OPTIONAL { ?person wdt:P570 ?death . OPTIONAL { ?person p:P570 / psv:P570 / wikibase:timePrecision ?deathPrec } }
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,pl". }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "${LABEL_LANGUAGES}". }
 }
 `;
 
@@ -478,7 +499,7 @@ WHERE {
     const dp = val(row, 'deathPrec');
     const rec: PersonCacheRecord = {
       qid,
-      name: val(row, 'personLabel'),
+      name: labelVal(row, 'personLabel'),
       nconst: val(row, 'nimdb'),
       birth: applyPrecision(parseDt(val(row, 'birth')), bp),
       birth_precision: bp ? Math.trunc(Number(bp)) : null,

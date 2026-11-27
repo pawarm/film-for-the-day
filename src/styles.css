@@ -694,6 +694,14 @@ textarea {
 }
 
 /* Badges */
+.list-stale-note {
+  margin: 0.6rem 0 0;
+  max-width: 34ch;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--accent);
+}
+
 .badge {
   font-family: var(--font-mono);
   font-size: 0.73rem;

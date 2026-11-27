@@ -113,6 +113,8 @@ interface DatasetMeta {
     people_looked_up: number;
     people_matched: number;
   };
+  /** LABELS_VERSION of the build; lists built before it may show Polish or tt… titles. */
+  labels_version?: number;
 }
 
 export interface DatesDataset {
@@ -187,6 +189,8 @@ export interface FilmCacheRecord {
   cast: PersonCredit[];
   subjects: SubjectFact[];
   credits_enriched?: boolean;
+  /** LABELS_VERSION when fetched; older records may lack "mul" titles and names. */
+  labels_version?: number;
 }
 
 export interface PersonCacheRecord {
