@@ -25,6 +25,9 @@ export const WEEKDAYS = [
   'Sunday',
 ];
 
+/** A film also counts for a day when one of its dates is this many days before or after. */
+export const NEAR_DAYS = 1;
+
 export const STRONG_ROUNDS = new Set([5, 10, 25, 50, 75, 100]);
 export const SOFT_ROUNDS = new Set([20, 30, 40, 60, 80, 150, 200]);
 
@@ -397,20 +400,144 @@ export function expandHolidayDates(
   return [null, null];
 }
 
-export function totalScore(reasons: ScoredReason[]): number {
-  const bestByDay = new Map<string, number>();
+/** The strongest reason in each group, highest score first. */
+function strongestBy(
+  reasons: ScoredReason[],
+  keyOf: (r: ScoredReason) => string
+): ScoredReason[] {
+  const best = new Map<string, ScoredReason>();
   for (const r of reasons) {
-    const key = `${r.date ?? ''}|${r.delta}`;
-    const sc = r.score;
-    const prev = bestByDay.get(key);
-    if (prev === undefined || sc > prev) {
-      bestByDay.set(key, sc);
+    const key = keyOf(r);
+    const prev = best.get(key);
+    if (prev === undefined || r.score > prev.score) {
+      best.set(key, r);
     }
   }
-  const scores = Array.from(bestByDay.values()).sort((a, b) => b - a);
+  return Array.from(best.values()).sort((a, b) => b.score - a.score);
+}
+
+function dayKey(r: ScoredReason): string {
+  return `${r.date ?? ''}|${r.delta}`;
+}
+
+/** For scoring, everything on one calendar day counts once, by its strongest reason. */
+export function totalScore(reasons: ScoredReason[]): number {
+  const scores = strongestBy(reasons, dayKey).map((r) => r.score);
   if (scores.length === 0) return 0.0;
   const restSum = scores.slice(1).reduce((acc, v) => acc + v, 0);
   return scores[0] + 0.3 * restSum;
+}
+
+/**
+ * Groups reasons that state the same fact: the premieres of one day (world, US,
+ * Polish), or the story and holiday entries of one day. Each person's birth or
+ * death is a fact of its own.
+ */
+function factKey(r: ScoredReason): string {
+  if (RELEASE_VERBS[r.kind] !== undefined) return `${dayKey(r)}|release`;
+  if (r.kind === 'birth' || r.kind === 'death') {
+    return `${dayKey(r)}|${r.kind}|${r.person ?? ''}`;
+  }
+  return `${dayKey(r)}|occasion`;
+}
+
+/**
+ * Reasons to show for a pick: each distinct fact once, the selected day first.
+ */
+export function displayReasons(reasons: ScoredReason[]): ScoredReason[] {
+  return strongestBy(reasons, factKey).sort((a, b) => {
+    const aNear = a.delta === 0 ? 0 : 1;
+    const bNear = b.delta === 0 ? 0 : 1;
+    return aNear - bNear || b.score - a.score;
+  });
+}
+
+const ROLE_CLAUSE: Record<string, string> = {
+  director: 'who directed it',
+  writer: 'who wrote it',
+  composer: 'who scored it',
+  cast: 'who appears in it',
+};
+
+/** Past and present forms; the film title is the implied subject. */
+const RELEASE_VERBS: Record<string, [string, string]> = {
+  premiere: ['premiered', 'premieres'],
+  release_pl: ['premiered in Poland', 'premieres in Poland'],
+  release_us: ['premiered in the US', 'premieres in the US'],
+  release_imdb: ['was released', 'is released'],
+};
+
+const WIKIDATA_SUBJECT_RE = /^Wikidata subject \/ event:\s*(.+?)\s*\([^()]*\)\.?$/;
+
+/**
+ * Where a reason's day sits relative to the day on screen. "today" and "yesterday"
+ * are only true when that day really is today; other days get neutral wording.
+ */
+function dayWord(delta: number, isToday: boolean): string {
+  if (isToday) {
+    if (delta === 0) return 'today';
+    if (delta === -1) return 'yesterday';
+    if (delta === 1) return 'tomorrow';
+    if (delta === -2) return 'the day before yesterday';
+    if (delta === 2) return 'the day after tomorrow';
+    return delta < 0 ? `${-delta} days ago` : `in ${delta} days`;
+  }
+  if (delta === 0) return 'on this day';
+  if (delta === -1) return 'the day before';
+  if (delta === 1) return 'the day after';
+  const count = Math.abs(delta) === 2 ? 'two' : String(Math.abs(delta));
+  return `${count} days ${delta < 0 ? 'before' : 'after'}`;
+}
+
+function agoPhrase(age: number, delta: number, isToday: boolean): string {
+  const when = dayWord(delta, isToday);
+  if (age === 0) return when;
+  return `${age === 1 ? 'a year' : `${age} years`} ago ${when}`;
+}
+
+function withPeriod(s: string): string {
+  const t = s.trim();
+  return /[.!?…]$/.test(t) ? t : `${t}.`;
+}
+
+/**
+ * The reason as one plain sentence, e.g. "premiered 84 years ago yesterday."
+ * Premiere sentences start lowercase because they continue from the film title.
+ * Pass `isToday: false` when the day on screen is not today.
+ */
+export function reasonSentence(
+  r: ScoredReason,
+  { isToday = true }: { isToday?: boolean } = {}
+): string {
+  const age = r.age ?? null;
+  const isPerson = r.kind === 'birth' || r.kind === 'death';
+
+  if (isPerson && r.person && age !== null) {
+    const clause = r.role ? ROLE_CLAUSE[r.role] : undefined;
+    const who = clause ? `${r.person}, ${clause},` : r.person;
+    const verb = r.kind === 'birth' ? 'was born' : 'died';
+    return `${who} ${verb} ${agoPhrase(age, r.delta, isToday)}.`;
+  }
+
+  const verbs = RELEASE_VERBS[r.kind];
+  if (verbs && age !== null) {
+    if (age === 0) {
+      return `${r.delta < 0 ? verbs[0] : verbs[1]} ${dayWord(r.delta, isToday)}.`;
+    }
+    return `${verbs[0]} ${agoPhrase(age, r.delta, isToday)}.`;
+  }
+
+  const desc = (r.description || '').trim();
+  if (desc && !verbs && !isPerson) {
+    const subject = WIKIDATA_SUBJECT_RE.exec(desc);
+    const base = withPeriod(subject ? subject[1] : desc);
+    let tail = '';
+    if (age !== null && age > 0) tail = agoPhrase(age, r.delta, isToday);
+    else if (r.delta !== 0) tail = dayWord(r.delta, isToday);
+    return tail ? `${base} ${tail[0].toUpperCase()}${tail.slice(1)}.` : base;
+  }
+
+  return withPeriod(r.text);
 }
 
 function candidateForYear(year: number, month: number, day: number): CalDate | null {
@@ -424,7 +551,11 @@ function candidateForYear(year: number, month: number, day: number): CalDate | n
   return null;
 }
 
-export function collect(titles: TitleRecord[], on: CalDate, near = 2): PickResult[] {
+export function collect(
+  titles: TitleRecord[],
+  on: CalDate,
+  near = NEAR_DAYS
+): PickResult[] {
   const results: PickResult[] = [];
   for (const t of titles) {
     const reasons: ScoredReason[] = [];
@@ -478,6 +609,7 @@ export function collect(titles: TitleRecord[], on: CalDate, near = 2): PickResul
         person: item.person ?? null,
         confidence: item.confidence || 'high',
         text,
+        description: item.description ?? null,
         date: item.date,
         year: item.year,
         age,
@@ -518,6 +650,59 @@ export function collect(titles: TitleRecord[], on: CalDate, near = 2): PickResul
   return results;
 }
 
+export interface NextMatch {
+  date: CalDate;
+  daysAhead: number;
+  pick: PickResult;
+}
+
+/**
+ * The first day after `from` with an exact match, and that day's top pick.
+ */
+export function findNextMatch(
+  titles: TitleRecord[],
+  from: CalDate,
+  maxDays = 366
+): NextMatch | null {
+  for (let daysAhead = 1; daysAhead <= maxDays; daysAhead++) {
+    const date = addDays(from, daysAhead);
+    const picks = collect(titles, date, 0);
+    if (picks.length > 0) {
+      return { date, daysAhead, pick: picks[0] };
+    }
+  }
+  return null;
+}
+
+/**
+ * A fast test for "does this day have an exact match?", for marking many days at once.
+ * Agrees with `collect(titles, day, 0).length > 0`.
+ */
+export function exactMatchIndex(titles: TitleRecord[]): (on: CalDate) => boolean {
+  const fixedDays = new Set<string>();
+  const movableHolidays = new Set<string>();
+  for (const t of titles) {
+    for (const item of t.dates || []) {
+      if (item.holiday_name) {
+        movableHolidays.add(item.holiday_name);
+        continue;
+      }
+      const [month, day] = parseMmdd(item.date);
+      if (month && day) fixedDays.add(`${month}-${day}`);
+    }
+  }
+  const holidayNames = Array.from(movableHolidays);
+
+  return (on: CalDate) => {
+    if (fixedDays.has(`${on.month}-${on.day}`)) return true;
+    return holidayNames.some((name) => {
+      const [mmdd] = expandHolidayDates({ kind: 'holiday', holiday_name: name }, on);
+      const [month, day] = parseMmdd(mmdd);
+      return month === on.month && day === on.day;
+    });
+  };
+}
+
 export function typeLabel(t?: string | null): string {
   if (!t) return 'movie';
   const map: Record<string, string> = {
@@ -547,7 +732,7 @@ export function collectMonthSummaries(
   const out: DaySummary[] = [];
   for (let day = 1; day <= numDays; day++) {
     const d: CalDate = { year, month, day };
-    const picks = collect(titles, d, 2);
+    const picks = collect(titles, d);
     const exact = picks.filter((p) => p.has_exact);
     const near = picks.filter((p) => !p.has_exact);
     const topPick = picks[0] || null;

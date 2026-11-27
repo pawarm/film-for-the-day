@@ -2,10 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { parseContent } from '../adapters';
 import { buildOneRecord } from '../build';
 import {
+  addDays,
   collect,
+  displayReasons,
   easterDate,
+  exactMatchIndex,
+  findNextMatch,
+  formatIsoDate,
   generateIcsCalendar,
   midsummerEveSweden,
+  reasonSentence,
   scoreItem,
   thanksgivingDate,
 } from '../pick';
@@ -162,6 +168,165 @@ describe('Same-day score deduplication tests', () => {
     ]);
     const res = collect([t], { year: 2026, month: 12, day: 24 });
     expect(res[0].score).toBeCloseTo(58.0 + 0.3 * (58.0 * 0.45));
+  });
+});
+
+describe('Title card: display reasons, sentences, and next match', () => {
+  const casablanca = makeTitle('tt0034583', 'Casablanca', [
+    {
+      date: '11-26',
+      year: 1942,
+      kind: 'premiere',
+      description: 'World premiere 26 November 1942',
+    },
+    {
+      date: '11-26',
+      year: 1942,
+      kind: 'release_us',
+      description: 'US premiere 26 November 1942',
+    },
+  ]);
+
+  it('shows the premieres of one day as a single reason', () => {
+    const [pick] = collect([casablanca], { year: 2026, month: 11, day: 27 });
+    expect(pick.reasons.length).toBe(2);
+    const shown = displayReasons(pick.reasons);
+    expect(shown.map((r) => r.kind)).toEqual(['premiere']);
+  });
+
+  it('keeps different facts on the same day, and merges repeats of one fact', () => {
+    const t = makeTitle('t', 'T', [
+      { date: '12-25', year: 1886, kind: 'birth', person: 'Michael Curtiz', role: 'director' },
+      { date: '12-25', year: 1899, kind: 'birth', person: 'Humphrey Bogart', role: 'cast' },
+      { date: '12-25', year: 1991, kind: 'death', person: 'Curt Bois', role: 'cast' },
+      { date: '12-25', kind: 'story', description: 'The film ends on Christmas Day.' },
+      { date: '12-25', kind: 'holiday', description: 'Christmas', confidence: 'medium' },
+    ]);
+    const [pick] = collect([t], { year: 2026, month: 12, day: 25 });
+    expect(displayReasons(pick.reasons).map((r) => r.person ?? r.kind)).toEqual([
+      'story',
+      'Michael Curtiz',
+      'Curt Bois',
+      'Humphrey Bogart',
+    ]);
+    // Scoring still counts the whole day once, by its strongest reason.
+    expect(pick.score).toBeCloseTo(58.0);
+  });
+
+  it('looks one day either side of the selected day by default', () => {
+    const on = (day: number) => collect([casablanca], { year: 2026, month: 11, day });
+    expect(on(24).length).toBe(0);
+    expect(on(25).length).toBe(1);
+    expect(on(26)[0].has_exact).toBe(true);
+    expect(on(27).length).toBe(1);
+    expect(on(28).length).toBe(0);
+  });
+
+  it('puts the selected day before a stronger nearby day', () => {
+    const t = makeTitle('t', 'T', [
+      { date: '06-21', year: 1976, kind: 'premiere', description: 'World premiere' },
+      { date: '06-20', year: 1960, kind: 'birth', person: 'A. Actor', role: 'cast' },
+    ]);
+    const [pick] = collect([t], { year: 2026, month: 6, day: 20 });
+    expect(pick.reasons[0].kind).toBe('premiere');
+    expect(displayReasons(pick.reasons).map((r) => r.kind)).toEqual(['birth', 'premiere']);
+  });
+
+  it('writes premieres as a sentence continuing from the title', () => {
+    const [near] = collect([casablanca], { year: 2026, month: 11, day: 27 });
+    expect(reasonSentence(displayReasons(near.reasons)[0])).toBe(
+      'premiered 84 years ago yesterday.'
+    );
+    const [exact] = collect([casablanca], { year: 2026, month: 11, day: 26 });
+    expect(reasonSentence(displayReasons(exact.reasons)[0])).toBe(
+      'premiered 84 years ago today.'
+    );
+  });
+
+  it('writes people and story dates as sentences', () => {
+    const t = makeTitle('t', 'T', [
+      {
+        date: '06-21',
+        year: 1965,
+        kind: 'birth',
+        person: 'Lana Wachowski',
+        role: 'director',
+        description: 'Lana Wachowski was born 21 June 1965',
+      },
+      {
+        date: '12-24',
+        year: 1945,
+        kind: 'story',
+        description: 'The story takes place on Christmas Eve 1945 in Bedford Falls.',
+      },
+      {
+        date: '12-07',
+        year: 1941,
+        kind: 'event',
+        description: 'Wikidata subject / event: Attack on Pearl Harbor (7 December 1941).',
+      },
+    ]);
+    const sentenceOn = (month: number, day: number) =>
+      reasonSentence(collect([t], { year: 2026, month, day })[0].reasons[0]);
+
+    expect(sentenceOn(6, 21)).toBe(
+      'Lana Wachowski, who directed it, was born 61 years ago today.'
+    );
+    expect(sentenceOn(12, 24)).toBe(
+      'The story takes place on Christmas Eve 1945 in Bedford Falls. 81 years ago today.'
+    );
+    expect(sentenceOn(12, 6)).toBe('Attack on Pearl Harbor. 85 years ago tomorrow.');
+  });
+
+  it('avoids "today" and "yesterday" when the day on screen is not today', () => {
+    const [exact] = collect([casablanca], { year: 2026, month: 11, day: 26 });
+    expect(reasonSentence(exact.reasons[0], { isToday: false })).toBe(
+      'premiered 84 years ago on this day.'
+    );
+    const [dayAfter] = collect([casablanca], { year: 2026, month: 11, day: 27 });
+    expect(reasonSentence(dayAfter.reasons[0], { isToday: false })).toBe(
+      'premiered 84 years ago the day before.'
+    );
+    const [dayBefore] = collect([casablanca], { year: 2026, month: 11, day: 25 });
+    expect(reasonSentence(dayBefore.reasons[0], { isToday: false })).toBe(
+      'premiered 84 years ago the day after.'
+    );
+  });
+
+  it('marks exactly the days that have an exact match', () => {
+    const titles = [
+      casablanca,
+      makeTitle('leap', 'Leap', [{ date: '02-29', year: 1980, kind: 'birth', person: 'L' }]),
+      makeTitle('turkey', 'Turkey', [
+        { kind: 'holiday', holiday_name: 'thanksgiving', description: 'Thanksgiving' },
+      ]),
+      makeTitle('egg', 'Egg', [{ kind: 'holiday', holiday_name: 'easter', description: 'Easter' }]),
+    ];
+    const hasMatch = exactMatchIndex(titles);
+    const mismatches: string[] = [];
+    let matchDays = 0;
+    // 2026 and 2027 are ordinary years, 2028 is a leap year.
+    for (let i = 0; i < 366 + 365 + 365; i++) {
+      const day = addDays({ year: 2026, month: 1, day: 1 }, i);
+      const expected = collect(titles, day, 0).length > 0;
+      if (expected) matchDays++;
+      if (hasMatch(day) !== expected) mismatches.push(formatIsoDate(day));
+    }
+    expect(mismatches).toEqual([]);
+    // Per year: the premiere, Thanksgiving, Easter; plus 29 February 2028.
+    // In 2026 Thanksgiving falls on the premiere day, so that year has two days.
+    expect(matchDays).toBe(9);
+  });
+
+  it('finds the next day with an exact match', () => {
+    const matrix = makeTitle('tt0133093', 'The Matrix', [
+      { date: '03-31', year: 1999, kind: 'premiere', description: 'World premiere' },
+    ]);
+    const next = findNextMatch([matrix], { year: 2026, month: 11, day: 27 });
+    expect(next?.date).toEqual({ year: 2027, month: 3, day: 31 });
+    expect(next?.daysAhead).toBe(124);
+    expect(next?.pick.title).toBe('The Matrix');
+    expect(findNextMatch([], { year: 2026, month: 11, day: 27 })).toBeNull();
   });
 });
 

@@ -123,6 +123,7 @@ export interface ScoredReason {
   person?: string | null;
   confidence: string;
   text: string;
+  description?: string | null;
   date?: string | null;
   year?: number | null;
   age?: number | null;

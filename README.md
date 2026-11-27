@@ -23,7 +23,9 @@ npm run build    # build static bundle into dist/
 
 ## Importing & Building a List in the Browser
 
-Open the **Lists & Builder** tab in the web app and drop a file or paste text:
+The app opens on a single title card: one film for the day and the reason in one sentence. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top; a dot marks days that have a film. Click the date to jump to any day.
+
+To add a list, click the list name in the top-right corner, open **Lists & import**, and drop a file or paste text:
 
 1. **IMDb CSV export** (`watchlist`, `list`, or `ratings` — columns include `Const`, `Title`, `Year`, `Title Type`, `Release Date`).
 2. **Letterboxd CSV export** (`watchlist.csv` or `films.csv` — columns `Name`, `Year`). Missing IMDb `tt…` IDs are resolved automatically via Wikidata SPARQL (and optional TMDB fallback).
@@ -38,13 +40,13 @@ Open the **Lists & Builder** tab in the web app and drop a file or paste text:
 - **Themed-day calendar** — `data/calendar/themed_days.json` (Christmas, Halloween, Easter, Thanksgiving, Midsummer Eve, Pi Day, Star Wars Day, Polish Independence Day, St. Andrew's Eve, etc.).
 - **Premiere overrides** — `data/overrides/releases.json`.
 
-Exact day matches rank first. Multiple dates on **the same calendar day** (e.g. a Polish and US premiere, or a curated holiday date and a calendar hit) count once using the strongest reason, while distinct adjacent days ($\pm 2$ days) combine with decay. Round anniversaries (`5, 10, 25, 50, 75, 100`) receive bonus weight.
+Exact day matches rank first. Multiple dates on **the same calendar day** (e.g. a Polish and US premiere, or a curated holiday date and a calendar hit) count once using the strongest reason, while the day before and the day after ($\pm 1$ day) combine with decay. Round anniversaries (`5, 10, 25, 50, 75, 100`) receive bonus weight.
 
 ## Directory layout
 
 ```
 src/engine/                # TypeScript core (pick, build, wikidata, tmdb, adapters, themed, IndexedDB storage)
-src/components/            # React UI components (CalendarView, ImportBuildPanel, FilmDetailModal)
+src/components/            # React UI components (TitleCard, DayStrip, ListView, ImportBuildPanel, FilmDetailModal)
 lists/sample/              # Demo list bundled with the app
 data/overrides/            # Curated story dates and premiere corrections
 data/calendar/             # Holiday and themed-day calendar
