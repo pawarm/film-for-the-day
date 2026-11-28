@@ -68,12 +68,12 @@ describe('bundled sample list', () => {
     expect(quiet.length).toBeGreaterThan(0);
   });
 
-  it('has a strong reason on most days, and films for half the themed days', () => {
+  it('has a strong reason on most days, and films for nearly every themed day', () => {
     // The measure suggest-sample.ts picks films by; see scripts/sample-coverage.ts.
     for (const region of ['PL', 'US', 'GB', 'WORLD'] as const) {
       const { strong, themed } = listCoverage(titles, 2027, region);
-      expect(strong.size).toBeGreaterThanOrEqual(235);
-      expect(themed.size).toBeGreaterThanOrEqual(14);
+      expect(strong.size).toBeGreaterThanOrEqual(255);
+      expect(themed.size).toBeGreaterThanOrEqual(18);
     }
   });
 

@@ -1,5 +1,4 @@
 import {
-  addDays,
   type CalDate,
   diffDays,
   holidayOn,
@@ -7,7 +6,6 @@ import {
   MONTHS,
   nextFriday13th,
   parseMmdd,
-  weekdayMon0,
 } from './calendar';
 import type { DateEntry } from './types';
 
@@ -57,7 +55,6 @@ const HOLIDAY_LABELS: Record<string, string> = {
   new_year_eve: "New Year's Eve",
   christmas_eve: 'Christmas Eve',
   midsummer_eve: 'Midsummer Eve',
-  monday: 'Every Monday',
   friday_13th: 'Friday the 13th',
 };
 
@@ -86,9 +83,6 @@ export function longDate(d: CalDate): string {
  */
 export function nextOccurrence(item: DateEntry, from: CalDate): CalDate | null {
   if (item.holiday_name) {
-    if (item.holiday_name === 'monday') {
-      return addDays(from, (7 - weekdayMon0(from)) % 7);
-    }
     if (item.holiday_name === 'friday_13th') return nextFriday13th(from);
     for (let year = from.year; year <= from.year + 1; year++) {
       const d = holidayOn(item.holiday_name, year);

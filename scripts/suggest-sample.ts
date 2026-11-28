@@ -18,6 +18,7 @@ import type { FilmCacheRecord, ImportedTitle, PersonCacheRecord, ThemedDay, Titl
 import { filmCoverage, keyPeople, listCoverage, themedDaysIn } from './sample-coverage';
 import type { HomeRegion } from '../src/engine/region';
 import { SAMPLE } from './sample-films';
+import { useWikidataFetch } from './wikidata-fetch';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cacheDir = join(root, 'data/cache/candidates');
@@ -25,22 +26,7 @@ const YEAR = 2027;
 const FILM_BATCH = 40;
 const PEOPLE_BATCH = 80;
 
-// Wikidata's query service refuses requests without a descriptive User-Agent,
-// and answers 429 with how long to wait when a client asks too much: wait it out.
-const realFetch = globalThis.fetch;
-globalThis.fetch = async (input, init = {}) => {
-  const withAgent = {
-    ...init,
-    headers: { ...(init.headers as Record<string, string>), 'User-Agent': 'film-for-the-day-sample-suggest/1.0' },
-  };
-  for (;;) {
-    const resp = await realFetch(input, withAgent);
-    if (resp.status !== 429) return resp;
-    const wait = Number(resp.headers.get('retry-after') ?? 60);
-    console.log(`Wikidata asks to wait ${wait}s…`);
-    await new Promise((r) => setTimeout(r, (wait + 2) * 1000));
-  }
-};
+useWikidataFetch('film-for-the-day-sample-suggest/1.0');
 
 function arg(name: string, fallback: number): number {
   const i = process.argv.indexOf(`--${name}`);

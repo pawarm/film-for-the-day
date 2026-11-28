@@ -1,15 +1,15 @@
 {
   "meta": {
     "list": "sample",
-    "title_count": 44,
+    "title_count": 52,
     "coverage": {
-      "titles": 44,
-      "with_any_date": 44,
-      "with_release_day": 43,
-      "with_person_day": 44,
-      "with_story_or_event": 27,
-      "people_looked_up": 521,
-      "people_matched": 521
+      "titles": 52,
+      "with_any_date": 52,
+      "with_release_day": 48,
+      "with_person_day": 52,
+      "with_story_or_event": 37,
+      "people_looked_up": 607,
+      "people_matched": 607
     },
     "built_at": "2026-11-28"
   },
@@ -4999,6 +4999,15 @@
           "person": null,
           "confidence": "high",
           "source": "wikipedia"
+        },
+        {
+          "date": "11-11",
+          "year": 1918,
+          "kind": "event",
+          "description": "The Armistice of 11 November 1918 ended the war the film is set in, and the same day Poland regained its independence.",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
         }
       ]
     },
@@ -8382,6 +8391,14 @@
           "role": "producer",
           "confidence": "high",
           "source": "wikidata"
+        },
+        {
+          "date": "06-01",
+          "kind": "thematic",
+          "description": "A puppet who wants to be a real boy: a film for Children's Day.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
         }
       ]
     },
@@ -8617,6 +8634,14 @@
           "role": "producer",
           "confidence": "high",
           "source": "wikidata"
+        },
+        {
+          "date": "03-08",
+          "kind": "thematic",
+          "description": "Mulan takes her father's place in the army and saves China: a film for International Women's Day.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
         }
       ]
     },
@@ -11317,6 +11342,1669 @@
           "role": "producer",
           "confidence": "high",
           "source": "wikidata"
+        }
+      ]
+    },
+    {
+      "title": "Twelfth Night",
+      "title_pl": "Wieczór Trzech Króli",
+      "original_title": "Twelfth Night",
+      "year": 1996,
+      "id": "tt0117991",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Comedy drama",
+        "Drama",
+        "LGBTQ-related",
+        "Romantic comedy"
+      ],
+      "directors": [
+        "Trevor Nunn"
+      ],
+      "writers": [
+        "Trevor Nunn"
+      ],
+      "composers": [
+        "Shaun Davey"
+      ],
+      "cast": [
+        "Ben Kingsley",
+        "Helena Bonham Carter",
+        "Imelda Staunton",
+        "Richard E. Grant",
+        "Nigel Hawthorne"
+      ],
+      "authors": [
+        "William Shakespeare"
+      ],
+      "cinematographers": [
+        "Clive Tickner"
+      ],
+      "editors": [
+        "Peter Boyle"
+      ],
+      "producers": [
+        "Simon Curtis",
+        "David Parfitt",
+        "Stephen Evans"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/44705",
+        "filmweb": "https://www.filmweb.pl/film?Id=89833",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Wiecz%C3%B3r_Trzech_Kr%C3%B3li_(film)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Twelfth_Night_(1996_film)"
+      },
+      "dates": [
+        {
+          "date": "01-14",
+          "year": 1940,
+          "kind": "birth",
+          "description": "Trevor Nunn was born 14 January 1940",
+          "person": "Trevor Nunn",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-18",
+          "year": 1948,
+          "kind": "birth",
+          "description": "Shaun Davey was born 18 January 1948",
+          "person": "Shaun Davey",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-31",
+          "year": 1943,
+          "kind": "birth",
+          "description": "Ben Kingsley was born 31 December 1943",
+          "person": "Ben Kingsley",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-26",
+          "year": 1966,
+          "kind": "birth",
+          "description": "Helena Bonham Carter was born 26 May 1966",
+          "person": "Helena Bonham Carter",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-09",
+          "year": 1956,
+          "kind": "birth",
+          "description": "Imelda Staunton was born 9 January 1956",
+          "person": "Imelda Staunton",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-05",
+          "year": 1957,
+          "kind": "birth",
+          "description": "Richard E. Grant was born 5 May 1957",
+          "person": "Richard E. Grant",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-05",
+          "year": 1929,
+          "kind": "birth",
+          "description": "Nigel Hawthorne was born 5 April 1929",
+          "person": "Nigel Hawthorne",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-26",
+          "year": 2001,
+          "kind": "death",
+          "description": "Nigel Hawthorne died 26 December 2001",
+          "person": "Nigel Hawthorne",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-01",
+          "year": 1564,
+          "kind": "birth",
+          "description": "William Shakespeare was born 1 April 1564",
+          "person": "William Shakespeare",
+          "role": "author",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-03",
+          "year": 1616,
+          "kind": "death",
+          "description": "William Shakespeare died 3 May 1616",
+          "person": "William Shakespeare",
+          "role": "author",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-18",
+          "year": 1935,
+          "kind": "birth",
+          "description": "Peter Boyle was born 18 October 1935",
+          "person": "Peter Boyle",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-12",
+          "year": 2006,
+          "kind": "death",
+          "description": "Peter Boyle died 12 December 2006",
+          "person": "Peter Boyle",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-11",
+          "year": 1960,
+          "kind": "birth",
+          "description": "Simon Curtis was born 11 March 1960",
+          "person": "Simon Curtis",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-08",
+          "year": 1958,
+          "kind": "birth",
+          "description": "David Parfitt was born 8 July 1958",
+          "person": "David Parfitt",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-06",
+          "kind": "thematic",
+          "description": "Shakespeare named the play after Twelfth Night, the eve of Epiphany that ends the Christmas season.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
+        },
+        {
+          "date": "01-06",
+          "year": null,
+          "kind": "holiday",
+          "description": "Epiphany",
+          "person": null,
+          "confidence": "medium",
+          "source": "calendar",
+          "regions": [
+            "PL"
+          ],
+          "match": {
+            "by": "title"
+          }
+        }
+      ]
+    },
+    {
+      "title": "A Royal Night Out",
+      "title_pl": "A Royal Night Out",
+      "original_title": "A Royal Night Out",
+      "year": 2015,
+      "id": "tt1837562",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Comedy drama",
+        "Romantic comedy"
+      ],
+      "directors": [
+        "Julian Jarrold"
+      ],
+      "writers": [
+        "Kevin Hood",
+        "Trevor De Silva"
+      ],
+      "composers": [
+        "Paul Englishby"
+      ],
+      "cast": [
+        "Rupert Everett",
+        "Emily Watson",
+        "Sarah Gadon",
+        "Jack Reynor",
+        "Sophia Di Martino"
+      ],
+      "cinematographers": [
+        "Christophe Beaucarne"
+      ],
+      "editors": [
+        "Luke Dunkley"
+      ],
+      "producers": [
+        "Douglas Rae",
+        "Robert Bernstein"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/300155",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/A_Royal_Night_Out"
+      },
+      "dates": [
+        {
+          "date": "09-24",
+          "year": 2015,
+          "kind": "premiere",
+          "description": "World premiere (Hungary) 24 September 2015",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-29",
+          "year": 1959,
+          "kind": "birth",
+          "description": "Rupert Everett was born 29 May 1959",
+          "person": "Rupert Everett",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-14",
+          "year": 1967,
+          "kind": "birth",
+          "description": "Emily Watson was born 14 January 1967",
+          "person": "Emily Watson",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-04",
+          "year": 1987,
+          "kind": "birth",
+          "description": "Sarah Gadon was born 4 April 1987",
+          "person": "Sarah Gadon",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-23",
+          "year": 1992,
+          "kind": "birth",
+          "description": "Jack Reynor was born 23 January 1992",
+          "person": "Jack Reynor",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-15",
+          "year": 1983,
+          "kind": "birth",
+          "description": "Sophia Di Martino was born 15 November 1983",
+          "person": "Sophia Di Martino",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-24",
+          "year": 1965,
+          "kind": "birth",
+          "description": "Christophe Beaucarne was born 24 September 1965",
+          "person": "Christophe Beaucarne",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-22",
+          "year": 1947,
+          "kind": "birth",
+          "description": "Douglas Rae was born 22 June 1947",
+          "person": "Douglas Rae",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-08",
+          "year": 1945,
+          "kind": "holiday",
+          "description": "On VE Day, Princesses Elizabeth and Margaret slip out of the palace to celebrate in London.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
+        }
+      ]
+    },
+    {
+      "title": "Ulysses",
+      "title_pl": "Ulysses",
+      "original_title": "Ulysses",
+      "year": 1967,
+      "id": "tt0062414",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Drama"
+      ],
+      "directors": [
+        "Joseph Strick"
+      ],
+      "writers": [
+        "Fred Haines"
+      ],
+      "composers": [
+        "Stanley Myers"
+      ],
+      "cast": [
+        "Fionnula Flanagan",
+        "Martin Dempsey",
+        "David Kelly",
+        "Milo O'Shea",
+        "Barbara Jefford"
+      ],
+      "authors": [
+        "James Joyce"
+      ],
+      "cinematographers": [
+        "Wolfgang Suschitzky"
+      ],
+      "editors": [
+        "Reginald Mills"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/119183",
+        "filmweb": "https://www.filmweb.pl/film?Id=139430",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Ulysses_(1967_film)"
+      },
+      "dates": [
+        {
+          "date": "07-06",
+          "year": 1923,
+          "kind": "birth",
+          "description": "Joseph Strick was born 6 July 1923",
+          "person": "Joseph Strick",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-02",
+          "year": 2010,
+          "kind": "death",
+          "description": "Joseph Strick died 2 June 2010",
+          "person": "Joseph Strick",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-27",
+          "year": 1936,
+          "kind": "birth",
+          "description": "Fred Haines was born 27 February 1936",
+          "person": "Fred Haines",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-04",
+          "year": 2008,
+          "kind": "death",
+          "description": "Fred Haines died 4 May 2008",
+          "person": "Fred Haines",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-06",
+          "year": 1930,
+          "kind": "birth",
+          "description": "Stanley Myers was born 6 October 1930",
+          "person": "Stanley Myers",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-09",
+          "year": 1993,
+          "kind": "death",
+          "description": "Stanley Myers died 9 November 1993",
+          "person": "Stanley Myers",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-10",
+          "year": 1941,
+          "kind": "birth",
+          "description": "Fionnula Flanagan was born 10 December 1941",
+          "person": "Fionnula Flanagan",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-14",
+          "year": 1952,
+          "kind": "birth",
+          "description": "Martin Dempsey was born 14 March 1952",
+          "person": "Martin Dempsey",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-11",
+          "year": 1929,
+          "kind": "birth",
+          "description": "David Kelly was born 11 July 1929",
+          "person": "David Kelly",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-12",
+          "year": 2012,
+          "kind": "death",
+          "description": "David Kelly died 12 February 2012",
+          "person": "David Kelly",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-02",
+          "year": 1926,
+          "kind": "birth",
+          "description": "Milo O'Shea was born 2 June 1926",
+          "person": "Milo O'Shea",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-02",
+          "year": 2013,
+          "kind": "death",
+          "description": "Milo O'Shea died 2 April 2013",
+          "person": "Milo O'Shea",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-26",
+          "year": 1930,
+          "kind": "birth",
+          "description": "Barbara Jefford was born 26 July 1930",
+          "person": "Barbara Jefford",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-12",
+          "year": 2020,
+          "kind": "death",
+          "description": "Barbara Jefford died 12 September 2020",
+          "person": "Barbara Jefford",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-02",
+          "year": 1882,
+          "kind": "birth",
+          "description": "James Joyce was born 2 February 1882",
+          "person": "James Joyce",
+          "role": "author",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-13",
+          "year": 1941,
+          "kind": "death",
+          "description": "James Joyce died 13 January 1941",
+          "person": "James Joyce",
+          "role": "author",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-15",
+          "year": 1912,
+          "kind": "birth",
+          "description": "Reginald Mills was born 15 July 1912",
+          "person": "Reginald Mills",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-16",
+          "kind": "thematic",
+          "description": "Bloomsday: the one day in Dublin that Joyce's Ulysses, and this film of it, follows.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
+        }
+      ]
+    },
+    {
+      "title": "Battle of Warsaw 1920",
+      "title_pl": "1920 Bitwa warszawska",
+      "original_title": "Battle of Warsaw 1920",
+      "year": 2011,
+      "id": "tt1783244",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Drama",
+        "Historical",
+        "War"
+      ],
+      "directors": [
+        "Jerzy Hoffman"
+      ],
+      "writers": [
+        "Jerzy Hoffman",
+        "Jarosław Sokół"
+      ],
+      "composers": [
+        "Krzesimir Dębski"
+      ],
+      "cast": [
+        "Daniel Olbrychski",
+        "Bogusław Linda",
+        "Grażyna Szapołowska",
+        "Aleksandr Domogarov",
+        "Michał Żebrowski"
+      ],
+      "cinematographers": [
+        "Sławomir Idziak"
+      ],
+      "editors": [
+        "Marcin Bastkowski"
+      ],
+      "producers": [
+        "Jerzy Michaluk"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/87077",
+        "filmweb": "https://www.filmweb.pl/film?Id=562632",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/1920_Bitwa_warszawska",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Battle_of_Warsaw_1920"
+      },
+      "dates": [
+        {
+          "date": "09-26",
+          "year": 2011,
+          "kind": "premiere",
+          "description": "World premiere 26 September 2011",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-15",
+          "year": 1932,
+          "kind": "birth",
+          "description": "Jerzy Hoffman was born 15 March 1932",
+          "person": "Jerzy Hoffman",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-26",
+          "year": 1953,
+          "kind": "birth",
+          "description": "Krzesimir Dębski was born 26 October 1953",
+          "person": "Krzesimir Dębski",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-27",
+          "year": 1945,
+          "kind": "birth",
+          "description": "Daniel Olbrychski was born 27 February 1945",
+          "person": "Daniel Olbrychski",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-27",
+          "year": 1952,
+          "kind": "birth",
+          "description": "Bogusław Linda was born 27 June 1952",
+          "person": "Bogusław Linda",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-19",
+          "year": 1953,
+          "kind": "birth",
+          "description": "Grażyna Szapołowska was born 19 September 1953",
+          "person": "Grażyna Szapołowska",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-12",
+          "year": 1963,
+          "kind": "birth",
+          "description": "Aleksandr Domogarov was born 12 July 1963",
+          "person": "Aleksandr Domogarov",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-17",
+          "year": 1972,
+          "kind": "birth",
+          "description": "Michał Żebrowski was born 17 June 1972",
+          "person": "Michał Żebrowski",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-25",
+          "year": 1945,
+          "kind": "birth",
+          "description": "Sławomir Idziak was born 25 January 1945",
+          "person": "Sławomir Idziak",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-13",
+          "year": 1970,
+          "kind": "birth",
+          "description": "Marcin Bastkowski was born 13 June 1970",
+          "person": "Marcin Bastkowski",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-15",
+          "year": 1948,
+          "kind": "birth",
+          "description": "Jerzy Michaluk was born 15 December 1948",
+          "person": "Jerzy Michaluk",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-15",
+          "kind": "thematic",
+          "description": "Poland marks the 1920 Battle of Warsaw, the “Miracle on the Vistula” this film is about, as Armed Forces Day.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
+        }
+      ]
+    },
+    {
+      "title": "Coco",
+      "title_pl": "Coco",
+      "original_title": "Coco",
+      "year": 2017,
+      "id": "tt2380307",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Adventure",
+        "Comedy",
+        "Detective",
+        "Drama",
+        "Family",
+        "Fantasy",
+        "Ghost",
+        "Melodrama",
+        "Musical"
+      ],
+      "directors": [
+        "Lee Unkrich",
+        "Adrian Molina"
+      ],
+      "writers": [
+        "Adrian Molina"
+      ],
+      "composers": [
+        "Michael Giacchino"
+      ],
+      "cast": [
+        "Gael García Bernal",
+        "Edward James Olmos",
+        "Benjamin Bratt",
+        "Cheech Marin",
+        "Gabriel Iglesias"
+      ],
+      "editors": [
+        "Lee Unkrich"
+      ],
+      "producers": [
+        "Darla K. Anderson"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/354912",
+        "filmweb": "https://www.filmweb.pl/film?Id=752260",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Coco_(film_2017)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Coco_(2017_film)"
+      },
+      "dates": [
+        {
+          "date": "11-22",
+          "year": 2017,
+          "kind": "premiere",
+          "description": "World premiere (United States) 22 November 2017",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-24",
+          "year": 2017,
+          "kind": "release_pl",
+          "description": "Polish premiere 24 November 2017",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "PL"
+        },
+        {
+          "date": "11-22",
+          "year": 2017,
+          "kind": "release_us",
+          "description": "US premiere 22 November 2017",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
+        },
+        {
+          "date": "08-08",
+          "year": 1967,
+          "kind": "birth",
+          "description": "Lee Unkrich was born 8 August 1967",
+          "person": "Lee Unkrich",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-23",
+          "year": 1985,
+          "kind": "birth",
+          "description": "Adrian Molina was born 23 August 1985",
+          "person": "Adrian Molina",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-30",
+          "year": 1978,
+          "kind": "birth",
+          "description": "Gael García Bernal was born 30 November 1978",
+          "person": "Gael García Bernal",
+          "role": "voice",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-24",
+          "year": 1947,
+          "kind": "birth",
+          "description": "Edward James Olmos was born 24 February 1947",
+          "person": "Edward James Olmos",
+          "role": "voice",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-16",
+          "year": 1963,
+          "kind": "birth",
+          "description": "Benjamin Bratt was born 16 December 1963",
+          "person": "Benjamin Bratt",
+          "role": "voice",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-13",
+          "year": 1946,
+          "kind": "birth",
+          "description": "Cheech Marin was born 13 July 1946",
+          "person": "Cheech Marin",
+          "role": "voice",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-15",
+          "year": 1976,
+          "kind": "birth",
+          "description": "Gabriel Iglesias was born 15 July 1976",
+          "person": "Gabriel Iglesias",
+          "role": "voice",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-22",
+          "year": 1968,
+          "kind": "birth",
+          "description": "Darla K. Anderson was born 22 October 1968",
+          "person": "Darla K. Anderson",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-01",
+          "kind": "thematic",
+          "description": "All Saints' Day opens Día de Muertos, the festival of remembering the dead that the film is set during.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
+        },
+        {
+          "date": "11-02",
+          "kind": "holiday",
+          "description": "The story takes place on Día de Muertos, when families welcome back their dead: Mexico's All Souls' Day.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
+        }
+      ]
+    },
+    {
+      "title": "Big",
+      "title_pl": "Duży",
+      "original_title": "Big",
+      "year": 1988,
+      "id": "tt0094737",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Coming-of-age",
+        "Drama",
+        "Fantasy",
+        "Romantic comedy"
+      ],
+      "directors": [
+        "Penny Marshall"
+      ],
+      "writers": [
+        "Gary Ross",
+        "Anne Spielberg"
+      ],
+      "composers": [
+        "Howard Shore"
+      ],
+      "cast": [
+        "Tom Hanks",
+        "Mercedes Ruehl",
+        "Jon Lovitz",
+        "Robert Loggia",
+        "John Heard"
+      ],
+      "cinematographers": [
+        "Barry Sonnenfeld"
+      ],
+      "editors": [
+        "Barry Malkin"
+      ],
+      "producers": [
+        "James L. Brooks",
+        "Gary Ross",
+        "Robert Greenhut"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/2280",
+        "filmweb": "https://www.filmweb.pl/film?Id=5246",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Du%C5%BCy_(film)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Big_(film)"
+      },
+      "dates": [
+        {
+          "date": "06-03",
+          "year": 1988,
+          "kind": "premiere",
+          "description": "World premiere (United States) 3 June 1988",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-03",
+          "year": 1988,
+          "kind": "release_us",
+          "description": "US premiere 3 June 1988",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
+        },
+        {
+          "date": "10-15",
+          "year": 1943,
+          "kind": "birth",
+          "description": "Penny Marshall was born 15 October 1943",
+          "person": "Penny Marshall",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-17",
+          "year": 2018,
+          "kind": "death",
+          "description": "Penny Marshall died 17 December 2018",
+          "person": "Penny Marshall",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-03",
+          "year": 1956,
+          "kind": "birth",
+          "description": "Gary Ross was born 3 November 1956",
+          "person": "Gary Ross",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-18",
+          "year": 1946,
+          "kind": "birth",
+          "description": "Howard Shore was born 18 October 1946",
+          "person": "Howard Shore",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-09",
+          "year": 1956,
+          "kind": "birth",
+          "description": "Tom Hanks was born 9 July 1956",
+          "person": "Tom Hanks",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-28",
+          "year": 1948,
+          "kind": "birth",
+          "description": "Mercedes Ruehl was born 28 February 1948",
+          "person": "Mercedes Ruehl",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-21",
+          "year": 1957,
+          "kind": "birth",
+          "description": "Jon Lovitz was born 21 July 1957",
+          "person": "Jon Lovitz",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-03",
+          "year": 1930,
+          "kind": "birth",
+          "description": "Robert Loggia was born 3 January 1930",
+          "person": "Robert Loggia",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-04",
+          "year": 2015,
+          "kind": "death",
+          "description": "Robert Loggia died 4 December 2015",
+          "person": "Robert Loggia",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-07",
+          "year": 1946,
+          "kind": "birth",
+          "description": "John Heard was born 7 March 1946",
+          "person": "John Heard",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-21",
+          "year": 2017,
+          "kind": "death",
+          "description": "John Heard died 21 July 2017",
+          "person": "John Heard",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-01",
+          "year": 1953,
+          "kind": "birth",
+          "description": "Barry Sonnenfeld was born 1 April 1953",
+          "person": "Barry Sonnenfeld",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-26",
+          "year": 1938,
+          "kind": "birth",
+          "description": "Barry Malkin was born 26 October 1938",
+          "person": "Barry Malkin",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-04",
+          "year": 2019,
+          "kind": "death",
+          "description": "Barry Malkin died 4 April 2019",
+          "person": "Barry Malkin",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-09",
+          "year": 1940,
+          "kind": "birth",
+          "description": "James L. Brooks was born 9 May 1940",
+          "person": "James L. Brooks",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-18",
+          "year": 1942,
+          "kind": "birth",
+          "description": "Robert Greenhut was born 18 December 1942",
+          "person": "Robert Greenhut",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-29",
+          "kind": "thematic",
+          "description": "A wish made to Zoltar, a fortune-telling machine, starts it all: a film for St. Andrew's Eve, the night Poles tell fortunes.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
+        }
+      ]
+    },
+    {
+      "title": "Braveheart",
+      "title_pl": "Braveheart. Waleczne serce",
+      "original_title": "Braveheart",
+      "year": 1995,
+      "id": "tt0112573",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Action",
+        "Biographical",
+        "Drama",
+        "Medieval",
+        "War"
+      ],
+      "directors": [
+        "Mel Gibson"
+      ],
+      "writers": [
+        "Randall Wallace"
+      ],
+      "composers": [
+        "James Horner"
+      ],
+      "cast": [
+        "Mel Gibson",
+        "Sophie Marceau",
+        "Brendan Gleeson",
+        "Brian Cox",
+        "Patrick McGoohan"
+      ],
+      "cinematographers": [
+        "John Toll"
+      ],
+      "editors": [
+        "Steven Rosenblum"
+      ],
+      "producers": [
+        "Mel Gibson",
+        "Alan Ladd Jr.",
+        "Bruce Davey"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/197",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Braveheart",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Braveheart._Waleczne_serce"
+      },
+      "dates": [
+        {
+          "date": "05-24",
+          "year": 1995,
+          "kind": "premiere",
+          "description": "World premiere (United States) 24 May 1995",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-24",
+          "year": 1995,
+          "kind": "release_us",
+          "description": "US premiere 24 May 1995",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
+        },
+        {
+          "date": "01-03",
+          "year": 1956,
+          "kind": "birth",
+          "description": "Mel Gibson was born 3 January 1956",
+          "person": "Mel Gibson",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-28",
+          "year": 1949,
+          "kind": "birth",
+          "description": "Randall Wallace was born 28 July 1949",
+          "person": "Randall Wallace",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-14",
+          "year": 1953,
+          "kind": "birth",
+          "description": "James Horner was born 14 August 1953",
+          "person": "James Horner",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-22",
+          "year": 2015,
+          "kind": "death",
+          "description": "James Horner died 22 June 2015",
+          "person": "James Horner",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-17",
+          "year": 1966,
+          "kind": "birth",
+          "description": "Sophie Marceau was born 17 November 1966",
+          "person": "Sophie Marceau",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-29",
+          "year": 1955,
+          "kind": "birth",
+          "description": "Brendan Gleeson was born 29 March 1955",
+          "person": "Brendan Gleeson",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-01",
+          "year": 1946,
+          "kind": "birth",
+          "description": "Brian Cox was born 1 June 1946",
+          "person": "Brian Cox",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-19",
+          "year": 1928,
+          "kind": "birth",
+          "description": "Patrick McGoohan was born 19 March 1928",
+          "person": "Patrick McGoohan",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-13",
+          "year": 2009,
+          "kind": "death",
+          "description": "Patrick McGoohan died 13 January 2009",
+          "person": "Patrick McGoohan",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-15",
+          "year": 1952,
+          "kind": "birth",
+          "description": "John Toll was born 15 June 1952",
+          "person": "John Toll",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-22",
+          "year": 1937,
+          "kind": "birth",
+          "description": "Alan Ladd Jr. was born 22 October 1937",
+          "person": "Alan Ladd Jr.",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-02",
+          "year": 2022,
+          "kind": "death",
+          "description": "Alan Ladd Jr. died 2 March 2022",
+          "person": "Alan Ladd Jr.",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-30",
+          "kind": "thematic",
+          "description": "St. Andrew is Scotland's patron saint, and this is the story of William Wallace, who fought for Scotland's freedom.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
+        }
+      ]
+    },
+    {
+      "title": "Easter Parade",
+      "title_pl": "Parada wielkanocna",
+      "original_title": "Easter Parade",
+      "year": 1948,
+      "id": "tt0040308",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Musical"
+      ],
+      "directors": [
+        "Charles Walters"
+      ],
+      "writers": [
+        "Sidney Sheldon",
+        "Albert Hackett",
+        "Frances Goodrich"
+      ],
+      "composers": [
+        "Irving Berlin"
+      ],
+      "cast": [
+        "Judy Garland",
+        "Fred Astaire",
+        "Peter Lawford",
+        "Ann Miller",
+        "Sara Shane"
+      ],
+      "cinematographers": [
+        "Harry Stradling"
+      ],
+      "editors": [
+        "Albert Akst"
+      ],
+      "producers": [
+        "Arthur Freed"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/29380",
+        "filmweb": "https://www.filmweb.pl/film?Id=31696",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Parada_wielkanocna",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Easter_Parade_(film)"
+      },
+      "dates": [
+        {
+          "date": "11-17",
+          "year": 1911,
+          "kind": "birth",
+          "description": "Charles Walters was born 17 November 1911",
+          "person": "Charles Walters",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-13",
+          "year": 1982,
+          "kind": "death",
+          "description": "Charles Walters died 13 August 1982",
+          "person": "Charles Walters",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-11",
+          "year": 1917,
+          "kind": "birth",
+          "description": "Sidney Sheldon was born 11 February 1917",
+          "person": "Sidney Sheldon",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-30",
+          "year": 2007,
+          "kind": "death",
+          "description": "Sidney Sheldon died 30 January 2007",
+          "person": "Sidney Sheldon",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-16",
+          "year": 1900,
+          "kind": "birth",
+          "description": "Albert Hackett was born 16 February 1900",
+          "person": "Albert Hackett",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-16",
+          "year": 1995,
+          "kind": "death",
+          "description": "Albert Hackett died 16 March 1995",
+          "person": "Albert Hackett",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-21",
+          "year": 1890,
+          "kind": "birth",
+          "description": "Frances Goodrich was born 21 December 1890",
+          "person": "Frances Goodrich",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-29",
+          "year": 1984,
+          "kind": "death",
+          "description": "Frances Goodrich died 29 January 1984",
+          "person": "Frances Goodrich",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-11",
+          "year": 1888,
+          "kind": "birth",
+          "description": "Irving Berlin was born 11 May 1888",
+          "person": "Irving Berlin",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-22",
+          "year": 1989,
+          "kind": "death",
+          "description": "Irving Berlin died 22 September 1989",
+          "person": "Irving Berlin",
+          "role": "composer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-10",
+          "year": 1922,
+          "kind": "birth",
+          "description": "Judy Garland was born 10 June 1922",
+          "person": "Judy Garland",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-22",
+          "year": 1969,
+          "kind": "death",
+          "description": "Judy Garland died 22 June 1969",
+          "person": "Judy Garland",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-10",
+          "year": 1899,
+          "kind": "birth",
+          "description": "Fred Astaire was born 10 May 1899",
+          "person": "Fred Astaire",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-22",
+          "year": 1987,
+          "kind": "death",
+          "description": "Fred Astaire died 22 June 1987",
+          "person": "Fred Astaire",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-07",
+          "year": 1923,
+          "kind": "birth",
+          "description": "Peter Lawford was born 7 September 1923",
+          "person": "Peter Lawford",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-24",
+          "year": 1984,
+          "kind": "death",
+          "description": "Peter Lawford died 24 December 1984",
+          "person": "Peter Lawford",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-12",
+          "year": 1923,
+          "kind": "birth",
+          "description": "Ann Miller was born 12 April 1923",
+          "person": "Ann Miller",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-22",
+          "year": 2004,
+          "kind": "death",
+          "description": "Ann Miller died 22 January 2004",
+          "person": "Ann Miller",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-18",
+          "year": 1928,
+          "kind": "birth",
+          "description": "Sara Shane was born 18 May 1928",
+          "person": "Sara Shane",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-31",
+          "year": 2022,
+          "kind": "death",
+          "description": "Sara Shane died 31 July 2022",
+          "person": "Sara Shane",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-01",
+          "year": 1901,
+          "kind": "birth",
+          "description": "Harry Stradling was born 1 September 1901",
+          "person": "Harry Stradling",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-14",
+          "year": 1970,
+          "kind": "death",
+          "description": "Harry Stradling died 14 February 1970",
+          "person": "Harry Stradling",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-31",
+          "year": 1899,
+          "kind": "birth",
+          "description": "Albert Akst was born 31 August 1899",
+          "person": "Albert Akst",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-19",
+          "year": 1958,
+          "kind": "death",
+          "description": "Albert Akst died 19 April 1958",
+          "person": "Albert Akst",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-09",
+          "year": 1894,
+          "kind": "birth",
+          "description": "Arthur Freed was born 9 September 1894",
+          "person": "Arthur Freed",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-12",
+          "year": 1973,
+          "kind": "death",
+          "description": "Arthur Freed died 12 April 1973",
+          "person": "Arthur Freed",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "kind": "holiday",
+          "description": "The story runs from one Easter to the next, ending at New York's Easter Parade.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated",
+          "holiday_name": "easter"
         }
       ]
     }

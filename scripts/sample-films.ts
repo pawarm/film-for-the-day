@@ -56,4 +56,13 @@ export const SAMPLE: Array<{
   { id: 'tt0317705', title: "The Incredibles", year: 2004, letterboxd: 'the-incredibles' },
   { id: 'tt0043274', title: "Alice in Wonderland", year: 1951, letterboxd: 'alice-in-wonderland-1951' },
   { id: 'tt0050212', title: "The Bridge on the River Kwai", year: 1957, letterboxd: 'the-bridge-on-the-river-kwai' },
+  // Added for themed days with no film of their own, each with a line in data/overrides/story_dates.json.
+  { id: 'tt0117991', title: 'Twelfth Night', year: 1996 },
+  { id: 'tt1837562', title: 'A Royal Night Out', year: 2015 },
+  { id: 'tt0062414', title: 'Ulysses', year: 1967 },
+  { id: 'tt1783244', title: 'Battle of Warsaw 1920', year: 2011 },
+  { id: 'tt2380307', title: 'Coco', year: 2017 },
+  { id: 'tt0094737', title: 'Big', year: 1988 },
+  { id: 'tt0112573', title: 'Braveheart', year: 1995 },
+  { id: 'tt0040308', title: 'Easter Parade', year: 1948 },
 ];

@@ -1,6 +1,7 @@
 /**
- * Re-fetch the sample list's films and people from Wikidata into the local
- * cache (data/cache/), so `npm run build:sample` works from current data.
+ * Fetch the sample list's films and people from Wikidata into the local cache
+ * (data/cache/), so `npm run build:sample` can build it. Films already cached
+ * are kept; `-- --force` fetches everything again for current data.
  * Run: npm run refresh:sample, then npm run build:sample
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,17 +9,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { FilmCacheRecord, ImportedTitle, PersonCacheRecord } from '../src/engine/types';
 import { SAMPLE } from './sample-films';
+import { useWikidataFetch } from './wikidata-fetch';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cacheDir = join(root, 'data/cache');
 
-// Wikidata's query service refuses requests without a descriptive User-Agent.
-const realFetch = globalThis.fetch;
-globalThis.fetch = (input, init = {}) =>
-  realFetch(input, {
-    ...init,
-    headers: { ...(init.headers as Record<string, string>), 'User-Agent': 'film-for-the-day-sample-refresh/1.0' },
-  });
+useWikidataFetch('film-for-the-day-sample-refresh/1.0');
 
 function readJson<T>(file: string, fallback: T): T {
   const path = join(cacheDir, file);
@@ -51,7 +47,7 @@ async function main(): Promise<void> {
   cache.resolve = readJson<Record<string, string>>('resolve.json', {});
 
   await buildDatasetInBrowser('sample', titles, {
-    force: true,
+    force: process.argv.includes('--force'),
     cache,
     onProgress: (p) => console.log(p.message),
   });
@@ -60,7 +56,7 @@ async function main(): Promise<void> {
   writeJson('films.json', cache.films);
   writeJson('people.json', cache.people);
   writeJson('resolve.json', cache.resolve);
-  console.log(`Refreshed ${titles.length} films in data/cache/. Now run: npm run build:sample`);
+  console.log(`${titles.length} films in data/cache/. Now run: npm run build:sample`);
 }
 
 main().catch((err) => {

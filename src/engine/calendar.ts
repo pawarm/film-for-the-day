@@ -197,7 +197,6 @@ export function holidayOn(name: string, year: number): CalDate | null {
       return { year, month: 12, day: 31 };
     case 'halloween':
       return { year, month: 10, day: 31 };
-    case 'monday':
     case 'friday_13th':
       return null;
     default:
@@ -245,15 +244,6 @@ export function expandHolidayDates(
   const name = item.holiday_name;
   if (!name) {
     return [item.date, item.year];
-  }
-  if (name === 'monday') {
-    if (weekdayMon0(on) === 0) {
-      return [
-        `${String(on.month).padStart(2, '0')}-${String(on.day).padStart(2, '0')}`,
-        on.year,
-      ];
-    }
-    return [null, null];
   }
   if (name === 'friday_13th') {
     // The nearest one within two days, like the yearly holidays below.

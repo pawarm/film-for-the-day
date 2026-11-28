@@ -4,7 +4,7 @@ A client-side film recommendation engine based on calendar dates. It works with 
 
 Runs **100% in the browser** as a static Single Page Application (Vite + React + TypeScript) designed for zero-cost hosting on **GitHub Pages**.
 
-The app starts with a bundled demo list of 44 films (`sample`), which has a film on about 320 days of the year, and a strong reason (a premiere, a story date, a themed day, or a director or lead actor's birthday) on about 240. Your own list replaces it. It's stored in your browser's `IndexedDB` and never uploaded anywhere.
+The app starts with a bundled demo list of 52 films (`sample`), which has a film on about 335 days of the year, and a strong reason (a premiere, a story date, a themed day, or a director or lead actor's birthday) on about 260. Your own list replaces it. It's stored in your browser's `IndexedDB` and never uploaded anywhere.
 
 ## Quick start
 
@@ -15,11 +15,11 @@ npm test         # run engine unit tests (Vitest)
 npm run build    # build static bundle into dist/
 
 npm run suggest:sample   # propose films that would give the sample a strong reason on more days
-npm run refresh:sample   # re-fetch the sample's films and people from Wikidata into data/cache/
+npm run refresh:sample   # fetch the sample's films and people from Wikidata into data/cache/ (-- --force to refetch all)
 npm run build:sample     # rebuild lists/sample/ from data/cache/ and the curated overrides
 ```
 
-The sample's films are listed in `scripts/sample-films.ts`. To change them, run `suggest:sample`, add the picks you want to that file, then `refresh:sample` and `build:sample`. A test holds the sample to its coverage (`scripts/sample-coverage.ts`).
+The sample's films are listed in `scripts/sample-films.ts`. To change them, run `suggest:sample`, add the picks you want to that file, then `refresh:sample` and `build:sample`. A themed day no film is tied to on Wikidata can get one by hand: a line in `data/overrides/story_dates.json` and the film in `sample-films.ts`. A test holds the sample to its coverage (`scripts/sample-coverage.ts`).
 
 ## Deploying to GitHub Pages
 

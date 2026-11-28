@@ -58,12 +58,6 @@ describe('nextOccurrence', () => {
       day: 25,
     });
     expect(nextOccurrence(holiday('easter'), nov26)).toEqual({ year: 2027, month: 3, day: 28 });
-    // 27 Nov 2026 is a Friday.
-    expect(nextOccurrence(holiday('monday'), { year: 2026, month: 11, day: 27 })).toEqual({
-      year: 2026,
-      month: 11,
-      day: 30,
-    });
   });
 
   it('gives up on dates it cannot place', () => {
