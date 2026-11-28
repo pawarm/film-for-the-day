@@ -29,6 +29,28 @@ export function kindLabel(kind: string): string {
   return KIND_LABELS[kind] ?? kind.replace(/_/g, ' ');
 }
 
+/** Places named with "the": "in the United States", not "in United States". */
+const THE_PLACES = /^(united states|united kingdom|soviet union|netherlands|czech republic|philippines|united arab emirates)$/i;
+/** Festivals, cinemas and conventions: you premiere "at" them, not "in". */
+const VENUE = /festival|biennale|berlinale|theatre|theater|cinema|imax|odeon|expo\b|comic-con|awards/i;
+
+/**
+ * "World premiere (2017 Toronto International Film Festival)" → "World premiere
+ * at the 2017 Toronto International Film Festival"; "(Japan)" → "in Japan".
+ * Text in another shape is returned as it came.
+ */
+export function premierePhrase(text: string): string {
+  const m = /^World premiere \((.+)\)$/.exec(text.trim());
+  if (!m) return text;
+  const place = m[1].trim();
+  if (VENUE.test(place)) {
+    // "Grauman's Egyptian Theatre" already says whose; others take "the".
+    const article = /^the\b|'s\b/i.test(place) ? '' : 'the ';
+    return `World premiere at ${article}${place}`;
+  }
+  return `World premiere in ${THE_PLACES.test(place) ? 'the ' : ''}${place}`;
+}
+
 const HOLIDAY_LABELS: Record<string, string> = {
   new_year: "New Year's Day",
   new_year_eve: "New Year's Eve",

@@ -55,7 +55,7 @@ describe('FilmDetailModal', () => {
       '1 Dec Polish premiere',
       '1 Dec US premiere',
       '18 Feb Sakura Andō',
-      '1 Nov World premiere (Tokyo International Film Festival)',
+      '1 Nov World premiere at the Tokyo International Film Festival',
     ]);
   });
 

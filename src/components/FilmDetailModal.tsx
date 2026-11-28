@@ -11,6 +11,7 @@ import {
   kindLabel,
   longDate,
   nextOccurrence,
+  premierePhrase,
   shortDayMonth,
 } from '../engine/dateLabels';
 import { diffDays, parseIsoDateString, type CalDate } from '../engine/pick';
@@ -116,7 +117,7 @@ export function factLine(d: DateEntry): { main: string; detail: string[] } {
     const verb = d.kind === 'birth' ? 'born' : 'died';
     detail.push(d.year ? `${verb} ${d.year}` : verb);
   } else if (isReleaseKind(d.kind)) {
-    main = (d.description && withoutTrailingDate(d.description)) || kindLabel(d.kind);
+    main = (d.description && premierePhrase(withoutTrailingDate(d.description))) || kindLabel(d.kind);
     if (d.year) detail.push(String(d.year));
   } else {
     main =

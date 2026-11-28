@@ -10,7 +10,10 @@ import type {
 } from './types';
 
 export interface StoredList {
+  /** The key: lowercase letters, digits, - and _, as used in links. */
   name: string;
+  /** The name as typed ("Oscar winners"), when it differs from the key. */
+  title?: string;
   titles: ImportedTitle[];
   dataset: DatesDataset | null;
   source?: Record<string, unknown>;
@@ -186,8 +189,9 @@ export class SharedCache {
 }
 
 /** A list's name as shown: "Sample list" for the bundled one, yours as you typed it. */
-export function listDisplayName(list: Pick<StoredList, 'name' | 'isBuiltin'>): string {
-  return list.isBuiltin ? 'Sample list' : list.name;
+export function listDisplayName(list: Pick<StoredList, 'name' | 'title' | 'isBuiltin'>): string {
+  if (list.isBuiltin) return 'Sample list';
+  return list.title?.trim() || list.name;
 }
 
 export function getBuiltinSampleList(): StoredList {

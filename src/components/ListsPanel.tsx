@@ -220,7 +220,10 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   };
 
   const handleImportAndBuild = async () => {
-    const cleanName = targetName.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '-') || 'watchlist';
+    const typedName = targetName.trim().replace(/\s+/g, ' ').slice(0, 80);
+    const cleanName = typedName.toLowerCase().replace(/[^a-z0-9_-]/g, '-') || 'watchlist';
+    /** Kept only when it says more than the key, e.g. "Oscar winners" for "oscar-winners". */
+    const title = typedName && typedName !== cleanName ? typedName : undefined;
     if (!rawInput.trim()) {
       setErrorMsg('Drop a file or paste some IMDb links or IDs first.');
       return;
@@ -256,6 +259,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       };
       await saveStoredList({
         name: cleanName,
+        ...(title ? { title } : {}),
         titles: parsed.titles,
         dataset,
         source: { kind: 'dates_json', file: fileName || 'pasted.json' },
@@ -282,6 +286,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
       await saveStoredList({
         name: cleanName,
+        ...(title ? { title } : {}),
         titles: resolvedTitles,
         dataset,
         source: {
@@ -302,7 +307,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       } else {
         // Something was left out: stay here and say what, rather than hide it behind the card.
         setSummary({
-          list: cleanName,
+          list: title ?? cleanName,
           films: dataset.titles.length,
           unit: parsed.kind === 'text_ids' ? 'line' : 'row',
           dropped: parsed.dropped,
@@ -347,7 +352,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       await onListsChanged();
     } catch (err) {
       if ((err as Error)?.name !== 'AbortError') {
-        setErrorMsg(`Rebuilding "${list.name}" failed: ${String(err)}`);
+        setErrorMsg(`Rebuilding “${listDisplayName(list)}” failed: ${String(err)}`);
       }
     } finally {
       setBusyList(null);

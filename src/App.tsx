@@ -374,7 +374,7 @@ export const App: React.FC = () => {
   const today = todayCalDate();
   const daysFromToday = diffDays(selectedDate, today);
   const isToday = daysFromToday === 0;
-  const yourList = activeList?.isBuiltin ? 'the sample list' : `your “${activeListName}”`;
+  const yourList = activeList?.isBuiltin ? 'the sample list' : `your “${activeList ? listDisplayName(activeList) : activeListName}”`;
   const notMissing = (from: string) =>
     `This link is for someone's “${from}” list, which lives in their browser. Showing ${yourList} instead.`;
   let notice: { text: string; action: string; onAction: () => void } | null = null;
@@ -416,7 +416,7 @@ export const App: React.FC = () => {
     ? ''
     : activeList?.isBuiltin
     ? `${listDisplayName(activeList)} · add yours`
-    : activeList?.name;
+    : activeList && listDisplayName(activeList);
 
   return (
     <div
