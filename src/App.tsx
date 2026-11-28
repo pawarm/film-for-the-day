@@ -1,7 +1,9 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DayNav } from './components/DayNav';
 import { DayStrip } from './components/DayStrip';
 import { FilmDetailModal } from './components/FilmDetailModal';
 import { CardSkeleton, TitleCard } from './components/TitleCard';
+import { Topbar } from './components/Topbar';
 import {
   addDays,
   collect,
@@ -9,45 +11,23 @@ import {
   exactMatchIndex,
   findNextMatch,
   formatIsoDate,
-  MONTHS,
-  parseIsoDateString,
   todayCalDate,
-  WEEKDAYS,
-  weekdayMon0,
 } from './engine/pick';
 import type { CalDate } from './engine/pick';
-import {
-  addUserDate,
-  applyDateEdits,
-  hideDate,
-  showDate,
-  type ListDateEdits,
-} from './engine/dateEdits';
-import {
-  readHomeRegion,
-  writeHomeRegion,
-  type HomeRegion,
-} from './engine/region';
-import {
-  getBuiltinSampleList,
-  listDisplayName,
-  loadAllLists,
-  loadDateEdits,
-  saveDateEdits,
-} from './engine/storage';
+import { applyDateEdits } from './engine/dateEdits';
+import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/region';
+import { getBuiltinSampleList, listDisplayName, loadAllLists } from './engine/storage';
 import type { StoredList } from './engine/storage';
-import type { DateEntry, TitleRecord } from './engine/types';
+import type { TitleRecord } from './engine/types';
 import { hasExtras } from './cardContent';
+import { cardNotice } from './cardNotice';
 import { withoutSeries } from './engine/titleTypes';
-import {
-  buildShareSearch,
-  parseShareSearch,
-  replaceShareSearch,
-  shareHref,
-} from './urlState';
+import { buildShareSearch, parseShareSearch, replaceShareSearch, shareHref } from './urlState';
 import { withViewTransition } from './viewTransition';
 import { fallbackList, listFingerprint, resolveLinkedList } from './linkedList';
-import { loadSharedFilm, sharedFilmPicks } from './sharedFilm';
+import { sharedFilmPicks } from './sharedFilm';
+import { useDateEdits } from './useDateEdits';
+import { useSharedFilm } from './useSharedFilm';
 
 // The list page carries the list builder (CSV parsing, Wikidata, TMDB): load it
 // only when someone opens it, so the title card starts quicker.
@@ -66,35 +46,8 @@ interface LinkNotice {
   list: string;
 }
 
-/** The film from a link whose list isn't here, fetched on its own. */
-interface SharedFilm {
-  status: 'loading' | 'ready';
-  /** The day the link opened on; leaving it leaves the shared film. */
-  iso: string;
-  /** The list the link came from, for the notice. */
-  from: string;
-  /** What's known so far; while loading it fills in part by part. */
-  film: TitleRecord | null;
-  /** Parts still on their way, drawn as placeholder lines. */
-  pending: { credits: boolean; facts: boolean };
-}
-
-const NOTHING_PENDING = { credits: false, facts: false };
-
 function fingerprintOf(list: StoredList): string {
   return listFingerprint(list.dataset?.titles ?? list.titles);
-}
-
-function shortDate(d: CalDate): string {
-  const weekday = WEEKDAYS[weekdayMon0(d)].slice(0, 3);
-  return `${weekday} ${d.day} ${MONTHS[d.month].slice(0, 3)} ${d.year}`;
-}
-
-/** How far the day on screen is from today, e.g. "in 8 days". */
-function relativeDay(daysFromToday: number): string {
-  if (daysFromToday === 1) return 'tomorrow';
-  if (daysFromToday === -1) return 'yesterday';
-  return daysFromToday > 0 ? `in ${daysFromToday} days` : `${-daysFromToday} days ago`;
 }
 
 const ACTIVE_LIST_KEY = 'fftd.activeList';
@@ -137,12 +90,14 @@ export const App: React.FC = () => {
   const [bootIso] = useState(() => formatIsoDate(bootShare.date ?? todayCalDate()));
   const [inspectedFilm, setInspectedFilm] = useState<TitleRecord | null>(null);
   const [homeRegion, setHomeRegion] = useState<HomeRegion>(() => readHomeRegion());
-  const [dateEdits, setDateEdits] = useState<ListDateEdits>({});
   const [linkNotice, setLinkNotice] = useState<LinkNotice | null>(null);
   /** A link's date that isn't a real day; said on the day shown instead, until you move on. */
   const [unreadDate, setUnreadDate] = useState<string | null>(() => bootShare.unreadDate ?? null);
-  const [shared, setShared] = useState<SharedFilm | null>(null);
   const linkResolved = useRef(false);
+
+  const iso = formatIsoDate(selectedDate);
+  const { sharedHere, openSharedFilm, clearShared } = useSharedFilm(iso);
+  const dateEdits = useDateEdits(activeListName);
 
   const selectHomeRegion = useCallback((region: HomeRegion) => {
     writeHomeRegion(region);
@@ -150,40 +105,15 @@ export const App: React.FC = () => {
   }, []);
 
   /** An explicit choice: the only place the active list is remembered. */
-  const selectList = useCallback((name: string) => {
-    setActiveListName(name);
-    writeSetting(ACTIVE_LIST_KEY, name);
-    setLinkNotice(null);
-    setShared(null);
-  }, []);
-
-  const sharedAbort = useRef<AbortController | null>(null);
-
-  const openSharedFilm = useCallback((id: string, iso: string, from: string) => {
-    const controller = new AbortController();
-    sharedAbort.current = controller;
-    setShared({ status: 'loading', iso, from, film: null, pending: { credits: true, facts: true } });
-    // Moved on while it loaded (another day, your own list): leave it.
-    const stillHere = (current: SharedFilm | null): current is SharedFilm =>
-      current !== null && current.iso === iso && current.status === 'loading';
-    loadSharedFilm(
-      id,
-      ({ film, pending }) =>
-        setShared((current) => (stillHere(current) ? { ...current, film, pending } : current)),
-      controller.signal
-    )
-      .catch(() => null)
-      .then((film) =>
-        setShared((current) =>
-          stillHere(current) ? { ...current, status: 'ready', film, pending: NOTHING_PENDING } : current
-        )
-      );
-  }, []);
-
-  // Leaving the shared film stops fetching it.
-  useEffect(() => {
-    if (!shared) sharedAbort.current?.abort();
-  }, [shared]);
+  const selectList = useCallback(
+    (name: string) => {
+      setActiveListName(name);
+      writeSetting(ACTIVE_LIST_KEY, name);
+      setLinkNotice(null);
+      clearShared();
+    },
+    [clearShared]
+  );
 
   const refreshLists = useCallback(async () => {
     const loaded = await loadAllLists();
@@ -226,16 +156,7 @@ export const App: React.FC = () => {
     }
   }, [listsLoaded, lists, activeListName]);
 
-  const iso = formatIsoDate(selectedDate);
-  /** A shared film shows only on the day its link opened. */
-  const sharedHere = shared !== null && shared.iso === iso ? shared : null;
-
-  // Leaving the shared day leaves the shared film for good.
-  useEffect(() => {
-    if (shared && shared.iso !== iso) setShared(null);
-  }, [shared, iso]);
-
-  // Likewise the note about a link's unreadable date.
+  // The note about a link's unreadable date goes once you leave its day.
   useEffect(() => {
     if (unreadDate && iso !== bootIso) setUnreadDate(null);
   }, [unreadDate, iso, bootIso]);
@@ -256,38 +177,14 @@ export const App: React.FC = () => {
   // Lists live in IndexedDB; until they load (and the link is read), show no card.
   const waitingForList = !listsLoaded;
 
-  useEffect(() => {
-    let cancelled = false;
-    setDateEdits({});
-    void loadDateEdits(activeListName).then((edits) => {
-      if (!cancelled) setDateEdits(edits);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeListName]);
-
-  const persistDateEdits = useCallback(
-    (next: ListDateEdits) => {
-      setDateEdits(next);
-      void saveDateEdits(activeListName, next);
-    },
-    [activeListName]
-  );
-
   // Films only: lists built before series were left out may still hold some.
   const titles = useMemo(
-    () => applyDateEdits(withoutSeries(activeList?.dataset?.titles || []).films, dateEdits),
-    [activeList, dateEdits]
+    () =>
+      applyDateEdits(withoutSeries(activeList?.dataset?.titles || []).films, dateEdits.dateEdits),
+    [activeList, dateEdits.dateEdits]
   );
 
-  const titleById = useMemo(() => {
-    const map = new Map<string, TitleRecord>();
-    for (const t of titles) {
-      map.set(t.id, t);
-    }
-    return map;
-  }, [titles]);
+  const titleById = useMemo(() => new Map(titles.map((t) => [t.id, t])), [titles]);
 
   const picks = useMemo(
     () => collect(titles, selectedDate, undefined, homeRegion),
@@ -305,7 +202,6 @@ export const App: React.FC = () => {
     () => (sharedHere?.film ? sharedFilmPicks(sharedHere.film, selectedDate, homeRegion) : []),
     [sharedHere, selectedDate, homeRegion]
   );
-  /** The shared film has arrived and has something on this day: it takes the card. */
   /** The shared film has something on this day (so far): it takes the card. */
   const showingShared = sharedPicks.length > 0;
   const sharedLoading = sharedHere?.status === 'loading';
@@ -335,18 +231,6 @@ export const App: React.FC = () => {
     setView('card');
   };
 
-  const handleHideDate = (titleId: string, item: DateEntry) => {
-    persistDateEdits(hideDate(dateEdits, titleId, item));
-  };
-
-  const handleShowDate = (titleId: string, item: DateEntry) => {
-    persistDateEdits(showDate(dateEdits, titleId, item));
-  };
-
-  const handleAddDate = (titleId: string, item: DateEntry) => {
-    persistDateEdits(addUserDate(dateEdits, titleId, item));
-  };
-
   useEffect(() => {
     setInspectedFilm((current) => {
       if (!current) return current;
@@ -363,45 +247,29 @@ export const App: React.FC = () => {
     });
   };
 
-  const applyPickedDate = (value: string) => {
-    try {
-      setSelectedDate(parseIsoDateString(value));
-    } catch {
-      // ignore a cleared or partial date
-    }
-  };
-
   const today = todayCalDate();
   const daysFromToday = diffDays(selectedDate, today);
   const isToday = daysFromToday === 0;
-  const yourList = activeList?.isBuiltin ? 'the sample list' : `your “${activeList ? listDisplayName(activeList) : activeListName}”`;
-  const notMissing = (from: string) =>
-    `This link is for someone's “${from}” list, which lives in their browser. Showing ${yourList} instead.`;
-  let notice: { text: string; action: string; onAction: () => void } | null = null;
-  if (sharedLoading && !sharedHere?.film) {
-    notice = {
-      text: 'Loading the film someone shared with you…',
-      action: 'Show your list',
-      onAction: () => setShared(null),
-    };
-  } else if (showingShared && sharedHere) {
-    notice = {
-      text: `Shared with you from someone's “${sharedHere.from}” list.`,
-      action: 'Show your list',
-      onAction: () => setShared(null),
-    };
-  } else if (sharedHere) {
-    // The film couldn't be fetched, or has nothing on this day.
-    notice = { text: notMissing(sharedHere.from), action: 'Dismiss', onAction: () => setShared(null) };
-  } else if (linkNotice && linkNotice.iso === iso && linkNotice.list === activeListName) {
-    notice = { text: notMissing(linkNotice.missing), action: 'Dismiss', onAction: () => setLinkNotice(null) };
-  } else if (unreadDate && iso === bootIso) {
-    notice = {
-      text: `This link's date, “${unreadDate}”, isn't a day on the calendar. Showing today instead.`,
-      action: 'Dismiss',
-      onAction: () => setUnreadDate(null),
-    };
-  }
+
+  const notice = cardNotice({
+    shared: sharedHere
+      ? { status: sharedHere.status, from: sharedHere.from, hasFilm: Boolean(sharedHere.film) }
+      : null,
+    showingShared,
+    missingList:
+      linkNotice && linkNotice.iso === iso && linkNotice.list === activeListName
+        ? linkNotice.missing
+        : null,
+    unreadDate: iso === bootIso ? unreadDate : null,
+    yourList: activeList?.isBuiltin
+      ? 'the sample list'
+      : `your “${activeList ? listDisplayName(activeList) : activeListName}”`,
+  });
+  const clearNotice = {
+    shared: clearShared,
+    link: () => setLinkNotice(null),
+    date: () => setUnreadDate(null),
+  };
 
   /** Copy link: this day, list and lead film; a shared film passes on its own link as it came. */
   const shareUrlFor = (filmId: string | null) =>
@@ -416,7 +284,7 @@ export const App: React.FC = () => {
     ? ''
     : activeList?.isBuiltin
     ? `${listDisplayName(activeList)} · add yours`
-    : activeList && listDisplayName(activeList);
+    : (activeList && listDisplayName(activeList)) || '';
 
   return (
     <div
@@ -424,40 +292,16 @@ export const App: React.FC = () => {
         view === 'card' && notice && !waitingForList ? 'has-notice' : ''
       }`}
     >
-      <header className="topbar">
-        {view === 'card' ? (
-          <div className="topbar-date">
-            <label className="date-picker-hit">
-              <span className="text-btn is-strong" aria-hidden="true">
-                {shortDate(selectedDate)}
-              </span>
-              <input
-                className="date-input"
-                type="date"
-                value={iso}
-                aria-label={`Choose a date, currently ${shortDate(selectedDate)}`}
-                onInput={(e) => applyPickedDate(e.currentTarget.value)}
-                onChange={(e) => {
-                  applyPickedDate(e.currentTarget.value);
-                  e.currentTarget.blur();
-                }}
-              />
-            </label>
-            {!isToday && <span className="date-relative">{relativeDay(daysFromToday)}</span>}
-          </div>
-        ) : (
-          <button className="text-btn is-strong" onClick={() => setView('card')}>
-            ← {shortDate(selectedDate)}
-          </button>
-        )}
-        <button
-          className={`text-btn ${view === 'list' ? 'is-active' : ''}`}
-          onClick={() => setView(view === 'list' ? 'card' : 'list')}
-          title="Films, lists and settings"
-        >
-          {listLabel}
-        </button>
-      </header>
+      <Topbar
+        view={view}
+        selectedDate={selectedDate}
+        iso={iso}
+        daysFromToday={daysFromToday}
+        listLabel={listLabel}
+        onPickDate={setSelectedDate}
+        onToggleView={() => setView(view === 'list' ? 'card' : 'list')}
+        onShowCard={() => setView('card')}
+      />
 
       {view === 'card' && !waitingForList && (
         <>
@@ -471,7 +315,7 @@ export const App: React.FC = () => {
           {notice && (
             <p className="link-notice" role="status">
               <span>{notice.text}</span>
-              <button className="text-btn" onClick={notice.onAction}>
+              <button className="text-btn" onClick={clearNotice[notice.clears]}>
                 {notice.action}
               </button>
             </p>
@@ -502,28 +346,13 @@ export const App: React.FC = () => {
               }
             />
           )}
-          <nav className="day-nav" aria-label="Change day">
-            {isToday ? (
-              <span />
-            ) : (
-              <button className="text-btn" onClick={() => setSelectedDate(todayCalDate())}>
-                Back to today
-              </button>
-            )}
-            <div className="day-nav-arrows">
-              {hasExtras(cardPicks) && (
-                <button className="text-btn day-nav-toggle" onClick={toggleExtras}>
-                  {showExtras ? 'Hide extras' : 'Show extras'}
-                </button>
-              )}
-              <button className="day-arrow" onClick={() => shiftDay(-1)} aria-label="Previous day">
-                ←
-              </button>
-              <button className="day-arrow" onClick={() => shiftDay(1)} aria-label="Next day">
-                →
-              </button>
-            </div>
-          </nav>
+          <DayNav
+            isToday={isToday}
+            showExtras={hasExtras(cardPicks) ? showExtras : null}
+            onBackToToday={() => setSelectedDate(todayCalDate())}
+            onToggleExtras={toggleExtras}
+            onShiftDay={shiftDay}
+          />
         </>
       )}
 
@@ -553,9 +382,9 @@ export const App: React.FC = () => {
         defaultIso={iso}
         onClose={() => setInspectedFilm(null)}
         onJumpTo={handleJumpTo}
-        onHideDate={handleHideDate}
-        onShowDate={handleShowDate}
-        onAddDate={handleAddDate}
+        onHideDate={dateEdits.hide}
+        onShowDate={dateEdits.show}
+        onAddDate={dateEdits.add}
       />
     </div>
   );
