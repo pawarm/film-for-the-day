@@ -126,6 +126,29 @@ export function factLine(d: DateEntry): { main: string; detail: string[] } {
   return { main, detail };
 }
 
+/** An eye. Slashed when the date is hidden. */
+const EyeIcon: React.FC<{ off?: boolean }> = ({ off = false }) => (
+  <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinejoin="round"
+      d="M1.6 8s2.3-3.3 6.4-3.3S14.4 8 14.4 8s-2.3 3.3-6.4 3.3S1.6 8 1.6 8z"
+    />
+    <circle cx="8" cy="8" r="1.5" fill="none" stroke="currentColor" strokeWidth="1.25" />
+    {off && (
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        d="M3.2 12.6L12.8 3.4"
+      />
+    )}
+  </svg>
+);
+
 export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   film,
   homeRegion,
@@ -192,8 +215,8 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sheet-top">
-          <button className="text-btn is-strong" onClick={onClose}>
-            ← Close
+          <button type="button" className="day-arrow" aria-label="Close" onClick={onClose}>
+            ←
           </button>
           <div className="sheet-links">
             {filmLinks(film, homeRegion).map((link) => (
@@ -268,19 +291,23 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
                       </div>
                       {d.hidden ? (
                         <button
-                          className="text-btn"
-                          onClick={() => onShowDate(film.id, d)}
+                          type="button"
+                          className="icon-btn"
+                          aria-label="Show"
                           title="Show this date again"
+                          onClick={() => onShowDate(film.id, d)}
                         >
-                          Show
+                          <EyeIcon off />
                         </button>
                       ) : (
                         <button
-                          className="text-btn"
-                          onClick={() => onHideDate(film.id, d)}
+                          type="button"
+                          className="icon-btn"
+                          aria-label="Hide"
                           title="Leave this date out of daily picks"
+                          onClick={() => onHideDate(film.id, d)}
                         >
-                          Hide
+                          <EyeIcon />
                         </button>
                       )}
                     </li>

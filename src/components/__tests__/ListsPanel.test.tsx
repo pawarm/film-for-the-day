@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const clearYourList = vi.fn(async () => {});
+const saveYourList = vi.fn(async () => {});
 vi.mock('../../engine/storage', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../engine/storage')>()),
   clearYourList,
+  saveYourList,
 }));
 
 const { ListsPanel, BuildSummaryNote } = await import('../ListsPanel');
@@ -15,6 +17,7 @@ type StoredList = import('../../engine/storage').StoredList;
 afterEach(() => {
   cleanup();
   clearYourList.mockClear();
+  saveYourList.mockClear();
 });
 
 function renderPanel(
@@ -43,6 +46,28 @@ describe('ListsPanel', () => {
     renderPanel();
     expect(screen.getByText('Replace your list')).toBeTruthy();
     expect(screen.getByText(/takes the place of “watchlist”/)).toBeTruthy();
+  });
+
+  it('renames the list you added, and keeps its key', async () => {
+    const props = renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    const input = screen.getByRole('textbox', { name: 'List name' });
+    expect((input as HTMLInputElement).value).toBe('watchlist');
+    fireEvent.change(input, { target: { value: 'Friday night' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(props.onListChanged).toHaveBeenCalled());
+    expect(saveYourList).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'watchlist', title: 'Friday night' })
+    );
+  });
+
+  it('leaves the list alone when the rename is cancelled', () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('textbox', { name: 'List name' })).toBeNull();
+    expect(saveYourList).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Rename' })).toBeTruthy();
   });
 
   it('asks before removing, inline, and can keep the list', () => {

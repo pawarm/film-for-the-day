@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickYourList, type StoredList } from '../storage';
+import { pickYourList, withListTitle, type StoredList } from '../storage';
 
 const list = (name: string, updatedAt: string): StoredList => ({
   name,
@@ -17,6 +17,16 @@ describe('pickYourList', () => {
   it('keeps the one last in use from before one list per browser', () => {
     const stored = [list('watchlist', '2026-11-01'), list('horror', '2026-10-01')];
     expect(pickYourList(stored, 'horror')?.name).toBe('horror');
+  });
+
+  it('renames what is shown and leaves the key, so links still match', () => {
+    const yours = list('watchlist', '2026-11-01');
+    const named = withListTitle(yours, '  Friday   night  ');
+    expect(named.name).toBe('watchlist');
+    expect(named.title).toBe('Friday night');
+    expect(named.updatedAt).toBe(yours.updatedAt);
+    expect(withListTitle(named, 'watchlist').title).toBeUndefined();
+    expect(withListTitle(named, '   ').title).toBe('Friday night');
   });
 
   it('otherwise keeps the latest built', () => {

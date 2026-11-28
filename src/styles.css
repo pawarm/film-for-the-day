@@ -194,7 +194,7 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 1rem;
+  gap: 0.25rem 0.85rem;
 }
 
 /* A month grid in the page's own type, dropped from the date in the bar. */
@@ -301,7 +301,9 @@ textarea {
 .date-relative {
   background: none;
   border: none;
-  padding: 0;
+  border-left: 1px solid var(--border-strong);
+  margin: 0;
+  padding: 0 0 0 0.85rem;
   cursor: pointer;
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -1144,12 +1146,68 @@ textarea {
   gap: 0.5rem 1rem;
 }
 
+.list-row-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .list-row-name {
   font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
+}
+
+.icon-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.icon-btn:hover:not(:disabled),
+.icon-btn:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.icon-btn.is-danger:hover:not(:disabled),
+.icon-btn.is-danger:focus-visible {
+  color: var(--rose);
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rename-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  width: 100%;
+}
+
+.rename-row .input-control {
+  flex: 1 1 14rem;
+  min-width: 0;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
 }
 
 .list-row-state {
@@ -1170,8 +1228,16 @@ textarea {
 .list-row-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem 1.5rem;
   margin-top: 0.85rem;
+}
+
+.list-row-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  margin-left: auto;
 }
 
 .text-btn:disabled {
@@ -1239,7 +1305,7 @@ textarea {
 .sheet-top {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1.5rem;
   padding: 1.5rem 0;
@@ -1313,7 +1379,7 @@ textarea {
 .fact-row {
   display: grid;
   grid-template-columns: 6.5rem minmax(0, 1fr) auto;
-  align-items: baseline;
+  align-items: center;
   gap: 1rem;
   padding: 0.8rem 0;
   border-bottom: 1px solid var(--border);

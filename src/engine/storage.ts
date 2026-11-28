@@ -185,6 +185,21 @@ export function listDisplayName(list: Pick<StoredList, 'name' | 'title' | 'isBui
   return list.title?.trim() || list.name;
 }
 
+const LIST_TITLE_MAX = 80;
+
+/**
+ * The same list, named as typed. The key stays put, so a shared link and the
+ * list's hidden dates still find it.
+ */
+export function withListTitle(list: StoredList, typed: string): StoredList {
+  const title = typed.trim().replace(/\s+/g, ' ').slice(0, LIST_TITLE_MAX);
+  if (!title) return list;
+  const next: StoredList = { ...list };
+  if (title === list.name) delete next.title;
+  else next.title = title;
+  return next;
+}
+
 export function getBuiltinSampleList(): StoredList {
   const dataset = sampleDatesJson as unknown as DatesDataset;
   const rawTitles = (sampleTitlesJson as { titles?: ImportedTitle[] }).titles || [];
