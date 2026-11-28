@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  addDays,
   displayReasons,
   fmtDmy,
   reasonSentence,
@@ -11,13 +12,14 @@ import {
 import type { CalDate, NextMatch } from '../engine/pick';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { PickResult, ScoredReason } from '../engine/types';
-import { MAX_FACTS, MAX_FILMS } from '../cardContent';
+import { closestPick, dayFilms, MAX_FACTS, MAX_FILMS } from '../cardContent';
 import { withViewTransition } from '../viewTransition';
 
 interface TitleCardProps {
-  /** Ranked picks for the selected day, best first. */
+  /** Ranked picks for the selected day, best first; on a day with no film of its own,
+   *  films from the day before or after, offered as a suggestion. */
   picks: PickResult[];
-  /** The next day with a match; only looked up when `picks` is empty. */
+  /** The next day with a match; only looked up when nothing is on or next to the day. */
   next: NextMatch | null;
   selectedDate: CalDate;
   isToday: boolean;
@@ -152,6 +154,12 @@ function longDate(d: CalDate, withYear: boolean): string {
   return `${WEEKDAYS[weekdayMon0(d)]} ${fmtDmy(d.day, d.month, withYear ? d.year : null)}`;
 }
 
+/** Where a film from the next day over sits: "tomorrow", or "the day before" off today. */
+function nextDayWord(delta: number, isToday: boolean): string {
+  if (isToday) return delta < 0 ? 'yesterday' : 'tomorrow';
+  return delta < 0 ? 'the day before' : 'the day after';
+}
+
 export const TitleCard: React.FC<TitleCardProps> = ({
   picks,
   next,
@@ -169,7 +177,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   // Film ids in display order once the user has swapped; the first is the headline.
   // A link's film starts in front, as it was when the link was copied.
   const [filmOrder, setFilmOrder] = useState<string[] | undefined>(() => {
-    const ids = picks.slice(0, MAX_FILMS).map((p) => p.id);
+    const ids = dayFilms(picks).slice(0, MAX_FILMS).map((p) => p.id);
     const index = leadFilm ? ids.indexOf(leadFilm) : -1;
     return index > 0 ? tradeWithFirst(ids, index) : undefined;
   });
@@ -181,7 +189,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const films = useMemo(
-    () => inOrder(picks.slice(0, MAX_FILMS), (p) => p.id, filmOrder),
+    () => inOrder(dayFilms(picks).slice(0, MAX_FILMS), (p) => p.id, filmOrder),
     [picks, filmOrder]
   );
   const lead = films[0] || null;
@@ -242,12 +250,24 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   };
 
   if (!lead) {
+    const closest = closestPick(picks);
     return (
       <main className="card" {...swipeHandlers}>
         <h1 className="card-title is-empty" data-size="lg">
           {isToday ? 'Nothing today.' : 'Nothing on this day.'}
         </h1>
-        {next ? (
+        {closest ? (
+          <p className="card-reason">
+            Closest:{' '}
+            <button
+              className="card-link is-accent"
+              onClick={() => onJumpTo(addDays(selectedDate, closest.delta))}
+            >
+              {closest.pick.title}
+            </button>
+            , {nextDayWord(closest.delta, isToday)}.
+          </p>
+        ) : next ? (
           <p className="card-reason">
             Next:{' '}
             <button className="card-link is-accent" onClick={() => onJumpTo(next.date)}>
