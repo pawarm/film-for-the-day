@@ -97,6 +97,7 @@ export function collect(
         year: item.year,
         age,
         isStrongRound: age !== null && STRONG_ROUNDS.has(age),
+        ...(item.match ? { match: item.match } : {}),
       });
     }
     if (reasons.length === 0) continue;

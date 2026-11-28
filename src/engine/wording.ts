@@ -13,7 +13,7 @@ import {
 } from './calendar';
 import { isReleaseKind } from './region';
 import { dayKey, strongestBy } from './scoring';
-import type { DateEntry, ScoredReason } from './types';
+import type { DateEntry, ScoredReason, ThemedMatch } from './types';
 
 export function reasonText(item: DateEntry, on: CalDate, delta: number): string {
   const [month, day] = parseMmdd(item.date);
@@ -169,6 +169,53 @@ export function nearDayTag(r: ScoredReason, { isToday = true }: { isToday?: bool
   return delta < 0 ? 'The day before' : 'The day after';
 }
 
+/** "a" or "an" before a word, by its first letter. */
+function article(word: string): string {
+  return /^[aeiou]/i.test(word) ? 'an' : 'a';
+}
+
+/**
+ * A genre inside a sentence: "a Christmas film", "a horror film". It keeps its
+ * capital only when the day's name has the same word ("Christmas").
+ */
+function genrePhrase(genre: string, dayName: string): string {
+  const g = genre.trim().replace(/\s+(film|movie)s?$/i, '');
+  const proper = new RegExp(`\\b${g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(dayName);
+  const word = proper ? g : g.toLowerCase();
+  return `${article(word)} ${word} film`;
+}
+
+/**
+ * Why a themed day fits the film, in one sentence about the day on screen:
+ * "It's Christmas, and it's a Christmas film."
+ */
+export function occasionSentence(dayName: string, match: ThemedMatch): string {
+  const name = dayName.trim().replace(/[.!?]+$/, '');
+  const label = (match.on || '').trim();
+  const sameAsDay = label.toLowerCase() === name.toLowerCase();
+  switch (match.by) {
+    case 'setting':
+      return `It's ${name}, when the story is set.`;
+    case 'about':
+      return label && !sameAsDay
+        ? `It's ${name}, and the film is about ${label}.`
+        : `It's ${name}, which the film is about.`;
+    case 'features':
+      return label && !sameAsDay
+        ? `It's ${name}, and the film features ${label}.`
+        : `It's ${name}, and the film features it.`;
+    case 'genre':
+      return label ? `It's ${name}, and it's ${genrePhrase(label, name)}.` : `It's ${name}.`;
+    case 'title':
+      return `It's ${name}, and it's right there in the title.`;
+    case 'plot':
+      return `It's ${name}, and it comes up in the story.`;
+    case 'listed':
+    default:
+      return `It's ${name}, and this film is made for it.`;
+  }
+}
+
 function withPeriod(s: string): string {
   const t = s.trim();
   return /[.!?…]$/.test(t) ? t : `${t}.`;
@@ -206,6 +253,8 @@ export function reasonSentence(
   }
 
   const desc = (r.description || '').trim();
+  // A themed day on the day on screen says why it fits; from a nearby day, its name is enough.
+  if (desc && r.match && r.delta === 0) return occasionSentence(desc, r.match);
   if (desc && !verbs && !isPerson) {
     const subject = WIKIDATA_SUBJECT_RE.exec(desc);
     const base = withPeriod(subject ? subject[1] : desc);

@@ -34,6 +34,19 @@ export interface FilmLinks {
 
 type ConfidenceLevel = 'high' | 'medium' | 'low';
 
+/**
+ * What tied a film to a themed day, strongest first: the calendar lists it,
+ * the story is set then (P2408), it's about the day (P921), it shows it
+ * (P180, P793), or the day's word is in its genres, titles or plot.
+ */
+export type ThemedMatchBy = 'listed' | 'setting' | 'about' | 'features' | 'genre' | 'title' | 'plot';
+
+export interface ThemedMatch {
+  by: ThemedMatchBy;
+  /** The film's word that matched, as written: the subject's label or the genre. */
+  on?: string | null;
+}
+
 export interface DateEntry {
   date?: string | null; // "MM-DD"
   year?: number | null;
@@ -51,6 +64,8 @@ export interface DateEntry {
   release_stage?: 'wide' | null;
   /** Calendar tags such as `*` or `PL`. Only on `source: 'calendar'` dates. */
   regions?: string[] | null;
+  /** Why a calendar date matched the film; `description` then holds the day's name. */
+  match?: ThemedMatch | null;
   /** Set on a user-added date so hide/show can target it after rebuild. */
   id?: string;
   /** Runtime only: applied from the per-list overlay, not stored on the dataset. */
@@ -163,6 +178,8 @@ export interface ScoredReason {
   year?: number | null;
   age?: number | null;
   isStrongRound?: boolean;
+  /** Why a themed day fits the film, for calendar dates. */
+  match?: ThemedMatch | null;
 }
 
 /** A film that matches a day, with why and how strongly. */
@@ -249,7 +266,8 @@ export interface ThemedDay {
   imdb_ids?: string[];
   subjects?: string[];
   genres_with_keyword?: string[];
-  description?: string;
+  /** For whoever edits the calendar; never shown. The card uses `name`. */
+  note?: string;
   /** `*` = every home region. `WORLD` only sees `*`. */
   regions?: string[];
 }

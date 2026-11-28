@@ -7,6 +7,7 @@ import { Topbar } from './components/Topbar';
 import { addDays, type CalDate, diffDays, formatIsoDate, todayCalDate } from './engine/calendar';
 import { collect, exactMatchIndex, findNextMatch } from './engine/pick';
 import { applyDateEdits } from './engine/dateEdits';
+import { withCurrentCalendarNames } from './engine/themed';
 import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/region';
 import { listDisplayName } from './engine/storage';
 import type { TitleRecord } from './engine/types';
@@ -67,7 +68,10 @@ export const App: React.FC = () => {
   // Films only: lists built before series were left out may still hold some.
   const titles = useMemo(
     () =>
-      applyDateEdits(withoutSeries(activeList.dataset?.titles || []).films, dateEdits.dateEdits),
+      applyDateEdits(
+        withCurrentCalendarNames(withoutSeries(activeList.dataset?.titles || []).films),
+        dateEdits.dateEdits
+      ),
     [activeList, dateEdits.dateEdits]
   );
 

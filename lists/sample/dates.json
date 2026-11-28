@@ -6,17 +6,12 @@
       "titles": 26,
       "with_any_date": 26,
       "with_release_day": 26,
-      "with_polish_premiere": 3,
       "with_person_day": 26,
       "with_story_or_event": 20,
       "people_looked_up": 295,
       "people_matched": 295
     },
-    "built_at": "2026-11-28",
-    "coverage_people": {
-      "people_looked_up": 295,
-      "people_matched": 295
-    }
+    "built_at": "2026-11-28"
   },
   "titles": [
     {
@@ -1544,7 +1539,7 @@
         {
           "date": "12-25",
           "kind": "thematic",
-          "description": "A classic Christmas film.",
+          "description": "TV stations showed it every Christmas from the 1970s, which is how it became a Christmas classic.",
           "person": null,
           "confidence": "high",
           "source": "wikipedia"
@@ -1553,25 +1548,33 @@
           "date": "12-24",
           "year": null,
           "kind": "holiday",
-          "description": "Christmas Eve.",
+          "description": "Christmas Eve",
           "person": null,
           "confidence": "medium",
           "source": "calendar",
           "regions": [
             "*"
-          ]
+          ],
+          "match": {
+            "by": "genre",
+            "on": "Christmas"
+          }
         },
         {
           "date": "12-25",
           "year": null,
           "kind": "holiday",
-          "description": "Christmas.",
+          "description": "Christmas",
           "person": null,
           "confidence": "medium",
           "source": "calendar",
           "regions": [
             "*"
-          ]
+          ],
+          "match": {
+            "by": "genre",
+            "on": "Christmas"
+          }
         }
       ]
     },
@@ -1781,7 +1784,7 @@
         {
           "date": "12-25",
           "kind": "thematic",
-          "description": "A classic Christmas film.",
+          "description": "Buddy was raised by Santa's elves at the North Pole, so Christmas is everything to him.",
           "person": null,
           "confidence": "high",
           "source": "wikipedia"
@@ -1790,25 +1793,33 @@
           "date": "12-24",
           "year": null,
           "kind": "holiday",
-          "description": "Christmas Eve.",
+          "description": "Christmas Eve",
           "person": null,
           "confidence": "medium",
           "source": "calendar",
           "regions": [
             "*"
-          ]
+          ],
+          "match": {
+            "by": "genre",
+            "on": "Christmas"
+          }
         },
         {
           "date": "12-25",
           "year": null,
           "kind": "holiday",
-          "description": "Christmas.",
+          "description": "Christmas",
           "person": null,
           "confidence": "medium",
           "source": "calendar",
           "regions": [
             "*"
-          ]
+          ],
+          "match": {
+            "by": "genre",
+            "on": "Christmas"
+          }
         }
       ]
     },
@@ -2055,25 +2066,33 @@
           "date": "12-24",
           "year": null,
           "kind": "holiday",
-          "description": "Christmas Eve.",
+          "description": "Christmas Eve",
           "person": null,
           "confidence": "medium",
           "source": "calendar",
           "regions": [
             "*"
-          ]
+          ],
+          "match": {
+            "by": "genre",
+            "on": "Christmas"
+          }
         },
         {
           "date": "12-25",
           "year": null,
           "kind": "holiday",
-          "description": "Christmas.",
+          "description": "Christmas",
           "person": null,
           "confidence": "medium",
           "source": "calendar",
           "regions": [
             "*"
-          ]
+          ],
+          "match": {
+            "by": "genre",
+            "on": "Christmas"
+          }
         }
       ]
     },

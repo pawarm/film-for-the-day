@@ -6,13 +6,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildOneRecord, coverageStats } from '../src/engine/build';
-import {
-  addDays,
-  collect,
-  exactMatchIndex,
-  formatIsoDate,
-  STRONG_ROUNDS,
-} from '../src/engine/pick';
+import { addDays, formatIsoDate } from '../src/engine/calendar';
+import { collect, exactMatchIndex } from '../src/engine/pick';
+import { STRONG_ROUNDS } from '../src/engine/scoring';
 import { SharedCache } from '../src/engine/storage';
 import type { FilmCacheRecord, ImportedTitle, PersonCacheRecord } from '../src/engine/types';
 
@@ -181,8 +177,8 @@ async function main(): Promise<void> {
     if (!hasExact(day)) emptyExact++;
   }
 
-  const xmas = collect(records, { year, month: 12, day: 24 }).map((p) => p.title);
-  const halloween = collect(records, { year, month: 10, day: 31 }).map((p) => p.title);
+  const xmas = collect(records, { year, month: 12, day: 24 }).map((p) => p.film.title);
+  const halloween = collect(records, { year, month: 10, day: 31 }).map((p) => p.film.title);
   const today = collect(records, { year, month: 11, day: 27 });
   const rounds = today.filter((p) =>
     p.reasons.some((r) => r.delta === 0 && r.age !== null && STRONG_ROUNDS.has(r.age))
@@ -196,10 +192,10 @@ async function main(): Promise<void> {
   console.log('Halloween:', halloween);
   console.log(
     '27 Nov 2026 lead:',
-    today[0]?.title,
+    today[0]?.film.title,
     today[0]?.reasons[0]?.text,
     'rounds:',
-    rounds.map((p) => p.title)
+    rounds.map((p) => p.film.title)
   );
 }
 
