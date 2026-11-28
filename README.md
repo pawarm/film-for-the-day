@@ -30,11 +30,11 @@ The app opens on a single title card: one film for the day and the reason in one
 
 A day shows at most three films and three facts per film. Click another film or fact to make it the main one. "Hide extras" leaves just the film and its main fact, for a clean screenshot; the choice is remembered. A day with no film says so and names the closest film from the day before or after.
 
-"All dates" opens a film's credits, every date it has (next first) and links to IMDb, Letterboxd, TMDB, Filmweb (for a Polish home) and Wikipedia. You can hide a date, or add one of your own; these edits are kept with your list and go into its backup.
+"All dates" opens a film's credits, every date it has (next first) and links to IMDb, Letterboxd, TMDB, Filmweb (for a Polish home) and Wikipedia. You can hide a date that's wrong; hidden dates are kept with your list and left out of its backup.
 
 "Copy link" copies a link to the day, with your list's name, a short fingerprint of its films, and the film on screen. Someone who opens it with a different list sees that film anyway (fetched from Wikidata), with a note that it came from your list.
 
-Under **Settings**: your home country (Poland, United States, United Kingdom or World), light or dark (follows the device unless you pick one), and clearing the saved Wikidata facts.
+Below the list: your home country (Poland, United States, United Kingdom or World) and light or dark (follows the device unless you pick one).
 
 ## Your list
 
@@ -42,10 +42,10 @@ A browser holds one list. Click the list name in the top-right corner, open **Ad
 
 1. **IMDb CSV export** (`watchlist`, `list`, or `ratings` — columns include `Const`, `Title`, `Year`, `Title Type`, `Release Date`).
 2. **Letterboxd CSV export** (`watchlist.csv` or `films.csv` — columns `Name`, `Year`). Missing IMDb `tt…` IDs are resolved automatically via Wikidata SPARQL.
-3. **Plain text list of `tt…` IDs or IMDb URLs** (or use the built-in **IMDb Watchlist Extractor** console snippet to copy all `tt…` IDs from an open IMDb list tab).
-4. **A `dates.json` backup** (instant import with zero network calls). "Download backup" saves your list this way, with your hidden and added dates, to restore it later or on another device.
+3. **Plain text list of `tt…` IDs or IMDb URLs**.
+4. **A `dates.json` backup** (instant import with zero network calls). "Download backup" saves your list this way, without the dates you hid, to restore it later or on another device.
 
-Building a new list replaces the one you have, with its hidden and added dates. TV series are left out, and anything that couldn't be read or matched is named after the build. **Rebuild** fetches the list's facts again; **Remove** deletes it from the browser and brings the sample back.
+Building a new list replaces the one you have, with its hidden dates. TV series are left out, and anything that couldn't be read or matched is named after the build. **Rebuild** fetches every fact again from Wikidata; **Remove** deletes it from the browser and brings the sample back.
 
 ## Date sources
 
@@ -69,7 +69,7 @@ The card shows only films with a date on the day itself. Each film is scored by 
 
 ```
 src/engine/                # TypeScript core (pick, build, wikidata, adapters, themed, IndexedDB storage)
-src/components/            # React UI components (TitleCard, DayStrip, ListView, ListsPanel, SettingsPanel, FilmDetailModal)
+src/components/            # React UI components (TitleCard, DayStrip, ListView, ListsPanel, Preferences, FilmDetailModal)
 lists/sample/              # Demo list bundled with the app
 data/overrides/            # Curated story dates and premiere corrections
 data/calendar/             # Holiday and themed-day calendar

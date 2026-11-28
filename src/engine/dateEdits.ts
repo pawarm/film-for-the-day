@@ -1,39 +1,13 @@
-import { fmtDmy, parseIsoDateString } from './pick';
-import type { DateEntry, DateKind, DatesDataset, PersonRole, TitleRecord } from './types';
+import type { DateEntry, DatesDataset, TitleRecord } from './types';
 
 export interface TitleDateEdits {
   hidden: string[];
+  /** Dates typed in by hand, from when the film panel had an "Add a date" form: still shown. */
   added: DateEntry[];
 }
 
 /** Per-title overlay, keyed by IMDb id. Survives rebuild. */
 export type ListDateEdits = Record<string, TitleDateEdits>;
-
-export const USER_DATE_KINDS: Array<{ id: DateKind; label: string }> = [
-  { id: 'story', label: 'Story' },
-  { id: 'holiday', label: 'Holiday' },
-  { id: 'event', label: 'Event' },
-  { id: 'thematic', label: 'Thematic' },
-  { id: 'premiere', label: 'World premiere' },
-  { id: 'release_pl', label: 'Polish premiere' },
-  { id: 'release_us', label: 'US premiere' },
-  { id: 'release_gb', label: 'UK premiere' },
-  { id: 'birth', label: 'Birth' },
-  { id: 'death', label: 'Death' },
-];
-
-const PERSON_KINDS = new Set<DateKind>(['birth', 'death']);
-
-export function dateNeedsPerson(kind: string): boolean {
-  return PERSON_KINDS.has(kind as DateKind);
-}
-
-export function newUserDateId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
 
 /** Stable id for hide/show. User dates keep their own id; engine dates match by fields. */
 export function dateFingerprint(item: DateEntry): string {
@@ -90,14 +64,6 @@ export function showDate(edits: ListDateEdits, titleId: string, item: DateEntry)
   }));
 }
 
-export function addUserDate(edits: ListDateEdits, titleId: string, item: DateEntry): ListDateEdits {
-  const fp = dateFingerprint(item);
-  return updateTitle(edits, titleId, (cur) => ({
-    hidden: cur.hidden.filter((h) => h !== fp),
-    added: [...cur.added, item],
-  }));
-}
-
 export function applyDateEdits(titles: TitleRecord[], edits: ListDateEdits): TitleRecord[] {
   if (!edits || Object.keys(edits).length === 0) return titles;
   return titles.map((t) => {
@@ -130,87 +96,4 @@ export function datasetForExport(dataset: DatesDataset, edits: ListDateEdits): D
     dates: visibleDates(t.dates).map(stripRuntimeFields),
   }));
   return { ...dataset, titles };
-}
-
-export interface UserDateDraft {
-  iso: string;
-  kind: DateKind;
-  description?: string;
-  person?: string;
-  role?: PersonRole | string | null;
-  includeYear?: boolean;
-}
-
-function countryForKind(kind: DateKind): string | null {
-  if (kind === 'release_pl') return 'PL';
-  if (kind === 'release_us') return 'US';
-  if (kind === 'release_gb') return 'GB';
-  return null;
-}
-
-function defaultDescription(
-  kind: DateKind,
-  day: number,
-  month: number,
-  year: number | null,
-  person?: string
-): string {
-  const when = fmtDmy(day, month, year);
-  if (kind === 'premiere') return `World premiere ${when}`;
-  if (kind === 'release_pl') return `Polish premiere ${when}`;
-  if (kind === 'release_us') return `US premiere ${when}`;
-  if (kind === 'release_gb') return `UK premiere ${when}`;
-  if (kind === 'birth' && person) return `${person} was born ${when}`;
-  if (kind === 'death' && person) return `${person} died ${when}`;
-  return `Tied to ${when}.`;
-}
-
-/** The year of a YYYY-MM-DD string, or null when it isn't a valid date. */
-function isoYear(iso: string): number | null {
-  try {
-    return parseIsoDateString(iso).year;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Whether a new date should count its year (for anniversaries) before the user
- * decides. The form starts on the day on screen, so that year is almost never
- * the real one: counting it would turn a quick add into "1st anniversary" next
- * year. A year the user picked themselves is meant to count.
- */
-export function defaultIncludeYear(iso: string, onScreenIso: string): boolean {
-  const year = isoYear(iso);
-  return year !== null && year !== isoYear(onScreenIso);
-}
-
-export function buildUserDate(draft: UserDateDraft): DateEntry | null {
-  let cal;
-  try {
-    cal = parseIsoDateString(draft.iso);
-  } catch {
-    return null;
-  }
-  if (dateNeedsPerson(draft.kind) && !draft.person?.trim()) return null;
-
-  const includeYear = draft.includeYear !== false;
-  const year = includeYear ? cal.year : null;
-  const mmdd = `${String(cal.month).padStart(2, '0')}-${String(cal.day).padStart(2, '0')}`;
-  const person = draft.person?.trim() || null;
-  const note = draft.description?.trim() || '';
-  const item: DateEntry = {
-    id: newUserDateId(),
-    date: mmdd,
-    year,
-    kind: draft.kind,
-    description: note || defaultDescription(draft.kind, cal.day, cal.month, year, person || undefined),
-    person,
-    confidence: 'high',
-    source: 'user',
-  };
-  if (dateNeedsPerson(draft.kind) && draft.role) item.role = draft.role;
-  const country = countryForKind(draft.kind);
-  if (country) item.country = country;
-  return item;
 }

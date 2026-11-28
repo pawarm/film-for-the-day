@@ -929,53 +929,6 @@ textarea {
   color: var(--rose);
 }
 
-.howto {
-  margin-top: 1.75rem;
-}
-
-.howto summary {
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  transition: color 0.15s ease;
-}
-
-.howto summary:hover,
-.howto[open] summary {
-  color: var(--text);
-}
-
-.howto ol {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-width: 60ch;
-  margin: 1rem 0;
-  padding-left: 1.25rem;
-  color: var(--text-muted);
-}
-
-.howto strong {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.snippet {
-  max-height: 12rem;
-  margin: 0 0 0.75rem;
-  padding: 1rem;
-  overflow: auto;
-  border-radius: 8px;
-  background: var(--bg-subtle);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
 .list-row {
   padding: 1.25rem 0;
   border-bottom: 1px solid var(--border);
@@ -1032,14 +985,6 @@ textarea {
   color: var(--rose);
 }
 
-
-.list-stale-note {
-  margin: 0.6rem 0 0;
-  max-width: 60ch;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  color: var(--accent);
-}
 
 .delete-confirm {
   margin-top: 0.85rem;
@@ -1237,23 +1182,6 @@ textarea {
   .fact-day {
     white-space: normal;
   }
-}
-
-.date-add {
-  margin-top: 1rem;
-}
-
-.date-add .add-row {
-  margin-top: 0;
-}
-
-.date-add-year {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 1.25rem 0;
-  font-size: 0.9rem;
-  color: var(--text-muted);
 }
 
 /* The Stop button sits beside "Build list": match its height so the labels line up. */

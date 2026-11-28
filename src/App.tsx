@@ -37,15 +37,6 @@ const ListView = lazy(() =>
 
 type View = 'card' | 'list';
 
-/** A link named a list this browser doesn't have: said once, on the day it opened. */
-interface LinkNotice {
-  /** The list the link meant. */
-  missing: string;
-  /** Shown only on this day and list; moving on retires it. */
-  iso: string;
-  list: string;
-}
-
 function fingerprintOf(list: StoredList): string {
   return listFingerprint(list.dataset?.titles ?? list.titles);
 }
@@ -90,9 +81,6 @@ export const App: React.FC = () => {
   const [bootIso] = useState(() => formatIsoDate(bootShare.date ?? todayCalDate()));
   const [inspectedFilm, setInspectedFilm] = useState<TitleRecord | null>(null);
   const [homeRegion, setHomeRegion] = useState<HomeRegion>(() => readHomeRegion());
-  const [linkNotice, setLinkNotice] = useState<LinkNotice | null>(null);
-  /** A link's date that isn't a real day; said on the day shown instead, until you move on. */
-  const [unreadDate, setUnreadDate] = useState<string | null>(() => bootShare.unreadDate ?? null);
   const linkResolved = useRef(false);
 
   const activeList = yourList ?? sampleList;
@@ -111,17 +99,14 @@ export const App: React.FC = () => {
     const loaded = await loadYourList(readSetting(ACTIVE_LIST_KEY));
     const shown = loaded ?? sampleList;
     if (!linkResolved.current) {
-      // Once, on opening: a link for another list (or the same name with other
-      // films) gets its shared film, or a note; the list on screen stays yours.
+      // Once, on opening: a link to a film from another list (or the same name
+      // with other films) fetches that film; the list on screen stays yours.
       linkResolved.current = true;
       const missing = missingLinkedList(bootShare, {
         name: shown.name,
         fingerprint: fingerprintOf(shown),
       });
-      if (missing) {
-        if (bootShare.film) openSharedFilm(bootShare.film, bootIso, missing);
-        else setLinkNotice({ missing, iso: bootIso, list: shown.name });
-      }
+      if (missing && bootShare.film) openSharedFilm(bootShare.film, bootIso, missing);
     }
     setYourList(loaded);
     setListsLoaded(true);
@@ -131,19 +116,13 @@ export const App: React.FC = () => {
     void refreshLists();
   }, [refreshLists]);
 
-  /** A new list replaced the old one: show it from the card, with any link's notes gone. */
+  /** A new list replaced the old one: show it from the card, without a shared film. */
   const showNewList = useCallback(async () => {
     await refreshLists();
-    setLinkNotice(null);
     clearShared();
   }, [refreshLists, clearShared]);
 
   const fingerprint = useMemo(() => fingerprintOf(activeList), [activeList]);
-
-  // The note about a link's unreadable date goes once you leave its day.
-  useEffect(() => {
-    if (unreadDate && iso !== bootIso) setUnreadDate(null);
-  }, [unreadDate, iso, bootIso]);
 
   // The address bar follows the day and list, once the link has been read. While a
   // shared film shows, it keeps the link as it came, so a reload opens it again.
@@ -240,18 +219,8 @@ export const App: React.FC = () => {
       ? { status: sharedHere.status, from: sharedHere.from, hasFilm: Boolean(sharedHere.film) }
       : null,
     showingShared,
-    missingList:
-      linkNotice && linkNotice.iso === iso && linkNotice.list === activeListName
-        ? linkNotice.missing
-        : null,
-    unreadDate: iso === bootIso ? unreadDate : null,
     yourList: activeList.isBuiltin ? 'the sample list' : `your “${listDisplayName(activeList)}”`,
   });
-  const clearNotice = {
-    shared: clearShared,
-    link: () => setLinkNotice(null),
-    date: () => setUnreadDate(null),
-  };
 
   /** Copy link: this day, list and lead film; a shared film passes on its own link as it came. */
   const shareUrlFor = (filmId: string | null) =>
@@ -297,7 +266,7 @@ export const App: React.FC = () => {
           {notice && (
             <p className="link-notice" role="status">
               <span>{notice.text}</span>
-              <button className="text-btn" onClick={clearNotice[notice.clears]}>
+              <button className="text-btn" onClick={clearShared}>
                 {notice.action}
               </button>
             </p>
@@ -363,7 +332,6 @@ export const App: React.FC = () => {
         onJumpTo={handleJumpTo}
         onHideDate={dateEdits.hide}
         onShowDate={dateEdits.show}
-        onAddDate={dateEdits.add}
       />
     </div>
   );

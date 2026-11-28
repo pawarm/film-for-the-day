@@ -14,32 +14,6 @@ import {
   type StoredList,
 } from '../engine/storage';
 import type { BuildProgress } from '../engine/types';
-import { LABELS_VERSION } from '../engine/labelsVersion';
-
-/** A list built with older Wikidata fetching (before "mul" labels or series detection). */
-function needsLabelRebuild(list: StoredList): boolean {
-  if (list.isBuiltin || !list.dataset) return false;
-  return (list.dataset.meta.labels_version ?? 0) < LABELS_VERSION;
-}
-
-const IMDB_CONSOLE_SNIPPET = `(() => {
-  const ids = new Set();
-  const next = document.getElementById('__NEXT_DATA__');
-  if (next) {
-    const matches = next.textContent.match(/tt\\d{7,}/g) || [];
-    matches.forEach(id => ids.add(id));
-  }
-  document.querySelectorAll('a[href*="/title/tt"]').forEach(a => {
-    const m = a.href.match(/(tt\\d{7,})/);
-    if (m) ids.add(m[1]);
-  });
-  const out = Array.from(ids).join('\\n');
-  navigator.clipboard.writeText(out).then(() => {
-    alert('Copied ' + ids.size + ' IMDb IDs to clipboard! Paste them into Film for the Day.');
-  }).catch(() => {
-    prompt('Copy these IMDb IDs:', out);
-  });
-})();`;
 
 /** "3 films", "1 film". */
 function count(n: number, word: string): string {
@@ -179,6 +153,8 @@ interface ListsPanelProps {
   onListBuilt: () => Promise<void>;
   /** The list was rebuilt or cleared. */
   onListChanged: () => Promise<void>;
+  /** More sections at the foot of the tab (home country, light or dark). */
+  children?: React.ReactNode;
 }
 
 /**
@@ -192,6 +168,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   onShowCard,
   onListBuilt,
   onListChanged,
+  children,
 }) => {
   const [targetName, setTargetName] = useState('watchlist');
   const [rawInput, setRawInput] = useState('');
@@ -201,7 +178,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   /** What is being built: a new list from the form, or yours again. */
   const [busy, setBusy] = useState<'new' | 'rebuild' | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [summary, setSummary] = useState<BuildSummary | null>(null);
 
@@ -343,7 +319,9 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     abortRef.current = controller;
 
     try {
+      // Rebuilding fetches everything again, so a fix on Wikidata shows up.
       const cache = await SharedCache.load();
+      await cache.clear();
       const { dataset, resolvedTitles } = await buildDatasetInBrowser(list.name, list.titles, {
         cache,
         onProgress: (p) => setProgress(p),
@@ -394,13 +372,13 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       <section className="page-section">
         <h3 className="section-title">{yours ? 'Replace your list' : 'Add your own list'}</h3>
         <p className="section-lede">
-          Drop an export from IMDb or Letterboxd, or paste IMDb links. Dates are looked up on
-          Wikidata, and the list stays in this browser. TV series are left out.
+          Drop an export from IMDb or Letterboxd (on IMDb, choose <strong>Export</strong> on your
+          watchlist or list), or paste IMDb links. Dates are looked up on Wikidata, and the list
+          stays in this browser. TV series are left out.
           {yours && (
             <>
               {' '}
-              The new list takes the place of “{listDisplayName(yours)}” and its hidden and added
-              dates.
+              The new list takes the place of “{listDisplayName(yours)}” and its hidden dates.
             </>
           )}
         </p>
@@ -489,32 +467,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             {errorMsg}
           </p>
         )}
-
-        <details className="howto">
-          <summary>How do I get my IMDb list?</summary>
-          <ol>
-            <li>
-              On IMDb, open your watchlist or a list, choose <strong>Export</strong>, and drop the
-              CSV file above once IMDb has it ready.
-            </li>
-            <li>
-              Or copy the IDs straight from the page: on the IMDb list, open the browser console
-              (⌥⌘J in Chrome on a Mac, Ctrl+Shift+J on Windows), paste this code and press Enter.
-              It copies every film&apos;s ID, ready to paste above.
-            </li>
-          </ol>
-          <pre className="snippet">{IMDB_CONSOLE_SNIPPET}</pre>
-          <button
-            className="text-btn"
-            onClick={() => {
-              void navigator.clipboard.writeText(IMDB_CONSOLE_SNIPPET);
-              setCopiedSnippet(true);
-              setTimeout(() => setCopiedSnippet(false), 2000);
-            }}
-          >
-            {copiedSnippet ? 'Copied' : 'Copy code'}
-          </button>
-        </details>
       </section>
 
       {yours && (
@@ -533,6 +485,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           onRemove={() => void handleRemove()}
         />
       )}
+      {children}
     </div>
   );
 };
@@ -564,7 +517,6 @@ const YourListSection: React.FC<{
   onKeep,
   onRemove,
 }) => {
-  const stale = needsLabelRebuild(list);
   const films = list.dataset?.titles.length ?? list.titles.length;
   const facts = listFacts(list, homeRegion);
   return (
@@ -578,19 +530,9 @@ const YourListSection: React.FC<{
           {count(films, 'film')} · built {builtOn(list.updatedAt)}
         </p>
         {facts.length > 0 && <p className="list-row-facts">{facts.join(' · ')}</p>}
-        {stale && (
-          <p className="list-stale-note">
-            Built with older data, so some titles, names or casts may be wrong or missing, and TV
-            series may still be listed. Rebuild to fix them.
-          </p>
-        )}
         {rebuilding && progress && <ProgressLine progress={progress} />}
         <div className="list-row-actions">
-          <button
-            className={`text-btn ${stale ? 'is-active' : ''}`}
-            disabled={isBuilding}
-            onClick={onRebuild}
-          >
+          <button className="text-btn" disabled={isBuilding} onClick={onRebuild}>
             {rebuilding ? 'Rebuilding…' : 'Rebuild'}
           </button>
           {rebuilding && (
@@ -612,8 +554,8 @@ const YourListSection: React.FC<{
         {confirmingRemove && (
           <div className="delete-confirm" role="alert">
             <p>
-              Remove your list from this browser and go back to the sample? Its hidden and added
-              dates go with it, and it can&apos;t be undone.
+              Remove your list from this browser and go back to the sample? Its hidden dates go
+              with it, and it can&apos;t be undone.
             </p>
             <div className="list-row-actions">
               <button className="text-btn is-danger is-strong" onClick={onRemove}>

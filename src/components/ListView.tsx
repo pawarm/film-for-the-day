@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ListsPanel } from './ListsPanel';
-import { SettingsPanel } from './SettingsPanel';
+import { Preferences } from './Preferences';
 import { longDate, shortDayMonth } from '../engine/dateLabels';
 import { visibleDates } from '../engine/dateEdits';
 import { nextFilmDate, shortFactLabel, type NextFilmDate } from '../engine/nextDate';
@@ -27,7 +27,7 @@ interface ListViewProps {
   onJumpTo: (date: CalDate) => void;
 }
 
-type ListTab = 'titles' | 'lists' | 'settings';
+type ListTab = 'titles' | 'lists';
 
 type FilmSort = 'next' | 'list' | 'title';
 
@@ -117,7 +117,6 @@ export const ListView: React.FC<ListViewProps> = ({
   const tabs: Array<{ id: ListTab; label: string }> = [
     { id: 'titles', label: `Films (${titles.length})` },
     { id: 'lists', label: list.isBuiltin ? 'Add yours' : 'Your list' },
-    { id: 'settings', label: 'Settings' },
   ];
 
   return (
@@ -216,11 +215,9 @@ export const ListView: React.FC<ListViewProps> = ({
           onShowCard={onShowCard}
           onListBuilt={onListBuilt}
           onListChanged={onListChanged}
-        />
-      )}
-
-      {tab === 'settings' && (
-        <SettingsPanel homeRegion={homeRegion} onHomeRegionChange={onHomeRegionChange} />
+        >
+          <Preferences homeRegion={homeRegion} onHomeRegionChange={onHomeRegionChange} />
+        </ListsPanel>
       )}
     </div>
   );

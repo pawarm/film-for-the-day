@@ -1,16 +1,14 @@
 import React, { useState } from 'react';
 import { HOME_REGION_OPTIONS, type HomeRegion } from '../engine/region';
-import { SharedCache } from '../engine/storage';
 import { readTheme, THEME_OPTIONS, writeTheme, type ThemeChoice } from '../theme';
 
-interface SettingsPanelProps {
+interface PreferencesProps {
   homeRegion: HomeRegion;
   onHomeRegionChange: (region: HomeRegion) => void;
 }
 
-/** The Settings tab: home country, light or dark, and saved film data. */
-export const SettingsPanel: React.FC<SettingsPanelProps> = ({ homeRegion, onHomeRegionChange }) => {
-  const [cacheCleared, setCacheCleared] = useState(false);
+/** Home country and light or dark, at the foot of the list tab. */
+export const Preferences: React.FC<PreferencesProps> = ({ homeRegion, onHomeRegionChange }) => {
   const [theme, setTheme] = useState<ThemeChoice>(readTheme);
 
   const chooseTheme = (choice: ThemeChoice) => {
@@ -18,14 +16,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ homeRegion, onHome
     setTheme(choice);
   };
 
-  const clearCache = async () => {
-    const cache = await SharedCache.load();
-    await cache.clear();
-    setCacheCleared(true);
-  };
-
   return (
-    <div className="page-sections">
+    <>
       <section className="page-section">
         <h3 className="section-title">
           <label htmlFor="home-region">Home country</label>
@@ -68,18 +60,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ homeRegion, onHome
         </select>
       </section>
 
-      <section className="page-section">
-        <h3 className="section-title">Saved film data</h3>
-        <p className="section-lede">
-          Facts fetched for your lists are kept in this browser, so rebuilding is quick. Clear them
-          if something looks out of date; the next build fetches everything again.
-        </p>
-        <div className="add-row">
-          <button className="btn" onClick={() => void clearCache()} disabled={cacheCleared}>
-            {cacheCleared ? 'Cleared' : 'Clear saved data'}
-          </button>
-        </div>
-      </section>
-    </div>
+    </>
   );
 };

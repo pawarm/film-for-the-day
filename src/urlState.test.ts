@@ -20,28 +20,20 @@ describe('share URL state', () => {
     });
   });
 
-  it('ignores an invalid date and a junk list name, keeping the date as it came', () => {
+  it('ignores an invalid date and a junk list name', () => {
     expect(parseShareSearch('?date=not-a-date&list=../etc')).toEqual({
       date: null,
       list: null,
       fingerprint: null,
       film: null,
-      unreadDate: 'not-a-date',
     });
     expect(parseShareSearch('?date=2026-13-40&list=ok')).toEqual({
       date: null,
       list: 'ok',
       fingerprint: null,
       film: null,
-      unreadDate: '2026-13-40',
     });
-    expect(parseShareSearch('?date=2027-02-29').unreadDate).toBe('2027-02-29');
-  });
-
-  it('has no unread date when the date is fine or absent', () => {
-    expect(parseShareSearch('?date=2028-02-29').unreadDate).toBeUndefined();
-    expect(parseShareSearch('?list=sample').unreadDate).toBeUndefined();
-    expect(parseShareSearch('?date=').unreadDate).toBeUndefined();
+    expect(parseShareSearch('?date=2027-02-29').date).toBeNull();
   });
 
   it('reads the list fingerprint and the film, and drops malformed ones', () => {

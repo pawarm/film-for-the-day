@@ -11,8 +11,6 @@ export interface ShareState {
   fingerprint: string | null;
   /** `film`: the film the card led with when the link was copied. */
   film: string | null;
-  /** The `date` as it came, when there was one but it isn't a real day: worth saying so. */
-  unreadDate?: string;
 }
 
 /** What a link adds to the day and list. */
@@ -23,22 +21,20 @@ export interface ShareExtras {
 
 /**
  * Reads `date`, `list`, `v` (list fingerprint) and `film` from a query string
- * (`?date=…&list=…` or without `?`). Anything malformed reads as null; a
- * malformed date is also kept as `unreadDate`, so the page can say it fell back.
+ * (`?date=…&list=…` or without `?`). Anything malformed reads as null, so a
+ * bad date simply opens on today.
  */
 export function parseShareSearch(search: string): ShareState {
   const q = search.startsWith('?') ? search.slice(1) : search;
   const params = new URLSearchParams(q);
 
   let date: CalDate | null = null;
-  let unreadDate: string | undefined;
   const dateRaw = (params.get('date') || '').trim();
   if (dateRaw) {
     try {
       date = parseIsoDateString(dateRaw);
     } catch {
       date = null;
-      unreadDate = dateRaw.slice(0, 40);
     }
   }
 
@@ -48,7 +44,7 @@ export function parseShareSearch(search: string): ShareState {
   const fingerprint = FINGERPRINT_RE.test(vRaw) ? vRaw : null;
   const filmRaw = (params.get('film') || '').trim();
   const film = FILM_ID_RE.test(filmRaw) ? filmRaw : null;
-  return { date, list, fingerprint, film, ...(unreadDate ? { unreadDate } : {}) };
+  return { date, list, fingerprint, film };
 }
 
 /** Canonical query for a day and list, always including both, then `v` and `film` when given. */

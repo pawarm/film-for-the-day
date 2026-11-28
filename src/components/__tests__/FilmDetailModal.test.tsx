@@ -36,7 +36,6 @@ function renderSheet(homeRegion: HomeRegion = 'PL', overrides = {}) {
     onJumpTo: vi.fn(),
     onHideDate: vi.fn(),
     onShowDate: vi.fn(),
-    onAddDate: vi.fn(),
     ...overrides,
   };
   render(<FilmDetailModal {...props} />);
