@@ -90,9 +90,9 @@ const LABEL_LANGUAGES = 'en,mul,pl';
 
 /**
  * Bumped when what we fetch per film changes, so older cached records and lists
- * get refreshed: 2 read "mul" labels, 3 detects TV series.
+ * get refreshed: 2 read "mul" labels, 3 detects TV series, 4 adds voice casts.
  */
-export const LABELS_VERSION = 3;
+export const LABELS_VERSION = 4;
 
 /** Wikidata classes for TV series, miniseries, episodes and web series. */
 const SERIES_CLASSES = 'wd:Q5398426 wd:Q1259759 wd:Q21191270 wd:Q526877';
@@ -242,6 +242,24 @@ LIMIT 20
   return out;
 }
 
+/**
+ * Credits with a stated order first, in that order. The rest, which is most cast,
+ * go best known first, then by name, so the same film always gives the same cast.
+ */
+function byCreditOrder(
+  credits: PersonCredit[],
+  prominence: Map<string, number> = new Map()
+): PersonCredit[] {
+  const known = (c: PersonCredit) => (c.qid ? prominence.get(c.qid) ?? 0 : 0);
+  return [...credits].sort((a, b) => {
+    const aNull = a.order === null || a.order === undefined ? 1 : 0;
+    const bNull = b.order === null || b.order === undefined ? 1 : 0;
+    if (aNull !== bNull) return aNull - bNull;
+    if (!aNull) return (a.order || 0) - (b.order || 0);
+    return known(b) - known(a) || (a.name || '').localeCompare(b.name || '');
+  });
+}
+
 export async function fetchFilmData(
   ttids: string[],
   signal?: AbortSignal
@@ -311,7 +329,7 @@ WHERE {
   }
 
   const q2 = `
-SELECT ?imdb ?rel ?person ?personLabel ?nimdb ?ord
+SELECT ?imdb ?rel ?person ?personLabel ?nimdb ?ord ?links
 WHERE {
   VALUES ?imdb { ${quoted(ttids)} }
   ?item wdt:P345 ?imdb .
@@ -327,11 +345,19 @@ WHERE {
   } UNION {
     ?item p:P161 ?st . BIND("cast" AS ?rel) .
     ?st ps:P161 ?person . OPTIONAL { ?st pq:P1545 ?ord }
+  } UNION {
+    ?item p:P725 ?st . BIND("voice" AS ?rel) .
+    ?st ps:P725 ?person . OPTIONAL { ?st pq:P1545 ?ord }
   }
   OPTIONAL { ?person wdt:P345 ?nimdb }
+  OPTIONAL { ?person wikibase:sitelinks ?links }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "${LABEL_LANGUAGES}". }
 }
 `;
+
+  // How many Wikipedias have an article on each person: a stable stand-in for
+  // billing order, which Wikidata rarely records for cast.
+  const prominence = new Map<string, number>();
 
   const bucketMap: Record<
     string,
@@ -342,12 +368,16 @@ WHERE {
     composer: 'composers',
     cast: 'cast',
   };
+  // Voice actors (P725) are the cast of an animated film. They are kept apart
+  // and placed after the on-screen cast (P161), so live-action films still lead
+  // with the people seen on screen.
+  const voices: Record<string, PersonCredit[]> = {};
 
   for (const row of await runSparql(q2, 4, signal)) {
     const imdb = val(row, 'imdb');
     const rel = val(row, 'rel');
     if (!imdb || !rel || !out[imdb]) continue;
-    const key = bucketMap[rel];
+    const key = rel === 'voice' ? 'voice' : bucketMap[rel];
     if (!key) continue;
     const ordRaw = val(row, 'ord');
     let order: number | null = null;
@@ -355,12 +385,20 @@ WHERE {
       const parsed = Number(String(ordRaw).split(/\s+/)[0]);
       if (Number.isInteger(parsed)) order = parsed;
     }
-    out[imdb][key].push({
-      qid: qidFromUri(val(row, 'person')),
+    const qid = qidFromUri(val(row, 'person'));
+    const links = Number(val(row, 'links'));
+    if (qid && Number.isFinite(links)) prominence.set(qid, links);
+    const credit: PersonCredit = {
+      qid,
       name: labelVal(row, 'personLabel'),
       nconst: val(row, 'nimdb'),
       order,
-    });
+    };
+    if (key === 'voice') {
+      (voices[imdb] ??= []).push(credit);
+    } else {
+      out[imdb][key].push(credit);
+    }
     out[imdb].credits_enriched = true;
   }
 
@@ -416,13 +454,13 @@ WHERE {
     });
 
     for (const field of ['directors', 'writers', 'composers', 'cast'] as const) {
-      const items: PersonCredit[] = [...rec[field]];
-      items.sort((a, b) => {
-        const aNull = a.order === null || a.order === undefined ? 1 : 0;
-        const bNull = b.order === null || b.order === undefined ? 1 : 0;
-        if (aNull !== bNull) return aNull - bNull;
-        return (a.order || 0) - (b.order || 0);
-      });
+      const items: PersonCredit[] =
+        field === 'cast'
+          ? [
+              ...byCreditOrder(rec.cast, prominence),
+              ...byCreditOrder(voices[rec.id] || [], prominence),
+            ]
+          : byCreditOrder(rec[field], prominence);
       const seenP = new Set<string>();
       const uniq: PersonCredit[] = [];
       for (const d of items) {

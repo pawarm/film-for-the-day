@@ -418,8 +418,8 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
                 )}
                 {stale && (
                   <p className="list-stale-note">
-                    Built with older data: some titles may show in Polish or as tt… IDs, some cast
-                    names as Q… IDs, and TV series may still be listed. Rebuild to fix them.
+                    Built with older data, so some titles, names or casts may be wrong or missing,
+                    and TV series may still be listed. Rebuild to fix them.
                   </p>
                 )}
                 {rebuilding && progress && <ProgressLine progress={progress} />}

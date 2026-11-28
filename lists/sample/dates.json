@@ -9,13 +9,13 @@
       "with_polish_premiere": 3,
       "with_person_day": 26,
       "with_story_or_event": 20,
-      "people_looked_up": 198,
-      "people_matched": 198
+      "people_looked_up": 207,
+      "people_matched": 207
     },
-    "built_at": "2026-11-27",
+    "built_at": "2026-11-28",
     "coverage_people": {
-      "people_looked_up": 198,
-      "people_matched": 198
+      "people_looked_up": 207,
+      "people_matched": 207
     }
   },
   "titles": [
@@ -43,7 +43,7 @@
         "Carrie-Anne Moss",
         "Laurence Fishburne",
         "Hugo Weaving",
-        "David Aston"
+        "Joe Pantoliano"
       ],
       "dates": [
         {
@@ -134,6 +134,16 @@
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
+        },
+        {
+          "date": "09-12",
+          "year": 1951,
+          "kind": "birth",
+          "description": "Joe Pantoliano was born 12 September 1951",
+          "person": "Joe Pantoliano",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
         }
       ]
     },
@@ -152,19 +162,19 @@
       "writers": [
         "Julius J. Epstein",
         "Philip G. Epstein",
-        "Howard W. Koch",
+        "Casey Robinson",
         "Howard Koch",
-        "Casey Robinson"
+        "Howard W. Koch"
       ],
       "composers": [
         "Max Steiner"
       ],
       "cast": [
         "Ingrid Bergman",
-        "Conrad Veidt",
-        "Curt Bois",
-        "Paul Panzer",
-        "Peter Lorre"
+        "Humphrey Bogart",
+        "Peter Lorre",
+        "Claude Rains",
+        "Conrad Veidt"
       ],
       "dates": [
         {
@@ -257,36 +267,6 @@
           "source": "wikidata"
         },
         {
-          "date": "04-11",
-          "year": 1916,
-          "kind": "birth",
-          "description": "Howard W. Koch was born 11 April 1916",
-          "person": "Howard W. Koch",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-16",
-          "year": 2001,
-          "kind": "death",
-          "description": "Howard W. Koch died 16 February 2001",
-          "person": "Howard W. Koch",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-17",
-          "year": 1995,
-          "kind": "death",
-          "description": "Howard Koch died 17 August 1995",
-          "person": "Howard Koch",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "10-17",
           "year": 1903,
           "kind": "birth",
@@ -302,6 +282,36 @@
           "kind": "death",
           "description": "Casey Robinson died 6 December 1979",
           "person": "Casey Robinson",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-17",
+          "year": 1995,
+          "kind": "death",
+          "description": "Howard Koch died 17 August 1995",
+          "person": "Howard Koch",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-11",
+          "year": 1916,
+          "kind": "birth",
+          "description": "Howard W. Koch was born 11 April 1916",
+          "person": "Howard W. Koch",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-16",
+          "year": 2001,
+          "kind": "death",
+          "description": "Howard W. Koch died 16 February 2001",
+          "person": "Howard W. Koch",
           "role": "writer",
           "confidence": "high",
           "source": "wikidata"
@@ -347,61 +357,21 @@
           "source": "wikidata"
         },
         {
-          "date": "01-22",
-          "year": 1893,
-          "kind": "birth",
-          "description": "Conrad Veidt was born 22 January 1893",
-          "person": "Conrad Veidt",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-03",
-          "year": 1943,
-          "kind": "death",
-          "description": "Conrad Veidt died 3 April 1943",
-          "person": "Conrad Veidt",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-05",
-          "year": 1901,
-          "kind": "birth",
-          "description": "Curt Bois was born 5 April 1901",
-          "person": "Curt Bois",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "12-25",
-          "year": 1991,
-          "kind": "death",
-          "description": "Curt Bois died 25 December 1991",
-          "person": "Curt Bois",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-03",
-          "year": 1872,
+          "year": 1899,
           "kind": "birth",
-          "description": "Paul Panzer was born 3 November 1872",
-          "person": "Paul Panzer",
+          "description": "Humphrey Bogart was born 25 December 1899",
+          "person": "Humphrey Bogart",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
         },
         {
-          "date": "08-16",
-          "year": 1958,
+          "date": "01-14",
+          "year": 1957,
           "kind": "death",
-          "description": "Paul Panzer died 16 August 1958",
-          "person": "Paul Panzer",
+          "description": "Humphrey Bogart died 14 January 1957",
+          "person": "Humphrey Bogart",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -422,6 +392,46 @@
           "kind": "death",
           "description": "Peter Lorre died 23 March 1964",
           "person": "Peter Lorre",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-10",
+          "year": 1889,
+          "kind": "birth",
+          "description": "Claude Rains was born 10 November 1889",
+          "person": "Claude Rains",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-30",
+          "year": 1967,
+          "kind": "death",
+          "description": "Claude Rains died 30 May 1967",
+          "person": "Claude Rains",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-22",
+          "year": 1893,
+          "kind": "birth",
+          "description": "Conrad Veidt was born 22 January 1893",
+          "person": "Conrad Veidt",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-03",
+          "year": 1943,
+          "kind": "death",
+          "description": "Conrad Veidt died 3 April 1943",
+          "person": "Conrad Veidt",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -448,11 +458,11 @@
         "Jung Jae-il"
       ],
       "cast": [
+        "Park Seo-joon",
         "Song Kang-ho",
         "Lee Sun-kyun",
-        "Choi Woo-shik",
-        "Cho Yeo-jeong",
-        "Park Seo-joon"
+        "Park So-dam",
+        "Cho Yeo-jeong"
       ],
       "dates": [
         {
@@ -505,6 +515,16 @@
           "source": "wikidata"
         },
         {
+          "date": "12-16",
+          "year": 1988,
+          "kind": "birth",
+          "description": "Park Seo-joon was born 16 December 1988",
+          "person": "Park Seo-joon",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "01-17",
           "year": 1967,
           "kind": "birth",
@@ -535,11 +555,11 @@
           "source": "wikidata"
         },
         {
-          "date": "03-26",
-          "year": 1990,
+          "date": "09-08",
+          "year": 1991,
           "kind": "birth",
-          "description": "Choi Woo-shik was born 26 March 1990",
-          "person": "Choi Woo-shik",
+          "description": "Park So-dam was born 8 September 1991",
+          "person": "Park So-dam",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -550,16 +570,6 @@
           "kind": "birth",
           "description": "Cho Yeo-jeong was born 10 February 1981",
           "person": "Cho Yeo-jeong",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-16",
-          "year": 1988,
-          "kind": "birth",
-          "description": "Park Seo-joon was born 16 December 1988",
-          "person": "Park Seo-joon",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -580,18 +590,18 @@
       ],
       "writers": [
         "Jean-Pierre Jeunet",
-        "Guillaume Laurant",
-        "Claudie Ossard"
+        "Claudie Ossard",
+        "Guillaume Laurant"
       ],
       "composers": [
         "Yann Tiersen"
       ],
       "cast": [
-        "Dominique Pinon",
-        "Yolande Moreau",
-        "Frédéric Mitterrand",
         "Audrey Tautou",
-        "Jamel Debbouze"
+        "Mathieu Kassovitz",
+        "Jamel Debbouze",
+        "Michel Serrault",
+        "Yolande Moreau"
       ],
       "dates": [
         {
@@ -602,16 +612,6 @@
           "person": null,
           "confidence": "high",
           "source": "wikidata"
-        },
-        {
-          "date": "10-05",
-          "year": 2001,
-          "kind": "release_gb",
-          "description": "UK premiere 5 October 2001",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "GB"
         },
         {
           "date": "10-19",
@@ -634,6 +634,16 @@
           "country": "US"
         },
         {
+          "date": "10-05",
+          "year": 2001,
+          "kind": "release_gb",
+          "description": "UK premiere 5 October 2001",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "GB"
+        },
+        {
           "date": "09-03",
           "year": 1953,
           "kind": "birth",
@@ -644,21 +654,21 @@
           "source": "wikidata"
         },
         {
-          "date": "11-22",
-          "year": 1961,
-          "kind": "birth",
-          "description": "Guillaume Laurant was born 22 November 1961",
-          "person": "Guillaume Laurant",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "12-16",
           "year": 1943,
           "kind": "birth",
           "description": "Claudie Ossard was born 16 December 1943",
           "person": "Claudie Ossard",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-22",
+          "year": 1961,
+          "kind": "birth",
+          "description": "Guillaume Laurant was born 22 November 1961",
+          "person": "Guillaume Laurant",
           "role": "writer",
           "confidence": "high",
           "source": "wikidata"
@@ -674,46 +684,6 @@
           "source": "wikidata"
         },
         {
-          "date": "03-04",
-          "year": 1955,
-          "kind": "birth",
-          "description": "Dominique Pinon was born 4 March 1955",
-          "person": "Dominique Pinon",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-27",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Yolande Moreau was born 27 February 1953",
-          "person": "Yolande Moreau",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-21",
-          "year": 1947,
-          "kind": "birth",
-          "description": "Frédéric Mitterrand was born 21 August 1947",
-          "person": "Frédéric Mitterrand",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-21",
-          "year": 2024,
-          "kind": "death",
-          "description": "Frédéric Mitterrand died 21 March 2024",
-          "person": "Frédéric Mitterrand",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "08-09",
           "year": 1976,
           "kind": "birth",
@@ -724,11 +694,51 @@
           "source": "wikidata"
         },
         {
+          "date": "08-03",
+          "year": 1967,
+          "kind": "birth",
+          "description": "Mathieu Kassovitz was born 3 August 1967",
+          "person": "Mathieu Kassovitz",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "06-18",
           "year": 1975,
           "kind": "birth",
           "description": "Jamel Debbouze was born 18 June 1975",
           "person": "Jamel Debbouze",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-24",
+          "year": 1928,
+          "kind": "birth",
+          "description": "Michel Serrault was born 24 January 1928",
+          "person": "Michel Serrault",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-29",
+          "year": 2007,
+          "kind": "death",
+          "description": "Michel Serrault died 29 July 2007",
+          "person": "Michel Serrault",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-27",
+          "year": 1953,
+          "kind": "birth",
+          "description": "Yolande Moreau was born 27 February 1953",
+          "person": "Yolande Moreau",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -753,7 +763,13 @@
       "composers": [
         "Joe Hisaishi"
       ],
-      "cast": [],
+      "cast": [
+        "Miyu Irino",
+        "Ryūnosuke Kamiki",
+        "Mari Natsuki",
+        "Bunta Sugawara",
+        "Rumi Hiiragi"
+      ],
       "dates": [
         {
           "date": "07-20",
@@ -793,6 +809,66 @@
           "role": "composer",
           "confidence": "high",
           "source": "wikidata"
+        },
+        {
+          "date": "02-19",
+          "year": 1988,
+          "kind": "birth",
+          "description": "Miyu Irino was born 19 February 1988",
+          "person": "Miyu Irino",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-19",
+          "year": 1993,
+          "kind": "birth",
+          "description": "Ryūnosuke Kamiki was born 19 May 1993",
+          "person": "Ryūnosuke Kamiki",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-02",
+          "year": 1952,
+          "kind": "birth",
+          "description": "Mari Natsuki was born 2 May 1952",
+          "person": "Mari Natsuki",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-16",
+          "year": 1933,
+          "kind": "birth",
+          "description": "Bunta Sugawara was born 16 August 1933",
+          "person": "Bunta Sugawara",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-28",
+          "year": 2014,
+          "kind": "death",
+          "description": "Bunta Sugawara died 28 November 2014",
+          "person": "Bunta Sugawara",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-01",
+          "year": 1987,
+          "kind": "birth",
+          "description": "Rumi Hiiragi was born 1 August 1987",
+          "person": "Rumi Hiiragi",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
         }
       ]
     },
@@ -809,22 +885,22 @@
         "Frank Capra"
       ],
       "writers": [
-        "Michael Wilson",
         "Frank Capra",
-        "Jo Swerling",
-        "Frances Goodrich",
         "Albert Hackett",
+        "Frances Goodrich",
+        "Michael Wilson",
+        "Jo Swerling",
         "Philip Van Doren Stern"
       ],
       "composers": [
         "Dimitri Tiomkin"
       ],
       "cast": [
-        "Gloria Grahame",
         "James Stewart",
         "Donna Reed",
-        "Jean Acker",
-        "Adriana Caselotti"
+        "Lionel Barrymore",
+        "Gloria Grahame",
+        "Thomas Mitchell"
       ],
       "dates": [
         {
@@ -877,6 +953,46 @@
           "source": "wikidata"
         },
         {
+          "date": "02-16",
+          "year": 1900,
+          "kind": "birth",
+          "description": "Albert Hackett was born 16 February 1900",
+          "person": "Albert Hackett",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-16",
+          "year": 1995,
+          "kind": "death",
+          "description": "Albert Hackett died 16 March 1995",
+          "person": "Albert Hackett",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-21",
+          "year": 1890,
+          "kind": "birth",
+          "description": "Frances Goodrich was born 21 December 1890",
+          "person": "Frances Goodrich",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-29",
+          "year": 1984,
+          "kind": "death",
+          "description": "Frances Goodrich died 29 January 1984",
+          "person": "Frances Goodrich",
+          "role": "writer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "07-01",
           "year": 1914,
           "kind": "birth",
@@ -912,46 +1028,6 @@
           "kind": "death",
           "description": "Jo Swerling died 23 October 1964",
           "person": "Jo Swerling",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-21",
-          "year": 1890,
-          "kind": "birth",
-          "description": "Frances Goodrich was born 21 December 1890",
-          "person": "Frances Goodrich",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-29",
-          "year": 1984,
-          "kind": "death",
-          "description": "Frances Goodrich died 29 January 1984",
-          "person": "Frances Goodrich",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-16",
-          "year": 1900,
-          "kind": "birth",
-          "description": "Albert Hackett was born 16 February 1900",
-          "person": "Albert Hackett",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-16",
-          "year": 1995,
-          "kind": "death",
-          "description": "Albert Hackett died 16 March 1995",
-          "person": "Albert Hackett",
           "role": "writer",
           "confidence": "high",
           "source": "wikidata"
@@ -997,26 +1073,6 @@
           "source": "wikidata"
         },
         {
-          "date": "11-28",
-          "year": 1923,
-          "kind": "birth",
-          "description": "Gloria Grahame was born 28 November 1923",
-          "person": "Gloria Grahame",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-05",
-          "year": 1981,
-          "kind": "death",
-          "description": "Gloria Grahame died 5 October 1981",
-          "person": "Gloria Grahame",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "05-20",
           "year": 1908,
           "kind": "birth",
@@ -1057,41 +1113,61 @@
           "source": "wikidata"
         },
         {
-          "date": "10-23",
-          "year": 1893,
+          "date": "04-28",
+          "year": 1878,
           "kind": "birth",
-          "description": "Jean Acker was born 23 October 1893",
-          "person": "Jean Acker",
+          "description": "Lionel Barrymore was born 28 April 1878",
+          "person": "Lionel Barrymore",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
         },
         {
-          "date": "08-16",
-          "year": 1978,
+          "date": "11-15",
+          "year": 1954,
           "kind": "death",
-          "description": "Jean Acker died 16 August 1978",
-          "person": "Jean Acker",
+          "description": "Lionel Barrymore died 15 November 1954",
+          "person": "Lionel Barrymore",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
         },
         {
-          "date": "05-06",
-          "year": 1916,
+          "date": "11-28",
+          "year": 1923,
           "kind": "birth",
-          "description": "Adriana Caselotti was born 6 May 1916",
-          "person": "Adriana Caselotti",
+          "description": "Gloria Grahame was born 28 November 1923",
+          "person": "Gloria Grahame",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
         },
         {
-          "date": "01-18",
-          "year": 1997,
+          "date": "10-05",
+          "year": 1981,
           "kind": "death",
-          "description": "Adriana Caselotti died 18 January 1997",
-          "person": "Adriana Caselotti",
+          "description": "Gloria Grahame died 5 October 1981",
+          "person": "Gloria Grahame",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-11",
+          "year": 1892,
+          "kind": "birth",
+          "description": "Thomas Mitchell was born 11 July 1892",
+          "person": "Thomas Mitchell",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-17",
+          "year": 1962,
+          "kind": "death",
+          "description": "Thomas Mitchell died 17 December 1962",
+          "person": "Thomas Mitchell",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -1134,11 +1210,11 @@
         "John Debney"
       ],
       "cast": [
-        "James Caan",
-        "Mary Steenburgen",
+        "Peter Dinklage",
         "Ed Asner",
-        "Faizon Love",
-        "Zooey Deschanel"
+        "Will Ferrell",
+        "Zooey Deschanel",
+        "James Caan"
       ],
       "dates": [
         {
@@ -1191,31 +1267,11 @@
           "source": "wikidata"
         },
         {
-          "date": "03-26",
-          "year": 1940,
+          "date": "06-11",
+          "year": 1969,
           "kind": "birth",
-          "description": "James Caan was born 26 March 1940",
-          "person": "James Caan",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-06",
-          "year": 2022,
-          "kind": "death",
-          "description": "James Caan died 6 July 2022",
-          "person": "James Caan",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-08",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Mary Steenburgen was born 8 February 1953",
-          "person": "Mary Steenburgen",
+          "description": "Peter Dinklage was born 11 June 1969",
+          "person": "Peter Dinklage",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -1241,11 +1297,11 @@
           "source": "wikidata"
         },
         {
-          "date": "06-04",
-          "year": 1968,
+          "date": "07-16",
+          "year": 1967,
           "kind": "birth",
-          "description": "Faizon Love was born 4 June 1968",
-          "person": "Faizon Love",
+          "description": "Will Ferrell was born 16 July 1967",
+          "person": "Will Ferrell",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -1256,6 +1312,26 @@
           "kind": "birth",
           "description": "Zooey Deschanel was born 17 January 1980",
           "person": "Zooey Deschanel",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-26",
+          "year": 1940,
+          "kind": "birth",
+          "description": "James Caan was born 26 March 1940",
+          "person": "James Caan",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-06",
+          "year": 2022,
+          "kind": "death",
+          "description": "James Caan died 6 July 2022",
+          "person": "James Caan",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -1300,9 +1376,9 @@
       "cast": [
         "Jim Carrey",
         "Anthony Hopkins",
-        "Q'orianka Kilcher",
+        "Taylor Momsen",
         "Ron Howard",
-        "Taylor Momsen"
+        "Bryce Dallas Howard"
       ],
       "dates": [
         {
@@ -1405,21 +1481,21 @@
           "source": "wikidata"
         },
         {
-          "date": "02-11",
-          "year": 1990,
-          "kind": "birth",
-          "description": "Q'orianka Kilcher was born 11 February 1990",
-          "person": "Q'orianka Kilcher",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "07-26",
           "year": 1993,
           "kind": "birth",
           "description": "Taylor Momsen was born 26 July 1993",
           "person": "Taylor Momsen",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-02",
+          "year": 1981,
+          "kind": "birth",
+          "description": "Bryce Dallas Howard was born 2 March 1981",
+          "person": "Bryce Dallas Howard",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -1487,10 +1563,10 @@
       ],
       "cast": [
         "Robert Pattinson",
-        "Colin Farrell",
         "Andy Serkis",
-        "Zoë Kravitz",
-        "John Turturro"
+        "Colin Farrell",
+        "John Turturro",
+        "Zoë Kravitz"
       ],
       "dates": [
         {
@@ -1553,16 +1629,6 @@
           "source": "wikidata"
         },
         {
-          "date": "05-31",
-          "year": 1976,
-          "kind": "birth",
-          "description": "Colin Farrell was born 31 May 1976",
-          "person": "Colin Farrell",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "04-20",
           "year": 1964,
           "kind": "birth",
@@ -1573,11 +1639,11 @@
           "source": "wikidata"
         },
         {
-          "date": "12-01",
-          "year": 1988,
+          "date": "05-31",
+          "year": 1976,
           "kind": "birth",
-          "description": "Zoë Kravitz was born 1 December 1988",
-          "person": "Zoë Kravitz",
+          "description": "Colin Farrell was born 31 May 1976",
+          "person": "Colin Farrell",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -1588,6 +1654,16 @@
           "kind": "birth",
           "description": "John Turturro was born 28 February 1957",
           "person": "John Turturro",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-01",
+          "year": 1988,
+          "kind": "birth",
+          "description": "Zoë Kravitz was born 1 December 1988",
+          "person": "Zoë Kravitz",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -1622,11 +1698,11 @@
         "Richard O'Brien"
       ],
       "cast": [
-        "Tim Curry",
         "Susan Sarandon",
+        "Tim Curry",
         "Meat Loaf",
-        "Nell Campbell",
-        "Patricia Quinn"
+        "Barry Bostwick",
+        "Charles Gray"
       ],
       "dates": [
         {
@@ -1659,6 +1735,16 @@
           "source": "wikidata"
         },
         {
+          "date": "10-04",
+          "year": 1946,
+          "kind": "birth",
+          "description": "Susan Sarandon was born 4 October 1946",
+          "person": "Susan Sarandon",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "04-19",
           "year": 1946,
           "kind": "birth",
@@ -1674,16 +1760,6 @@
           "kind": "death",
           "description": "Tim Curry died 25 August 2026",
           "person": "Tim Curry",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-04",
-          "year": 1946,
-          "kind": "birth",
-          "description": "Susan Sarandon was born 4 October 1946",
-          "person": "Susan Sarandon",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -1709,21 +1785,31 @@
           "source": "wikidata"
         },
         {
-          "date": "05-24",
-          "year": 1953,
+          "date": "02-24",
+          "year": 1946,
           "kind": "birth",
-          "description": "Nell Campbell was born 24 May 1953",
-          "person": "Nell Campbell",
+          "description": "Barry Bostwick was born 24 February 1946",
+          "person": "Barry Bostwick",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
         },
         {
-          "date": "05-28",
-          "year": 1944,
+          "date": "08-29",
+          "year": 1928,
           "kind": "birth",
-          "description": "Patricia Quinn was born 28 May 1944",
-          "person": "Patricia Quinn",
+          "description": "Charles Gray was born 29 August 1928",
+          "person": "Charles Gray",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-07",
+          "year": 2000,
+          "kind": "death",
+          "description": "Charles Gray died 7 March 2000",
+          "person": "Charles Gray",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -1757,7 +1843,13 @@
       "composers": [
         "Danny Elfman"
       ],
-      "cast": [],
+      "cast": [
+        "Christopher Lee",
+        "Winona Ryder",
+        "Martin Landau",
+        "Catherine O'Hara",
+        "Elle Fanning"
+      ],
       "dates": [
         {
           "date": "09-20",
@@ -1809,6 +1901,86 @@
           "source": "wikidata"
         },
         {
+          "date": "05-27",
+          "year": 1922,
+          "kind": "birth",
+          "description": "Christopher Lee was born 27 May 1922",
+          "person": "Christopher Lee",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-07",
+          "year": 2015,
+          "kind": "death",
+          "description": "Christopher Lee died 7 June 2015",
+          "person": "Christopher Lee",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-29",
+          "year": 1971,
+          "kind": "birth",
+          "description": "Winona Ryder was born 29 October 1971",
+          "person": "Winona Ryder",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-20",
+          "year": 1928,
+          "kind": "birth",
+          "description": "Martin Landau was born 20 June 1928",
+          "person": "Martin Landau",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-15",
+          "year": 2017,
+          "kind": "death",
+          "description": "Martin Landau died 15 July 2017",
+          "person": "Martin Landau",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-04",
+          "year": 1954,
+          "kind": "birth",
+          "description": "Catherine O'Hara was born 4 March 1954",
+          "person": "Catherine O'Hara",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-30",
+          "year": 2026,
+          "kind": "death",
+          "description": "Catherine O'Hara died 30 January 2026",
+          "person": "Catherine O'Hara",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-09",
+          "year": 1998,
+          "kind": "birth",
+          "description": "Elle Fanning was born 9 April 1998",
+          "person": "Elle Fanning",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "11-18",
           "year": 1928,
           "kind": "thematic",
@@ -1846,11 +2018,11 @@
         "Elliot Lawrence"
       ],
       "cast": [
-        "Ned Beatty",
         "Gerald Ford",
+        "Robert Duvall",
+        "Faye Dunaway",
         "William Holden",
-        "John Carpenter",
-        "Faye Dunaway"
+        "John Carpenter"
       ],
       "dates": [
         {
@@ -1950,26 +2122,6 @@
           "source": "wikidata"
         },
         {
-          "date": "07-06",
-          "year": 1937,
-          "kind": "birth",
-          "description": "Ned Beatty was born 6 July 1937",
-          "person": "Ned Beatty",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-13",
-          "year": 2021,
-          "kind": "death",
-          "description": "Ned Beatty died 13 June 2021",
-          "person": "Ned Beatty",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "07-14",
           "year": 1913,
           "kind": "birth",
@@ -1985,6 +2137,36 @@
           "kind": "death",
           "description": "Gerald Ford died 26 December 2006",
           "person": "Gerald Ford",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-05",
+          "year": 1931,
+          "kind": "birth",
+          "description": "Robert Duvall was born 5 January 1931",
+          "person": "Robert Duvall",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-15",
+          "year": 2026,
+          "kind": "death",
+          "description": "Robert Duvall died 15 February 2026",
+          "person": "Robert Duvall",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-14",
+          "year": 1941,
+          "kind": "birth",
+          "description": "Faye Dunaway was born 14 January 1941",
+          "person": "Faye Dunaway",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -2018,16 +2200,6 @@
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
-        },
-        {
-          "date": "01-14",
-          "year": 1941,
-          "kind": "birth",
-          "description": "Faye Dunaway was born 14 January 1941",
-          "person": "Faye Dunaway",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
         }
       ]
     },
@@ -2052,9 +2224,9 @@
       "cast": [
         "Sylvester Stallone",
         "Joe Frazier",
+        "Burgess Meredith",
         "Talia Shire",
-        "Lloyd Kaufman",
-        "Michael Dorn"
+        "Carl Weathers"
       ],
       "dates": [
         {
@@ -2137,6 +2309,26 @@
           "source": "wikidata"
         },
         {
+          "date": "11-16",
+          "year": 1907,
+          "kind": "birth",
+          "description": "Burgess Meredith was born 16 November 1907",
+          "person": "Burgess Meredith",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-09",
+          "year": 1997,
+          "kind": "death",
+          "description": "Burgess Meredith died 9 September 1997",
+          "person": "Burgess Meredith",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "04-25",
           "year": 1946,
           "kind": "birth",
@@ -2147,21 +2339,21 @@
           "source": "wikidata"
         },
         {
-          "date": "12-30",
-          "year": 1945,
+          "date": "01-14",
+          "year": 1948,
           "kind": "birth",
-          "description": "Lloyd Kaufman was born 30 December 1945",
-          "person": "Lloyd Kaufman",
+          "description": "Carl Weathers was born 14 January 1948",
+          "person": "Carl Weathers",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
         },
         {
-          "date": "12-09",
-          "year": 1952,
-          "kind": "birth",
-          "description": "Michael Dorn was born 9 December 1952",
-          "person": "Michael Dorn",
+          "date": "02-02",
+          "year": 2024,
+          "kind": "death",
+          "description": "Carl Weathers died 2 February 2024",
+          "person": "Carl Weathers",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -2197,9 +2389,9 @@
       "cast": [
         "Hugh Jackman",
         "Jake Gyllenhaal",
-        "Wayne Duvall",
         "Viola Davis",
-        "Maria Bello"
+        "Melissa Leo",
+        "Dylan Minnette"
       ],
       "dates": [
         {
@@ -2282,16 +2474,6 @@
           "source": "wikidata"
         },
         {
-          "date": "05-29",
-          "year": 1958,
-          "kind": "birth",
-          "description": "Wayne Duvall was born 29 May 1958",
-          "person": "Wayne Duvall",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "08-11",
           "year": 1965,
           "kind": "birth",
@@ -2302,11 +2484,21 @@
           "source": "wikidata"
         },
         {
-          "date": "04-18",
-          "year": 1967,
+          "date": "09-14",
+          "year": 1960,
           "kind": "birth",
-          "description": "Maria Bello was born 18 April 1967",
-          "person": "Maria Bello",
+          "description": "Melissa Leo was born 14 September 1960",
+          "person": "Melissa Leo",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-29",
+          "year": 1996,
+          "kind": "birth",
+          "description": "Dylan Minnette was born 29 December 1996",
+          "person": "Dylan Minnette",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -2340,11 +2532,11 @@
         "The Haxan Cloak"
       ],
       "cast": [
-        "Gunnel Fred",
-        "Björn Andrésen",
+        "Florence Pugh",
         "Will Poulter",
+        "Björn Andrésen",
         "Jack Reynor",
-        "Anna Åström"
+        "William Jackson Harper"
       ],
       "dates": [
         {
@@ -2377,11 +2569,21 @@
           "source": "wikidata"
         },
         {
-          "date": "08-29",
-          "year": 1955,
+          "date": "01-03",
+          "year": 1996,
           "kind": "birth",
-          "description": "Gunnel Fred was born 29 August 1955",
-          "person": "Gunnel Fred",
+          "description": "Florence Pugh was born 3 January 1996",
+          "person": "Florence Pugh",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-28",
+          "year": 1993,
+          "kind": "birth",
+          "description": "Will Poulter was born 28 January 1993",
+          "person": "Will Poulter",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -2407,16 +2609,6 @@
           "source": "wikidata"
         },
         {
-          "date": "01-28",
-          "year": 1993,
-          "kind": "birth",
-          "description": "Will Poulter was born 28 January 1993",
-          "person": "Will Poulter",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "01-23",
           "year": 1992,
           "kind": "birth",
@@ -2427,11 +2619,11 @@
           "source": "wikidata"
         },
         {
-          "date": "11-05",
-          "year": 1990,
+          "date": "02-08",
+          "year": 1980,
           "kind": "birth",
-          "description": "Anna Åström was born 5 November 1990",
-          "person": "Anna Åström",
+          "description": "William Jackson Harper was born 8 February 1980",
+          "person": "William Jackson Harper",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -2460,18 +2652,18 @@
       ],
       "writers": [
         "Darren Aronofsky",
-        "Eric Watson",
-        "Sean Gullette"
+        "Sean Gullette",
+        "Eric Watson"
       ],
       "composers": [
         "Clint Mansell"
       ],
       "cast": [
         "Clint Mansell",
+        "Mark Margolis",
+        "Ben Shenkman",
         "Sean Gullette",
-        "Samia Shoaib",
-        "Stephen Pearlman",
-        "Ben Shenkman"
+        "Ajay Naidu"
       ],
       "dates": [
         {
@@ -2524,21 +2716,21 @@
           "source": "wikidata"
         },
         {
-          "date": "02-26",
-          "year": 1935,
+          "date": "11-26",
+          "year": 1939,
           "kind": "birth",
-          "description": "Stephen Pearlman was born 26 February 1935",
-          "person": "Stephen Pearlman",
+          "description": "Mark Margolis was born 26 November 1939",
+          "person": "Mark Margolis",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
         },
         {
-          "date": "09-30",
-          "year": 1998,
+          "date": "08-03",
+          "year": 2023,
           "kind": "death",
-          "description": "Stephen Pearlman died 30 September 1998",
-          "person": "Stephen Pearlman",
+          "description": "Mark Margolis died 3 August 2023",
+          "person": "Mark Margolis",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -2549,6 +2741,16 @@
           "kind": "birth",
           "description": "Ben Shenkman was born 26 September 1968",
           "person": "Ben Shenkman",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-12",
+          "year": 1972,
+          "kind": "birth",
+          "description": "Ajay Naidu was born 12 February 1972",
+          "person": "Ajay Naidu",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -2585,8 +2787,8 @@
       "cast": [
         "Isabela Merced",
         "Cailee Spaeny",
-        "Archie Renaux",
         "David Jonsson",
+        "Archie Renaux",
         "Spike Fearn"
       ],
       "dates": [
@@ -2708,11 +2910,11 @@
         "Naoki Satō"
       ],
       "cast": [
+        "Sakura Andō",
+        "Minami Hamabe",
         "Ryūnosuke Kamiki",
         "Yuki Yamada",
-        "Kuranosuke Sasaki",
-        "Sakura Andō",
-        "Hidetaka Yoshioka"
+        "Munetaka Aoki"
       ],
       "dates": [
         {
@@ -2785,6 +2987,26 @@
           "source": "wikidata"
         },
         {
+          "date": "02-18",
+          "year": 1986,
+          "kind": "birth",
+          "description": "Sakura Andō was born 18 February 1986",
+          "person": "Sakura Andō",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-29",
+          "year": 2000,
+          "kind": "birth",
+          "description": "Minami Hamabe was born 29 August 2000",
+          "person": "Minami Hamabe",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "05-19",
           "year": 1993,
           "kind": "birth",
@@ -2805,31 +3027,11 @@
           "source": "wikidata"
         },
         {
-          "date": "02-04",
-          "year": 1968,
+          "date": "03-14",
+          "year": 1980,
           "kind": "birth",
-          "description": "Kuranosuke Sasaki was born 4 February 1968",
-          "person": "Kuranosuke Sasaki",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-18",
-          "year": 1986,
-          "kind": "birth",
-          "description": "Sakura Andō was born 18 February 1986",
-          "person": "Sakura Andō",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-12",
-          "year": 1970,
-          "kind": "birth",
-          "description": "Hidetaka Yoshioka was born 12 August 1970",
-          "person": "Hidetaka Yoshioka",
+          "description": "Munetaka Aoki was born 14 March 1980",
+          "person": "Munetaka Aoki",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -2863,10 +3065,10 @@
         "James Horner"
       ],
       "cast": [
-        "Frances Fisher",
         "Leonardo DiCaprio",
+        "Kate Winslet",
         "James Cameron",
-        "Danny Nucci",
+        "Kathy Bates",
         "Bill Paxton"
       ],
       "dates": [
@@ -2920,16 +3122,6 @@
           "source": "wikidata"
         },
         {
-          "date": "05-11",
-          "year": 1952,
-          "kind": "birth",
-          "description": "Frances Fisher was born 11 May 1952",
-          "person": "Frances Fisher",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "11-11",
           "year": 1974,
           "kind": "birth",
@@ -2940,11 +3132,21 @@
           "source": "wikidata"
         },
         {
-          "date": "09-15",
-          "year": 1968,
+          "date": "10-05",
+          "year": 1975,
           "kind": "birth",
-          "description": "Danny Nucci was born 15 September 1968",
-          "person": "Danny Nucci",
+          "description": "Kate Winslet was born 5 October 1975",
+          "person": "Kate Winslet",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-28",
+          "year": 1948,
+          "kind": "birth",
+          "description": "Kathy Bates was born 28 June 1948",
+          "person": "Kathy Bates",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -3009,10 +3211,10 @@
       ],
       "cast": [
         "Tom Hanks",
-        "Bryan Cranston",
-        "Dale Dye",
-        "Joerg Stadler",
-        "Matt Damon"
+        "Matt Damon",
+        "Vin Diesel",
+        "John de Lancie",
+        "Bryan Cranston"
       ],
       "dates": [
         {
@@ -3065,31 +3267,41 @@
           "source": "wikidata"
         },
         {
-          "date": "03-07",
-          "year": 1956,
-          "kind": "birth",
-          "description": "Bryan Cranston was born 7 March 1956",
-          "person": "Bryan Cranston",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-08",
-          "year": 1944,
-          "kind": "birth",
-          "description": "Dale Dye was born 8 October 1944",
-          "person": "Dale Dye",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "10-08",
           "year": 1970,
           "kind": "birth",
           "description": "Matt Damon was born 8 October 1970",
           "person": "Matt Damon",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-18",
+          "year": 1967,
+          "kind": "birth",
+          "description": "Vin Diesel was born 18 July 1967",
+          "person": "Vin Diesel",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-20",
+          "year": 1948,
+          "kind": "birth",
+          "description": "John de Lancie was born 20 March 1948",
+          "person": "John de Lancie",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-07",
+          "year": 1956,
+          "kind": "birth",
+          "description": "Bryan Cranston was born 7 March 1956",
+          "person": "Bryan Cranston",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -3124,11 +3336,11 @@
         "Hans Zimmer"
       ],
       "cast": [
-        "Kenneth Branagh",
         "Michael Caine",
-        "Olivia Wilde",
         "Cillian Murphy",
-        "Tom Hardy"
+        "Tom Hardy",
+        "Harry Styles",
+        "Olivia Wilde"
       ],
       "dates": [
         {
@@ -3191,31 +3403,11 @@
           "source": "wikidata"
         },
         {
-          "date": "12-10",
-          "year": 1960,
-          "kind": "birth",
-          "description": "Kenneth Branagh was born 10 December 1960",
-          "person": "Kenneth Branagh",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "03-14",
           "year": 1933,
           "kind": "birth",
           "description": "Michael Caine was born 14 March 1933",
           "person": "Michael Caine",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-10",
-          "year": 1984,
-          "kind": "birth",
-          "description": "Olivia Wilde was born 10 March 1984",
-          "person": "Olivia Wilde",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -3236,6 +3428,26 @@
           "kind": "birth",
           "description": "Tom Hardy was born 15 September 1977",
           "person": "Tom Hardy",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-01",
+          "year": 1994,
+          "kind": "birth",
+          "description": "Harry Styles was born 1 February 1994",
+          "person": "Harry Styles",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-10",
+          "year": 1984,
+          "kind": "birth",
+          "description": "Olivia Wilde was born 10 March 1984",
+          "person": "Olivia Wilde",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -3280,11 +3492,11 @@
         "Fred Frith"
       ],
       "cast": [
-        "Hanno Pöschl",
-        "Andrea Eckert",
-        "Erni Mangold",
+        "Ethan Hawke",
         "Julie Delpy",
-        "Adam Goldberg"
+        "Adam Goldberg",
+        "Erni Mangold",
+        "Hanno Pöschl"
       ],
       "dates": [
         {
@@ -3337,21 +3549,31 @@
           "source": "wikidata"
         },
         {
-          "date": "07-02",
-          "year": 1949,
+          "date": "11-06",
+          "year": 1970,
           "kind": "birth",
-          "description": "Hanno Pöschl was born 2 July 1949",
-          "person": "Hanno Pöschl",
+          "description": "Ethan Hawke was born 6 November 1970",
+          "person": "Ethan Hawke",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
         },
         {
-          "date": "09-17",
-          "year": 1958,
+          "date": "12-21",
+          "year": 1969,
           "kind": "birth",
-          "description": "Andrea Eckert was born 17 September 1958",
-          "person": "Andrea Eckert",
+          "description": "Julie Delpy was born 21 December 1969",
+          "person": "Julie Delpy",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-25",
+          "year": 1970,
+          "kind": "birth",
+          "description": "Adam Goldberg was born 25 October 1970",
+          "person": "Adam Goldberg",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -3377,21 +3599,11 @@
           "source": "wikidata"
         },
         {
-          "date": "12-21",
-          "year": 1969,
+          "date": "07-02",
+          "year": 1949,
           "kind": "birth",
-          "description": "Julie Delpy was born 21 December 1969",
-          "person": "Julie Delpy",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-25",
-          "year": 1970,
-          "kind": "birth",
-          "description": "Adam Goldberg was born 25 October 1970",
-          "person": "Adam Goldberg",
+          "description": "Hanno Pöschl was born 2 July 1949",
+          "person": "Hanno Pöschl",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -3427,10 +3639,10 @@
         "Thomas Newman"
       ],
       "cast": [
-        "Colin Firth",
         "Benedict Cumberbatch",
+        "Colin Firth",
         "Mark Strong",
-        "Gerran Howell",
+        "Richard Madden",
         "Andrew Scott"
       ],
       "dates": [
@@ -3504,21 +3716,21 @@
           "source": "wikidata"
         },
         {
-          "date": "09-10",
-          "year": 1960,
-          "kind": "birth",
-          "description": "Colin Firth was born 10 September 1960",
-          "person": "Colin Firth",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "07-19",
           "year": 1976,
           "kind": "birth",
           "description": "Benedict Cumberbatch was born 19 July 1976",
           "person": "Benedict Cumberbatch",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-10",
+          "year": 1960,
+          "kind": "birth",
+          "description": "Colin Firth was born 10 September 1960",
+          "person": "Colin Firth",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -3534,11 +3746,11 @@
           "source": "wikidata"
         },
         {
-          "date": "02-25",
-          "year": 1991,
+          "date": "06-18",
+          "year": 1986,
           "kind": "birth",
-          "description": "Gerran Howell was born 25 February 1991",
-          "person": "Gerran Howell",
+          "description": "Richard Madden was born 18 June 1986",
+          "person": "Richard Madden",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -3586,9 +3798,9 @@
       "cast": [
         "Jack Nicholson",
         "Shelley Duvall",
-        "Vivian Kubrick",
         "Barry Nelson",
-        "Anne Jackson"
+        "Scatman Crothers",
+        "Joe Turkel"
       ],
       "dates": [
         {
@@ -3599,6 +3811,16 @@
           "person": null,
           "confidence": "high",
           "source": "wikidata"
+        },
+        {
+          "date": "06-13",
+          "year": 1980,
+          "kind": "release_us",
+          "description": "US premiere 13 June 1980",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
         },
         {
           "date": "05-23",
@@ -3619,16 +3841,6 @@
           "confidence": "high",
           "source": "wikidata",
           "country": "GB"
-        },
-        {
-          "date": "06-13",
-          "year": 1980,
-          "kind": "release_us",
-          "description": "US premiere 13 June 1980",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
         },
         {
           "date": "07-26",
@@ -3681,16 +3893,6 @@
           "source": "wikidata"
         },
         {
-          "date": "08-05",
-          "year": 1960,
-          "kind": "birth",
-          "description": "Vivian Kubrick was born 5 August 1960",
-          "person": "Vivian Kubrick",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "04-16",
           "year": 1917,
           "kind": "birth",
@@ -3711,21 +3913,41 @@
           "source": "wikidata"
         },
         {
-          "date": "09-03",
-          "year": 1925,
+          "date": "05-23",
+          "year": 1910,
           "kind": "birth",
-          "description": "Anne Jackson was born 3 September 1925",
-          "person": "Anne Jackson",
+          "description": "Scatman Crothers was born 23 May 1910",
+          "person": "Scatman Crothers",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
         },
         {
-          "date": "04-12",
-          "year": 2016,
+          "date": "11-22",
+          "year": 1986,
           "kind": "death",
-          "description": "Anne Jackson died 12 April 2016",
-          "person": "Anne Jackson",
+          "description": "Scatman Crothers died 22 November 1986",
+          "person": "Scatman Crothers",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-15",
+          "year": 1927,
+          "kind": "birth",
+          "description": "Joe Turkel was born 15 July 1927",
+          "person": "Joe Turkel",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-27",
+          "year": 2022,
+          "kind": "death",
+          "description": "Joe Turkel died 27 June 2022",
+          "person": "Joe Turkel",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -3761,11 +3983,11 @@
         "Nino Rota"
       ],
       "cast": [
+        "Robert De Niro",
         "Al Pacino",
-        "Carmen Argenziano",
-        "James Caan",
-        "Talia Shire",
-        "Michael V. Gazzo"
+        "Diane Keaton",
+        "Robert Duvall",
+        "James Caan"
       ],
       "dates": [
         {
@@ -3838,6 +4060,16 @@
           "source": "wikidata"
         },
         {
+          "date": "08-17",
+          "year": 1943,
+          "kind": "birth",
+          "description": "Robert De Niro was born 17 August 1943",
+          "person": "Robert De Niro",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "04-25",
           "year": 1940,
           "kind": "birth",
@@ -3848,21 +4080,41 @@
           "source": "wikidata"
         },
         {
-          "date": "10-27",
-          "year": 1943,
+          "date": "01-05",
+          "year": 1946,
           "kind": "birth",
-          "description": "Carmen Argenziano was born 27 October 1943",
-          "person": "Carmen Argenziano",
+          "description": "Diane Keaton was born 5 January 1946",
+          "person": "Diane Keaton",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
         },
         {
-          "date": "02-10",
-          "year": 2019,
+          "date": "10-11",
+          "year": 2025,
           "kind": "death",
-          "description": "Carmen Argenziano died 10 February 2019",
-          "person": "Carmen Argenziano",
+          "description": "Diane Keaton died 11 October 2025",
+          "person": "Diane Keaton",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-05",
+          "year": 1931,
+          "kind": "birth",
+          "description": "Robert Duvall was born 5 January 1931",
+          "person": "Robert Duvall",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-15",
+          "year": 2026,
+          "kind": "death",
+          "description": "Robert Duvall died 15 February 2026",
+          "person": "Robert Duvall",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -3883,36 +4135,6 @@
           "kind": "death",
           "description": "James Caan died 6 July 2022",
           "person": "James Caan",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-25",
-          "year": 1946,
-          "kind": "birth",
-          "description": "Talia Shire was born 25 April 1946",
-          "person": "Talia Shire",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-05",
-          "year": 1923,
-          "kind": "birth",
-          "description": "Michael V. Gazzo was born 5 April 1923",
-          "person": "Michael V. Gazzo",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-14",
-          "year": 1995,
-          "kind": "death",
-          "description": "Michael V. Gazzo died 14 February 1995",
-          "person": "Michael V. Gazzo",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -3950,8 +4172,8 @@
         "Armando Iannucci"
       ],
       "writers": [
-        "David Schneider",
         "Armando Iannucci",
+        "David Schneider",
         "Ian Martin",
         "Peter Fellows"
       ],
@@ -3961,8 +4183,8 @@
       "cast": [
         "Steve Buscemi",
         "Olga Kurylenko",
-        "Jason Isaacs",
         "Michael Palin",
+        "Jason Isaacs",
         "Andrea Riseborough"
       ],
       "dates": [
@@ -4046,21 +4268,21 @@
           "source": "wikidata"
         },
         {
-          "date": "06-06",
-          "year": 1963,
-          "kind": "birth",
-          "description": "Jason Isaacs was born 6 June 1963",
-          "person": "Jason Isaacs",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "05-05",
           "year": 1943,
           "kind": "birth",
           "description": "Michael Palin was born 5 May 1943",
           "person": "Michael Palin",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-06",
+          "year": 1963,
+          "kind": "birth",
+          "description": "Jason Isaacs was born 6 June 1963",
+          "person": "Jason Isaacs",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"

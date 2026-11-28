@@ -61,7 +61,8 @@ describe('bundled sample list', () => {
       if (collect(titles, day).length === 0) empty.push(`${day.month}-${day.day}`);
     }
     expect(empty.length).toBeGreaterThan(0);
-    expect(collect(titles, { year: 2026, month: 1, day: 3 })).toEqual([]);
+    // 18 March 2026 has nothing, not even a film from the day before or after.
+    expect(collect(titles, { year: 2026, month: 3, day: 18 })).toEqual([]);
   });
 
   it('matches the Letterboxd sample CSV', () => {

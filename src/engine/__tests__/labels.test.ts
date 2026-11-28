@@ -80,6 +80,31 @@ describe('Wikidata labels', () => {
   });
 });
 
+describe('Voice casts', () => {
+  it('uses voice actors as the cast, after anyone credited on screen', async () => {
+    const queries = mockSparql([
+      [
+        { imdb: lit('tt0245429'), item: uri('Q155653'), itemLabelEn: lit('Spirited Away') },
+        { imdb: lit('tt0133093'), item: uri('Q83495'), itemLabelEn: lit('The Matrix') },
+      ],
+      [
+        // Animated: voices only.
+        // Better-known people (more Wikipedia articles) go first.
+        { imdb: lit('tt0245429'), rel: lit('voice'), person: uri('Q2'), personLabel: lit('Miyu Irino'), links: lit('12') },
+        { imdb: lit('tt0245429'), rel: lit('voice'), person: uri('Q1'), personLabel: lit('Rumi Hiiragi'), links: lit('20') },
+        // Live action with a voice role: the on-screen cast leads.
+        { imdb: lit('tt0133093'), rel: lit('voice'), person: uri('Q3'), personLabel: lit('A Voice') },
+        { imdb: lit('tt0133093'), rel: lit('cast'), person: uri('Q4'), personLabel: lit('Keanu Reeves') },
+      ],
+      [],
+    ]);
+    const films = await fetchFilmData(['tt0245429', 'tt0133093']);
+    expect(films.tt0245429.cast.map((c) => c.name)).toEqual(['Rumi Hiiragi', 'Miyu Irino']);
+    expect(films.tt0133093.cast.map((c) => c.name)).toEqual(['Keanu Reeves', 'A Voice']);
+    expect(queries[1]).toContain('P725');
+  });
+});
+
 describe('Names that are bare Q-ids', () => {
   const film = (cast: FilmCacheRecord['cast']): FilmCacheRecord => ({
     id: 'tt5013056',
