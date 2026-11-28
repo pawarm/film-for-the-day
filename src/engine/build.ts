@@ -27,6 +27,19 @@ const POLAND_QIDS = new Set(['Q36']);
 const POLAND_NAMES = new Set(['Poland', 'Polska', "Polish People's Republic"]);
 const US_QIDS = new Set(['Q30']);
 const US_NAMES = new Set(['United States', 'USA', 'United States of America']);
+/**
+ * US territories. Wikidata files their releases under the US, but a film opening
+ * in Puerto Rico a week later isn't a second US premiere.
+ */
+const US_TERRITORY_QIDS = new Set(['Q1183', 'Q16635', 'Q11703', 'Q16641', 'Q16644']);
+const US_TERRITORY_NAMES = new Set([
+  'Puerto Rico',
+  'Guam',
+  'United States Virgin Islands',
+  'U.S. Virgin Islands',
+  'American Samoa',
+  'Northern Mariana Islands',
+]);
 const UK_QIDS = new Set(['Q145']);
 const UK_NAMES = new Set(['United Kingdom', 'Great Britain', 'UK', 'England', 'Scotland', 'Wales']);
 const FIRST_CYCLE_YEARS = 2;
@@ -53,6 +66,11 @@ function isDay(dt?: ParsedIsoDate | null, precision?: number | null): dt is Pars
   if (!dt || !dt.month || !dt.day) return false;
   if (precision !== null && precision !== undefined && precision < 11) return false;
   return true;
+}
+
+/** Sorts dates by day: 2023-12-01 before 2023-12-07. */
+function dayOrder(d: { year?: number | null; month?: number | null; day?: number | null }): number {
+  return (d.year ?? 0) * 10000 + (d.month ?? 0) * 100 + (d.day ?? 0);
 }
 
 function earliestDayRelease(releases: ReleaseFact[]): ReleaseFact | null {
@@ -127,7 +145,16 @@ function isUk(r: ReleaseFact): boolean {
   return false;
 }
 
+function isUsTerritory(r: ReleaseFact): boolean {
+  return (
+    (r.place_qid !== null && r.place_qid !== undefined && US_TERRITORY_QIDS.has(r.place_qid)) ||
+    US_TERRITORY_NAMES.has(r.place || '') ||
+    US_TERRITORY_NAMES.has(r.country || '')
+  );
+}
+
 function isUsNationalOrCity(r: ReleaseFact): boolean {
+  if (isUsTerritory(r)) return false;
   if (US_NAMES.has(r.country || '') || (r.country_qid && US_QIDS.has(r.country_qid))) {
     return true;
   }
@@ -277,6 +304,7 @@ function emitReleases(
     });
   }
 
+  const usReleases: ReleaseFact[] = [];
   for (const r of releases) {
     if (!isDay(r.date, r.precision)) continue;
     const d = r.date;
@@ -305,23 +333,38 @@ function emitReleases(
         country: 'GB',
       });
     } else if (isUsNationalOrCity(r) && !isFestival(r)) {
-      const where = r.place || r.country;
-      let desc = `US premiere ${fmtDmy(d.day, d.month, d.year)}`;
-      if (where && !US_NAMES.has(where) && where !== 'US' && where !== 'USA') {
-        desc = `US premiere (${where}) ${fmtDmy(d.day, d.month, d.year)}`;
-      }
-      addDate(dates, {
-        date: mmdd(d.month, d.day),
-        year: d.year,
-        kind: 'release_us',
-        description: desc,
-        person: null,
-        confidence: 'high',
-        source: src,
-        country: 'US',
-      });
+      usReleases.push(r);
     }
   }
+
+  // The first US date is the premiere, often in one city; a later one is the
+  // film opening across the country (Casablanca: New York in November 1942,
+  // everywhere in January 1943).
+  usReleases.sort((a, b) => dayOrder(a.date) - dayOrder(b.date));
+  usReleases.forEach((r, i) => {
+    const d = r.date;
+    // Checked as a full day when collected; this narrows the type again.
+    if (!d.month || !d.day) return;
+    const on = fmtDmy(d.day, d.month, d.year);
+    const where = r.place || r.country;
+    const named = where && !US_NAMES.has(where) && where !== 'US' && where !== 'USA';
+    const first = i === 0 || dayOrder(d) === dayOrder(usReleases[0].date);
+    addDate(dates, {
+      date: mmdd(d.month, d.day),
+      year: d.year,
+      kind: 'release_us',
+      description: first
+        ? named
+          ? `US premiere (${where}) ${on}`
+          : `US premiere ${on}`
+        : `US wide release ${on}`,
+      person: null,
+      confidence: 'high',
+      source: r.source || 'wikidata',
+      country: 'US',
+      ...(first ? {} : { release_stage: 'wide' as const }),
+    });
+  });
 
   if (imdbRelease && isDay(imdbRelease, 11)) {
     addDate(dates, {

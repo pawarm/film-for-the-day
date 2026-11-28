@@ -29,6 +29,8 @@ export interface DateEntry {
   subject_qid?: string | null;
   /** ISO 3166-1 alpha-2 for national premieres (`release_pl` → PL, …). */
   country?: string | null;
+  /** A later US date after the premiere: the film opened across the country. */
+  release_stage?: 'wide' | null;
   /** Calendar tags such as `*` or `PL`. Only on `source: 'calendar'` dates. */
   regions?: string[] | null;
   /** Set on a user-added date so hide/show can target it after rebuild. */
@@ -140,6 +142,7 @@ export interface ScoredReason {
   confidence: string;
   text: string;
   description?: string | null;
+  release_stage?: 'wide' | null;
   date?: string | null;
   year?: number | null;
   age?: number | null;

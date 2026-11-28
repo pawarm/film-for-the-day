@@ -79,6 +79,10 @@ describe('home region storage helpers', () => {
     expect(localTitle('Network', 'Sieć', 'US')).toBeNull();
     expect(localTitle('Casablanca', 'Casablanca', 'PL')).toBeNull();
     expect(localTitle('Casablanca', null, 'PL')).toBeNull();
+    // Only a leading article or capitals apart: nothing new to show.
+    expect(localTitle('The Matrix', 'Matrix', 'PL')).toBeNull();
+    expect(localTitle('An American Werewolf', 'american werewolf', 'PL')).toBeNull();
+    expect(localTitle('The Batman', 'Batman: Mroczny', 'PL')).toBe('Batman: Mroczny');
   });
 });
 

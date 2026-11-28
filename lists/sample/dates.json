@@ -187,16 +187,6 @@
           "source": "wikidata"
         },
         {
-          "date": "01-23",
-          "year": 1943,
-          "kind": "release_us",
-          "description": "US premiere 23 January 1943",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
           "date": "11-26",
           "year": 1942,
           "kind": "release_us",
@@ -205,6 +195,17 @@
           "confidence": "high",
           "source": "wikidata",
           "country": "US"
+        },
+        {
+          "date": "01-23",
+          "year": 1943,
+          "kind": "release_us",
+          "description": "US wide release 23 January 1943",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US",
+          "release_stage": "wide"
         },
         {
           "date": "12-25",
@@ -624,16 +625,6 @@
           "country": "PL"
         },
         {
-          "date": "11-02",
-          "year": 2001,
-          "kind": "release_us",
-          "description": "US premiere 2 November 2001",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
           "date": "10-05",
           "year": 2001,
           "kind": "release_gb",
@@ -642,6 +633,16 @@
           "confidence": "high",
           "source": "wikidata",
           "country": "GB"
+        },
+        {
+          "date": "11-02",
+          "year": 2001,
+          "kind": "release_us",
+          "description": "US premiere 2 November 2001",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
         },
         {
           "date": "09-03",
@@ -913,16 +914,6 @@
           "source": "wikidata"
         },
         {
-          "date": "01-07",
-          "year": 1947,
-          "kind": "release_us",
-          "description": "US premiere 7 January 1947",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
           "date": "12-20",
           "year": 1946,
           "kind": "release_us",
@@ -931,6 +922,17 @@
           "confidence": "high",
           "source": "wikidata",
           "country": "US"
+        },
+        {
+          "date": "01-07",
+          "year": 1947,
+          "kind": "release_us",
+          "description": "US wide release 7 January 1947",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US",
+          "release_stage": "wide"
         },
         {
           "date": "05-18",
@@ -2417,11 +2419,12 @@
           "date": "09-20",
           "year": 2013,
           "kind": "release_us",
-          "description": "US premiere 20 September 2013",
+          "description": "US wide release 20 September 2013",
           "person": null,
           "confidence": "high",
           "source": "wikidata",
-          "country": "US"
+          "country": "US",
+          "release_stage": "wide"
         },
         {
           "date": "10-03",
@@ -2804,16 +2807,6 @@
         {
           "date": "08-16",
           "year": 2024,
-          "kind": "release_us",
-          "description": "US premiere 16 August 2024",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "08-16",
-          "year": 2024,
           "kind": "release_gb",
           "description": "UK premiere 16 August 2024",
           "person": null,
@@ -2830,6 +2823,16 @@
           "confidence": "high",
           "source": "wikidata",
           "country": "PL"
+        },
+        {
+          "date": "08-16",
+          "year": 2024,
+          "kind": "release_us",
+          "description": "US premiere 16 August 2024",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
         },
         {
           "date": "02-09",
@@ -2939,32 +2942,22 @@
         {
           "date": "12-01",
           "year": 2023,
-          "kind": "release_us",
-          "description": "US premiere 1 December 2023",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "12-07",
-          "year": 2023,
-          "kind": "release_us",
-          "description": "US premiere (Puerto Rico) 7 December 2023",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "12-01",
-          "year": 2023,
           "kind": "release_pl",
           "description": "Polish premiere 1 December 2023",
           "person": null,
           "confidence": "high",
           "source": "wikidata",
           "country": "PL"
+        },
+        {
+          "date": "12-01",
+          "year": 2023,
+          "kind": "release_us",
+          "description": "US premiere 1 December 2023",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
         },
         {
           "date": "06-12",
@@ -3365,22 +3358,22 @@
         {
           "date": "07-21",
           "year": 2017,
-          "kind": "release_us",
-          "description": "US premiere 21 July 2017",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "07-21",
-          "year": 2017,
           "kind": "release_gb",
           "description": "UK premiere 21 July 2017",
           "person": null,
           "confidence": "high",
           "source": "wikidata",
           "country": "GB"
+        },
+        {
+          "date": "07-21",
+          "year": 2017,
+          "kind": "release_us",
+          "description": "US premiere 21 July 2017",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
         },
         {
           "date": "07-30",
@@ -3658,16 +3651,6 @@
         {
           "date": "01-10",
           "year": 2020,
-          "kind": "release_us",
-          "description": "US premiere 10 January 2020",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "01-10",
-          "year": 2020,
           "kind": "release_gb",
           "description": "UK premiere 10 January 2020",
           "person": null,
@@ -3684,6 +3667,17 @@
           "confidence": "high",
           "source": "wikidata",
           "country": "US"
+        },
+        {
+          "date": "01-10",
+          "year": 2020,
+          "kind": "release_us",
+          "description": "US wide release 10 January 2020",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US",
+          "release_stage": "wide"
         },
         {
           "date": "08-01",
@@ -3813,14 +3807,14 @@
           "source": "wikidata"
         },
         {
-          "date": "06-13",
+          "date": "11-07",
           "year": 1980,
-          "kind": "release_us",
-          "description": "US premiere 13 June 1980",
+          "kind": "release_gb",
+          "description": "UK premiere 7 November 1980",
           "person": null,
           "confidence": "high",
           "source": "wikidata",
-          "country": "US"
+          "country": "GB"
         },
         {
           "date": "05-23",
@@ -3833,14 +3827,15 @@
           "country": "US"
         },
         {
-          "date": "11-07",
+          "date": "06-13",
           "year": 1980,
-          "kind": "release_gb",
-          "description": "UK premiere 7 November 1980",
+          "kind": "release_us",
+          "description": "US wide release 13 June 1980",
           "person": null,
           "confidence": "high",
           "source": "wikidata",
-          "country": "GB"
+          "country": "US",
+          "release_stage": "wide"
         },
         {
           "date": "07-26",
@@ -4198,16 +4193,6 @@
           "source": "wikidata"
         },
         {
-          "date": "03-09",
-          "year": 2018,
-          "kind": "release_us",
-          "description": "US premiere 9 March 2018",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
           "date": "10-20",
           "year": 2017,
           "kind": "release_gb",
@@ -4216,6 +4201,16 @@
           "confidence": "high",
           "source": "wikidata",
           "country": "GB"
+        },
+        {
+          "date": "03-09",
+          "year": 2018,
+          "kind": "release_us",
+          "description": "US premiere 9 March 2018",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
         },
         {
           "date": "11-28",

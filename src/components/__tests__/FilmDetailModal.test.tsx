@@ -54,9 +54,17 @@ describe('FilmDetailModal', () => {
     expect(rowTexts()).toEqual([
       '1 Dec Polish premiere',
       '1 Dec US premiere',
-      '18 Feb 2027 Sakura Andō',
-      '1 Nov 2027 World premiere (Tokyo International Film Festival)',
+      '18 Feb Sakura Andō',
+      '1 Nov World premiere (Tokyo International Film Festival)',
     ]);
+  });
+
+  it('marks the turn of the year once, instead of a year on every row', () => {
+    renderSheet('PL');
+    const items = Array.from(document.querySelectorAll('.fact-rows > li')).map((li) =>
+      li.classList.contains('fact-year') ? li.textContent : 'row'
+    );
+    expect(items).toEqual(['row', 'row', '2027', 'row', 'row']);
   });
 
   it("leaves out other countries' premieres", () => {

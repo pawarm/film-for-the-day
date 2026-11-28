@@ -11,6 +11,7 @@ import {
   findNextMatch,
   formatIsoDate,
   midsummerEveSweden,
+  nearDayTag,
   reasonSentence,
   scoreItem,
   thanksgivingDate,
@@ -234,9 +235,8 @@ describe('Title card: display reasons, sentences, and next match', () => {
 
   it('writes premieres as a sentence continuing from the title', () => {
     const [near] = collect([casablanca], { year: 2026, month: 11, day: 27 });
-    expect(reasonSentence(displayReasons(near.reasons)[0])).toBe(
-      'premiered 84 years ago yesterday.'
-    );
+    // A nearby day isn't in the sentence; the card tags it ("Yesterday").
+    expect(reasonSentence(displayReasons(near.reasons)[0])).toBe('premiered 84 years ago.');
     const [exact] = collect([casablanca], { year: 2026, month: 11, day: 26 });
     expect(reasonSentence(displayReasons(exact.reasons)[0])).toBe(
       'premiered 84 years ago today.'
@@ -275,22 +275,46 @@ describe('Title card: display reasons, sentences, and next match', () => {
     expect(sentenceOn(12, 24)).toBe(
       'The story takes place on Christmas Eve 1945 in Bedford Falls. 81 years ago today.'
     );
-    expect(sentenceOn(12, 6)).toBe('Attack on Pearl Harbor. 85 years ago tomorrow.');
+    expect(sentenceOn(12, 6)).toBe('Attack on Pearl Harbor. 85 years ago.');
   });
 
-  it('names the date of a nearby day when the day on screen is not today', () => {
+  it('says "on this day" for an exact fact when the day on screen is not today', () => {
     const [exact] = collect([casablanca], { year: 2026, month: 11, day: 26 });
     expect(reasonSentence(exact.reasons[0], { isToday: false })).toBe(
       'premiered 84 years ago on this day.'
     );
     const [dayAfter] = collect([casablanca], { year: 2026, month: 11, day: 27 });
-    expect(reasonSentence(dayAfter.reasons[0], { isToday: false })).toBe(
-      'premiered 84 years ago on 26 November.'
-    );
+    expect(reasonSentence(dayAfter.reasons[0], { isToday: false })).toBe('premiered 84 years ago.');
+  });
+
+  it('tags a nearby fact with its day: relative on today, its date otherwise', () => {
+    const [exact] = collect([casablanca], { year: 2026, month: 11, day: 26 });
+    expect(nearDayTag(exact.reasons[0])).toBeNull();
+    const [dayAfter] = collect([casablanca], { year: 2026, month: 11, day: 27 });
+    expect(nearDayTag(dayAfter.reasons[0])).toBe('Yesterday');
+    expect(nearDayTag(dayAfter.reasons[0], { isToday: false })).toBe('26 Nov');
     const [dayBefore] = collect([casablanca], { year: 2026, month: 11, day: 25 });
-    expect(reasonSentence(dayBefore.reasons[0], { isToday: false })).toBe(
-      'premiered 84 years ago on 26 November.'
+    expect(nearDayTag(dayBefore.reasons[0])).toBe('Tomorrow');
+    expect(nearDayTag(dayBefore.reasons[0], { isToday: false })).toBe('26 Nov');
+  });
+
+  it('keeps a nearby story date to its description, without a trailing day', () => {
+    const grinch = makeTitle('g', 'Grinch', [
+      { date: '12-24', kind: 'story', description: 'On Christmas Eve the Grinch steals Christmas.' },
+    ]);
+    const [pick] = collect([grinch], { year: 2026, month: 12, day: 25 });
+    expect(reasonSentence(pick.reasons[0], { isToday: false })).toBe(
+      'On Christmas Eve the Grinch steals Christmas.'
     );
+    expect(nearDayTag(pick.reasons[0], { isToday: false })).toBe('24 Dec');
+  });
+
+  it('says a US wide release opened across the US', () => {
+    const t = makeTitle('w', 'W', [
+      { date: '01-23', year: 1943, kind: 'release_us', country: 'US', release_stage: 'wide' },
+    ]);
+    const [pick] = collect([t], { year: 2026, month: 1, day: 23 }, 1, 'US');
+    expect(reasonSentence(pick.reasons[0])).toBe('opened across the US 83 years ago today.');
   });
 
   it('marks exactly the days that have an exact match', () => {
@@ -471,5 +495,52 @@ describe('Import adapters & build record backfill', () => {
     expect(ics).toContain('BEGIN:VCALENDAR');
     expect(ics).toContain('DTSTART;VALUE=DATE:20260331');
     expect(ics).toContain('The Matrix');
+  });
+});
+
+describe('US premieres', () => {
+  const film = (releases: Array<{ iso: string; place?: string; place_qid?: string }>) =>
+    buildOneRecord(
+      { id: 'tt1', title: 'Film', year: 1942 },
+      {
+        id: 'tt1',
+        label_en: 'Film',
+        releases: releases.map(({ iso, place, place_qid }) => {
+          const [year, month, day] = iso.split('-').map(Number);
+          return {
+            date: { year, month, day, iso },
+            precision: 11,
+            place: place ?? 'United States',
+            place_qid: place_qid ?? 'Q30',
+            country: 'United States',
+            country_qid: 'Q30',
+          };
+        }),
+        directors: [],
+        writers: [],
+        composers: [],
+        cast: [],
+        subjects: [],
+      },
+      {}
+    ).dates.filter((d) => d.kind === 'release_us');
+
+  it('calls the first US date the premiere and a later one the wide release', () => {
+    const us = film([
+      { iso: '1943-01-23' },
+      { iso: '1942-11-26', place: 'New York City', place_qid: 'Q60' },
+    ]);
+    expect(us.map((d) => [d.description, d.release_stage ?? null])).toEqual([
+      ['US premiere (New York City) 26 November 1942', null],
+      ['US wide release 23 January 1943', 'wide'],
+    ]);
+  });
+
+  it('leaves out releases in US territories', () => {
+    const us = film([
+      { iso: '2023-12-01' },
+      { iso: '2023-12-07', place: 'Puerto Rico', place_qid: 'Q1183' },
+    ]);
+    expect(us.map((d) => d.description)).toEqual(['US premiere 1 December 2023']);
   });
 });

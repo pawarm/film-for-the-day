@@ -100,6 +100,7 @@ export function collect(
         confidence: item.confidence || 'high',
         text,
         description: item.description ?? null,
+        release_stage: item.release_stage ?? null,
         date: item.date,
         year: item.year,
         age,

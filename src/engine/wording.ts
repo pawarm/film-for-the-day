@@ -87,6 +87,14 @@ const RELEASE_VERBS: Record<string, [string, string]> = {
   release_imdb: ['was released', 'is released'],
 };
 
+/** A later US date: the film opening across the country rather than premiering. */
+const WIDE_US_VERBS: [string, string] = ['opened across the US', 'opens across the US'];
+
+function releaseVerbs(r: ScoredReason): [string, string] | undefined {
+  if (r.kind === 'release_us' && r.release_stage === 'wide') return WIDE_US_VERBS;
+  return RELEASE_VERBS[r.kind];
+}
+
 /**
  * Groups reasons that state the same fact: the premieres of one day (world, US,
  * Polish), or the story and holiday entries of one day. Each person's birth or
@@ -119,37 +127,42 @@ const ROLE_CLAUSE: Record<string, string> = {
   voice: 'who voices a character in it',
 };
 
+const NEAR_SUFFIX_RE = / \((?:yesterday|tomorrow|\d+ days ago|in \d+ days)\)$/;
+
 const WIKIDATA_SUBJECT_RE = /^Wikidata subject \/ event:\s*(.+?)\s*\([^()]*\)\.?$/;
 
 /**
- * Where a reason's day sits relative to the day on screen. On today it reads
- * "today", "tomorrow", "yesterday". On any other day those would be wrong, and
- * "the day after" leaves you asking "after what?", so a nearby day is named by
- * its date: "on 1 December". Movable dates with no fixed day fall back to
- * "the day before" / "the day after".
+ * The day word for a fact on the day on screen: "today", or "on this day" when
+ * the day on screen is not today. A fact from a nearby day carries no day word
+ * in its sentence; the card tags it with `nearDayTag` instead.
  */
-function dayWord(delta: number, isToday: boolean, mmdd?: string | null): string {
-  if (isToday) {
-    if (delta === 0) return 'today';
-    if (delta === -1) return 'yesterday';
-    if (delta === 1) return 'tomorrow';
-    if (delta === -2) return 'the day before yesterday';
-    if (delta === 2) return 'the day after tomorrow';
-    return delta < 0 ? `${-delta} days ago` : `in ${delta} days`;
-  }
-  if (delta === 0) return 'on this day';
-  const [month, day] = parseMmdd(mmdd);
-  if (month && day) return `on ${day} ${MONTHS[month]}`;
-  if (delta === -1) return 'the day before';
-  if (delta === 1) return 'the day after';
-  const count = Math.abs(delta) === 2 ? 'two' : String(Math.abs(delta));
-  return `${count} days ${delta < 0 ? 'before' : 'after'}`;
+function dayWord(isToday: boolean): string {
+  return isToday ? 'today' : 'on this day';
 }
 
-function agoPhrase(age: number, delta: number, isToday: boolean, mmdd?: string | null): string {
-  const when = dayWord(delta, isToday, mmdd);
+function agoPhrase(age: number, delta: number, isToday: boolean): string {
+  const when = delta === 0 ? dayWord(isToday) : '';
   if (age === 0) return when;
-  return `${age === 1 ? 'a year' : `${age} years`} ago ${when}`;
+  return `${age === 1 ? 'a year' : `${age} years`} ago${when ? ` ${when}` : ''}`;
+}
+
+/**
+ * A short label for a fact from a nearby day, shown before its sentence: on
+ * today "Yesterday" or "Tomorrow"; on another day its date, "28 Nov", since
+ * "the day before" would leave you asking "before what?". Null for a fact on
+ * the day on screen.
+ */
+export function nearDayTag(r: ScoredReason, { isToday = true }: { isToday?: boolean } = {}): string | null {
+  const delta = r.delta;
+  if (delta === 0) return null;
+  if (isToday) {
+    if (delta === -1) return 'Yesterday';
+    if (delta === 1) return 'Tomorrow';
+    return delta < 0 ? `${-delta} days ago` : `In ${delta} days`;
+  }
+  const [month, day] = parseMmdd(r.date);
+  if (month && day) return `${day} ${MONTHS[month].slice(0, 3)}`;
+  return delta < 0 ? 'The day before' : 'The day after';
 }
 
 function withPeriod(s: string): string {
@@ -158,9 +171,11 @@ function withPeriod(s: string): string {
 }
 
 /**
- * The reason as one plain sentence, e.g. "premiered 84 years ago yesterday."
+ * The reason as one plain sentence, e.g. "premiered 84 years ago today."
  * Premiere sentences start lowercase because they continue from the film title.
- * Pass `isToday: false` when the day on screen is not today.
+ * Pass `isToday: false` when the day on screen is not today. A fact from a
+ * nearby day leaves its day out ("premiered 84 years ago."): show `nearDayTag`
+ * with it.
  */
 export function reasonSentence(
   r: ScoredReason,
@@ -173,28 +188,29 @@ export function reasonSentence(
     const clause = r.role ? ROLE_CLAUSE[r.role] : undefined;
     const who = clause ? `${r.person}, ${clause},` : r.person;
     const verb = r.kind === 'birth' ? 'was born' : 'died';
-    return `${who} ${verb} ${agoPhrase(age, r.delta, isToday, r.date)}.`;
+    const ago = agoPhrase(age, r.delta, isToday);
+    return ago ? `${who} ${verb} ${ago}.` : `${who} ${verb}.`;
   }
 
-  const verbs = RELEASE_VERBS[r.kind];
+  const verbs = releaseVerbs(r);
   if (verbs && age !== null) {
     if (age === 0) {
-      return `${r.delta < 0 ? verbs[0] : verbs[1]} ${dayWord(r.delta, isToday, r.date)}.`;
+      const verb = r.delta < 0 ? verbs[0] : verbs[1];
+      return r.delta === 0 ? `${verb} ${dayWord(isToday)}.` : `${verb}.`;
     }
-    return `${verbs[0]} ${agoPhrase(age, r.delta, isToday, r.date)}.`;
+    return `${verbs[0]} ${agoPhrase(age, r.delta, isToday)}.`;
   }
 
   const desc = (r.description || '').trim();
   if (desc && !verbs && !isPerson) {
     const subject = WIKIDATA_SUBJECT_RE.exec(desc);
     const base = withPeriod(subject ? subject[1] : desc);
-    let tail = '';
-    if (age !== null && age > 0) tail = agoPhrase(age, r.delta, isToday, r.date);
-    else if (r.delta !== 0) tail = dayWord(r.delta, isToday, r.date);
+    const tail = age !== null && age > 0 ? agoPhrase(age, r.delta, isToday) : '';
     return tail ? `${base} ${tail[0].toUpperCase()}${tail.slice(1)}.` : base;
   }
 
-  return withPeriod(r.text);
+  // The long reason text ends a nearby day with "(yesterday)"; the tag says that now.
+  return withPeriod(r.delta === 0 ? r.text : r.text.replace(NEAR_SUFFIX_RE, ''));
 }
 
 export function typeLabel(t?: string | null): string {

@@ -176,6 +176,19 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
       if (!!a.d.hidden !== !!b.d.hidden) return a.d.hidden ? 1 : -1;
       return a.daysAway - b.daysAway;
     });
+  // Rows run soonest first, so the year changes at most once: a divider marks it
+  // instead of a year on every row. The hidden dates at the end start over.
+  const yearDividers: Array<number | null> = [];
+  let runningYear = onScreen.year;
+  rows.forEach(({ d, next }, idx) => {
+    if (idx > 0 && !!rows[idx - 1].d.hidden !== !!d.hidden) runningYear = onScreen.year;
+    if (next && next.year !== runningYear) {
+      runningYear = next.year;
+      yearDividers.push(next.year);
+    } else {
+      yearDividers.push(null);
+    }
+  });
   const shownCount = visibleDates(rows.map((r) => r.d)).length;
   const hiddenCount = rows.length - shownCount;
 
@@ -282,50 +295,53 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
               {rows.map(({ d, next, daysAway }, idx) => {
                 const { main, detail } = factLine(d);
                 const onDay = daysAway === 0;
+                const newYear = yearDividers[idx];
                 return (
-                  <li
-                    key={`${d.id || d.date}-${d.kind}-${d.person}-${idx}`}
-                    className={`fact-row ${d.hidden ? 'is-hidden' : ''} ${onDay ? 'is-on-day' : ''}`}
-                  >
-                    {next ? (
-                      <button
-                        className="fact-day"
-                        onClick={() => {
-                          onJumpTo(next);
-                          onClose();
-                        }}
-                        title={`Show ${longDate(next)}`}
-                        aria-label={`Show ${longDate(next)}`}
-                      >
-                        {shortDayMonth(next, onScreen)}
-                      </button>
-                    ) : (
-                      <span className="fact-day">—</span>
-                    )}
-                    <div className="fact-body">
-                      <span className="fact-main">{main}</span>
-                      {detail.length > 0 && (
-                        <span className="fact-detail">{detail.join(' · ')}</span>
+                  <React.Fragment key={`${d.id || d.date}-${d.kind}-${d.person}-${idx}`}>
+                    {newYear !== null && <li className="fact-year">{newYear}</li>}
+                    <li
+                      className={`fact-row ${d.hidden ? 'is-hidden' : ''} ${onDay ? 'is-on-day' : ''}`}
+                    >
+                      {next ? (
+                        <button
+                          className="fact-day"
+                          onClick={() => {
+                            onJumpTo(next);
+                            onClose();
+                          }}
+                          title={`Show ${longDate(next)}`}
+                          aria-label={`Show ${longDate(next)}`}
+                        >
+                          {shortDayMonth(next)}
+                        </button>
+                      ) : (
+                        <span className="fact-day">—</span>
                       )}
-                    </div>
-                    {d.hidden ? (
-                      <button
-                        className="text-btn"
-                        onClick={() => onShowDate(film.id, d)}
-                        title="Show this date again"
-                      >
-                        Show
-                      </button>
-                    ) : (
-                      <button
-                        className="text-btn"
-                        onClick={() => onHideDate(film.id, d)}
-                        title="Leave this date out of daily picks"
-                      >
-                        Hide
-                      </button>
-                    )}
-                  </li>
+                      <div className="fact-body">
+                        <span className="fact-main">{main}</span>
+                        {detail.length > 0 && (
+                          <span className="fact-detail">{detail.join(' · ')}</span>
+                        )}
+                      </div>
+                      {d.hidden ? (
+                        <button
+                          className="text-btn"
+                          onClick={() => onShowDate(film.id, d)}
+                          title="Show this date again"
+                        >
+                          Show
+                        </button>
+                      ) : (
+                        <button
+                          className="text-btn"
+                          onClick={() => onHideDate(film.id, d)}
+                          title="Leave this date out of daily picks"
+                        >
+                          Hide
+                        </button>
+                      )}
+                    </li>
+                  </React.Fragment>
                 );
               })}
             </ul>

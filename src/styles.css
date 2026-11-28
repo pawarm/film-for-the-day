@@ -1327,3 +1327,44 @@ textarea {
     text-align: left;
   }
 }
+
+/* A fact from a nearby day: its day leads, small, instead of trailing the sentence */
+.fact-tag {
+  margin-right: 0.6em;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* Beside the big main sentence a small tag gets lost: it sits on its own line above */
+.card-reason .fact-tag {
+  display: block;
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* All dates: where the list crosses into next year */
+.fact-year {
+  padding: 1.5rem 0 0.4rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}

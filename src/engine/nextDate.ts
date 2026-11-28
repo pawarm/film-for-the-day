@@ -54,6 +54,7 @@ export function shortFactLabel(item: DateEntry): string {
   if ((item.kind === 'birth' || item.kind === 'death') && item.person) {
     return `${item.person} ${item.kind === 'birth' ? 'born' : 'died'}`;
   }
+  if (item.release_stage === 'wide') return 'US wide release';
   if (isReleaseKind(item.kind)) return kindLabel(item.kind);
   if (item.holiday_name) return holidayLabel(item.holiday_name);
   return SHORT_KIND_LABELS[item.kind] ?? kindLabel(item.kind);

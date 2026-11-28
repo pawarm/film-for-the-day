@@ -139,7 +139,7 @@ export function countHomePremieres(
   return titles.filter((t) => (t.dates || []).some((d) => countryFromRelease(d) === region)).length;
 }
 
-/** Polish Wikidata label only when Poland is home. */
+/** Polish Wikidata label only when Poland is home, and only when it says something new. */
 export function localTitle(
   title: string,
   titlePl: string | null | undefined,
@@ -148,6 +148,16 @@ export function localTitle(
   if (region !== 'PL') return null;
   // Lists built before titles were cleaned may still carry "(film 1997)".
   const local = cleanFilmLabel(titlePl);
-  if (!local || local === title) return null;
+  if (!local || sameTitle(local, title)) return null;
   return local;
+}
+
+/** "Matrix" and "The Matrix" say the same thing: case and a leading article don't count. */
+function sameTitle(a: string, b: string): boolean {
+  const bare = (s: string) =>
+    s
+      .trim()
+      .toLowerCase()
+      .replace(/^(the|a|an)\s+/, '');
+  return bare(a) === bare(b);
 }

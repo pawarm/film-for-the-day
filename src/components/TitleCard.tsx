@@ -6,6 +6,7 @@ import {
   typeLabel,
   WEEKDAYS,
   weekdayMon0,
+  nearDayTag,
 } from '../engine/pick';
 import type { CalDate, NextMatch } from '../engine/pick';
 import { localTitle, type HomeRegion } from '../engine/region';
@@ -126,6 +127,22 @@ function inOrder<T>(items: T[], keyOf: (item: T) => string, order: string[] | un
   const known = order.flatMap((key) => byKey.get(key) ?? []);
   return [...known, ...items.filter((item) => !order.includes(keyOf(item)))];
 }
+
+/** A fact's sentence, led by a small tag when the fact is from a nearby day. */
+const FactText: React.FC<{ r: ScoredReason; isToday: boolean }> = ({ r, isToday }) => {
+  const tag = nearDayTag(r, { isToday });
+  return (
+    <>
+      {tag && (
+        <span className="fact-tag">
+          {tag}
+          <span className="sr-only">: </span>
+        </span>
+      )}
+      {reasonSentence(r, { isToday })}
+    </>
+  );
+};
 
 function longDate(d: CalDate, withYear: boolean): string {
   return `${WEEKDAYS[weekdayMon0(d)]} ${fmtDmy(d.day, d.month, withYear ? d.year : null)}`;
@@ -263,7 +280,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           className={`card-reason card-fact ${mainFact.delta === 0 ? 'is-exact' : ''}`}
           style={factStyle(mainFact)}
         >
-          {reasonSentence(mainFact, { isToday })}
+          <FactText r={mainFact} isToday={isToday} />
         </p>
         {extraFacts.map((r) => {
           const key = factKey(r);
@@ -274,7 +291,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
               style={factStyle(r)}
               onClick={() => swapFact(key)}
             >
-              {reasonSentence(r, { isToday })}
+              <FactText r={r} isToday={isToday} />
             </button>
           );
         })}
