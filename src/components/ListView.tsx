@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { ListsPanel } from './ListsPanel';
-import { Preferences } from './Preferences';
 import { longDate, shortDayMonth } from '../engine/dateLabels';
 import { visibleDates } from '../engine/dateEdits';
 import { nextFilmDate, shortFactLabel, type NextFilmDate } from '../engine/nextDate';
@@ -15,7 +14,6 @@ interface ListViewProps {
   list: StoredList;
   titles: TitleRecord[];
   homeRegion: HomeRegion;
-  onHomeRegionChange: (region: HomeRegion) => void;
   onShowCard: () => void;
   /** A new list was saved in place of the old one. */
   onListBuilt: () => Promise<void>;
@@ -50,7 +48,6 @@ export const ListView: React.FC<ListViewProps> = ({
   list,
   titles,
   homeRegion,
-  onHomeRegionChange,
   onShowCard,
   onListBuilt,
   onListChanged,
@@ -201,9 +198,7 @@ export const ListView: React.FC<ListViewProps> = ({
           onShowCard={onShowCard}
           onListBuilt={onListBuilt}
           onListChanged={onListChanged}
-        >
-          <Preferences homeRegion={homeRegion} onHomeRegionChange={onHomeRegionChange} />
-        </ListsPanel>
+        />
       )}
     </div>
   );

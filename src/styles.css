@@ -258,6 +258,78 @@ textarea {
   transition: color 0.15s ease;
 }
 
+/* A country code in the bar. The menu is the page's own type, not the system picker. */
+.home-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 2.25rem;
+}
+
+.home-switch > .text-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+}
+
+.home-switch > .text-btn:hover,
+.home-switch > .text-btn:focus-visible,
+.home-switch > .text-btn.is-active {
+  color: var(--accent);
+}
+
+.home-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% - 0.15rem);
+  right: 0;
+  margin: 0;
+  padding: 0.3rem 0;
+  list-style: none;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  animation: home-menu-in 0.15s ease-out;
+}
+
+@keyframes home-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-menu {
+    animation: none;
+  }
+}
+
+.home-option {
+  padding: 0.42rem 0.85rem;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-align: right;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.home-option:hover,
+.home-option:focus-visible {
+  color: var(--accent);
+  background: var(--bg-card-hover);
+  outline: none;
+}
+
+.home-option.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .theme-switch:hover {
   color: var(--text);
 }

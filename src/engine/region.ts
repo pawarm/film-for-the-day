@@ -6,11 +6,11 @@ import { readPref, writePref } from '../prefs';
 export type HomeRegion = 'PL' | 'US' | 'GB' | 'WORLD';
 
 export const DEFAULT_HOME_REGION: HomeRegion = 'PL';
-export const HOME_REGION_OPTIONS: Array<{ id: HomeRegion; label: string }> = [
-  { id: 'PL', label: 'Poland' },
-  { id: 'US', label: 'United States' },
-  { id: 'GB', label: 'United Kingdom' },
-  { id: 'WORLD', label: 'World' },
+export const HOME_REGION_OPTIONS: Array<{ id: HomeRegion; label: string; code: string }> = [
+  { id: 'PL', label: 'Poland', code: 'PL' },
+  { id: 'US', label: 'United States', code: 'US' },
+  { id: 'GB', label: 'United Kingdom', code: 'UK' },
+  { id: 'WORLD', label: 'World', code: 'World' },
 ];
 
 const REGION_IDS = new Set<HomeRegion>(HOME_REGION_OPTIONS.map((o) => o.id));
@@ -62,6 +62,11 @@ export function writeHomeRegion(region: HomeRegion): void {
 
 export function regionLabel(region: HomeRegion): string {
   return HOME_REGION_OPTIONS.find((o) => o.id === region)?.label || region;
+}
+
+/** The short mark for the top bar: a country code, or World, which has none. */
+export function regionCode(region: HomeRegion): string {
+  return HOME_REGION_OPTIONS.find((o) => o.id === region)?.code || region;
 }
 
 export function countryFromRelease(item: {

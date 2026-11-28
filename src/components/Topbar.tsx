@@ -6,6 +6,8 @@ import {
   weekdayMon0,
   WEEKDAYS,
 } from '../engine/calendar';
+import type { HomeRegion } from '../engine/region';
+import { HomeSwitch } from './HomeSwitch';
 import { ThemeSwitch } from './ThemeSwitch';
 
 function shortDate(d: CalDate): string {
@@ -27,18 +29,22 @@ interface TopbarProps {
   daysFromToday: number;
   /** The list's name for the right-hand button; empty while lists load. */
   listLabel: string;
+  homeRegion: HomeRegion;
+  onHomeRegionChange: (region: HomeRegion) => void;
   onPickDate: (date: CalDate) => void;
   onToggleView: () => void;
   onShowCard: () => void;
 }
 
-/** The day on the left (a date picker on the card), the list and appearance on the right. */
+/** The day on the left (a date picker on the card), the list, home country and appearance on the right. */
 export const Topbar: React.FC<TopbarProps> = ({
   view,
   selectedDate,
   iso,
   daysFromToday,
   listLabel,
+  homeRegion,
+  onHomeRegionChange,
   onPickDate,
   onToggleView,
   onShowCard,
@@ -86,6 +92,7 @@ export const Topbar: React.FC<TopbarProps> = ({
         >
           {listLabel}
         </button>
+        <HomeSwitch homeRegion={homeRegion} onChange={onHomeRegionChange} />
         <ThemeSwitch />
       </div>
     </header>

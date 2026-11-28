@@ -153,8 +153,6 @@ interface ListsPanelProps {
   onListBuilt: () => Promise<void>;
   /** The list was rebuilt or cleared. */
   onListChanged: () => Promise<void>;
-  /** More sections at the foot of the tab (home country). */
-  children?: React.ReactNode;
 }
 
 /**
@@ -168,7 +166,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   onShowCard,
   onListBuilt,
   onListChanged,
-  children,
 }) => {
   const [targetName, setTargetName] = useState('watchlist');
   const [rawInput, setRawInput] = useState('');
@@ -485,7 +482,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           onRemove={() => void handleRemove()}
         />
       )}
-      {children}
     </div>
   );
 };

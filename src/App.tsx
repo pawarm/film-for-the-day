@@ -154,6 +154,8 @@ export const App: React.FC = () => {
         iso={iso}
         daysFromToday={daysFromToday}
         listLabel={listLabel}
+        homeRegion={homeRegion}
+        onHomeRegionChange={selectHomeRegion}
         onPickDate={setSelectedDate}
         onToggleView={() => setView(view === 'list' ? 'card' : 'list')}
         onShowCard={() => setView('card')}
@@ -218,7 +220,6 @@ export const App: React.FC = () => {
             list={activeList}
             titles={titles}
             homeRegion={homeRegion}
-            onHomeRegionChange={selectHomeRegion}
             onShowCard={() => setView('card')}
             onListBuilt={showNewList}
             onListChanged={refreshList}
