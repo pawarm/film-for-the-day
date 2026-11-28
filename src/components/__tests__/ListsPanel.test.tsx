@@ -8,7 +8,7 @@ vi.mock('../../engine/storage', async (importOriginal) => ({
   deleteStoredList,
 }));
 
-const { ListsPanel } = await import('../ListsPanel');
+const { ListsPanel, BuildSummaryNote } = await import('../ListsPanel');
 const { getBuiltinSampleList } = await import('../../engine/storage');
 
 afterEach(() => {
@@ -50,5 +50,50 @@ describe('ListsPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(props.onSelectList).toHaveBeenCalledWith('sample'));
     expect(deleteStoredList).toHaveBeenCalledWith('watchlist');
+  });
+});
+
+describe('BuildSummaryNote', () => {
+  it('names what was left out and offers the new list', () => {
+    const onShowCard = vi.fn();
+    render(
+      <BuildSummaryNote
+        summary={{
+          list: 'trial',
+          films: 3,
+          unit: 'line',
+          dropped: ['garbage line'],
+          unmatched: ['Lost Film (1950)'],
+        }}
+        hasTmdbKey={false}
+        onShowCard={onShowCard}
+      />
+    );
+    expect(screen.getByText('Added 3 films to “trial”.')).toBeTruthy();
+    expect(screen.getByText('1 line has no IMDb link or ID, so it was left out:')).toBeTruthy();
+    expect(screen.getByText('garbage line')).toBeTruthy();
+    expect(screen.getByText('Lost Film (1950)')).toBeTruthy();
+    expect(screen.getByText(/TMDB key under Settings/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Use this list →' }));
+    expect(onShowCard).toHaveBeenCalled();
+  });
+
+  it('shortens a long list of left-out rows', () => {
+    render(
+      <BuildSummaryNote
+        summary={{
+          list: 'big',
+          films: 10,
+          unit: 'row',
+          dropped: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+          unmatched: [],
+        }}
+        hasTmdbKey={false}
+        onShowCard={() => {}}
+      />
+    );
+    expect(screen.getByText('7 rows have no IMDb ID, so they were left out:')).toBeTruthy();
+    expect(screen.queryByText('F')).toBeNull();
+    expect(screen.getByText('and 2 more')).toBeTruthy();
   });
 });

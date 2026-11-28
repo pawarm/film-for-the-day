@@ -14,6 +14,7 @@ import {
 } from '../engine/storage';
 import type { BuildProgress } from '../engine/types';
 import { LABELS_VERSION } from '../engine/labelsVersion';
+import { getTmdbApiKey } from '../engine/tmdb';
 
 /** A list built with older Wikidata fetching (before "mul" labels or series detection). */
 function needsLabelRebuild(list: StoredList): boolean {
@@ -86,6 +87,83 @@ const ProgressLine: React.FC<{ progress: BuildProgress }> = ({ progress }) => {
   );
 };
 
+/** What a build left out, kept on screen until the person moves on. */
+export interface BuildSummary {
+  list: string;
+  films: number;
+  /** "line" for pasted text, "row" for a CSV export. */
+  unit: 'line' | 'row';
+  /** Lines or rows that held no film. */
+  dropped: string[];
+  /** Films named in the import that Wikidata (or TMDB) couldn't match to an IMDb ID. */
+  unmatched: string[];
+}
+
+/** How many entries a summary names before it says "and N more". */
+const SUMMARY_SHOWN = 5;
+
+const NamedItems: React.FC<{ items: string[] }> = ({ items }) => {
+  const shown = items.slice(0, SUMMARY_SHOWN);
+  const more = items.length - shown.length;
+  return (
+    <ul className="build-summary-items">
+      {shown.map((item, i) => (
+        <li key={`${i}-${item}`}>{item}</li>
+      ))}
+      {more > 0 && <li className="build-summary-more">and {more} more</li>}
+    </ul>
+  );
+};
+
+export const BuildSummaryNote: React.FC<{
+  summary: BuildSummary;
+  hasTmdbKey: boolean;
+  onShowCard: () => void;
+}> = ({ summary, hasTmdbKey, onShowCard }) => {
+  const { list, films, unit, dropped, unmatched } = summary;
+  return (
+    <div className="build-summary" role="status">
+      <p className="build-summary-head">
+        {films > 0
+          ? `Added ${count(films, 'film')} to “${list}”.`
+          : `No films could be added to “${list}”.`}
+      </p>
+      {dropped.length > 0 && (
+        <>
+          <p>
+            {dropped.length === 1
+              ? `1 ${unit} has no IMDb ${unit === 'line' ? 'link or ID' : 'ID'}, so it was left out:`
+              : `${count(dropped.length, unit)} have no IMDb ${
+                  unit === 'line' ? 'link or ID' : 'ID'
+                }, so they were left out:`}
+          </p>
+          <NamedItems items={dropped} />
+        </>
+      )}
+      {unmatched.length > 0 && (
+        <>
+          <p>
+            {unmatched.length === 1
+              ? "1 film couldn't be found on Wikidata:"
+              : `${count(unmatched.length, 'film')} couldn't be found on Wikidata:`}
+          </p>
+          <NamedItems items={unmatched} />
+          <p className="build-summary-hint">
+            {hasTmdbKey
+              ? 'Check the title and year in your export, then build again.'
+              : 'A free TMDB key under Settings may find them when you rebuild.'}
+          </p>
+        </>
+      )}
+      {films > 0 && (
+        <button className="text-btn is-strong" onClick={onShowCard}>
+          Use this list →
+        </button>
+      )}
+    </div>
+  );
+};
+
 interface ListsPanelProps {
   lists: StoredList[];
   activeListName: string;
@@ -112,6 +190,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
+  const [summary, setSummary] = useState<BuildSummary | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -138,6 +217,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       return;
     }
     setErrorMsg(null);
+    setSummary(null);
 
     let parsed;
     try {
@@ -203,7 +283,22 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       });
 
       await onListsChanged();
-      onSelectList(cleanName);
+
+      const unmatched = resolvedTitles
+        .filter((t) => !t.id)
+        .map((t) => (t.year ? `${t.title} (${t.year})` : t.title));
+      if (parsed.dropped.length === 0 && unmatched.length === 0) {
+        onSelectList(cleanName);
+      } else {
+        // Something was left out: stay here and say what, rather than hide it behind the card.
+        setSummary({
+          list: cleanName,
+          films: dataset.titles.length,
+          unit: parsed.kind === 'text_ids' ? 'line' : 'row',
+          dropped: parsed.dropped,
+          unmatched,
+        });
+      }
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') {
         setErrorMsg('Stopped. Nothing was saved.');
@@ -356,6 +451,13 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         </div>
 
         {addingNew && progress && <ProgressLine progress={progress} />}
+        {summary && !isBuilding && (
+          <BuildSummaryNote
+            summary={summary}
+            hasTmdbKey={Boolean(getTmdbApiKey())}
+            onShowCard={() => onSelectList(summary.list)}
+          />
+        )}
         {errorMsg && (
           <p className="form-error" role="alert">
             {errorMsg}

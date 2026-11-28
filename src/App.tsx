@@ -367,6 +367,8 @@ export const App: React.FC = () => {
             }}
             onListsChanged={refreshLists}
             onInspect={setInspectedFilm}
+            onScreen={selectedDate}
+            onJumpTo={handleJumpTo}
           />
         </Suspense>
       )}

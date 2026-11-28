@@ -18,6 +18,12 @@ export interface ParsedImport {
   prebuiltDataset?: DatesDataset;
   /** TV series, miniseries and episodes left out because the import named their type. */
   skippedSeries: number;
+  /**
+   * Lines (pasted text) or rows (CSV) that held no film, as people would recognise
+   * them: the line itself, or the row's title. Shown after the build so nothing
+   * goes missing silently.
+   */
+  dropped: string[];
 }
 
 /**
@@ -215,17 +221,31 @@ function parseRelease(
   return y ? { year: y, month: null, day: null } : null;
 }
 
-function parseImdbCsv(text: string): ImportedTitle[] {
+/** How a CSV row that held no film shows in the summary: its title, or its row number. */
+function rowLabel(row: Record<string, string>, index: number, ...titleKeys: string[]): string {
+  for (const key of titleKeys) {
+    const v = (row[key] || '').trim();
+    if (v) return v;
+  }
+  // +2: the header is row 1, and people count from 1.
+  return `Row ${index + 2}`;
+}
+
+function parseImdbCsv(text: string): { titles: ImportedTitle[]; dropped: string[] } {
   const rows = parseCsvRows(text);
   const titles: ImportedTitle[] = [];
+  const dropped: string[] = [];
   let pos = 0;
-  for (const row of rows) {
+  for (const [index, row] of rows.entries()) {
     let tid = row['Const'] || row['const'] || '';
     if (!TT_FULL_RE.test(tid)) {
       const m = TT_RE.exec(row['URL'] || row['Url'] || '');
       tid = m ? m[1] : '';
     }
-    if (!TT_FULL_RE.test(tid)) continue;
+    if (!TT_FULL_RE.test(tid)) {
+      dropped.push(rowLabel(row, index, 'Title', 'Original Title'));
+      continue;
+    }
     pos++;
     const dirRaw = row['Directors'] || row['Director'] || '';
     const directors = dirRaw
@@ -268,17 +288,21 @@ function parseImdbCsv(text: string): ImportedTitle[] {
       source: 'imdb_csv',
     });
   }
-  return titles;
+  return { titles, dropped };
 }
 
-function parseLetterboxdCsv(text: string): ImportedTitle[] {
+function parseLetterboxdCsv(text: string): { titles: ImportedTitle[]; dropped: string[] } {
   const rows = parseCsvRows(text);
   const titles: ImportedTitle[] = [];
+  const dropped: string[] = [];
   let pos = 0;
-  for (const row of rows) {
+  for (const [index, row] of rows.entries()) {
     const name = row['Name'] || row['Title'] || row['name'] || '';
     const year = parseYear(row['Year'] || row['year'] || '');
-    if (!name) continue;
+    if (!name) {
+      dropped.push(rowLabel(row, index));
+      continue;
+    }
     pos++;
     let tid: string | null = null;
     const m = TT_RE.exec(row['IMDb ID'] || row['imdbID'] || row['URL'] || '');
@@ -306,18 +330,22 @@ function parseLetterboxdCsv(text: string): ImportedTitle[] {
       source: 'letterboxd_csv',
     });
   }
-  return titles;
+  return { titles, dropped };
 }
 
-function parseTextIds(text: string): ImportedTitle[] {
+function parseTextIds(text: string): { titles: ImportedTitle[]; dropped: string[] } {
   const titles: ImportedTitle[] = [];
+  const dropped: string[] = [];
   const seen = new Set<string>();
   let pos = 0;
   for (const line of text.split(/\r?\n/)) {
     const s = line.trim();
     if (!s || s.startsWith('#')) continue;
     const matches = s.match(/tt\d{7,}/g);
-    if (!matches) continue;
+    if (!matches) {
+      dropped.push(s);
+      continue;
+    }
     for (const tid of matches) {
       if (seen.has(tid)) continue;
       seen.add(tid);
@@ -345,7 +373,7 @@ function parseTextIds(text: string): ImportedTitle[] {
       });
     }
   }
-  return titles;
+  return { titles, dropped };
 }
 
 /** Parses an import and leaves out the TV series it can recognise by type. */
@@ -393,7 +421,7 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
       cast: (t.cast || []).map((name) => ({ name })),
       source: 'dates_json',
     }));
-    return { kind, titles, prebuiltDataset: dataset };
+    return { kind, titles, prebuiltDataset: dataset, dropped: [] };
   }
   if (kind === 'titles_json') {
     const parsed = JSON.parse(raw.replace(/^\ufeff/, '').trim());
@@ -419,13 +447,13 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
         : [],
       source: 'titles_json',
     }));
-    return { kind, titles };
+    return { kind, titles, dropped: [] };
   }
   if (kind === 'imdb_csv') {
-    return { kind, titles: parseImdbCsv(raw) };
+    return { kind, ...parseImdbCsv(raw) };
   }
   if (kind === 'letterboxd_csv') {
-    return { kind, titles: parseLetterboxdCsv(raw) };
+    return { kind, ...parseLetterboxdCsv(raw) };
   }
-  return { kind: 'text_ids', titles: parseTextIds(raw) };
+  return { kind: 'text_ids', ...parseTextIds(raw) };
 }

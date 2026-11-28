@@ -1198,3 +1198,132 @@ textarea {
   display: inline-flex;
   align-items: center;
 }
+
+/* What a build left out, shown under the form instead of jumping to the card */
+.build-summary {
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  border-left: 2px solid var(--accent);
+  background: var(--bg-subtle);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.build-summary p {
+  margin: 0 0 0.5rem;
+}
+
+.build-summary .build-summary-head {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.build-summary-items {
+  margin: 0 0 0.85rem;
+  padding-left: 1.1rem;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.build-summary-more {
+  list-style: none;
+  margin-left: -1.1rem;
+  color: var(--text-dim);
+  font-family: var(--font-sans);
+}
+
+.build-summary .build-summary-hint {
+  color: var(--text-dim);
+}
+
+/* Films tab: sort choice, and each film's next date beside it */
+.title-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 0 0.25rem;
+}
+
+.title-sort-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.title-item {
+  display: flex;
+  align-items: stretch;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.title-item .title-row {
+  flex: 1;
+  min-width: 0;
+  border-bottom: none;
+}
+
+.title-next {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.15rem;
+  max-width: 40%;
+  padding: 0.85rem 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.title-next-day {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+
+.title-next-what {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.title-next:hover .title-next-day,
+.title-item.is-on-day .title-next-day {
+  color: var(--accent);
+}
+
+@media (max-width: 30rem) {
+  /* No room for a second column: the next date goes under the film, on one line */
+  .title-item {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .title-item .title-row {
+    padding-bottom: 0.35rem;
+  }
+
+  .title-next {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    max-width: none;
+    padding: 0 0 0.85rem;
+    text-align: left;
+  }
+}
