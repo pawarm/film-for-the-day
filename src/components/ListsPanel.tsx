@@ -97,6 +97,8 @@ export interface BuildSummary {
   dropped: string[];
   /** Films named in the import that Wikidata (or TMDB) couldn't match to an IMDb ID. */
   unmatched: string[];
+  /** TV series left out, whether the import or Wikidata said so. */
+  series?: number;
 }
 
 /** How many entries a summary names before it says "and N more". */
@@ -120,7 +122,7 @@ export const BuildSummaryNote: React.FC<{
   hasTmdbKey: boolean;
   onShowCard: () => void;
 }> = ({ summary, hasTmdbKey, onShowCard }) => {
-  const { list, films, unit, dropped, unmatched } = summary;
+  const { list, films, unit, dropped, unmatched, series = 0 } = summary;
   return (
     <div className="build-summary" role="status">
       <p className="build-summary-head">
@@ -139,6 +141,13 @@ export const BuildSummaryNote: React.FC<{
           </p>
           <NamedItems items={dropped} />
         </>
+      )}
+      {series > 0 && (
+        <p>
+          {series === 1
+            ? '1 TV series was left out. Only films can be added.'
+            : `${series} TV series were left out. Only films can be added.`}
+        </p>
       )}
       {unmatched.length > 0 && (
         <>
@@ -287,7 +296,8 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       const unmatched = resolvedTitles
         .filter((t) => !t.id)
         .map((t) => (t.year ? `${t.title} (${t.year})` : t.title));
-      if (parsed.dropped.length === 0 && unmatched.length === 0) {
+      const series = dataset.meta.skipped_series ?? 0;
+      if (parsed.dropped.length === 0 && unmatched.length === 0 && series === 0) {
         onSelectList(cleanName);
       } else {
         // Something was left out: stay here and say what, rather than hide it behind the card.
@@ -297,6 +307,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           unit: parsed.kind === 'text_ids' ? 'line' : 'row',
           dropped: parsed.dropped,
           unmatched,
+          series,
         });
       }
     } catch (err) {

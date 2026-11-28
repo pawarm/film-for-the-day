@@ -96,4 +96,23 @@ describe('BuildSummaryNote', () => {
     expect(screen.queryByText('F')).toBeNull();
     expect(screen.getByText('and 2 more')).toBeTruthy();
   });
+
+  it('says how many TV series were left out', () => {
+    const { rerender } = render(
+      <BuildSummaryNote
+        summary={{ list: 'mixed', films: 2, unit: 'line', dropped: [], unmatched: [], series: 1 }}
+        hasTmdbKey={false}
+        onShowCard={() => {}}
+      />
+    );
+    expect(screen.getByText('1 TV series was left out. Only films can be added.')).toBeTruthy();
+    rerender(
+      <BuildSummaryNote
+        summary={{ list: 'mixed', films: 2, unit: 'line', dropped: [], unmatched: [], series: 3 }}
+        hasTmdbKey={false}
+        onShowCard={() => {}}
+      />
+    );
+    expect(screen.getByText('3 TV series were left out. Only films can be added.')).toBeTruthy();
+  });
 });

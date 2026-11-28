@@ -139,6 +139,8 @@ export const App: React.FC = () => {
   const [homeRegion, setHomeRegion] = useState<HomeRegion>(() => readHomeRegion());
   const [dateEdits, setDateEdits] = useState<ListDateEdits>({});
   const [linkNotice, setLinkNotice] = useState<LinkNotice | null>(null);
+  /** A link's date that isn't a real day; said on the day shown instead, until you move on. */
+  const [unreadDate, setUnreadDate] = useState<string | null>(() => bootShare.unreadDate ?? null);
   const [shared, setShared] = useState<SharedFilm | null>(null);
   const linkResolved = useRef(false);
 
@@ -232,6 +234,11 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (shared && shared.iso !== iso) setShared(null);
   }, [shared, iso]);
+
+  // Likewise the note about a link's unreadable date.
+  useEffect(() => {
+    if (unreadDate && iso !== bootIso) setUnreadDate(null);
+  }, [unreadDate, iso, bootIso]);
 
   // The address bar follows the day and list, once the link has been read. While a
   // shared film shows, it keeps the link as it came, so a reload opens it again.
@@ -388,6 +395,12 @@ export const App: React.FC = () => {
     notice = { text: notMissing(sharedHere.from), action: 'Dismiss', onAction: () => setShared(null) };
   } else if (linkNotice && linkNotice.iso === iso && linkNotice.list === activeListName) {
     notice = { text: notMissing(linkNotice.missing), action: 'Dismiss', onAction: () => setLinkNotice(null) };
+  } else if (unreadDate && iso === bootIso) {
+    notice = {
+      text: `This link's date, “${unreadDate}”, isn't a day on the calendar. Showing today instead.`,
+      action: 'Dismiss',
+      onAction: () => setUnreadDate(null),
+    };
   }
 
   /** Copy link: this day, list and lead film; a shared film passes on its own link as it came. */
