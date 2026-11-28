@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { FilmCacheRecord, ImportedTitle, PersonCacheRecord } from '../src/engine/types';
+import { SAMPLE } from './sample-films';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cacheDir = join(root, 'data/cache');
@@ -33,9 +34,16 @@ async function main(): Promise<void> {
   const { buildDatasetInBrowser } = await import('../src/engine/build');
   const { SharedCache } = await import('../src/engine/storage');
 
-  const { titles } = JSON.parse(
-    readFileSync(join(root, 'lists/sample/titles.json'), 'utf8')
-  ) as { titles: ImportedTitle[] };
+  // Every film in the sample, including ones just added and not built yet.
+  const titles: ImportedTitle[] = SAMPLE.map((t, i) => ({
+    position: i + 1,
+    id: t.id,
+    title: t.title,
+    original_title: t.title,
+    type: t.type || 'movie',
+    year: t.year,
+    source: 'letterboxd_csv',
+  }));
 
   const cache = new SharedCache();
   cache.films = readJson<Record<string, FilmCacheRecord>>('films.json', {});

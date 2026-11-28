@@ -42,6 +42,15 @@ describe('matchDay', () => {
     expect(matchDay(day('alien_day'), { title: 'Aliens' })).toEqual({ by: 'listed' });
   });
 
+  it("doesn't take a subject's day description for the day itself", () => {
+    const mardiGras: SubjectFact = {
+      rel: 'depicts',
+      label: 'Mardi Gras',
+      day_in_year: 'Easter − 47 days',
+    };
+    expect(matchDay(day('easter'), { title: 'The Princess and the Frog' }, [mardiGras])).toBeNull();
+  });
+
   it('is null when nothing ties the film to the day', () => {
     expect(matchDay(day('christmas'), { title: 'Heat', genres: ['Crime'] })).toBeNull();
   });

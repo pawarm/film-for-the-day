@@ -11,44 +11,9 @@ import { collect, exactMatchIndex } from '../src/engine/pick';
 import { STRONG_ROUNDS } from '../src/engine/scoring';
 import { SharedCache } from '../src/engine/storage';
 import type { FilmCacheRecord, ImportedTitle, PersonCacheRecord } from '../src/engine/types';
+import { SAMPLE } from './sample-films';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-
-/** Demo list: original five, plus titles that hit holidays, round premieres, and story dates. */
-const SAMPLE: Array<{
-  id: string;
-  title: string;
-  year: number;
-  type?: string;
-  letterboxd?: string;
-}> = [
-  { id: 'tt0133093', title: 'The Matrix', year: 1999, letterboxd: 'the-matrix' },
-  { id: 'tt0034583', title: 'Casablanca', year: 1942, letterboxd: 'casablanca' },
-  { id: 'tt6751668', title: 'Parasite', year: 2019, letterboxd: 'parasite-2019' },
-  { id: 'tt0211915', title: 'Amélie', year: 2001, letterboxd: 'amelie' },
-  { id: 'tt0245429', title: 'Spirited Away', year: 2001, letterboxd: 'spirited-away' },
-  { id: 'tt0038650', title: "It's a Wonderful Life", year: 1946, letterboxd: 'its-a-wonderful-life' },
-  { id: 'tt0319343', title: 'Elf', year: 2003, letterboxd: 'elf' },
-  { id: 'tt0170016', title: 'How the Grinch Stole Christmas', year: 2000, letterboxd: 'how-the-grinch-stole-christmas' },
-  { id: 'tt1877830', title: 'The Batman', year: 2022, letterboxd: 'the-batman' },
-  { id: 'tt0073629', title: 'The Rocky Horror Picture Show', year: 1975, letterboxd: 'the-rocky-horror-picture-show' },
-  { id: 'tt1142977', title: 'Frankenweenie', year: 2012, letterboxd: 'frankenweenie' },
-  { id: 'tt0074958', title: 'Network', year: 1976, letterboxd: 'network' },
-  { id: 'tt0075148', title: 'Rocky', year: 1976, letterboxd: 'rocky' },
-  { id: 'tt1392214', title: 'Prisoners', year: 2013, letterboxd: 'prisoners-2013' },
-  { id: 'tt8772262', title: 'Midsommar', year: 2019, letterboxd: 'midsommar' },
-  { id: 'tt0138704', title: 'Pi', year: 1998, letterboxd: 'pi' },
-  { id: 'tt18412256', title: 'Alien: Romulus', year: 2024, letterboxd: 'alien-romulus' },
-  { id: 'tt23289160', title: 'Godzilla Minus One', year: 2023, letterboxd: 'godzilla-minus-one' },
-  { id: 'tt0120338', title: 'Titanic', year: 1997, letterboxd: 'titanic-1997' },
-  { id: 'tt0120815', title: 'Saving Private Ryan', year: 1998, letterboxd: 'saving-private-ryan' },
-  { id: 'tt5013056', title: 'Dunkirk', year: 2017, letterboxd: 'dunkirk-2017' },
-  { id: 'tt0112471', title: 'Before Sunrise', year: 1995, letterboxd: 'before-sunrise' },
-  { id: 'tt8579674', title: '1917', year: 2019, letterboxd: '1917' },
-  { id: 'tt0081505', title: 'The Shining', year: 1980, letterboxd: 'the-shining' },
-  { id: 'tt0071562', title: 'The Godfather Part II', year: 1974, letterboxd: 'the-godfather-part-ii' },
-  { id: 'tt4686844', title: 'The Death of Stalin', year: 2017, letterboxd: 'the-death-of-stalin' },
-];
 
 function lbUri(slug?: string): string | null {
   return slug ? `https://letterboxd.com/film/${slug}/` : null;

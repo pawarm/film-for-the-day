@@ -76,7 +76,9 @@ export function matchDay(
 
   for (const s of sorted) {
     const words = subjectWords(s);
-    if (daySubjects.some((d) => words.includes(d)) || words.some((w) => hits(w))) {
+    // Keywords are looked for in the subject's name only: its day in the year can
+    // name another holiday ("Easter − 47 days" for Mardi Gras).
+    if (daySubjects.some((d) => words.includes(d)) || hits(norm(s.label))) {
       return { by: subjectMatchBy(s.rel), on: s.label ?? null };
     }
   }

@@ -43,7 +43,7 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
-type SparqlBinding = Record<string, { value: string; type?: string } | undefined>;
+export type SparqlBinding = Record<string, { value: string; type?: string } | undefined>;
 
 /**
  * How long to wait before retrying a failed query. List builds back off
@@ -62,7 +62,8 @@ export interface FetchOptions {
   quick?: boolean;
 }
 
-async function runSparql(
+/** Runs a query, retrying with a back-off; scripts use it for their own queries. */
+export async function runSparql(
   query: string,
   retries = 4,
   signal?: AbortSignal,

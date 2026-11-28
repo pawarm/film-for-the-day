@@ -3,6 +3,7 @@ import { parseContent } from '../adapters';
 import { addDays, thanksgivingDate } from '../calendar';
 import { collect } from '../pick';
 import type { DatesDataset } from '../types';
+import { listCoverage } from '../../../scripts/sample-coverage';
 import sampleDates from '../../../lists/sample/dates.json';
 import letterboxdCsv from '../../../samples/letterboxd_sample.csv?raw';
 
@@ -55,15 +56,25 @@ describe('bundled sample list', () => {
     );
   });
 
-  it('still has days with nothing to show', () => {
-    const empty: string[] = [];
+  it('has days with no film of its own, each with one a day away', () => {
+    const quiet: string[] = [];
     for (let i = 0; i < 365; i++) {
       const day = addDays({ year: 2026, month: 1, day: 1 }, i);
-      if (collect(titles, day).length === 0) empty.push(`${day.month}-${day.day}`);
+      if (collect(titles, day, 0).length > 0) continue;
+      quiet.push(`${day.month}-${day.day}`);
+      // The card says "Nothing on this day" and names the closest film.
+      expect(collect(titles, day).length).toBeGreaterThan(0);
     }
-    expect(empty.length).toBeGreaterThan(0);
-    // 18 March 2026 has nothing, not even a film from the day before or after.
-    expect(collect(titles, { year: 2026, month: 3, day: 18 })).toEqual([]);
+    expect(quiet.length).toBeGreaterThan(0);
+  });
+
+  it('has a strong reason on most days, and films for half the themed days', () => {
+    // The measure suggest-sample.ts picks films by; see scripts/sample-coverage.ts.
+    for (const region of ['PL', 'US', 'GB', 'WORLD'] as const) {
+      const { strong, themed } = listCoverage(titles, 2027, region);
+      expect(strong.size).toBeGreaterThanOrEqual(235);
+      expect(themed.size).toBeGreaterThanOrEqual(14);
+    }
   });
 
   it('matches the Letterboxd sample CSV', () => {
