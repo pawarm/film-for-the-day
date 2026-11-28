@@ -23,7 +23,9 @@ export interface CardNoticeInput {
 export function cardNotice(input: CardNoticeInput): CardNotice | null {
   const { shared, showingShared, missingList, unreadDate, yourList } = input;
   const notMissing = (from: string) =>
-    `This link is for someone's “${from}” list, which lives in their browser. Showing ${yourList} instead.`;
+    from === 'sample'
+      ? `This link is for the sample list. Showing ${yourList} instead.`
+      : `This link is for someone's “${from}” list, which lives in their browser. Showing ${yourList} instead.`;
 
   if (shared?.status === 'loading' && !shared.hasFilm) {
     return { text: 'Loading the film someone shared with you…', action: 'Show your list', clears: 'shared' };

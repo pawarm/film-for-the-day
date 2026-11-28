@@ -5,10 +5,11 @@ import { MONTHS, parseIsoDateString } from '../engine/calendar';
 import { datasetForExport } from '../engine/dateEdits';
 import { countHomePremieres, regionLabel, type HomeRegion } from '../engine/region';
 import {
-  deleteStoredList,
+  clearYourList,
   listDisplayName,
   loadDateEdits,
-  saveStoredList,
+  SAMPLE_LIST_NAME,
+  saveYourList,
   SharedCache,
   type StoredList,
 } from '../engine/storage';
@@ -162,7 +163,7 @@ export const BuildSummaryNote: React.FC<{
       )}
       {films > 0 && (
         <button className="text-btn is-strong" onClick={onShowCard}>
-          Use this list →
+          Show the card →
         </button>
       )}
     </div>
@@ -170,37 +171,45 @@ export const BuildSummaryNote: React.FC<{
 };
 
 interface ListsPanelProps {
-  lists: StoredList[];
-  activeListName: string;
+  /** Your list, or the sample until you build one. */
+  list: StoredList;
   homeRegion: HomeRegion;
-  onSelectList: (name: string) => void;
-  onListsChanged: () => Promise<void>;
+  onShowCard: () => void;
+  /** A new list was saved in place of the old one. */
+  onListBuilt: () => Promise<void>;
+  /** The list was rebuilt or cleared. */
+  onListChanged: () => Promise<void>;
 }
 
-/** The Lists tab: add a list from an export or IDs, and manage the saved ones. */
+/**
+ * The list tab: build your list from an export or IDs, or manage the one you
+ * have. A browser holds one list: a new one replaces it, and removing it brings
+ * the sample back.
+ */
 export const ListsPanel: React.FC<ListsPanelProps> = ({
-  lists,
-  activeListName,
+  list,
   homeRegion,
-  onSelectList,
-  onListsChanged,
+  onShowCard,
+  onListBuilt,
+  onListChanged,
 }) => {
   const [targetName, setTargetName] = useState('watchlist');
   const [rawInput, setRawInput] = useState('');
   const [fileName, setFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [progress, setProgress] = useState<BuildProgress | null>(null);
-  /** The list being built: the new one from the form, or one being rebuilt. */
-  const [busyList, setBusyList] = useState<string | null>(null);
+  /** What is being built: a new list from the form, or yours again. */
+  const [busy, setBusy] = useState<'new' | 'rebuild' | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [summary, setSummary] = useState<BuildSummary | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const isBuilding = busyList !== null;
-  const addingNew = isBuilding && !lists.some((l) => l.name === busyList);
+  const isBuilding = busy !== null;
+  const addingNew = busy === 'new';
+  const yours = list.isBuiltin ? null : list;
 
   const handleFile = async (file: File) => {
     setFileName(file.name);
@@ -217,7 +226,9 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
   const handleImportAndBuild = async () => {
     const typedName = targetName.trim().replace(/\s+/g, ' ').slice(0, 80);
-    const cleanName = typedName.toLowerCase().replace(/[^a-z0-9_-]/g, '-') || 'watchlist';
+    const keyed = typedName.toLowerCase().replace(/[^a-z0-9_-]/g, '-') || 'watchlist';
+    // The sample's key stays the sample's, so a link to it never means yours.
+    const cleanName = keyed === SAMPLE_LIST_NAME ? `my-${keyed}` : keyed;
     /** Kept only when it says more than the key, e.g. "Oscar winners" for "oscar-winners". */
     const title = typedName && typedName !== cleanName ? typedName : undefined;
     if (!rawInput.trim()) {
@@ -253,7 +264,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           ...(parsed.skippedSeries > 0 ? { skipped_series: parsed.skippedSeries } : {}),
         },
       };
-      await saveStoredList({
+      await saveYourList({
         name: cleanName,
         ...(title ? { title } : {}),
         titles: parsed.titles,
@@ -261,12 +272,12 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         source: { kind: 'dates_json', file: fileName || 'pasted.json' },
         updatedAt: new Date().toISOString().slice(0, 10),
       });
-      await onListsChanged();
-      onSelectList(cleanName);
+      await onListBuilt();
+      onShowCard();
       return;
     }
 
-    setBusyList(cleanName);
+    setBusy('new');
     setProgress(null);
     const controller = new AbortController();
     abortRef.current = controller;
@@ -280,7 +291,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         skippedSeries: parsed.skippedSeries,
       });
 
-      await saveStoredList({
+      await saveYourList({
         name: cleanName,
         ...(title ? { title } : {}),
         titles: resolvedTitles,
@@ -292,14 +303,14 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         updatedAt: new Date().toISOString().slice(0, 10),
       });
 
-      await onListsChanged();
+      await onListBuilt();
 
       const unmatched = resolvedTitles
         .filter((t) => !t.id)
         .map((t) => (t.year ? `${t.title} (${t.year})` : t.title));
       const series = dataset.meta.skipped_series ?? 0;
       if (parsed.dropped.length === 0 && unmatched.length === 0 && series === 0) {
-        onSelectList(cleanName);
+        onShowCard();
       } else {
         // Something was left out: stay here and say what, rather than hide it behind the card.
         setSummary({
@@ -318,7 +329,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         setErrorMsg(`Building the list failed: ${String(err)}`);
       }
     } finally {
-      setBusyList(null);
+      setBusy(null);
       setProgress(null);
       abortRef.current = null;
     }
@@ -326,7 +337,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
   const handleRebuild = async (list: StoredList) => {
     setErrorMsg(null);
-    setBusyList(list.name);
+    setBusy('rebuild');
     setProgress(null);
     const controller = new AbortController();
     abortRef.current = controller;
@@ -339,29 +350,29 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         signal: controller.signal,
         skippedSeries: list.dataset?.meta.skipped_series,
       });
-      await saveStoredList({
+      await saveYourList({
         ...list,
         titles: resolvedTitles,
         dataset,
         updatedAt: new Date().toISOString().slice(0, 10),
       });
-      await onListsChanged();
+      await onListChanged();
     } catch (err) {
       if ((err as Error)?.name !== 'AbortError') {
         setErrorMsg(`Rebuilding “${listDisplayName(list)}” failed: ${String(err)}`);
       }
     } finally {
-      setBusyList(null);
+      setBusy(null);
       setProgress(null);
       abortRef.current = null;
     }
   };
 
-  const handleDelete = async (list: StoredList) => {
-    setConfirmingDelete(null);
-    await deleteStoredList(list.name);
-    await onListsChanged();
-    if (activeListName === list.name) onSelectList('sample');
+  const handleRemove = async () => {
+    setConfirmingRemove(false);
+    setSummary(null);
+    await clearYourList();
+    await onListChanged();
   };
 
   const handleDownload = async (list: StoredList) => {
@@ -381,10 +392,17 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   return (
     <div className="page-sections">
       <section className="page-section">
-        <h3 className="section-title">Add your own list</h3>
+        <h3 className="section-title">{yours ? 'Replace your list' : 'Add your own list'}</h3>
         <p className="section-lede">
           Drop an export from IMDb or Letterboxd, or paste IMDb links. Dates are looked up on
           Wikidata, and the list stays in this browser. TV series are left out.
+          {yours && (
+            <>
+              {' '}
+              The new list takes the place of “{listDisplayName(yours)}” and its hidden and added
+              dates.
+            </>
+          )}
         </p>
 
         <div
@@ -464,10 +482,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
         {addingNew && progress && <ProgressLine progress={progress} />}
         {summary && !isBuilding && (
-          <BuildSummaryNote
-            summary={summary}
-            onShowCard={() => onSelectList(summary.list)}
-          />
+          <BuildSummaryNote summary={summary} onShowCard={onShowCard} />
         )}
         {errorMsg && (
           <p className="form-error" role="alert">
@@ -502,95 +517,119 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         </details>
       </section>
 
-      <section className="page-section">
-        <h3 className="section-title">Your lists</h3>
-        <ul className="list-rows">
-          {lists.map((l) => {
-            const isActive = l.name === activeListName;
-            const stale = needsLabelRebuild(l);
-            const rebuilding = busyList === l.name;
-            const films = l.dataset?.titles.length ?? l.titles.length;
-            return (
-              <li key={l.name} className={`list-row ${isActive ? 'is-active' : ''}`}>
-                <div className="list-row-head">
-                  <span className="list-row-name">{listDisplayName(l)}</span>
-                  {isActive ? (
-                    <span className="list-row-state">In use</span>
-                  ) : (
-                    <button className="text-btn is-strong" onClick={() => onSelectList(l.name)}>
-                      Use this list
-                    </button>
-                  )}
-                </div>
-                <p className="list-row-meta">
-                  {count(films, 'film')} · {l.isBuiltin ? 'example list' : `built ${builtOn(l.updatedAt)}`}
-                </p>
-                {listFacts(l, homeRegion).length > 0 && (
-                  <p className="list-row-facts">{listFacts(l, homeRegion).join(' · ')}</p>
-                )}
-                {stale && (
-                  <p className="list-stale-note">
-                    Built with older data, so some titles, names or casts may be wrong or missing,
-                    and TV series may still be listed. Rebuild to fix them.
-                  </p>
-                )}
-                {rebuilding && progress && <ProgressLine progress={progress} />}
-                <div className="list-row-actions">
-                  <button
-                    className={`text-btn ${stale ? 'is-active' : ''}`}
-                    disabled={isBuilding}
-                    onClick={() => void handleRebuild(l)}
-                  >
-                    {rebuilding ? 'Rebuilding…' : 'Rebuild'}
-                  </button>
-                  {rebuilding && (
-                    <button className="text-btn" onClick={() => abortRef.current?.abort()}>
-                      Stop
-                    </button>
-                  )}
-                  {l.dataset && (
-                    <button className="text-btn" onClick={() => void handleDownload(l)}>
-                      Download backup
-                    </button>
-                  )}
-                  {!l.isBuiltin && confirmingDelete !== l.name && (
-                    <button
-                      className="text-btn is-danger"
-                      disabled={isBuilding}
-                      onClick={() => setConfirmingDelete(l.name)}
-                    >
-                      Delete
-                    </button>
-                  )}
-                </div>
-                {confirmingDelete === l.name && (
-                  <div className="delete-confirm" role="alert">
-                    <p>
-                      Delete this list from this browser? Its hidden and added dates go with it,
-                      and it can&apos;t be undone.
-                    </p>
-                    <div className="list-row-actions">
-                      <button
-                        className="text-btn is-danger is-strong"
-                        onClick={() => void handleDelete(l)}
-                      >
-                        Yes, delete
-                      </button>
-                      <button className="text-btn" onClick={() => setConfirmingDelete(null)}>
-                        Keep it
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        <p className="section-note">
-          A backup is a <code>dates.json</code> file. Drop it above to restore the list here or on
-          another device.
-        </p>
-      </section>
+      {yours && (
+        <YourListSection
+          list={yours}
+          homeRegion={homeRegion}
+          isBuilding={isBuilding}
+          rebuilding={busy === 'rebuild'}
+          progress={busy === 'rebuild' ? progress : null}
+          confirmingRemove={confirmingRemove}
+          onRebuild={() => void handleRebuild(yours)}
+          onStop={() => abortRef.current?.abort()}
+          onDownload={() => void handleDownload(yours)}
+          onAskRemove={() => setConfirmingRemove(true)}
+          onKeep={() => setConfirmingRemove(false)}
+          onRemove={() => void handleRemove()}
+        />
+      )}
     </div>
+  );
+};
+
+const YourListSection: React.FC<{
+  list: StoredList;
+  homeRegion: HomeRegion;
+  isBuilding: boolean;
+  rebuilding: boolean;
+  progress: BuildProgress | null;
+  confirmingRemove: boolean;
+  onRebuild: () => void;
+  onStop: () => void;
+  onDownload: () => void;
+  onAskRemove: () => void;
+  onKeep: () => void;
+  onRemove: () => void;
+}> = ({
+  list,
+  homeRegion,
+  isBuilding,
+  rebuilding,
+  progress,
+  confirmingRemove,
+  onRebuild,
+  onStop,
+  onDownload,
+  onAskRemove,
+  onKeep,
+  onRemove,
+}) => {
+  const stale = needsLabelRebuild(list);
+  const films = list.dataset?.titles.length ?? list.titles.length;
+  const facts = listFacts(list, homeRegion);
+  return (
+    <section className="page-section">
+      <h3 className="section-title">Your list</h3>
+      <div className="list-row">
+        <div className="list-row-head">
+          <span className="list-row-name">{listDisplayName(list)}</span>
+        </div>
+        <p className="list-row-meta">
+          {count(films, 'film')} · built {builtOn(list.updatedAt)}
+        </p>
+        {facts.length > 0 && <p className="list-row-facts">{facts.join(' · ')}</p>}
+        {stale && (
+          <p className="list-stale-note">
+            Built with older data, so some titles, names or casts may be wrong or missing, and TV
+            series may still be listed. Rebuild to fix them.
+          </p>
+        )}
+        {rebuilding && progress && <ProgressLine progress={progress} />}
+        <div className="list-row-actions">
+          <button
+            className={`text-btn ${stale ? 'is-active' : ''}`}
+            disabled={isBuilding}
+            onClick={onRebuild}
+          >
+            {rebuilding ? 'Rebuilding…' : 'Rebuild'}
+          </button>
+          {rebuilding && (
+            <button className="text-btn" onClick={onStop}>
+              Stop
+            </button>
+          )}
+          {list.dataset && (
+            <button className="text-btn" onClick={onDownload}>
+              Download backup
+            </button>
+          )}
+          {!confirmingRemove && (
+            <button className="text-btn is-danger" disabled={isBuilding} onClick={onAskRemove}>
+              Remove
+            </button>
+          )}
+        </div>
+        {confirmingRemove && (
+          <div className="delete-confirm" role="alert">
+            <p>
+              Remove your list from this browser and go back to the sample? Its hidden and added
+              dates go with it, and it can&apos;t be undone.
+            </p>
+            <div className="list-row-actions">
+              <button className="text-btn is-danger is-strong" onClick={onRemove}>
+                Yes, remove
+              </button>
+              <button className="text-btn" onClick={onKeep}>
+                Keep it
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      <p className="section-note">
+        A backup is a <code>dates.json</code> file. Drop it above to restore the list here or on
+        another device.
+      </p>
+    </section>
   );
 };

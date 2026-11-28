@@ -49,4 +49,10 @@ describe('cardNotice', () => {
       clears: 'date',
     });
   });
+
+  it('names the sample plainly, since it is in every browser', () => {
+    expect(cardNotice({ ...none, missingList: 'sample', yourList: 'your “Oscars”' })?.text).toBe(
+      'This link is for the sample list. Showing your “Oscars” instead.'
+    );
+  });
 });

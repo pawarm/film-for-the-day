@@ -189,7 +189,7 @@ export function getBuiltinSampleList(): StoredList {
   const dataset = sampleDatesJson as unknown as DatesDataset;
   const rawTitles = (sampleTitlesJson as { titles?: ImportedTitle[] }).titles || [];
   return {
-    name: 'sample',
+    name: SAMPLE_LIST_NAME,
     titles: rawTitles,
     dataset,
     source: { kind: 'letterboxd_csv', file: 'samples/letterboxd_sample.csv' },
@@ -198,27 +198,44 @@ export function getBuiltinSampleList(): StoredList {
   };
 }
 
-export async function loadAllLists(): Promise<StoredList[]> {
-  const sample = getBuiltinSampleList();
+/** The bundled list's key; a list of yours never uses it. */
+export const SAMPLE_LIST_NAME = 'sample';
+
+/** The latest-built of the stored lists, preferring `remembered` (from before one list per browser). */
+export function pickYourList(stored: StoredList[], remembered: string | null): StoredList | null {
+  const yours = stored.filter((l) => l.name !== SAMPLE_LIST_NAME && !l.isBuiltin);
+  if (yours.length === 0) return null;
+  const chosen = remembered ? yours.find((l) => l.name === remembered) : undefined;
+  if (chosen) return chosen;
+  return [...yours].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))[0];
+}
+
+/**
+ * Your list, or null while you're on the sample. A browser holds one list; one
+ * saved before that may have more, so `remembered` (the one last in use) wins.
+ */
+export async function loadYourList(remembered: string | null = null): Promise<StoredList | null> {
   try {
-    const stored = await idbGetAll<StoredList>(STORE_LISTS);
-    const map = new Map<string, StoredList>();
-    map.set('sample', sample);
-    for (const item of stored) {
-      map.set(item.name, item);
-    }
-    return Array.from(map.values());
+    return pickYourList(await idbGetAll<StoredList>(STORE_LISTS), remembered);
   } catch {
-    return [sample];
+    return null;
   }
 }
 
-export async function saveStoredList(list: StoredList): Promise<void> {
+/** Saves your list in place of any other, with the other lists' hidden and added dates. */
+export async function saveYourList(list: StoredList): Promise<void> {
+  const others = (await idbGetAll<StoredList>(STORE_LISTS)).filter((l) => l.name !== list.name);
+  for (const other of others) await removeList(other.name);
   await idbPut(STORE_LISTS, list);
 }
 
-export async function deleteStoredList(name: string): Promise<void> {
-  if (name === 'sample') return;
+/** Forgets your list and its date edits: the sample shows again. */
+export async function clearYourList(): Promise<void> {
+  const stored = await idbGetAll<StoredList>(STORE_LISTS);
+  for (const list of stored) await removeList(list.name);
+}
+
+async function removeList(name: string): Promise<void> {
   await idbDelete(STORE_LISTS, name);
   await idbDelete(STORE_CACHE, dateEditsKey(name));
 }

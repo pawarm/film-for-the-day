@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fallbackList, listFingerprint, resolveLinkedList } from './linkedList';
+import { listFingerprint, missingLinkedList } from './linkedList';
 
 const ids = (...list: string[]) => list.map((id) => ({ id }));
 
@@ -16,59 +16,26 @@ describe('listFingerprint', () => {
   });
 });
 
-describe('resolveLinkedList', () => {
-  const lists = [
-    { name: 'sample', fingerprint: 's1' },
-    { name: 'watchlist', fingerprint: 'w1' },
-    { name: 'horror', fingerprint: 'h1' },
-  ];
+describe('missingLinkedList', () => {
+  const onHand = { name: 'watchlist', fingerprint: 'w1' };
 
-  it('shows the linked list when this browser has it with the same films', () => {
-    expect(resolveLinkedList({ list: 'horror', fingerprint: 'h1' }, lists, 'watchlist')).toEqual({
-      name: 'horror',
-      missing: null,
-    });
+  it('is null when the link is for the list on hand, with the same films', () => {
+    expect(missingLinkedList({ list: 'watchlist', fingerprint: 'w1' }, onHand)).toBeNull();
   });
 
   it('trusts the name of a link made before fingerprints', () => {
-    expect(resolveLinkedList({ list: 'horror', fingerprint: null }, lists, null)).toEqual({
-      name: 'horror',
-      missing: null,
-    });
+    expect(missingLinkedList({ list: 'watchlist', fingerprint: null }, onHand)).toBeNull();
   });
 
-  it('falls back to your own list when the linked one is not here', () => {
-    expect(resolveLinkedList({ list: 'trial', fingerprint: 'x' }, lists, 'horror')).toEqual({
-      name: 'horror',
-      missing: 'trial',
-    });
+  it('names the linked list when it is another one', () => {
+    expect(missingLinkedList({ list: 'sample', fingerprint: 's1' }, onHand)).toBe('sample');
   });
 
-  it('treats a same-named list with other films as not here', () => {
-    expect(resolveLinkedList({ list: 'watchlist', fingerprint: 'theirs' }, lists, 'horror')).toEqual({
-      name: 'horror',
-      missing: 'watchlist',
-    });
+  it('treats a same-named list with other films as another one', () => {
+    expect(missingLinkedList({ list: 'watchlist', fingerprint: 'theirs' }, onHand)).toBe('watchlist');
   });
 
-  it('without a list in the link, shows the one you chose', () => {
-    expect(resolveLinkedList({ list: null, fingerprint: null }, lists, 'horror')).toEqual({
-      name: 'horror',
-      missing: null,
-    });
-  });
-});
-
-describe('fallbackList', () => {
-  const lists = [
-    { name: 'sample', fingerprint: '' },
-    { name: 'watchlist', fingerprint: '' },
-  ];
-
-  it('prefers your choice, then a watchlist, then the first list', () => {
-    expect(fallbackList(lists, 'sample')).toBe('sample');
-    expect(fallbackList(lists, 'deleted')).toBe('watchlist');
-    expect(fallbackList(lists, null)).toBe('watchlist');
-    expect(fallbackList([{ name: 'sample', fingerprint: '' }], null)).toBe('sample');
+  it('is null when the link names no list', () => {
+    expect(missingLinkedList({ list: null, fingerprint: null }, onHand)).toBeNull();
   });
 });

@@ -16,7 +16,7 @@ import {
 import type { CalDate } from './engine/pick';
 import { applyDateEdits } from './engine/dateEdits';
 import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/region';
-import { getBuiltinSampleList, listDisplayName, loadAllLists } from './engine/storage';
+import { getBuiltinSampleList, listDisplayName, loadYourList } from './engine/storage';
 import type { StoredList } from './engine/storage';
 import type { TitleRecord } from './engine/types';
 import { hasExtras } from './cardContent';
@@ -24,7 +24,7 @@ import { cardNotice } from './cardNotice';
 import { withoutSeries } from './engine/titleTypes';
 import { buildShareSearch, parseShareSearch, replaceShareSearch, shareHref } from './urlState';
 import { withViewTransition } from './viewTransition';
-import { fallbackList, listFingerprint, resolveLinkedList } from './linkedList';
+import { listFingerprint, missingLinkedList } from './linkedList';
 import { sharedFilmPicks } from './sharedFilm';
 import { useDateEdits } from './useDateEdits';
 import { useSharedFilm } from './useSharedFilm';
@@ -50,6 +50,7 @@ function fingerprintOf(list: StoredList): string {
   return listFingerprint(list.dataset?.titles ?? list.titles);
 }
 
+/** The list last chosen, from when a browser could hold several: picks which one stays. */
 const ACTIVE_LIST_KEY = 'fftd.activeList';
 const SHOW_EXTRAS_KEY = 'fftd.showExtras';
 
@@ -76,10 +77,9 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 export const App: React.FC = () => {
   const [bootShare] = useState(() => parseShareSearch(window.location.search));
-  const [lists, setLists] = useState<StoredList[]>(() => [getBuiltinSampleList()]);
-  const [activeListName, setActiveListName] = useState<string>(
-    () => bootShare.list ?? readSetting(ACTIVE_LIST_KEY) ?? 'sample'
-  );
+  const [sampleList] = useState<StoredList>(() => getBuiltinSampleList());
+  /** The list you built; until then (or once cleared), the sample shows. */
+  const [yourList, setYourList] = useState<StoredList | null>(null);
   const [listsLoaded, setListsLoaded] = useState(false);
   const [showExtras, setShowExtras] = useState(() => readSetting(SHOW_EXTRAS_KEY) !== 'no');
   const [view, setView] = useState<View>('card');
@@ -95,6 +95,9 @@ export const App: React.FC = () => {
   const [unreadDate, setUnreadDate] = useState<string | null>(() => bootShare.unreadDate ?? null);
   const linkResolved = useRef(false);
 
+  const activeList = yourList ?? sampleList;
+  const activeListName = activeList.name;
+
   const iso = formatIsoDate(selectedDate);
   const { sharedHere, openSharedFilm, clearShared } = useSharedFilm(iso);
   const dateEdits = useDateEdits(activeListName);
@@ -104,57 +107,38 @@ export const App: React.FC = () => {
     setHomeRegion(region);
   }, []);
 
-  /** An explicit choice: the only place the active list is remembered. */
-  const selectList = useCallback(
-    (name: string) => {
-      setActiveListName(name);
-      writeSetting(ACTIVE_LIST_KEY, name);
-      setLinkNotice(null);
-      clearShared();
-    },
-    [clearShared]
-  );
-
   const refreshLists = useCallback(async () => {
-    const loaded = await loadAllLists();
+    const loaded = await loadYourList(readSetting(ACTIVE_LIST_KEY));
+    const shown = loaded ?? sampleList;
     if (!linkResolved.current) {
-      // Once, on opening: the link's list counts only if this browser has it with the
-      // same films. A fallback is for this visit and never replaces your own choice.
+      // Once, on opening: a link for another list (or the same name with other
+      // films) gets its shared film, or a note; the list on screen stays yours.
       linkResolved.current = true;
-      const onHand = loaded.map((l) => ({ name: l.name, fingerprint: fingerprintOf(l) }));
-      const choice = resolveLinkedList(bootShare, onHand, readSetting(ACTIVE_LIST_KEY));
-      setActiveListName(choice.name);
-      if (choice.missing) {
-        if (bootShare.film) openSharedFilm(bootShare.film, bootIso, choice.missing);
-        else setLinkNotice({ missing: choice.missing, iso: bootIso, list: choice.name });
+      const missing = missingLinkedList(bootShare, {
+        name: shown.name,
+        fingerprint: fingerprintOf(shown),
+      });
+      if (missing) {
+        if (bootShare.film) openSharedFilm(bootShare.film, bootIso, missing);
+        else setLinkNotice({ missing, iso: bootIso, list: shown.name });
       }
     }
-    setLists(loaded);
+    setYourList(loaded);
     setListsLoaded(true);
-  }, [bootShare, bootIso, openSharedFilm]);
+  }, [bootShare, bootIso, openSharedFilm, sampleList]);
 
   useEffect(() => {
     void refreshLists();
   }, [refreshLists]);
 
-  const activeList = useMemo(
-    () => lists.find((l) => l.name === activeListName) || lists[0],
-    [lists, activeListName]
-  );
+  /** A new list replaced the old one: show it from the card, with any link's notes gone. */
+  const showNewList = useCallback(async () => {
+    await refreshLists();
+    setLinkNotice(null);
+    clearShared();
+  }, [refreshLists, clearShared]);
 
-  const fingerprints = useMemo(
-    () => new Map(lists.map((l) => [l.name, fingerprintOf(l)])),
-    [lists]
-  );
-
-  // The list in use went away (deleted elsewhere): show your own, without saving that.
-  useEffect(() => {
-    if (!listsLoaded) return;
-    if (!lists.some((l) => l.name === activeListName)) {
-      const onHand = lists.map((l) => ({ name: l.name, fingerprint: '' }));
-      setActiveListName(fallbackList(onHand, readSetting(ACTIVE_LIST_KEY)));
-    }
-  }, [listsLoaded, lists, activeListName]);
+  const fingerprint = useMemo(() => fingerprintOf(activeList), [activeList]);
 
   // The note about a link's unreadable date goes once you leave its day.
   useEffect(() => {
@@ -169,10 +153,10 @@ export const App: React.FC = () => {
       window.location,
       window.history,
       buildShareSearch(selectedDate, activeListName, {
-        fingerprint: fingerprints.get(activeListName),
+        fingerprint,
       })
     );
-  }, [listsLoaded, sharedHere, selectedDate, activeListName, fingerprints]);
+  }, [listsLoaded, sharedHere, selectedDate, activeListName, fingerprint]);
 
   // Lists live in IndexedDB; until they load (and the link is read), show no card.
   const waitingForList = !listsLoaded;
@@ -180,7 +164,7 @@ export const App: React.FC = () => {
   // Films only: lists built before series were left out may still hold some.
   const titles = useMemo(
     () =>
-      applyDateEdits(withoutSeries(activeList?.dataset?.titles || []).films, dateEdits.dateEdits),
+      applyDateEdits(withoutSeries(activeList.dataset?.titles || []).films, dateEdits.dateEdits),
     [activeList, dateEdits.dateEdits]
   );
 
@@ -261,9 +245,7 @@ export const App: React.FC = () => {
         ? linkNotice.missing
         : null,
     unreadDate: iso === bootIso ? unreadDate : null,
-    yourList: activeList?.isBuiltin
-      ? 'the sample list'
-      : `your “${activeList ? listDisplayName(activeList) : activeListName}”`,
+    yourList: activeList.isBuiltin ? 'the sample list' : `your “${listDisplayName(activeList)}”`,
   });
   const clearNotice = {
     shared: clearShared,
@@ -276,15 +258,15 @@ export const App: React.FC = () => {
     sharedHere
       ? window.location.href
       : shareHref(window.location, selectedDate, activeListName, {
-          fingerprint: fingerprints.get(activeListName),
+          fingerprint,
           film: filmId,
         });
 
   const listLabel = waitingForList
     ? ''
-    : activeList?.isBuiltin
+    : activeList.isBuiltin
     ? `${listDisplayName(activeList)} · add yours`
-    : (activeList && listDisplayName(activeList)) || '';
+    : listDisplayName(activeList);
 
   return (
     <div
@@ -325,7 +307,7 @@ export const App: React.FC = () => {
             <CardSkeleton title={sharedHere?.film?.title} year={sharedHere?.film?.year} />
           ) : (
             <TitleCard
-              key={`${showingShared ? 'shared' : activeList?.name}|${iso}|${homeRegion}`}
+              key={`${showingShared ? 'shared' : activeListName}|${iso}|${homeRegion}`}
               picks={cardPicks}
               next={showingShared ? null : nextMatch}
               selectedDate={selectedDate}
@@ -356,19 +338,16 @@ export const App: React.FC = () => {
         </>
       )}
 
-      {view === 'list' && activeList && (
+      {view === 'list' && (
         <Suspense fallback={null}>
           <ListView
-            lists={lists}
-            activeList={activeList}
+            list={activeList}
             titles={titles}
             homeRegion={homeRegion}
             onHomeRegionChange={selectHomeRegion}
-            onSelectList={(name) => {
-              selectList(name);
-              setView('card');
-            }}
-            onListsChanged={refreshLists}
+            onShowCard={() => setView('card')}
+            onListBuilt={showNewList}
+            onListChanged={refreshLists}
             onInspect={setInspectedFilm}
             onScreen={selectedDate}
             onJumpTo={handleJumpTo}

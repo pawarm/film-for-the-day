@@ -74,7 +74,7 @@ export const Topbar: React.FC<TopbarProps> = ({
       <button
         className={`text-btn ${view === 'list' ? 'is-active' : ''}`}
         onClick={onToggleView}
-        title="Films, lists and settings"
+        title="Films, your list and settings"
       >
         {listLabel}
       </button>

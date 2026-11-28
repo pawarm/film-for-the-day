@@ -10,13 +10,16 @@ import { listDisplayName, type StoredList } from '../engine/storage';
 import type { TitleRecord } from '../engine/types';
 
 interface ListViewProps {
-  lists: StoredList[];
-  activeList: StoredList;
+  /** Your list, or the sample until you build one. */
+  list: StoredList;
   titles: TitleRecord[];
   homeRegion: HomeRegion;
   onHomeRegionChange: (region: HomeRegion) => void;
-  onSelectList: (name: string) => void;
-  onListsChanged: () => Promise<void>;
+  onShowCard: () => void;
+  /** A new list was saved in place of the old one. */
+  onListBuilt: () => Promise<void>;
+  /** The list was rebuilt or cleared. */
+  onListChanged: () => Promise<void>;
   onInspect: (film: TitleRecord) => void;
   /** The day on the card: "next date" counts from here. */
   onScreen: CalDate;
@@ -58,19 +61,19 @@ const byTitle = (a: TitleRecord, b: TitleRecord) =>
   a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true });
 
 export const ListView: React.FC<ListViewProps> = ({
-  lists,
-  activeList,
+  list,
   titles,
   homeRegion,
   onHomeRegionChange,
-  onSelectList,
-  onListsChanged,
+  onShowCard,
+  onListBuilt,
+  onListChanged,
   onInspect,
   onScreen,
   onJumpTo,
 }) => {
   // Someone still on the bundled sample most likely came here to add their own list.
-  const [tab, setTab] = useState<ListTab>(activeList.isBuiltin ? 'lists' : 'titles');
+  const [tab, setTab] = useState<ListTab>(list.isBuiltin ? 'lists' : 'titles');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<FilmSort>(readFilmSort);
 
@@ -113,14 +116,14 @@ export const ListView: React.FC<ListViewProps> = ({
 
   const tabs: Array<{ id: ListTab; label: string }> = [
     { id: 'titles', label: `Films (${titles.length})` },
-    { id: 'lists', label: `Lists (${lists.length})` },
+    { id: 'lists', label: list.isBuiltin ? 'Add yours' : 'Your list' },
     { id: 'settings', label: 'Settings' },
   ];
 
   return (
     <div className="list-page">
       <div className="view-head">
-        <h2 className="view-title">{listDisplayName(activeList)}</h2>
+        <h2 className="view-title">{listDisplayName(list)}</h2>
         <div className="view-tabs" role="tablist" aria-label="List view">
           {tabs.map((t) => (
             <button
@@ -208,11 +211,11 @@ export const ListView: React.FC<ListViewProps> = ({
 
       {tab === 'lists' && (
         <ListsPanel
-          lists={lists}
-          activeListName={activeList.name}
+          list={list}
           homeRegion={homeRegion}
-          onSelectList={onSelectList}
-          onListsChanged={onListsChanged}
+          onShowCard={onShowCard}
+          onListBuilt={onListBuilt}
+          onListChanged={onListChanged}
         />
       )}
 

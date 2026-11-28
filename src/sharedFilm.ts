@@ -1,4 +1,4 @@
-import { CREDIT_FIELDS } from './engine/wikidata';
+import { CREDIT_FIELDS } from './engine/creditFields';
 import { collect, type CalDate } from './engine/pick';
 import { HOME_REGION_OPTIONS, type HomeRegion } from './engine/region';
 import { SharedCache } from './engine/storage';

@@ -1,3 +1,6 @@
+import { CREDIT_FIELDS, type CreditField } from './creditFields';
+
+export { CREDIT_FIELDS, type CreditField };
 import type {
   FilmCacheRecord,
   ParsedIsoDate,
@@ -304,17 +307,6 @@ export function emptyFilmRecord(tt: string): FilmCacheRecord {
 type FilmRecords = Record<string, FilmCacheRecord>;
 
 /** Every credit list on a film record, in the order their dates are added. */
-export const CREDIT_FIELDS = [
-  'directors',
-  'writers',
-  'composers',
-  'cast',
-  'authors',
-  'cinematographers',
-  'editors',
-  'producers',
-] as const;
-export type CreditField = (typeof CREDIT_FIELDS)[number];
 
 /** Long lists kept to the best known: cast, and producers (often a dozen). */
 const CREDIT_CAPS: Partial<Record<CreditField, number>> = { cast: 8, producers: 3 };

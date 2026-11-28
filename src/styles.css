@@ -20,11 +20,73 @@
   --purple-soft: rgba(192, 132, 252, 0.14);
   --rose: #fb7185;
   --rose-soft: rgba(251, 113, 133, 0.14);
+  /* Filled buttons and bars: bright amber in both themes, with dark text on it. */
+  --accent-fill: #f59e0b;
+  --accent-fill-hover: #fbbf24;
+  --on-accent: #111318;
   --font-serif: 'Fraunces', Georgia, serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-  /* Native controls, including the date picker, follow the dark page. */
+  /* Native controls, including the date picker, follow the page. */
   color-scheme: dark;
+}
+
+/*
+ * Light: the system's choice unless Settings says dark, or Settings says light.
+ * The two blocks hold the same values.
+ */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --bg: #f7f5f0;
+    --bg-elevated: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #efebe3;
+    --bg-subtle: #efece5;
+    --border: #dcd7cc;
+    --border-strong: #c3bdb0;
+    --text: #16181d;
+    --text-muted: #4b5260;
+    --text-dim: #6b6f78;
+    --accent: #b45309;
+    --accent-soft: rgba(180, 83, 9, 0.1);
+    --accent-border: rgba(180, 83, 9, 0.35);
+    --emerald: #047857;
+    --emerald-soft: rgba(4, 120, 87, 0.1);
+    --blue: #1d4ed8;
+    --blue-soft: rgba(29, 78, 216, 0.1);
+    --purple: #7e22ce;
+    --purple-soft: rgba(126, 34, 206, 0.1);
+    --rose: #be123c;
+    --rose-soft: rgba(190, 18, 60, 0.1);
+    --accent-fill-hover: #d97706;
+    color-scheme: light;
+  }
+}
+
+:root[data-theme='light'] {
+  --bg: #f7f5f0;
+  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #efebe3;
+  --bg-subtle: #efece5;
+  --border: #dcd7cc;
+  --border-strong: #c3bdb0;
+  --text: #16181d;
+  --text-muted: #4b5260;
+  --text-dim: #6b6f78;
+  --accent: #b45309;
+  --accent-soft: rgba(180, 83, 9, 0.1);
+  --accent-border: rgba(180, 83, 9, 0.35);
+  --emerald: #047857;
+  --emerald-soft: rgba(4, 120, 87, 0.1);
+  --blue: #1d4ed8;
+  --blue-soft: rgba(29, 78, 216, 0.1);
+  --purple: #7e22ce;
+  --purple-soft: rgba(126, 34, 206, 0.1);
+  --rose: #be123c;
+  --rose-soft: rgba(190, 18, 60, 0.1);
+  --accent-fill-hover: #d97706;
+  color-scheme: light;
 }
 
 * {
@@ -610,15 +672,15 @@ textarea {
 }
 
 .btn-primary {
-  background: var(--accent);
-  color: #111318;
-  border-color: var(--accent);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  border-color: var(--accent-fill);
   font-weight: 600;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #fbbf24;
-  border-color: #fbbf24;
+  background: var(--accent-fill-hover);
+  border-color: var(--accent-fill-hover);
 }
 
 .btn-sm {
@@ -857,7 +919,7 @@ textarea {
 
 .build-progress-fill {
   height: 100%;
-  background: var(--accent);
+  background: var(--accent-fill);
   transition: width 0.25s ease;
 }
 
