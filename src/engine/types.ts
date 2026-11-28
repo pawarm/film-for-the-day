@@ -127,7 +127,6 @@ export interface CoverageStats {
   titles: number;
   with_any_date: number;
   with_release_day: number;
-  with_polish_premiere: number;
   with_person_day: number;
   with_story_or_event: number;
   people_looked_up?: number;
@@ -139,12 +138,6 @@ interface DatasetMeta {
   title_count: number;
   coverage?: CoverageStats;
   built_at?: string;
-  source_watchlist?: string;
-  list_id?: string;
-  coverage_people?: {
-    people_looked_up: number;
-    people_matched: number;
-  };
   /** LABELS_VERSION of the build; lists built before it may show Polish or tt… titles. */
   labels_version?: number;
   /** TV series, miniseries and episodes left out of the list. */
@@ -172,18 +165,9 @@ export interface ScoredReason {
   isStrongRound?: boolean;
 }
 
+/** A film that matches a day, with why and how strongly. */
 export interface PickResult {
-  title: string;
-  title_pl: string;
-  year?: number | null;
-  id: string;
-  type?: string | null;
-  imdb_rating?: number | null;
-  genres: string[];
-  directors: string[];
-  writers: string[];
-  composers: string[];
-  cast: string[];
+  film: TitleRecord;
   score: number;
   reasons: ScoredReason[];
   has_exact: boolean;

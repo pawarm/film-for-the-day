@@ -1,7 +1,7 @@
-/** Light or dark: the system's choice, or one picked in Settings. */
-export type ThemeChoice = 'system' | 'light' | 'dark';
+import { readPref, writePref } from './prefs';
 
-export const THEME_KEY = 'fftd.theme';
+/** Light or dark: the system's choice, or one picked by hand. */
+export type ThemeChoice = 'system' | 'light' | 'dark';
 
 export const THEME_OPTIONS: Array<{ id: ThemeChoice; label: string }> = [
   { id: 'system', label: 'Same as this device' },
@@ -13,13 +13,8 @@ export const THEME_OPTIONS: Array<{ id: ThemeChoice; label: string }> = [
 const THEME_COLORS = { light: '#f7f5f0', dark: '#0f1115' } as const;
 
 export function readTheme(): ThemeChoice {
-  try {
-    const v = localStorage.getItem(THEME_KEY);
-    if (v === 'light' || v === 'dark') return v;
-  } catch {
-    // private mode
-  }
-  return 'system';
+  const v = readPref('theme');
+  return v === 'light' || v === 'dark' ? v : 'system';
 }
 
 /** Applies a choice to the page: `data-theme` on <html>, and the browser bar's colour. */
@@ -35,11 +30,6 @@ export function applyTheme(choice: ThemeChoice, doc: Document = document): void 
 }
 
 export function writeTheme(choice: ThemeChoice): void {
-  try {
-    if (choice === 'system') localStorage.removeItem(THEME_KEY);
-    else localStorage.setItem(THEME_KEY, choice);
-  } catch {
-    // the choice lasts for this visit only
-  }
+  writePref('theme', choice === 'system' ? null : choice);
   applyTheme(choice);
 }

@@ -1,5 +1,11 @@
 import React from 'react';
-import { MONTHS, parseIsoDateString, WEEKDAYS, weekdayMon0, type CalDate } from '../engine/pick';
+import {
+  type CalDate,
+  MONTHS,
+  parseIsoDateString,
+  weekdayMon0,
+  WEEKDAYS,
+} from '../engine/calendar';
 
 function shortDate(d: CalDate): string {
   const weekday = WEEKDAYS[weekdayMon0(d)].slice(0, 3);

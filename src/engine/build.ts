@@ -166,7 +166,6 @@ export function coverageStats(records: TitleRecord[]): CoverageStats {
     titles: records.length,
     with_any_date: 0,
     with_release_day: 0,
-    with_polish_premiere: 0,
     with_person_day: 0,
     with_story_or_event: 0,
   };
@@ -175,9 +174,6 @@ export function coverageStats(records: TitleRecord[]): CoverageStats {
     if (dates.length > 0) stats.with_any_date++;
     if (dates.some((d) => RELEASE_KINDS.has(d.kind) && Boolean(d.date))) {
       stats.with_release_day++;
-    }
-    if (dates.some((d) => d.kind === 'release_pl')) {
-      stats.with_polish_premiere++;
     }
     if (dates.some((d) => (d.kind === 'birth' || d.kind === 'death') && Boolean(d.date))) {
       stats.with_person_day++;
@@ -408,10 +404,6 @@ export async function buildDatasetInBrowser(
       title_count: records.length,
       coverage: stats,
       built_at: new Date().toISOString().slice(0, 10),
-      coverage_people: {
-        people_looked_up: looked.size,
-        people_matched: matched.size,
-      },
       labels_version: wikidata.LABELS_VERSION,
       ...(skippedSeries > 0 ? { skipped_series: skippedSeries } : {}),
     },

@@ -1,4 +1,4 @@
-import { displayReasons } from './engine/pick';
+import { displayReasons } from './engine/wording';
 import type { PickResult } from './engine/types';
 
 /** At most this many films per day, and this many facts per film, the first one leading. */

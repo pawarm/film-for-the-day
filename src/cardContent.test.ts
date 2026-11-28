@@ -22,21 +22,11 @@ function reason(delta: number, kind = 'release'): ScoredReason {
 
 function film(id: string, deltas: number[]): PickResult {
   return {
-    title: id,
-    title_pl: id,
-    year: 1994,
-    id,
-    type: 'movie',
-    imdb_rating: 8,
-    genres: [],
-    directors: [],
-    writers: [],
-    composers: [],
-    cast: [],
+    film: { id, title: id, year: 1994, type: 'movie', imdb_rating: 8, dates: [] },
     score: 10,
     reasons: deltas.map((d) => reason(d)),
     has_exact: deltas.includes(0),
-  } as PickResult;
+  };
 }
 
 describe('a day with no film of its own', () => {

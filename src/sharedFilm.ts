@@ -1,5 +1,6 @@
 import { CREDIT_FIELDS } from './engine/creditFields';
-import { collect, type CalDate } from './engine/pick';
+import type { CalDate } from './engine/calendar';
+import { collect } from './engine/pick';
 import { HOME_REGION_OPTIONS, type HomeRegion } from './engine/region';
 import { SharedCache } from './engine/storage';
 import type { FilmCacheRecord, ImportedTitle, PickResult, TitleRecord } from './engine/types';

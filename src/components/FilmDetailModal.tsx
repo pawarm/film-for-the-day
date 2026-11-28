@@ -9,7 +9,7 @@ import {
   shortDayMonth,
 } from '../engine/dateLabels';
 import { filmLinks } from '../engine/links';
-import { diffDays, parseIsoDateString, type CalDate } from '../engine/pick';
+import { type CalDate, diffDays, parseIsoDateString } from '../engine/calendar';
 import {
   dateVisibleInRegion,
   isReleaseKind,

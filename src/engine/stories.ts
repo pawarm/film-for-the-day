@@ -1,6 +1,6 @@
 import storyOverrideJson from '../../data/overrides/story_dates.json';
 import { isDay, mmdd } from './dateEntry';
-import { fmtDmy } from './pick';
+import { fmtDmy } from './calendar';
 import type { DateEntry, SubjectFact } from './types';
 
 /** Story and historical dates: curated ones, or what Wikidata's subjects say. */

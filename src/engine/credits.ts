@@ -1,5 +1,5 @@
 import { addDate, isDay, mmdd } from './dateEntry';
-import { fmtDmy } from './pick';
+import { fmtDmy } from './calendar';
 import type { DateEntry, ParsedIsoDate, PersonCacheRecord, PersonCredit, PersonRole } from './types';
 
 /** Cast and crew: their names, and the birth and death dates a film gets from them. */

@@ -4,10 +4,11 @@ import { Preferences } from './Preferences';
 import { longDate, shortDayMonth } from '../engine/dateLabels';
 import { visibleDates } from '../engine/dateEdits';
 import { nextFilmDate, shortFactLabel, type NextFilmDate } from '../engine/nextDate';
-import type { CalDate } from '../engine/pick';
+import type { CalDate } from '../engine/calendar';
 import { localTitle, type HomeRegion } from '../engine/region';
 import { listDisplayName, type StoredList } from '../engine/storage';
 import type { TitleRecord } from '../engine/types';
+import { readPref, writePref } from '../prefs';
 
 interface ListViewProps {
   /** Your list, or the sample until you build one. */
@@ -37,24 +38,9 @@ const FILM_SORTS: Array<{ id: FilmSort; label: string }> = [
   { id: 'title', label: 'A–Z' },
 ];
 
-const FILM_SORT_KEY = 'fftd.filmSort';
-
 function readFilmSort(): FilmSort {
-  try {
-    const v = localStorage.getItem(FILM_SORT_KEY);
-    if (FILM_SORTS.some((s) => s.id === v)) return v as FilmSort;
-  } catch {
-    // private mode
-  }
-  return 'next';
-}
-
-function writeFilmSort(sort: FilmSort): void {
-  try {
-    localStorage.setItem(FILM_SORT_KEY, sort);
-  } catch {
-    // the choice lasts for this visit only
-  }
+  const v = readPref('filmSort');
+  return FILM_SORTS.some((s) => s.id === v) ? (v as FilmSort) : 'next';
 }
 
 const byTitle = (a: TitleRecord, b: TitleRecord) =>
@@ -111,7 +97,7 @@ export const ListView: React.FC<ListViewProps> = ({
 
   const chooseSort = (next: FilmSort) => {
     setSort(next);
-    writeFilmSort(next);
+    writePref('filmSort', next);
   };
 
   const tabs: Array<{ id: ListTab; label: string }> = [

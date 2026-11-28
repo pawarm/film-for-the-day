@@ -1,15 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  addDays,
-  displayReasons,
-  fmtDmy,
-  reasonSentence,
-  typeLabel,
-  WEEKDAYS,
-  weekdayMon0,
-  nearDayTag,
-} from '../engine/pick';
-import type { CalDate, NextMatch } from '../engine/pick';
+import { addDays, type CalDate, fmtDmy, weekdayMon0, WEEKDAYS } from '../engine/calendar';
+import type { NextMatch } from '../engine/pick';
+import { displayReasons, nearDayTag, reasonSentence, typeLabel } from '../engine/wording';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { PickResult, ScoredReason } from '../engine/types';
 import { closestPick, dayFilms, MAX_FACTS, MAX_FILMS } from '../cardContent';
@@ -177,7 +169,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   // Film ids in display order once the user has swapped; the first is the headline.
   // A link's film starts in front, as it was when the link was copied.
   const [filmOrder, setFilmOrder] = useState<string[] | undefined>(() => {
-    const ids = dayFilms(picks).slice(0, MAX_FILMS).map((p) => p.id);
+    const ids = dayFilms(picks).slice(0, MAX_FILMS).map((p) => p.film.id);
     const index = leadFilm ? ids.indexOf(leadFilm) : -1;
     return index > 0 ? tradeWithFirst(ids, index) : undefined;
   });
@@ -189,7 +181,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const films = useMemo(
-    () => inOrder(dayFilms(picks).slice(0, MAX_FILMS), (p) => p.id, filmOrder),
+    () => inOrder(dayFilms(picks).slice(0, MAX_FILMS), (p) => p.film.id, filmOrder),
     [picks, filmOrder]
   );
   const lead = films[0] || null;
@@ -198,7 +190,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   const allFacts = useMemo(
     () =>
       lead
-        ? inOrder(displayReasons(lead.reasons).slice(0, MAX_FACTS), factKey, factOrders[lead.id])
+        ? inOrder(displayReasons(lead.reasons).slice(0, MAX_FACTS), factKey, factOrders[lead.film.id])
         : [],
     [lead, factOrders]
   );
@@ -206,10 +198,10 @@ export const TitleCard: React.FC<TitleCardProps> = ({
 
   /** Trade places: the chosen film becomes the headline, the headline takes its slot. */
   const swapFilm = (id: string) => {
-    const index = films.findIndex((p) => p.id === id);
+    const index = films.findIndex((p) => p.film.id === id);
     if (index <= 0) return;
     const ids = tradeWithFirst(
-      films.map((p) => p.id),
+      films.map((p) => p.film.id),
       index
     );
     withViewTransition('film', () => {
@@ -226,7 +218,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     if (index <= 0) return;
     const swapped = tradeWithFirst(keys, index);
     withViewTransition('fact', () => {
-      setFactOrders((prev) => ({ ...prev, [lead.id]: swapped }));
+      setFactOrders((prev) => ({ ...prev, [lead.film.id]: swapped }));
       setOutgoingFact(swapped[index]);
     });
   };
@@ -263,7 +255,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
               className="card-link is-accent"
               onClick={() => onJumpTo(addDays(selectedDate, closest.delta))}
             >
-              {closest.pick.title}
+              {closest.pick.film.title}
             </button>
             , {nextDayWord(closest.delta, isToday)}.
           </p>
@@ -271,7 +263,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           <p className="card-reason">
             Next:{' '}
             <button className="card-link is-accent" onClick={() => onJumpTo(next.date)}>
-              {next.pick.title}
+              {next.pick.film.title}
             </button>{' '}
             on {longDate(next.date, next.date.year !== selectedDate.year)},{' '}
             {isToday ? `in ${next.daysAhead} days` : `${next.daysAhead} days later`}.
@@ -288,10 +280,10 @@ export const TitleCard: React.FC<TitleCardProps> = ({
 
   const [mainFact, ...extraFacts] = facts;
   const meta = [
-    localTitle(lead.title, lead.title_pl, homeRegion),
-    lead.year ? String(lead.year) : null,
-    lead.directors.slice(0, 2).join(', ') || null,
-    lead.type && lead.type !== 'movie' ? typeLabel(lead.type) : null,
+    localTitle(lead.film.title, lead.film.title_pl, homeRegion),
+    lead.film.year ? String(lead.film.year) : null,
+    lead.film.directors?.slice(0, 2).join(', ') || null,
+    lead.film.type && lead.film.type !== 'movie' ? typeLabel(lead.film.type) : null,
   ].filter((part): part is string => Boolean(part));
 
   const factStyle = (r: ScoredReason) =>
@@ -301,10 +293,10 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     <main className="card" aria-busy={pending?.facts || pending?.credits || undefined} {...swipeHandlers}>
       <h1
         className="card-title"
-        data-size={titleSize(lead.title)}
-        style={{ viewTransitionName: transitionName(lead.id) }}
+        data-size={titleSize(lead.film.title)}
+        style={{ viewTransitionName: transitionName(lead.film.id) }}
       >
-        {lead.title}
+        {lead.film.title}
       </h1>
       <div className="card-detail">
         <p
@@ -333,18 +325,18 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         <p className="card-meta">
           {meta.length > 0 && <span>{meta.join(' · ')}</span>}
           {pending?.credits && <span className="skeleton skeleton-meta" aria-hidden="true" />}
-          <button className="card-link" onClick={() => onInspect(lead.id)}>
+          <button className="card-link" onClick={() => onInspect(lead.film.id)}>
             All dates
           </button>
           <a
             className="card-link"
-            href={`https://www.imdb.com/title/${lead.id}/`}
+            href={`https://www.imdb.com/title/${lead.film.id}/`}
             target="_blank"
             rel="noreferrer"
           >
             IMDb ↗
           </a>
-          <CopyLink url={shareUrl(lead.id)} />
+          <CopyLink url={shareUrl(lead.film.id)} />
         </p>
       </div>
 
@@ -353,12 +345,12 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           <span className="card-others-label">Or</span>
           {others.map((p) => (
             <button
-              key={p.id}
-              className={`card-link ${p.id === outgoingFilm ? 'was-headline' : ''}`}
-              style={{ viewTransitionName: transitionName(p.id) }}
-              onClick={() => swapFilm(p.id)}
+              key={p.film.id}
+              className={`card-link ${p.film.id === outgoingFilm ? 'was-headline' : ''}`}
+              style={{ viewTransitionName: transitionName(p.film.id) }}
+              onClick={() => swapFilm(p.film.id)}
             >
-              {p.title}
+              {p.film.title}
             </button>
           ))}
         </p>

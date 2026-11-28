@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildOneRecord } from '../build';
 import { filmLinks } from '../links';
-import { collect, displayReasons, reasonSentence } from '../pick';
+import { collect } from '../pick';
+import { displayReasons, reasonSentence } from '../wording';
 import type { FilmCacheRecord, ImportedTitle, PersonCacheRecord } from '../types';
 import { emptyFilmRecord, fetchFilmCredits, fetchFilmDetails } from '../wikidata';
 

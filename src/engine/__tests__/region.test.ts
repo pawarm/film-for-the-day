@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  collect,
-  exactMatchIndex,
-  scoreItem,
-  thanksgivingDate,
-} from '../pick';
+import { thanksgivingDate } from '../calendar';
+import { collect, exactMatchIndex } from '../pick';
+import { scoreItem } from '../scoring';
 import {
   countHomePremieres,
   dateVisibleInRegion,
@@ -123,9 +120,9 @@ describe('national premiere weights', () => {
       makeTitle('pl', 'Polish open', [pl]),
       makeTitle('us', 'US open', [us]),
     ];
-    expect(collect(titles, on, 0, 'PL').map((p) => p.title)).toEqual(['Polish open', 'US open']);
-    expect(collect(titles, on, 0, 'US').map((p) => p.title)).toEqual(['US open']);
-    expect(collect(titles, on, 0, 'WORLD').map((p) => p.title)).toEqual(['US open']);
+    expect(collect(titles, on, 0, 'PL').map((p) => p.film.title)).toEqual(['Polish open', 'US open']);
+    expect(collect(titles, on, 0, 'US').map((p) => p.film.title)).toEqual(['US open']);
+    expect(collect(titles, on, 0, 'WORLD').map((p) => p.film.title)).toEqual(['US open']);
   });
 
   it('counts a national premiere only at home, or the US one anywhere', () => {
@@ -183,11 +180,11 @@ describe('calendar region tags', () => {
     const prisoners = makeTitle('tt1392214', 'Prisoners', [curatedThanksgiving]);
 
     expect(collect([calendarFilm], thanks, 0, 'PL')).toEqual([]);
-    expect(collect([calendarFilm], thanks, 0, 'US')[0]?.title).toBe('Calendar Turkey');
+    expect(collect([calendarFilm], thanks, 0, 'US')[0]?.film.title).toBe('Calendar Turkey');
     expect(collect([calendarFilm], thanks, 0, 'WORLD')).toEqual([]);
 
-    expect(collect([prisoners], thanks, 0, 'PL')[0]?.title).toBe('Prisoners');
-    expect(collect([prisoners], thanks, 0, 'US')[0]?.title).toBe('Prisoners');
+    expect(collect([prisoners], thanks, 0, 'PL')[0]?.film.title).toBe('Prisoners');
+    expect(collect([prisoners], thanks, 0, 'US')[0]?.film.title).toBe('Prisoners');
 
     const hasMatchPl = exactMatchIndex([calendarFilm], 'PL');
     const hasMatchUs = exactMatchIndex([calendarFilm], 'US');

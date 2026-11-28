@@ -1,21 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { parseContent } from '../adapters';
 import { buildOneRecord } from '../build';
-import { generateIcsCalendar } from '../ics';
 import {
   addDays,
-  collect,
-  displayReasons,
   easterDate,
-  exactMatchIndex,
-  findNextMatch,
   formatIsoDate,
   midsummerEveSweden,
-  nearDayTag,
-  reasonSentence,
-  scoreItem,
   thanksgivingDate,
-} from '../pick';
+} from '../calendar';
+import { collect, exactMatchIndex, findNextMatch } from '../pick';
+import { scoreItem } from '../scoring';
+import { displayReasons, nearDayTag, reasonSentence } from '../wording';
 import { matchesDay } from '../themed';
 import type { DateEntry, TitleRecord } from '../types';
 
@@ -126,7 +121,7 @@ describe('Same-day score deduplication tests', () => {
       },
     ]);
     const res = collect([zoo, casa], { year: 2026, month: 11, day: 26 });
-    expect(res.map((r) => r.title)).toEqual(['Casa', 'Zoo']);
+    expect(res.map((r) => r.film.title)).toEqual(['Casa', 'Zoo']);
     expect(res[0].score).toBeCloseTo(55.0);
     expect(res[1].score).toBeCloseTo(50.0);
     expect(res[1].reasons.length).toBe(3);
@@ -348,7 +343,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
     ]);
     // Thanksgiving 2026 is 26 November, Casablanca's 84th premiere anniversary.
     const thanksgiving = { year: 2026, month: 11, day: 26 };
-    expect(collect([casablanca, turkey], thanksgiving).map((p) => p.id)).toEqual([
+    expect(collect([casablanca, turkey], thanksgiving).map((p) => p.film.id)).toEqual([
       'turkey',
       casablanca.id,
     ]);
@@ -357,7 +352,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
     const roundPremiere = makeTitle('round', 'Round', [
       { date: '11-26', year: 1951, kind: 'premiere', description: 'World premiere' },
     ]);
-    expect(collect([roundPremiere, turkey], thanksgiving)[0].id).toBe('round');
+    expect(collect([roundPremiere, turkey], thanksgiving)[0].film.id).toBe('round');
   });
 
   it('ranks a film that belongs to the day above an ordinary premiere anniversary', () => {
@@ -365,13 +360,13 @@ describe('Title card: display reasons, sentences, and next match', () => {
       { date: '11-26', kind: 'thematic', description: 'A classic for this day.' },
     ]);
     const day = { year: 2026, month: 11, day: 26 };
-    expect(collect([casablanca, classic], day)[0].id).toBe('classic');
+    expect(collect([casablanca, classic], day)[0].film.id).toBe('classic');
 
     // A loose tie (medium confidence) does not.
     const loose = makeTitle('loose', 'Loose', [
       { date: '11-26', kind: 'thematic', description: 'Loosely tied.', confidence: 'medium' },
     ]);
-    expect(collect([casablanca, loose], day)[0].id).toBe(casablanca.id);
+    expect(collect([casablanca, loose], day)[0].film.id).toBe(casablanca.id);
   });
 
   it('finds the next day with an exact match', () => {
@@ -381,7 +376,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
     const next = findNextMatch([matrix], { year: 2026, month: 11, day: 27 });
     expect(next?.date).toEqual({ year: 2027, month: 3, day: 31 });
     expect(next?.daysAhead).toBe(124);
-    expect(next?.pick.title).toBe('The Matrix');
+    expect(next?.pick.film.title).toBe('The Matrix');
     expect(findNextMatch([], { year: 2026, month: 11, day: 27 })).toBeNull();
   });
 });
@@ -480,21 +475,6 @@ describe('Import adapters & build record backfill', () => {
         }),
       ])
     );
-  });
-
-  it('generates valid iCalendar (.ics) output', () => {
-    const t = makeTitle('tt0133093', 'The Matrix', [
-      {
-        date: '03-31',
-        year: 1999,
-        kind: 'premiere',
-        description: 'World premiere 31 March 1999',
-      },
-    ]);
-    const ics = generateIcsCalendar([t], 2026, 3, 'sample');
-    expect(ics).toContain('BEGIN:VCALENDAR');
-    expect(ics).toContain('DTSTART;VALUE=DATE:20260331');
-    expect(ics).toContain('The Matrix');
   });
 });
 

@@ -49,9 +49,9 @@ describe('date fingerprints and overlay', () => {
     expect(visibleDates(applied[0].dates).map((d) => d.kind)).toEqual(['story']);
 
     const on = { year: 2026, month: 11, day: 27 };
-    expect(collect(applied, on, 0).map((p) => p.title)).toEqual([]);
+    expect(collect(applied, on, 0).map((p) => p.film.title)).toEqual([]);
     expect(exactMatchIndex(applied)(on)).toBe(false);
-    expect(collect(titles, on, 0).map((p) => p.title)).toEqual(['Network']);
+    expect(collect(titles, on, 0).map((p) => p.film.title)).toEqual(['Network']);
   });
 
   it('show undoes hide', () => {
@@ -74,7 +74,7 @@ describe('date fingerprints and overlay', () => {
     const titles = [makeTitle('tt1', 'Network', [usPremiere])];
     const edits = hideDate({ tt1: { hidden: [], added: [added] } }, 'tt1', usPremiere);
     const applied = applyDateEdits(titles, edits);
-    expect(collect(applied, { year: 2026, month: 1, day: 3 }, 0).map((p) => p.title)).toEqual([
+    expect(collect(applied, { year: 2026, month: 1, day: 3 }, 0).map((p) => p.film.title)).toEqual([
       'Network',
     ]);
     const dataset: DatesDataset = { meta: { list: 'sample', title_count: 1 }, titles };

@@ -1,6 +1,6 @@
 import releasesOverrideJson from '../../data/overrides/releases.json';
 import { addDate, dayOrder, isDay, mmdd } from './dateEntry';
-import { fmtDmy } from './pick';
+import { fmtDmy } from './calendar';
 import type { DateEntry, ParsedIsoDate, ReleaseFact } from './types';
 
 /** Premieres: which release is the world premiere, and which count as national ones. */

@@ -1,6 +1,13 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { addDays, diffDays, fmtDmy, formatIsoDate, WEEKDAYS, weekdayMon0 } from '../engine/pick';
-import type { CalDate } from '../engine/pick';
+import {
+  addDays,
+  type CalDate,
+  diffDays,
+  fmtDmy,
+  formatIsoDate,
+  weekdayMon0,
+  WEEKDAYS,
+} from '../engine/calendar';
 
 interface DayStripProps {
   selectedDate: CalDate;

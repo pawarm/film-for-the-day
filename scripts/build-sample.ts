@@ -118,10 +118,6 @@ async function main(): Promise<void> {
       title_count: records.length,
       coverage: stats,
       built_at: builtAt,
-      coverage_people: {
-        people_looked_up: looked.size,
-        people_matched: matched.size,
-      },
     },
     titles: records,
   };

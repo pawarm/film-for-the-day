@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseContent } from '../adapters';
-import { addDays, collect, thanksgivingDate } from '../pick';
+import { addDays, thanksgivingDate } from '../calendar';
+import { collect } from '../pick';
 import type { DatesDataset } from '../types';
 import sampleDates from '../../../lists/sample/dates.json';
 import letterboxdCsv from '../../../samples/letterboxd_sample.csv?raw';
@@ -17,8 +18,8 @@ describe('bundled sample list', () => {
 
   it('leads with a 50th premiere on 27 November 2026', () => {
     const [lead] = collect(titles, { year: 2026, month: 11, day: 27 });
-    expect(lead.id).toBe('tt0074958');
-    expect(lead.title).toBe('Network');
+    expect(lead.film.id).toBe('tt0074958');
+    expect(lead.film.title).toBe('Network');
     expect(lead.has_exact).toBe(true);
     expect(lead.reasons.some((r) => r.delta === 0 && r.age === 50 && r.isStrongRound)).toBe(true);
   });
@@ -27,13 +28,13 @@ describe('bundled sample list', () => {
     const thanks = thanksgivingDate(2026);
     const names = collect(titles, thanks, 0, 'PL')
       .filter((p) => p.has_exact)
-      .map((p) => p.title);
+      .map((p) => p.film.title);
     expect(names).toContain('Prisoners');
   });
 
   it('puts Christmas Eve films on 24 December 2026', () => {
     const picks = collect(titles, { year: 2026, month: 12, day: 24 });
-    const names = picks.filter((p) => p.has_exact).map((p) => p.title);
+    const names = picks.filter((p) => p.has_exact).map((p) => p.film.title);
     expect(names).toEqual(
       expect.arrayContaining(["It's a Wonderful Life", 'Elf', 'How the Grinch Stole Christmas'])
     );
@@ -48,7 +49,7 @@ describe('bundled sample list', () => {
 
   it('puts Halloween films on 31 October 2026', () => {
     const picks = collect(titles, { year: 2026, month: 10, day: 31 });
-    const names = picks.filter((p) => p.has_exact).map((p) => p.title);
+    const names = picks.filter((p) => p.has_exact).map((p) => p.film.title);
     expect(names).toEqual(
       expect.arrayContaining(['The Batman', 'The Rocky Horror Picture Show', 'Frankenweenie'])
     );

@@ -16,7 +16,7 @@ describe('sharedFilmPicks', () => {
 
   it("still says why it was shared when the reason is another country's premiere", () => {
     const picks = sharedFilmPicks(godzilla, { year: 2026, month: 12, day: 1 }, 'GB');
-    expect(picks.map((p) => p.id)).toEqual(['tt23289160']);
+    expect(picks.map((p) => p.film.id)).toEqual(['tt23289160']);
   });
 
   it('is empty when the film has nothing near the day', () => {
