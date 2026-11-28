@@ -159,7 +159,7 @@ export const ListView: React.FC<ListViewProps> = ({
                 const dates = visibleDates(t.dates).length;
                 const meta = [
                   localized,
-                  creditByline(t.directors, t.writers),
+                  creditByline(t.directors),
                   `${dates} date${dates === 1 ? '' : 's'}`,
                 ].filter(Boolean);
                 const next = nextDates.get(t.id);

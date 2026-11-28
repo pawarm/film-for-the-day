@@ -130,19 +130,12 @@ describe('page title', () => {
     expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
   });
 
-  it('names a director once, and says when that person also wrote it', () => {
+  it('names a director once', () => {
     const dances = pick('Dances with Wolves');
     dances.film.directors = ['Kevin Costner', 'Kevin Costner'];
     dances.film.writers = ['Michael Blake'];
-    const doubled = renderCard([dances]);
+    renderCard([dances]);
     expect(screen.getByText('1995 · Kevin Costner')).toBeTruthy();
-    doubled.unmount();
-
-    const blood = pick('There Will Be Blood');
-    blood.film.directors = ['Paul Thomas Anderson'];
-    blood.film.writers = ['Paul Thomas Anderson'];
-    renderCard([blood]);
-    expect(screen.getByText('1995 · Written and directed by Paul Thomas Anderson')).toBeTruthy();
   });
 
   it('hides those links when details are hidden, and keeps the year', () => {

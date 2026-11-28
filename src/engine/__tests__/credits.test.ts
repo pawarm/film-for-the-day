@@ -34,28 +34,15 @@ describe('mergePeople', () => {
 });
 
 describe('creditByline', () => {
-  it('names a director once', () => {
-    expect(creditByline(['Kevin Costner', 'Kevin Costner'], ['Michael Blake'])).toBe('Kevin Costner');
-  });
-
-  it('says when the same people wrote and directed', () => {
-    expect(creditByline(['Paul Thomas Anderson'], ['Paul Thomas Anderson'])).toBe(
-      'Written and directed by Paul Thomas Anderson'
-    );
-    expect(creditByline(['Joel Coen', 'Ethan Coen'], ['Ethan Coen', 'Joel Coen'])).toBe(
-      'Written and directed by Joel Coen and Ethan Coen'
-    );
-  });
-
-  it('keeps the director names when someone else wrote, or more than two people did both', () => {
-    expect(creditByline(['Kevin Costner'], ['Kevin Costner', 'Michael Blake'])).toBe('Kevin Costner');
-    expect(creditByline(['A', 'B'], ['A'])).toBe('A, B');
-    expect(creditByline(['A', 'B', 'C'], ['C', 'B', 'A'])).toBe('A, B');
+  it('names the first two directors, each once', () => {
+    expect(creditByline(['Kevin Costner', 'Kevin Costner'])).toBe('Kevin Costner');
+    expect(creditByline(['Joel Coen', 'Ethan Coen'])).toBe('Joel Coen, Ethan Coen');
+    expect(creditByline(['A', 'B', 'C'])).toBe('A, B');
   });
 
   it('is empty without a director', () => {
-    expect(creditByline([], ['Michael Blake'])).toBeNull();
-    expect(creditByline(null, null)).toBeNull();
+    expect(creditByline([])).toBeNull();
+    expect(creditByline(null)).toBeNull();
   });
 });
 

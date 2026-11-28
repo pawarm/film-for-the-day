@@ -308,7 +308,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   const meta = [
     localTitle(lead.film.title, lead.film.title_pl, homeRegion),
     lead.film.year ? String(lead.film.year) : null,
-    creditByline(lead.film.directors, lead.film.writers),
+    creditByline(lead.film.directors),
     lead.film.type && lead.film.type !== 'movie' ? typeLabel(lead.film.type) : null,
   ].filter((part): part is string => Boolean(part));
 

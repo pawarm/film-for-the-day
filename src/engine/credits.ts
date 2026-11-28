@@ -168,25 +168,8 @@ export function uniqueNames(names: readonly (string | null | undefined)[] | null
   return out;
 }
 
-/**
- * The short credit on the card and in the list: the first two directors. When
- * the directors and the writers are the same one or two people, one phrase
- * covers both jobs. A repeated name counts once.
- */
-export function creditByline(
-  directors?: readonly string[] | null,
-  writers?: readonly string[] | null
-): string | null {
-  const directed = uniqueNames(directors);
-  const shown = directed.slice(0, 2);
-  if (shown.length === 0) return null;
-  const wrote = uniqueNames(writers);
-  // The same people, whatever order they were credited in.
-  const samePeople =
-    directed.length <= 2 &&
-    wrote.length === directed.length &&
-    directed.every((name) => wrote.some((w) => nameKey(w) === nameKey(name)));
-  if (!samePeople) return shown.join(', ');
-  const people = shown.length === 1 ? shown[0] : `${shown[0]} and ${shown[1]}`;
-  return `Written and directed by ${people}`;
+/** The short credit on the card and in the list: the first two directors, each name once. */
+export function creditByline(directors?: readonly string[] | null): string | null {
+  const shown = uniqueNames(directors).slice(0, 2);
+  return shown.length ? shown.join(', ') : null;
 }
