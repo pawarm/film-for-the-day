@@ -94,6 +94,47 @@ function earliestDayRelease(releases: ReleaseFact[]): ReleaseFact | null {
   return bestRel;
 }
 
+/**
+ * Where the world premiere was, among the releases dated that day. A festival
+ * says it best; a lone release names its own place; when several countries
+ * open together the US, as the main market, stands for them (Elf: the US and
+ * Canada); and when that still leaves several, none is named rather than
+ * whichever Wikidata happens to list first (Alien: Romulus opened in 27).
+ */
+function premierePlace(sameDay: ReleaseFact[]): string | null {
+  const named = (r: ReleaseFact) => r.place || r.country || null;
+  const festival = sameDay.find(isFestival);
+  if (festival) return named(festival);
+  if (sameDay.length === 1) return named(sameDay[0]);
+  const us = sameDay.find(isUsNationalOrCity);
+  if (us) return named(us);
+  const places = new Set(sameDay.map(named).filter(Boolean));
+  return places.size === 1 ? [...places][0] : null;
+}
+
+/**
+ * Whether Wikidata knows of a release before `day` only by its year or month.
+ * Then the real premiere's day is unknown, and the first full date is a later
+ * release, not the premiere (The Rocky Horror Picture Show: "1975", then
+ * Germany on 24 June 1977).
+ */
+function hasEarlierVagueRelease(releases: ReleaseFact[], day: ParsedIsoDate): boolean {
+  return releases.some((r) => {
+    if (isDay(r.date, r.precision)) return false;
+    const year = r.date?.year;
+    if (typeof year !== 'number' || typeof day.year !== 'number') return false;
+    if (year < day.year) return true;
+    const month = r.date?.month;
+    return (
+      year === day.year &&
+      (r.precision ?? 0) >= 10 &&
+      typeof month === 'number' &&
+      typeof day.month === 'number' &&
+      month < day.month
+    );
+  });
+}
+
 function earliestAnyReleaseYear(releases: ReleaseFact[]): number | null {
   let minYear: number | null = null;
   for (const r of releases) {
@@ -286,10 +327,17 @@ function emitReleases(
 ): void {
   const orig = earliestDayRelease(releases);
   let origYear: number | null = null;
-  if (orig && isDay(orig.date)) {
+  if (orig && isDay(orig.date) && hasEarlierVagueRelease(releases, orig.date)) {
+    // The premiere's day is unknown: name no world premiere, but still count
+    // national releases from the year the film came out.
+    origYear = earliestAnyReleaseYear(releases);
+  } else if (orig && isDay(orig.date)) {
     const d = orig.date;
     origYear = d.year;
-    const where = orig.place || orig.country;
+    const sameDay = releases.filter(
+      (r) => isDay(r.date, r.precision) && dayOrder(r.date) === dayOrder(d)
+    );
+    const where = premierePlace(sameDay);
     let desc = 'World premiere';
     if (where) desc += ` (${where})`;
     desc += ` ${fmtDmy(d.day, d.month, d.year)}`;

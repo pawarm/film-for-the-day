@@ -606,23 +606,13 @@
       ],
       "dates": [
         {
-          "date": "02-28",
+          "date": "04-25",
           "year": 2001,
           "kind": "premiere",
-          "description": "World premiere (Lithuania) 28 February 2001",
+          "description": "Released in France 25 April 2001",
           "person": null,
           "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-19",
-          "year": 2001,
-          "kind": "release_pl",
-          "description": "Polish premiere 19 October 2001",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "PL"
+          "source": "wikipedia"
         },
         {
           "date": "10-05",
@@ -633,6 +623,16 @@
           "confidence": "high",
           "source": "wikidata",
           "country": "GB"
+        },
+        {
+          "date": "10-19",
+          "year": 2001,
+          "kind": "release_pl",
+          "description": "Polish premiere 19 October 2001",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "PL"
         },
         {
           "date": "11-02",
@@ -1223,7 +1223,7 @@
           "date": "11-07",
           "year": 2003,
           "kind": "premiere",
-          "description": "World premiere (Canada) 7 November 2003",
+          "description": "World premiere (United States) 7 November 2003",
           "person": null,
           "confidence": "high",
           "source": "wikidata"
@@ -1708,13 +1708,33 @@
       ],
       "dates": [
         {
-          "date": "06-24",
-          "year": 1977,
+          "date": "08-14",
+          "year": 1975,
           "kind": "premiere",
-          "description": "World premiere (Germany) 24 June 1977",
+          "description": "World premiere (United Kingdom) 14 August 1975",
           "person": null,
           "confidence": "high",
-          "source": "wikidata"
+          "source": "wikipedia"
+        },
+        {
+          "date": "08-14",
+          "year": 1975,
+          "kind": "release_gb",
+          "description": "UK premiere 14 August 1975",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia",
+          "country": "GB"
+        },
+        {
+          "date": "09-26",
+          "year": 1975,
+          "kind": "release_us",
+          "description": "US premiere 26 September 1975",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia",
+          "country": "US"
         },
         {
           "date": "03-12",
@@ -2672,15 +2692,6 @@
         {
           "date": "07-10",
           "year": 1998,
-          "kind": "premiere",
-          "description": "World premiere (United States) 10 July 1998",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-10",
-          "year": 1998,
           "kind": "release_us",
           "description": "US premiere 10 July 1998",
           "person": null,
@@ -2799,7 +2810,7 @@
           "date": "08-15",
           "year": 2024,
           "kind": "premiere",
-          "description": "World premiere (Hungary) 15 August 2024",
+          "description": "World premiere 15 August 2024",
           "person": null,
           "confidence": "high",
           "source": "wikidata"
@@ -3640,23 +3651,13 @@
       ],
       "dates": [
         {
-          "date": "12-25",
+          "date": "12-04",
           "year": 2019,
           "kind": "premiere",
-          "description": "World premiere (Canada) 25 December 2019",
+          "description": "World premiere (London) 4 December 2019",
           "person": null,
           "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-10",
-          "year": 2020,
-          "kind": "release_gb",
-          "description": "UK premiere 10 January 2020",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "GB"
+          "source": "wikipedia"
         },
         {
           "date": "12-25",
@@ -3665,7 +3666,7 @@
           "description": "US premiere 25 December 2019",
           "person": null,
           "confidence": "high",
-          "source": "wikidata",
+          "source": "wikipedia",
           "country": "US"
         },
         {
@@ -3678,6 +3679,16 @@
           "source": "wikidata",
           "country": "US",
           "release_stage": "wide"
+        },
+        {
+          "date": "01-10",
+          "year": 2020,
+          "kind": "release_gb",
+          "description": "UK release 10 January 2020",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia",
+          "country": "GB"
         },
         {
           "date": "08-01",
