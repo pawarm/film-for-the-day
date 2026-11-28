@@ -1,0 +1,163 @@
+import type { DateEntry } from './types';
+import { calendarRegionsFor } from './themed';
+import { cleanFilmLabel } from './titleLabels';
+
+export type HomeRegion = 'PL' | 'US' | 'GB' | 'WORLD';
+
+export const DEFAULT_HOME_REGION: HomeRegion = 'PL';
+export const HOME_REGION_KEY = 'fftd.homeRegion';
+
+export const HOME_REGION_OPTIONS: Array<{ id: HomeRegion; label: string }> = [
+  { id: 'PL', label: 'Poland' },
+  { id: 'US', label: 'United States' },
+  { id: 'GB', label: 'United Kingdom' },
+  { id: 'WORLD', label: 'World' },
+];
+
+const REGION_IDS = new Set<HomeRegion>(HOME_REGION_OPTIONS.map((o) => o.id));
+
+/** Home national premiere — same weight `release_pl` used to have. */
+export const HOME_RELEASE_WEIGHT = 50;
+/** US as a major market when it is not home. */
+export const MAJOR_MARKET_WEIGHT = 42;
+/** Other national premieres, and every national date when home is World. */
+export const OTHER_RELEASE_WEIGHT = 36;
+
+export function parseHomeRegion(raw?: string | null): HomeRegion | null {
+  const v = (raw || '').trim().toUpperCase();
+  if (REGION_IDS.has(v as HomeRegion)) return v as HomeRegion;
+  return null;
+}
+
+function regionForLanguage(lang: string): HomeRegion | null {
+  const l = lang.toLowerCase().replace('_', '-');
+  if (l.startsWith('pl')) return 'PL';
+  if (l.startsWith('en-us')) return 'US';
+  if (l.startsWith('en-gb')) return 'GB';
+  return null;
+}
+
+/**
+ * A first-visit guess from the browser's languages, most preferred first. The
+ * first one we know decides; with none we know, World ranks every country alike.
+ */
+export function detectHomeRegion(langs?: string | readonly string[] | null): HomeRegion {
+  const list = typeof langs === 'string' ? [langs] : langs || [];
+  for (const lang of list) {
+    const region = regionForLanguage(lang);
+    if (region) return region;
+  }
+  return 'WORLD';
+}
+
+export function readHomeRegion(): HomeRegion {
+  try {
+    const stored = parseHomeRegion(localStorage.getItem(HOME_REGION_KEY));
+    if (stored) return stored;
+  } catch {
+    // private mode
+  }
+  if (typeof navigator === 'undefined') return detectHomeRegion([]);
+  return detectHomeRegion(navigator.languages?.length ? navigator.languages : [navigator.language]);
+}
+
+export function writeHomeRegion(region: HomeRegion): void {
+  try {
+    localStorage.setItem(HOME_REGION_KEY, region);
+  } catch {
+    // private mode
+  }
+}
+
+export function regionLabel(region: HomeRegion): string {
+  return HOME_REGION_OPTIONS.find((o) => o.id === region)?.label || region;
+}
+
+export function countryFromRelease(item: {
+  kind: string;
+  country?: string | null;
+}): string | null {
+  if (item.country) return item.country.toUpperCase();
+  if (item.kind === 'release_pl') return 'PL';
+  if (item.kind === 'release_us') return 'US';
+  if (item.kind === 'release_gb') return 'GB';
+  return null;
+}
+
+export function isNationalReleaseKind(kind: string): boolean {
+  return kind === 'release_pl' || kind === 'release_us' || kind === 'release_gb';
+}
+
+export function isReleaseKind(kind: string): boolean {
+  return kind === 'premiere' || kind === 'release_imdb' || isNationalReleaseKind(kind);
+}
+
+export function nationalReleaseWeight(
+  country: string | null | undefined,
+  region: HomeRegion
+): number {
+  if (!country) return OTHER_RELEASE_WEIGHT;
+  if (region === 'WORLD') return OTHER_RELEASE_WEIGHT;
+  if (country === region) return HOME_RELEASE_WEIGHT;
+  if (country === 'US') return MAJOR_MARKET_WEIGHT;
+  return OTHER_RELEASE_WEIGHT;
+}
+
+export function regionIncludes(home: HomeRegion, tags: string[]): boolean {
+  if (tags.includes('*')) return true;
+  if (home === 'WORLD') return false;
+  return tags.includes(home);
+}
+
+/**
+ * A national premiere counts at home, and the US one everywhere as the major
+ * market. Another country's premiere ("premiered in Poland" for someone in the
+ * UK) is not a reason to watch a film that day.
+ */
+export function nationalReleaseInRegion(item: DateEntry, region: HomeRegion): boolean {
+  if (!isNationalReleaseKind(item.kind)) return true;
+  const country = countryFromRelease(item);
+  return country === 'US' || country === region;
+}
+
+/**
+ * Calendar-tagged dates follow the home region, as do national premieres;
+ * curated story dates always show.
+ */
+export function dateVisibleInRegion(item: DateEntry, region: HomeRegion): boolean {
+  if (!nationalReleaseInRegion(item, region)) return false;
+  const tags = calendarRegionsFor(item);
+  if (tags === null) return true;
+  return regionIncludes(region, tags);
+}
+
+export function countHomePremieres(
+  titles: Array<{ dates?: DateEntry[] }>,
+  region: HomeRegion
+): number {
+  if (region === 'WORLD') return 0;
+  return titles.filter((t) => (t.dates || []).some((d) => countryFromRelease(d) === region)).length;
+}
+
+/** Polish Wikidata label only when Poland is home, and only when it says something new. */
+export function localTitle(
+  title: string,
+  titlePl: string | null | undefined,
+  region: HomeRegion
+): string | null {
+  if (region !== 'PL') return null;
+  // Lists built before titles were cleaned may still carry "(film 1997)".
+  const local = cleanFilmLabel(titlePl);
+  if (!local || sameTitle(local, title)) return null;
+  return local;
+}
+
+/** "Matrix" and "The Matrix" say the same thing: case and a leading article don't count. */
+function sameTitle(a: string, b: string): boolean {
+  const bare = (s: string) =>
+    s
+      .trim()
+      .toLowerCase()
+      .replace(/^(the|a|an)\s+/, '');
+  return bare(a) === bare(b);
+}

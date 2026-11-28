@@ -1,0 +1,248 @@
+{
+  "_comment": "Calendar of holidays and themed days. Matching uses keywords, genres, and Wikidata subjects. Genre alone is usually not enough (too broad). Polish keywords are kept so Polish-language labels still match. regions: * = every home; WORLD only sees *.",
+  "days": [
+    {
+      "id": "new_year",
+      "name": "New Year",
+      "date": "01-01",
+      "kind": "holiday",
+      "regions": ["*"],
+      "keywords": ["new year", "nowy rok", "new year's day"],
+      "subjects": ["New Year", "New Year's Day"],
+      "description": "New Year — a film tied to the start of the year."
+    },
+    {
+      "id": "epiphany_pl",
+      "name": "Epiphany",
+      "date": "01-06",
+      "kind": "holiday",
+      "regions": ["PL"],
+      "keywords": ["trzech króli", "epiphany", "święto trzech króli", "three kings"],
+      "subjects": ["Epiphany"],
+      "description": "Epiphany (Three Kings)."
+    },
+    {
+      "id": "valentine",
+      "name": "Valentine's Day",
+      "date": "02-14",
+      "kind": "holiday",
+      "regions": ["*"],
+      "keywords": ["valentine", "walentyn", "święto zakochanych"],
+      "subjects": ["Valentine's Day"],
+      "description": "Valentine's Day — a film clearly tied to the lovers' holiday."
+    },
+    {
+      "id": "women_day",
+      "name": "International Women's Day",
+      "date": "03-08",
+      "kind": "thematic",
+      "regions": ["*"],
+      "keywords": ["international women's day", "dzień kobiet", "women's day"],
+      "subjects": ["International Women's Day"],
+      "description": "International Women's Day."
+    },
+    {
+      "id": "pi_day",
+      "name": "Pi Day",
+      "date": "03-14",
+      "kind": "thematic",
+      "regions": ["*"],
+      "keywords": ["liczba pi", "pi day", "number pi"],
+      "titles": ["pi"],
+      "subjects": ["pi", "Pi Day"],
+      "description": "Pi Day (3.14)."
+    },
+    {
+      "id": "constitution_pl",
+      "name": "Constitution Day (3 May)",
+      "date": "05-03",
+      "kind": "holiday",
+      "regions": ["PL"],
+      "keywords": ["konstytucja 3 maja", "constitution of 3 may", "święto konstytucji"],
+      "subjects": ["Constitution of 3 May 1791"],
+      "description": "Polish Constitution Day, 3 May."
+    },
+    {
+      "id": "star_wars_day",
+      "name": "Star Wars Day",
+      "date": "05-04",
+      "kind": "thematic",
+      "regions": ["*"],
+      "keywords": ["star wars", "gwiezdne wojny", "jedi", "mandalorian", "skywalker"],
+      "subjects": ["Star Wars", "Star Wars universe"],
+      "description": "May the 4th — Star Wars Day."
+    },
+    {
+      "id": "europe_day",
+      "name": "Victory in Europe Day",
+      "date": "05-08",
+      "kind": "thematic",
+      "regions": ["*"],
+      "keywords": ["victory in europe", "dzień zwycięstwa", "ve day", "kapitulacja niemiec"],
+      "subjects": ["Victory in Europe Day"],
+      "description": "8 May — the surrender of the Third Reich / VE Day."
+    },
+    {
+      "id": "childrens_day_pl",
+      "name": "Children's Day",
+      "date": "06-01",
+      "kind": "thematic",
+      "regions": ["PL"],
+      "keywords": ["dzień dziecka", "children's day"],
+      "subjects": ["Children's Day"],
+      "description": "International Children's Day."
+    },
+    {
+      "id": "midsummer",
+      "name": "Midsummer Eve",
+      "holiday_name": "midsummer_eve",
+      "kind": "holiday",
+      "regions": ["PL", "SE"],
+      "keywords": ["midsummer", "midsommar", "noc świętojańska", "świętojanki", "kupala"],
+      "subjects": ["Midsummer", "Saint John's Eve"],
+      "description": "Summer solstice / Midsummer Eve."
+    },
+    {
+      "id": "assumption_pl",
+      "name": "Assumption of Mary / Polish Armed Forces Day",
+      "date": "08-15",
+      "kind": "holiday",
+      "regions": ["PL"],
+      "keywords": ["wniebowzięcie", "święto wojska polskiego", "assumption of mary", "cud nad wisłą"],
+      "subjects": ["Assumption of Mary", "Polish Armed Forces Day"],
+      "description": "15 August — the Assumption of Mary and Polish Armed Forces Day."
+    },
+    {
+      "id": "all_saints",
+      "name": "All Saints' Day",
+      "date": "11-01",
+      "kind": "holiday",
+      "regions": ["PL"],
+      "keywords": ["wszystkich świętych", "all saints", "zaduszki", "all souls"],
+      "subjects": ["All Saints' Day", "All Souls' Day"],
+      "description": "All Saints' Day."
+    },
+    {
+      "id": "all_souls_pl",
+      "name": "All Souls' Day",
+      "date": "11-02",
+      "kind": "holiday",
+      "regions": ["PL"],
+      "keywords": ["zaduszki", "all souls' day"],
+      "subjects": ["All Souls' Day"],
+      "description": "All Souls' Day."
+    },
+    {
+      "id": "independence_pl",
+      "name": "Polish Independence Day",
+      "date": "11-11",
+      "kind": "holiday",
+      "regions": ["PL"],
+      "keywords": ["święto niepodległości", "narodowe święto niepodległości", "polish independence", "niepodległość polski", "11 listopada 1918", "armistice of 11 november"],
+      "subjects": ["Independence Day (Poland)", "Armistice of 11 November 1918", "Restoration of Poland"],
+      "description": "Polish Independence Day (11 November)."
+    },
+    {
+      "id": "andrzejki",
+      "name": "St. Andrew's Eve",
+      "date": "11-29",
+      "kind": "holiday",
+      "regions": ["PL"],
+      "keywords": ["andrzejki", "st. andrew's eve", "andrew's eve", "andrzejk"],
+      "subjects": ["St. Andrew's Day", "Andrzejki"],
+      "description": "St. Andrew's Eve (the evening of 29 November) — traditional fortune-telling."
+    },
+    {
+      "id": "andrews_day",
+      "name": "St. Andrew's Day",
+      "date": "11-30",
+      "kind": "holiday",
+      "regions": ["PL"],
+      "keywords": ["andrzejki", "st. andrew's day", "święty andrzej"],
+      "subjects": ["St. Andrew's Day", "Andrzejki"],
+      "description": "St. Andrew's Day (30 November)."
+    },
+    {
+      "id": "thanksgiving",
+      "name": "Thanksgiving",
+      "holiday_name": "thanksgiving",
+      "kind": "holiday",
+      "regions": ["US"],
+      "keywords": ["thanksgiving", "święto dziękczynienia"],
+      "subjects": ["Thanksgiving"],
+      "description": "American Thanksgiving."
+    },
+    {
+      "id": "halloween",
+      "name": "Halloween",
+      "date": "10-31",
+      "kind": "holiday",
+      "regions": ["*"],
+      "keywords": ["halloween", "all hallows"],
+      "subjects": ["Halloween"],
+      "genres_with_keyword": ["Horror"],
+      "description": "Halloween."
+    },
+    {
+      "id": "christmas_eve",
+      "name": "Christmas Eve",
+      "date": "12-24",
+      "kind": "holiday",
+      "regions": ["*"],
+      "keywords": ["christmas eve", "wigilia", "christmas"],
+      "subjects": ["Christmas Eve", "Christmas"],
+      "description": "Christmas Eve."
+    },
+    {
+      "id": "christmas",
+      "name": "Christmas",
+      "date": "12-25",
+      "kind": "holiday",
+      "regions": ["*"],
+      "keywords": ["christmas", "boże narodzenie", "bożonarodzeniow", "grinch", "xmas"],
+      "subjects": ["Christmas", "Christmas Eve"],
+      "description": "Christmas."
+    },
+    {
+      "id": "new_year_eve",
+      "name": "New Year's Eve",
+      "date": "12-31",
+      "kind": "holiday",
+      "regions": ["*"],
+      "keywords": ["new year's eve", "sylwester", "new year eve"],
+      "subjects": ["New Year's Eve"],
+      "description": "New Year's Eve."
+    },
+    {
+      "id": "easter",
+      "name": "Easter",
+      "holiday_name": "easter",
+      "kind": "holiday",
+      "regions": ["*"],
+      "keywords": ["easter", "wielkanoc", "good friday", "wielki piątek"],
+      "subjects": ["Easter", "Good Friday"],
+      "description": "Easter."
+    },
+    {
+      "id": "alien_day",
+      "name": "Alien Day",
+      "date": "04-26",
+      "kind": "thematic",
+      "regions": ["*"],
+      "keywords": ["alien day", "obcy"],
+      "titles": ["alien", "aliens", "alien: romulus", "alien resurrection", "alien³", "alien 3"],
+      "subjects": ["Alien", "Alien (franchise)"],
+      "description": "Alien Day (26 April, AM 4/26)."
+    },
+    {
+      "id": "godzilla_day",
+      "name": "Godzilla Day",
+      "date": "11-03",
+      "kind": "thematic",
+      "regions": ["*"],
+      "keywords": ["godzilla", "gojira"],
+      "subjects": ["Godzilla"],
+      "description": "Godzilla Day (3 November)."
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { factLine, FilmDetailModal } from '../FilmDetailModal';
+import type { HomeRegion } from '../../engine/region';
+import type { TitleRecord } from '../../engine/types';
+
+afterEach(cleanup);
+
+const godzilla: TitleRecord = {
+  id: 'tt23289160',
+  title: 'Godzilla Minus One',
+  year: 2023,
+  directors: ['Takashi Yamazaki'],
+  cast: ['Sakura Andō'],
+  dates: [
+    { date: '02-18', year: 1986, kind: 'birth', person: 'Sakura Andō', role: 'cast' },
+    {
+      date: '11-01',
+      year: 2023,
+      kind: 'premiere',
+      description: 'World premiere (Tokyo International Film Festival) 1 November 2023',
+    },
+    { date: '12-01', year: 2023, kind: 'release_pl', country: 'PL', description: 'Polish premiere 1 December 2023' },
+    { date: '12-01', year: 2023, kind: 'release_us', country: 'US', description: 'US premiere 1 December 2023' },
+    { date: '12-15', year: 2023, kind: 'release_gb', country: 'GB', description: 'UK premiere 15 December 2023' },
+  ],
+};
+
+function renderSheet(homeRegion: HomeRegion = 'PL', overrides = {}) {
+  const props = {
+    film: godzilla,
+    homeRegion,
+    defaultIso: '2026-11-30',
+    onClose: vi.fn(),
+    onJumpTo: vi.fn(),
+    onHideDate: vi.fn(),
+    onShowDate: vi.fn(),
+    onAddDate: vi.fn(),
+    ...overrides,
+  };
+  render(<FilmDetailModal {...props} />);
+  return props;
+}
+
+const rowTexts = () =>
+  Array.from(document.querySelectorAll('.fact-row')).map((row) =>
+    [row.querySelector('.fact-day')?.textContent, row.querySelector('.fact-main')?.textContent].join(' ')
+  );
+
+describe('FilmDetailModal', () => {
+  it('lists dates soonest first from the day on screen', () => {
+    renderSheet('PL');
+    expect(rowTexts()).toEqual([
+      '1 Dec Polish premiere',
+      '1 Dec US premiere',
+      '18 Feb Sakura Andō',
+      '1 Nov World premiere (Tokyo International Film Festival)',
+    ]);
+  });
+
+  it('marks the turn of the year once, instead of a year on every row', () => {
+    renderSheet('PL');
+    const items = Array.from(document.querySelectorAll('.fact-rows > li')).map((li) =>
+      li.classList.contains('fact-year') ? li.textContent : 'row'
+    );
+    expect(items).toEqual(['row', 'row', '2027', 'row', 'row']);
+  });
+
+  it("leaves out other countries' premieres", () => {
+    renderSheet('GB');
+    expect(rowTexts().some((t) => t.includes('Polish premiere'))).toBe(false);
+    expect(rowTexts()[0]).toBe('1 Dec US premiere');
+    expect(rowTexts()).toContain('15 Dec UK premiere');
+  });
+
+  it('jumps to a date and closes', () => {
+    const props = renderSheet('PL');
+    fireEvent.click(screen.getByRole('button', { name: 'Show 18 February 2027' }));
+    expect(props.onJumpTo).toHaveBeenCalledWith({ year: 2027, month: 2, day: 18 });
+    expect(props.onClose).toHaveBeenCalled();
+  });
+
+  it('hides a date', () => {
+    const props = renderSheet('PL');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Hide' })[0]);
+    expect(props.onHideDate).toHaveBeenCalledWith('tt23289160', godzilla.dates[2]);
+  });
+});
+
+describe('factLine', () => {
+  it('reads a person date without repeating the day', () => {
+    expect(factLine(godzilla.dates[0])).toEqual({ main: 'Sakura Andō', detail: ['Cast', 'born 1986'] });
+    expect(
+      factLine({ date: '11-28', year: 2014, kind: 'death', person: 'Bunta Sugawara', role: 'voice' })
+    ).toEqual({ main: 'Bunta Sugawara', detail: ['Voice', 'died 2014'] });
+  });
+});

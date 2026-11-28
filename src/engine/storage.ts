@@ -1,0 +1,252 @@
+import sampleDatesJson from '../../lists/sample/dates.json';
+import sampleTitlesJson from '../../lists/sample/titles.json';
+import type { ListDateEdits } from './dateEdits';
+import { LABELS_VERSION } from './labelsVersion';
+import type {
+  DatesDataset,
+  FilmCacheRecord,
+  ImportedTitle,
+  PersonCacheRecord,
+} from './types';
+
+export interface StoredList {
+  name: string;
+  titles: ImportedTitle[];
+  dataset: DatesDataset | null;
+  source?: Record<string, unknown>;
+  updatedAt: string;
+  isBuiltin?: boolean;
+}
+
+const DB_NAME = 'fftd_db_v1';
+const DB_VERSION = 1;
+const STORE_LISTS = 'lists';
+const STORE_CACHE = 'cache';
+
+function hasIndexedDb(): boolean {
+  return typeof indexedDB !== 'undefined';
+}
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_LISTS)) {
+        db.createObjectStore(STORE_LISTS, { keyPath: 'name' });
+      }
+      if (!db.objectStoreNames.contains(STORE_CACHE)) {
+        db.createObjectStore(STORE_CACHE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet<T>(storeName: string, key: string): Promise<T | undefined> {
+  if (!hasIndexedDb()) return undefined;
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readonly');
+    const req = tx.objectStore(storeName).get(key);
+    req.onsuccess = () => resolve(req.result as T | undefined);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGetAll<T>(storeName: string): Promise<T[]> {
+  if (!hasIndexedDb()) return [];
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readonly');
+    const req = tx.objectStore(storeName).getAll();
+    req.onsuccess = () => resolve((req.result as T[]) || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbPut<T>(storeName: string, value: T, key?: string): Promise<void> {
+  if (!hasIndexedDb()) return;
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    const req = key !== undefined
+      ? tx.objectStore(storeName).put(value, key)
+      : tx.objectStore(storeName).put(value);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbDelete(storeName: string, key: string): Promise<void> {
+  if (!hasIndexedDb()) return;
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    const req = tx.objectStore(storeName).delete(key);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+const BARE_QID_RE = /^Q\d+$/;
+
+/**
+ * Drops cache entries fetched before "mul" labels were read: films (their titles
+ * and credit names may be wrong) and people whose name is a bare Q-id. The next
+ * build fetches them again.
+ */
+export function dropStaleLabels(
+  films: Record<string, FilmCacheRecord>,
+  people: Record<string, PersonCacheRecord>,
+  version: number
+): { films: Record<string, FilmCacheRecord>; people: Record<string, PersonCacheRecord> } {
+  const freshFilms = Object.fromEntries(
+    Object.entries(films).filter(([, rec]) => (rec.labels_version ?? 0) >= version)
+  );
+  const freshPeople = Object.fromEntries(
+    Object.entries(people).filter(([, rec]) => !(rec.name && BARE_QID_RE.test(rec.name)))
+  );
+  return { films: freshFilms, people: freshPeople };
+}
+
+export class SharedCache {
+  films: Record<string, FilmCacheRecord> = {};
+  people: Record<string, PersonCacheRecord> = {};
+  resolve: Record<string, string> = {};
+
+  static async load(): Promise<SharedCache> {
+    const c = new SharedCache();
+    try {
+      const [films, people, resolve] = await Promise.all([
+        idbGet<Record<string, FilmCacheRecord>>(STORE_CACHE, 'films'),
+        idbGet<Record<string, PersonCacheRecord>>(STORE_CACHE, 'people'),
+        idbGet<Record<string, string>>(STORE_CACHE, 'resolve'),
+      ]);
+      const fresh = dropStaleLabels(films || {}, people || {}, LABELS_VERSION);
+      c.films = fresh.films;
+      c.people = fresh.people;
+      if (resolve) c.resolve = resolve;
+    } catch {
+      // fallback to empty in-memory cache
+    }
+    return c;
+  }
+
+  async save(): Promise<void> {
+    try {
+      await Promise.all([
+        idbPut(STORE_CACHE, this.films, 'films'),
+        idbPut(STORE_CACHE, this.people, 'people'),
+        idbPut(STORE_CACHE, this.resolve, 'resolve'),
+      ]);
+    } catch {
+      // ignore in environments without IDB
+    }
+  }
+
+  async clear(): Promise<void> {
+    this.films = {};
+    this.people = {};
+    this.resolve = {};
+    await this.save();
+  }
+
+  personByNconst(nconst: string): PersonCacheRecord | null {
+    if (this.people[nconst]) return this.people[nconst];
+    for (const rec of Object.values(this.people)) {
+      if (rec.nconst === nconst) return rec;
+    }
+    return null;
+  }
+
+  personByTmdbId(tmdbId: number): PersonCacheRecord | null {
+    const key = `tmdb:${tmdbId}`;
+    if (this.people[key]) return this.people[key];
+    for (const rec of Object.values(this.people)) {
+      if (rec.tmdb_id === tmdbId) return rec;
+    }
+    return null;
+  }
+
+  resolveTitle(title: string, year?: number | null): string | null {
+    const k = SharedCache.resolveKey(title, year);
+    return this.resolve[k] || null;
+  }
+
+  rememberTitle(title: string, year: number | null | undefined, tt: string): void {
+    this.resolve[SharedCache.resolveKey(title, year)] = tt;
+  }
+
+  static resolveKey(title: string, year?: number | null): string {
+    const norm = (title || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    return year ? `${norm}|${year}` : norm;
+  }
+}
+
+/** A list's name as shown: "Sample list" for the bundled one, yours as you typed it. */
+export function listDisplayName(list: Pick<StoredList, 'name' | 'isBuiltin'>): string {
+  return list.isBuiltin ? 'Sample list' : list.name;
+}
+
+export function getBuiltinSampleList(): StoredList {
+  const dataset = sampleDatesJson as unknown as DatesDataset;
+  const rawTitles = (sampleTitlesJson as { titles?: ImportedTitle[] }).titles || [];
+  return {
+    name: 'sample',
+    titles: rawTitles,
+    dataset,
+    source: { kind: 'letterboxd_csv', file: 'samples/letterboxd_sample.csv' },
+    updatedAt: dataset.meta?.built_at || '2026-11-27',
+    isBuiltin: true,
+  };
+}
+
+export async function loadAllLists(): Promise<StoredList[]> {
+  const sample = getBuiltinSampleList();
+  try {
+    const stored = await idbGetAll<StoredList>(STORE_LISTS);
+    const map = new Map<string, StoredList>();
+    map.set('sample', sample);
+    for (const item of stored) {
+      map.set(item.name, item);
+    }
+    return Array.from(map.values());
+  } catch {
+    return [sample];
+  }
+}
+
+export async function saveStoredList(list: StoredList): Promise<void> {
+  await idbPut(STORE_LISTS, list);
+}
+
+export async function deleteStoredList(name: string): Promise<void> {
+  if (name === 'sample') return;
+  await idbDelete(STORE_LISTS, name);
+  await idbDelete(STORE_CACHE, dateEditsKey(name));
+}
+
+function dateEditsKey(listName: string): string {
+  return `dateEdits:${listName}`;
+}
+
+export async function loadDateEdits(listName: string): Promise<ListDateEdits> {
+  try {
+    const rec = await idbGet<ListDateEdits>(STORE_CACHE, dateEditsKey(listName));
+    if (rec && typeof rec === 'object' && !Array.isArray(rec)) return rec;
+  } catch {
+    // private mode or missing store
+  }
+  return {};
+}
+
+export async function saveDateEdits(listName: string, edits: ListDateEdits): Promise<void> {
+  const key = dateEditsKey(listName);
+  if (Object.keys(edits).length === 0) {
+    await idbDelete(STORE_CACHE, key);
+    return;
+  }
+  await idbPut(STORE_CACHE, edits, key);
+}

@@ -1,0 +1,225 @@
+/**
+ * How a reason reads on screen: the plain sentences on the card, the longer
+ * reason text, which facts to show, and film type labels.
+ */
+import {
+  addDays,
+  anniversaryAge,
+  fmtDmy,
+  MONTHS,
+  ordinal,
+  parseMmdd,
+  type CalDate,
+} from './calendar';
+import { isReleaseKind } from './region';
+import { dayKey, strongestBy } from './scoring';
+import type { DateEntry, ScoredReason } from './types';
+
+export function reasonText(item: DateEntry, on: CalDate, delta: number): string {
+  const [month, day] = parseMmdd(item.date);
+  const year = item.year;
+  const kind = item.kind;
+  const person = item.person;
+  const desc = item.description || '';
+
+  const when = month && day ? fmtDmy(day, month, year) : null;
+  const occ = addDays(on, delta);
+  const age = month && day ? anniversaryAge(year, month, day, occ) : null;
+
+  let near = '';
+  if (delta !== 0) {
+    if (delta === -1) near = ' (yesterday)';
+    else if (delta === 1) near = ' (tomorrow)';
+    else if (delta < 0) near = ` (${Math.abs(delta)} days ago)`;
+    else near = ` (in ${delta} days)`;
+  }
+
+  if (kind === 'birth' && person && when) {
+    if (age && age > 0) {
+      return `${person}: ${ordinal(age)} birthday (${when})${near}`;
+    }
+    return `Birthday: ${person} (${when})${near}`;
+  }
+  if (kind === 'death' && person && when) {
+    if (age && age > 0) {
+      return `${person}: ${ordinal(age)} anniversary of their death (${when})${near}`;
+    }
+    return `Anniversary of the death of ${person} (${when})${near}`;
+  }
+
+  if (isReleaseKind(kind) && when) {
+    if (desc) {
+      const label = desc.replace(/\.+$/, '');
+      if (age === 0) return `${label} — today${near}`;
+      if (age && age > 0) return `${label} – ${ordinal(age)} anniversary${near}`;
+      return label + near;
+    }
+    const labelMap: Record<string, string> = {
+      premiere: 'World premiere',
+      release_pl: 'Polish premiere',
+      release_us: 'US premiere',
+      release_gb: 'UK premiere',
+      release_imdb: 'Premiere (IMDb date)',
+    };
+    const label = labelMap[kind] || 'Premiere';
+    if (age === 0) return `${label} today, ${when}${near}`;
+    if (age && age > 0) return `${label} ${when} – ${ordinal(age)} anniversary${near}`;
+    return `${label} ${when}${near}`;
+  }
+
+  let extra = '';
+  if (age && age > 0 && year !== null && year !== undefined) {
+    extra = ` – ${ordinal(age)} anniversary`;
+  }
+  let text = desc ? desc : when || '';
+  if (extra && !text.toLowerCase().includes('anniversary')) {
+    text = text.replace(/\.+$/, '') + extra;
+  }
+  return text + near;
+}
+
+/** Past and present forms; the film title is the implied subject. */
+const RELEASE_VERBS: Record<string, [string, string]> = {
+  premiere: ['premiered', 'premieres'],
+  release_pl: ['premiered in Poland', 'premieres in Poland'],
+  release_us: ['premiered in the US', 'premieres in the US'],
+  release_gb: ['premiered in the UK', 'premieres in the UK'],
+  release_imdb: ['was released', 'is released'],
+};
+
+/** A later US date: the film opening across the country rather than premiering. */
+const WIDE_US_VERBS: [string, string] = ['opened across the US', 'opens across the US'];
+
+function releaseVerbs(r: ScoredReason): [string, string] | undefined {
+  if (r.kind === 'release_us' && r.release_stage === 'wide') return WIDE_US_VERBS;
+  return RELEASE_VERBS[r.kind];
+}
+
+/**
+ * Groups reasons that state the same fact: the premieres of one day (world, US,
+ * Polish), or the story and holiday entries of one day. Each person's birth or
+ * death is a fact of its own.
+ */
+function factKey(r: ScoredReason): string {
+  if (RELEASE_VERBS[r.kind] !== undefined) return `${dayKey(r)}|release`;
+  if (r.kind === 'birth' || r.kind === 'death') {
+    return `${dayKey(r)}|${r.kind}|${r.person ?? ''}`;
+  }
+  return `${dayKey(r)}|occasion`;
+}
+
+/**
+ * Reasons to show for a pick: each distinct fact once, the selected day first.
+ */
+export function displayReasons(reasons: ScoredReason[]): ScoredReason[] {
+  return strongestBy(reasons, factKey).sort((a, b) => {
+    const aNear = a.delta === 0 ? 0 : 1;
+    const bNear = b.delta === 0 ? 0 : 1;
+    return aNear - bNear || b.score - a.score;
+  });
+}
+
+const ROLE_CLAUSE: Record<string, string> = {
+  director: 'who directed it',
+  writer: 'who wrote it',
+  composer: 'who scored it',
+  cast: 'who appears in it',
+  voice: 'who voices a character in it',
+};
+
+const NEAR_SUFFIX_RE = / \((?:yesterday|tomorrow|\d+ days ago|in \d+ days)\)$/;
+
+const WIKIDATA_SUBJECT_RE = /^Wikidata subject \/ event:\s*(.+?)\s*\([^()]*\)\.?$/;
+
+/**
+ * The day word for a fact on the day on screen: "today", or "on this day" when
+ * the day on screen is not today. A fact from a nearby day carries no day word
+ * in its sentence; the card tags it with `nearDayTag` instead.
+ */
+function dayWord(isToday: boolean): string {
+  return isToday ? 'today' : 'on this day';
+}
+
+function agoPhrase(age: number, delta: number, isToday: boolean): string {
+  const when = delta === 0 ? dayWord(isToday) : '';
+  if (age === 0) return when;
+  return `${age === 1 ? 'a year' : `${age} years`} ago${when ? ` ${when}` : ''}`;
+}
+
+/**
+ * A short label for a fact from a nearby day, shown before its sentence: on
+ * today "Yesterday" or "Tomorrow"; on another day its date, "28 Nov", since
+ * "the day before" would leave you asking "before what?". Null for a fact on
+ * the day on screen.
+ */
+export function nearDayTag(r: ScoredReason, { isToday = true }: { isToday?: boolean } = {}): string | null {
+  const delta = r.delta;
+  if (delta === 0) return null;
+  if (isToday) {
+    if (delta === -1) return 'Yesterday';
+    if (delta === 1) return 'Tomorrow';
+    return delta < 0 ? `${-delta} days ago` : `In ${delta} days`;
+  }
+  const [month, day] = parseMmdd(r.date);
+  if (month && day) return `${day} ${MONTHS[month].slice(0, 3)}`;
+  return delta < 0 ? 'The day before' : 'The day after';
+}
+
+function withPeriod(s: string): string {
+  const t = s.trim();
+  return /[.!?…]$/.test(t) ? t : `${t}.`;
+}
+
+/**
+ * The reason as one plain sentence, e.g. "premiered 84 years ago today."
+ * Premiere sentences start lowercase because they continue from the film title.
+ * Pass `isToday: false` when the day on screen is not today. A fact from a
+ * nearby day leaves its day out ("premiered 84 years ago."): show `nearDayTag`
+ * with it.
+ */
+export function reasonSentence(
+  r: ScoredReason,
+  { isToday = true }: { isToday?: boolean } = {}
+): string {
+  const age = r.age ?? null;
+  const isPerson = r.kind === 'birth' || r.kind === 'death';
+
+  if (isPerson && r.person && age !== null) {
+    const clause = r.role ? ROLE_CLAUSE[r.role] : undefined;
+    const who = clause ? `${r.person}, ${clause},` : r.person;
+    const verb = r.kind === 'birth' ? 'was born' : 'died';
+    const ago = agoPhrase(age, r.delta, isToday);
+    return ago ? `${who} ${verb} ${ago}.` : `${who} ${verb}.`;
+  }
+
+  const verbs = releaseVerbs(r);
+  if (verbs && age !== null) {
+    if (age === 0) {
+      const verb = r.delta < 0 ? verbs[0] : verbs[1];
+      return r.delta === 0 ? `${verb} ${dayWord(isToday)}.` : `${verb}.`;
+    }
+    return `${verbs[0]} ${agoPhrase(age, r.delta, isToday)}.`;
+  }
+
+  const desc = (r.description || '').trim();
+  if (desc && !verbs && !isPerson) {
+    const subject = WIKIDATA_SUBJECT_RE.exec(desc);
+    const base = withPeriod(subject ? subject[1] : desc);
+    const tail = age !== null && age > 0 ? agoPhrase(age, r.delta, isToday) : '';
+    return tail ? `${base} ${tail[0].toUpperCase()}${tail.slice(1)}.` : base;
+  }
+
+  // The long reason text ends a nearby day with "(yesterday)"; the tag says that now.
+  return withPeriod(r.delta === 0 ? r.text : r.text.replace(NEAR_SUFFIX_RE, ''));
+}
+
+export function typeLabel(t?: string | null): string {
+  if (!t) return 'movie';
+  const map: Record<string, string> = {
+    movie: 'movie',
+    tvSeries: 'series',
+    tvMiniSeries: 'miniseries',
+    tvSpecial: 'special',
+  };
+  return map[t] || t;
+}
