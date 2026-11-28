@@ -6,6 +6,8 @@ describe('share URL state', () => {
     expect(parseShareSearch('?date=2026-11-27&list=watchlist')).toEqual({
       date: { year: 2026, month: 11, day: 27 },
       list: 'watchlist',
+      fingerprint: null,
+      film: null,
     });
   });
 
@@ -13,6 +15,8 @@ describe('share URL state', () => {
     expect(parseShareSearch('date=1942-11-26&list=Sample')).toEqual({
       date: { year: 1942, month: 11, day: 26 },
       list: 'sample',
+      fingerprint: null,
+      film: null,
     });
   });
 
@@ -20,11 +24,38 @@ describe('share URL state', () => {
     expect(parseShareSearch('?date=not-a-date&list=../etc')).toEqual({
       date: null,
       list: null,
+      fingerprint: null,
+      film: null,
     });
     expect(parseShareSearch('?date=2026-13-40&list=ok')).toEqual({
       date: null,
       list: 'ok',
+      fingerprint: null,
+      film: null,
     });
+  });
+
+  it('reads the list fingerprint and the film, and drops malformed ones', () => {
+    expect(parseShareSearch('?date=2026-11-28&list=watchlist&v=3F9A&film=tt4686844')).toMatchObject({
+      fingerprint: '3f9a',
+      film: 'tt4686844',
+    });
+    expect(parseShareSearch('?list=watchlist&v=<b>&film=nm0000001')).toMatchObject({
+      fingerprint: null,
+      film: null,
+    });
+  });
+
+  it('adds the fingerprint and film after the day and list', () => {
+    expect(
+      buildShareSearch({ year: 2026, month: 11, day: 28 }, 'watchlist', {
+        fingerprint: '3f9a',
+        film: 'tt4686844',
+      })
+    ).toBe('?date=2026-11-28&list=watchlist&v=3f9a&film=tt4686844');
+    expect(buildShareSearch({ year: 2026, month: 11, day: 28 }, 'watchlist', { film: null })).toBe(
+      '?date=2026-11-28&list=watchlist'
+    );
   });
 
   it('builds a stable query with date first', () => {

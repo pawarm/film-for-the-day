@@ -42,10 +42,28 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 
 type SparqlBinding = Record<string, { value: string; type?: string } | undefined>;
 
+/**
+ * How long to wait before retrying a failed query. List builds back off
+ * slowly to go easy on Wikidata; a single film someone is waiting to see
+ * (`quick`) retries sooner, which matters for the brief 502s Wikidata gives.
+ */
+function retryDelayMs(attempt: number, quick: boolean): number {
+  return quick
+    ? (0.5 + attempt * 0.75 + Math.random() * 0.25) * 1000
+    : (2 + attempt * 2.5 + Math.random()) * 1000;
+}
+
+/** Per call: whether someone is waiting on screen for this one film. */
+export interface FetchOptions {
+  signal?: AbortSignal;
+  quick?: boolean;
+}
+
 async function runSparql(
   query: string,
   retries = 4,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  quick = false
 ): Promise<SparqlBinding[]> {
   let lastErr = '';
   const body = new URLSearchParams({ query, format: 'json' }).toString();
@@ -74,7 +92,7 @@ async function runSparql(
       if ((err as Error)?.name === 'AbortError') throw err;
       lastErr = String(err);
     }
-    await sleep((2 + attempt * 2.5 + Math.random()) * 1000, signal);
+    if (attempt + 1 < retries) await sleep(retryDelayMs(attempt, quick), signal);
   }
   throw new Error(`Wikidata SPARQL failed: ${lastErr}`);
 }
@@ -258,29 +276,35 @@ function byCreditOrder(
   });
 }
 
-export async function fetchFilmData(
-  ttids: string[],
-  signal?: AbortSignal
-): Promise<Record<string, FilmCacheRecord>> {
-  if (ttids.length === 0) return {};
-  const out: Record<string, FilmCacheRecord> = {};
-  for (const tt of ttids) {
-    out[tt] = {
-      id: tt,
-      qid: null,
-      label_pl: null,
-      label_en: null,
-      releases: [],
-      directors: [],
-      writers: [],
-      composers: [],
-      cast: [],
-      subjects: [],
-      credits_enriched: false,
-      labels_version: LABELS_VERSION,
-    };
-  }
+/** A film record with nothing fetched yet; the three parts below fill it in. */
+export function emptyFilmRecord(tt: string): FilmCacheRecord {
+  return {
+    id: tt,
+    qid: null,
+    label_pl: null,
+    label_en: null,
+    releases: [],
+    directors: [],
+    writers: [],
+    composers: [],
+    cast: [],
+    subjects: [],
+    credits_enriched: false,
+    labels_version: LABELS_VERSION,
+  };
+}
 
+type FilmRecords = Record<string, FilmCacheRecord>;
+
+/**
+ * Labels, series check and premieres. Each of the three parts fills its own
+ * fields of `out`, so they can run one after another or side by side.
+ */
+export async function fetchFilmCore(
+  ttids: string[],
+  out: FilmRecords,
+  { signal, quick = false }: FetchOptions = {}
+): Promise<void> {
   const q1 = `
 SELECT ?imdb ?item ?itemLabelEn ?itemLabelPl ?itemLabelMul ?isSeries ?pubDate ?prec ?place ?placeLabel ?placeCountry ?placeCountryLabel
 WHERE {
@@ -303,7 +327,7 @@ WHERE {
 }
 `;
 
-  for (const row of await runSparql(q1, 4, signal)) {
+  for (const row of await runSparql(q1, 4, signal, quick)) {
     const imdb = val(row, 'imdb');
     if (!imdb || !out[imdb]) continue;
     const rec = out[imdb];
@@ -326,6 +350,23 @@ WHERE {
     }
   }
 
+  for (const rec of Object.values(out)) {
+    const seenRel = new Set<string>();
+    rec.releases = rec.releases.filter((r) => {
+      const k = `${r.date?.iso ?? ''}|${r.place_qid ?? ''}|${r.precision ?? ''}`;
+      if (seenRel.has(k)) return false;
+      seenRel.add(k);
+      return true;
+    });
+  }
+}
+
+/** Director, writer, composer and cast, in billing order. */
+export async function fetchFilmCredits(
+  ttids: string[],
+  out: FilmRecords,
+  { signal, quick = false }: FetchOptions = {}
+): Promise<void> {
   const q2 = `
 SELECT ?imdb ?rel ?person ?personLabel ?nimdb ?ord ?links
 WHERE {
@@ -371,7 +412,7 @@ WHERE {
   // with the people seen on screen.
   const voices: Record<string, PersonCredit[]> = {};
 
-  for (const row of await runSparql(q2, 4, signal)) {
+  for (const row of await runSparql(q2, 4, signal, quick)) {
     const imdb = val(row, 'imdb');
     const rel = val(row, 'rel');
     if (!imdb || !rel || !out[imdb]) continue;
@@ -400,6 +441,34 @@ WHERE {
     out[imdb].credits_enriched = true;
   }
 
+  for (const rec of Object.values(out)) {
+    for (const field of ['directors', 'writers', 'composers', 'cast'] as const) {
+      const items: PersonCredit[] =
+        field === 'cast'
+          ? [
+              ...byCreditOrder(rec.cast, prominence),
+              ...byCreditOrder(voices[rec.id] || [], prominence),
+            ]
+          : byCreditOrder(rec[field], prominence);
+      const seenP = new Set<string>();
+      const uniq: PersonCredit[] = [];
+      for (const d of items) {
+        const k = d.qid || d.nconst || d.name || '';
+        if (!k || seenP.has(k)) continue;
+        seenP.add(k);
+        uniq.push(d);
+      }
+      rec[field] = field === 'cast' ? uniq.slice(0, 8) : uniq;
+    }
+  }
+}
+
+/** Subjects, events and periods the film is about, with their dates. */
+export async function fetchFilmSubjects(
+  ttids: string[],
+  out: FilmRecords,
+  { signal, quick = false }: FetchOptions = {}
+): Promise<void> {
   const q3 = `
 SELECT ?imdb ?rel ?thing ?thingLabel ?point ?pointPrec ?start ?startPrec ?end ?endPrec ?dayInYear ?dayInYearLabel
 WHERE {
@@ -423,7 +492,7 @@ WHERE {
     'http://www.wikidata.org/prop/direct/P1080': 'narrative_universe',
   };
 
-  for (const row of await runSparql(q3, 4, signal)) {
+  for (const row of await runSparql(q3, 4, signal, quick)) {
     const imdb = val(row, 'imdb');
     if (!imdb || !out[imdb]) continue;
     const relUri = val(row, 'rel') || '';
@@ -443,33 +512,6 @@ WHERE {
   }
 
   for (const rec of Object.values(out)) {
-    const seenRel = new Set<string>();
-    rec.releases = rec.releases.filter((r) => {
-      const k = `${r.date?.iso ?? ''}|${r.place_qid ?? ''}|${r.precision ?? ''}`;
-      if (seenRel.has(k)) return false;
-      seenRel.add(k);
-      return true;
-    });
-
-    for (const field of ['directors', 'writers', 'composers', 'cast'] as const) {
-      const items: PersonCredit[] =
-        field === 'cast'
-          ? [
-              ...byCreditOrder(rec.cast, prominence),
-              ...byCreditOrder(voices[rec.id] || [], prominence),
-            ]
-          : byCreditOrder(rec[field], prominence);
-      const seenP = new Set<string>();
-      const uniq: PersonCredit[] = [];
-      for (const d of items) {
-        const k = d.qid || d.nconst || d.name || '';
-        if (!k || seenP.has(k)) continue;
-        seenP.add(k);
-        uniq.push(d);
-      }
-      rec[field] = field === 'cast' ? uniq.slice(0, 8) : uniq;
-    }
-
     const seenSubj = new Set<string>();
     rec.subjects = rec.subjects.filter((s) => {
       const k = `${s.rel}|${s.qid ?? ''}|${s.point ? JSON.stringify(s.point) : ''}`;
@@ -478,13 +520,26 @@ WHERE {
       return true;
     });
   }
+}
 
+export async function fetchFilmData(
+  ttids: string[],
+  signal?: AbortSignal
+): Promise<Record<string, FilmCacheRecord>> {
+  if (ttids.length === 0) return {};
+  const out: FilmRecords = {};
+  for (const tt of ttids) out[tt] = emptyFilmRecord(tt);
+  // One after another: list builds fetch many batches and keep the load on Wikidata low.
+  await fetchFilmCore(ttids, out, { signal });
+  await fetchFilmCredits(ttids, out, { signal });
+  await fetchFilmSubjects(ttids, out, { signal });
   return out;
 }
 
 export async function fetchPeople(
   nconsts: string[],
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  quick = false
 ): Promise<Record<string, PersonCacheRecord>> {
   if (nconsts.length === 0) return {};
   const out: Record<string, PersonCacheRecord> = {};
@@ -499,7 +554,7 @@ WHERE {
 }
 `;
 
-  for (const row of await runSparql(q, 4, signal)) {
+  for (const row of await runSparql(q, 4, signal, quick)) {
     const nimdb = val(row, 'nimdb');
     if (!nimdb) continue;
     const bp = val(row, 'birthPrec');
@@ -519,7 +574,8 @@ WHERE {
 
 export async function fetchPeopleByQid(
   qids: string[],
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  quick = false
 ): Promise<Record<string, PersonCacheRecord>> {
   const valid = qids.filter((q) => q && q.startsWith('Q'));
   if (valid.length === 0) return {};
@@ -536,7 +592,7 @@ WHERE {
 }
 `;
 
-  for (const row of await runSparql(q, 4, signal)) {
+  for (const row of await runSparql(q, 4, signal, quick)) {
     const qid = qidFromUri(val(row, 'person'));
     if (!qid) continue;
     const bp = val(row, 'birthPrec');

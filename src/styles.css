@@ -78,6 +78,11 @@ textarea {
   padding-bottom: 0;
 }
 
+/* A link notice adds a row between the day strip and the card. */
+.app-shell.is-card.has-notice {
+  grid-template-rows: auto auto auto 1fr auto;
+}
+
 /* Top bar */
 .topbar {
   display: flex;
@@ -1367,4 +1372,76 @@ textarea {
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   color: var(--text-dim);
+}
+
+/* A link whose list isn't in this browser: one quiet line above the card */
+.link-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  margin: 1.25rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border-left: 2px solid var(--accent);
+  background: var(--bg-subtle);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  max-width: 48rem;
+}
+
+/* Placeholders for a shared film's parts still loading */
+.skeleton {
+  display: block;
+  border-radius: 0.35rem;
+  background: linear-gradient(
+    90deg,
+    var(--bg-card) 0%,
+    var(--bg-card-hover) 50%,
+    var(--bg-card) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+.skeleton-title {
+  height: clamp(3rem, 9vw, 6.5rem);
+  width: min(75%, 38rem);
+}
+
+.skeleton-reason {
+  height: clamp(1.35rem, 3vw, 2.25rem);
+  width: min(90%, 30rem);
+  margin-top: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.skeleton-reason.is-short {
+  width: min(55%, 18rem);
+  margin-top: 0.5rem;
+}
+
+.skeleton-fact {
+  height: 1rem;
+  width: min(80%, 26rem);
+  margin-top: 1rem;
+}
+
+.skeleton-meta {
+  display: inline-block;
+  height: 0.8rem;
+  width: 8rem;
 }

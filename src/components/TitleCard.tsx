@@ -24,8 +24,12 @@ interface TitleCardProps {
   /** When false, only the headline film and its main fact are shown. */
   showExtras: boolean;
   homeRegion: HomeRegion;
-  /** Permalink for this day and list (`?date=…&list=…`). */
-  shareUrl: string;
+  /** A film to lead with if it's among the day's picks: the one a link was copied from. */
+  leadFilm?: string | null;
+  /** Parts of a shared film still loading: drawn as placeholder lines. */
+  pending?: { credits: boolean; facts: boolean };
+  /** Permalink for this day and list, naming the film the card leads with. */
+  shareUrl: (filmId: string | null) => string;
   onShiftDay: (delta: number) => void;
   onJumpTo: (date: CalDate) => void;
   onInspect: (id: string) => void;
@@ -155,13 +159,20 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   isToday,
   showExtras,
   homeRegion,
+  leadFilm = null,
+  pending,
   shareUrl,
   onShiftDay,
   onJumpTo,
   onInspect,
 }) => {
   // Film ids in display order once the user has swapped; the first is the headline.
-  const [filmOrder, setFilmOrder] = useState<string[] | undefined>(undefined);
+  // A link's film starts in front, as it was when the link was copied.
+  const [filmOrder, setFilmOrder] = useState<string[] | undefined>(() => {
+    const ids = picks.slice(0, MAX_FILMS).map((p) => p.id);
+    const index = leadFilm ? ids.indexOf(leadFilm) : -1;
+    return index > 0 ? tradeWithFirst(ids, index) : undefined;
+  });
   // Per film, fact keys in display order once the user has swapped; the first leads.
   const [factOrders, setFactOrders] = useState<Record<string, string[]>>({});
   // What led before the last swap; it shrinks back into a link instead of fading.
@@ -249,7 +260,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           <p className="card-reason">This list has no dates in the coming year.</p>
         )}
         <p className="card-meta">
-          <CopyLink url={shareUrl} />
+          <CopyLink url={shareUrl(null)} />
         </p>
       </main>
     );
@@ -267,7 +278,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     ({ '--vt-name': factTransitionName(factKey(r)) }) as React.CSSProperties;
 
   return (
-    <main className="card" {...swipeHandlers}>
+    <main className="card" aria-busy={pending?.facts || pending?.credits || undefined} {...swipeHandlers}>
       <h1
         className="card-title"
         data-size={titleSize(lead.title)}
@@ -295,9 +306,13 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             </button>
           );
         })}
+        {pending?.facts && showExtras && (
+          <span className="skeleton skeleton-fact" aria-hidden="true" />
+        )}
 
         <p className="card-meta">
           {meta.length > 0 && <span>{meta.join(' · ')}</span>}
+          {pending?.credits && <span className="skeleton skeleton-meta" aria-hidden="true" />}
           <button className="card-link" onClick={() => onInspect(lead.id)}>
             All dates
           </button>
@@ -309,7 +324,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           >
             IMDb ↗
           </a>
-          <CopyLink url={shareUrl} />
+          <CopyLink url={shareUrl(lead.id)} />
         </p>
       </div>
 
@@ -331,3 +346,30 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     </main>
   );
 };
+
+/**
+ * A shared film's card before it has anything for the day: its title once
+ * known, and placeholder lines where the reason and credits will go.
+ */
+export const CardSkeleton: React.FC<{ title?: string | null; year?: number | null }> = ({
+  title,
+  year,
+}) => (
+  <main className="card" aria-busy="true">
+    {title ? (
+      <h1 className="card-title" data-size={titleSize(title)}>
+        {title}
+      </h1>
+    ) : (
+      <span className="skeleton skeleton-title" aria-hidden="true" />
+    )}
+    <div className="card-detail">
+      <span className="skeleton skeleton-reason" aria-hidden="true" />
+      <span className="skeleton skeleton-reason is-short" aria-hidden="true" />
+      <p className="card-meta">
+        {year ? <span>{year}</span> : null}
+        <span className="skeleton skeleton-meta" aria-hidden="true" />
+      </p>
+    </div>
+  </main>
+);
