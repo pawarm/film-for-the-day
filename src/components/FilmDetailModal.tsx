@@ -8,6 +8,7 @@ import {
   premierePhrase,
   shortDayMonth,
 } from '../engine/dateLabels';
+import { uniqueNames } from '../engine/credits';
 import { filmLinks } from '../engine/links';
 import { type CalDate, diffDays, parseIsoDateString } from '../engine/calendar';
 import {
@@ -192,15 +193,18 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   const shownCount = visibleDates(rows.map((r) => r.d)).length;
   const hiddenCount = rows.length - shownCount;
 
-  const credits: Array<[string, string[] | undefined]> = [
-    [film.directors?.length === 1 ? 'Director' : 'Directors', film.directors],
-    [film.writers?.length === 1 ? 'Writer' : 'Writers', film.writers],
-    ['Music', film.composers],
-    ['Based on', film.authors],
-    ['Cinematography', film.cinematographers],
-    ['Editing', film.editors],
-    [film.producers?.length === 1 ? 'Producer' : 'Producers', film.producers],
-    ['Cast', film.cast],
+  const directors = uniqueNames(film.directors);
+  const writers = uniqueNames(film.writers);
+  const producers = uniqueNames(film.producers);
+  const credits: Array<[string, string[]]> = [
+    [directors.length === 1 ? 'Director' : 'Directors', directors],
+    [writers.length === 1 ? 'Writer' : 'Writers', writers],
+    ['Music', uniqueNames(film.composers)],
+    ['Based on', uniqueNames(film.authors)],
+    ['Cinematography', uniqueNames(film.cinematographers)],
+    ['Editing', uniqueNames(film.editors)],
+    [producers.length === 1 ? 'Producer' : 'Producers', producers],
+    ['Cast', uniqueNames(film.cast)],
   ];
 
   return (

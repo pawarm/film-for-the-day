@@ -4,6 +4,7 @@ import { longDate, shortDayMonth } from '../engine/dateLabels';
 import { visibleDates } from '../engine/dateEdits';
 import { nextFilmDate, shortFactLabel, type NextFilmDate } from '../engine/nextDate';
 import type { CalDate } from '../engine/calendar';
+import { creditByline } from '../engine/credits';
 import { localTitle, type HomeRegion } from '../engine/region';
 import { listDisplayName, type StoredList } from '../engine/storage';
 import type { TitleRecord } from '../engine/types';
@@ -158,7 +159,7 @@ export const ListView: React.FC<ListViewProps> = ({
                 const dates = visibleDates(t.dates).length;
                 const meta = [
                   localized,
-                  (t.directors || []).slice(0, 2).join(', ') || null,
+                  creditByline(t.directors, t.writers),
                   `${dates} date${dates === 1 ? '' : 's'}`,
                 ].filter(Boolean);
                 const next = nextDates.get(t.id);

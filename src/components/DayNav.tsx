@@ -29,7 +29,8 @@ export const DayNav: React.FC<DayNavProps> = ({
           aria-label={`Another one, ${others[0].title}`}
           onClick={onAnother}
         >
-          Another one
+          <span className="day-nav-another-label">Another one</span>
+          <span className="day-nav-another-title">{others[0].title}</span>
         </button>
       )}
       {showExtras !== null && (

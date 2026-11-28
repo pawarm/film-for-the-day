@@ -1,4 +1,4 @@
-import { creditName, emitPerson, mergePeople } from './credits';
+import { creditName, emitPerson, mergePeople, uniqueNames } from './credits';
 import { addDate } from './dateEntry';
 import {
   applyReleaseOverrides,
@@ -105,7 +105,7 @@ export function buildOneRecord(
   const titlePl = labelPl || resolvedTitle;
   const genres = mergeGenres(t.genres, film.genres);
   const names = (list: PersonCredit[]) =>
-    list.map((p) => creditName(p, peopleMap)).filter((n): n is string => Boolean(n));
+    uniqueNames(list.map((p) => creditName(p, peopleMap)));
   const resolvedYear = t.year ?? earliestAnyReleaseYear(releases);
 
   for (const item of themedDatesFor(
@@ -132,9 +132,9 @@ export function buildOneRecord(
     type: t.type || 'movie',
     imdb_rating: t.imdb_rating ?? film.imdb_rating ?? null,
     genres,
-    directors: directors.map((d) => creditName(d, peopleMap)).filter((n): n is string => Boolean(n)),
-    writers: writers.map((w) => creditName(w, peopleMap)).filter((n): n is string => Boolean(n)),
-    composers: composers.map((c) => creditName(c, peopleMap)).filter((n): n is string => Boolean(n)),
+    directors: names(directors),
+    writers: names(writers),
+    composers: names(composers),
     cast: names(cast),
     ...(crew.authors.length ? { authors: names(crew.authors) } : {}),
     ...(crew.cinematographers.length ? { cinematographers: names(crew.cinematographers) } : {}),

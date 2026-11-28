@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { addDays, type CalDate, fmtDmy, weekdayMon0, WEEKDAYS } from '../engine/calendar';
 import type { NextMatch } from '../engine/pick';
+import { creditByline } from '../engine/credits';
 import { displayReasons, nearDayTag, reasonSentence, typeLabel } from '../engine/wording';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { PickResult, ScoredReason } from '../engine/types';
@@ -49,9 +50,27 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-function CopyLink({ url }: { url: string }) {
+/** True when this browser can hand the link to the system share sheet. */
+function canNativeShare(data: ShareData): boolean {
+  if (typeof navigator.share !== 'function') return false;
+  if (typeof navigator.canShare !== 'function') return true;
+  try {
+    return navigator.canShare(data);
+  } catch {
+    return false;
+  }
+}
+
+/** The sheet was closed without sending. That is not a failed share. */
+function shareDismissed(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && 'name' in err && err.name === 'AbortError';
+}
+
+/** Copy link, and Share on browsers that open the system share sheet. */
+function ShareLinks({ url, title }: { url: string; title: string }) {
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<number | null>(null);
+  const canShare = canNativeShare({ title, url });
 
   useEffect(
     () => () => {
@@ -60,9 +79,7 @@ function CopyLink({ url }: { url: string }) {
     []
   );
 
-  const copy = async () => {
-    const ok = await copyText(url);
-    if (!ok) return;
+  const markCopied = () => {
     setCopied(true);
     if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
     copiedTimer.current = window.setTimeout(() => {
@@ -71,25 +88,50 @@ function CopyLink({ url }: { url: string }) {
     }, 2000);
   };
 
+  const copy = async () => {
+    if (await copyText(url)) markCopied();
+  };
+
+  const share = async () => {
+    if (typeof navigator.share !== 'function') {
+      await copy();
+      return;
+    }
+    try {
+      await navigator.share({ title, url });
+    } catch (err) {
+      if (shareDismissed(err)) return;
+      await copy();
+    }
+  };
+
   return (
-    <button
-      className="card-link"
-      onClick={() => void copy()}
-      aria-live="polite"
-    >
-      {copied ? 'Copied' : 'Copy link'}
-    </button>
+    <>
+      {canShare && (
+        <button type="button" className="card-link is-share" onClick={() => void share()}>
+          Share
+        </button>
+      )}
+      <button type="button" className="card-link" onClick={() => void copy()} aria-live="polite">
+        {copied ? 'Copied' : 'Copy link'}
+      </button>
+    </>
   );
 }
 
 const SWIPE_MIN_PX = 60;
 const PAGE_TITLE = 'Film for the Day';
 
+/** The browser tab, and the title handed to the share sheet. */
+function pageTitle(filmTitle: string | null | undefined): string {
+  const name = filmTitle?.trim();
+  return name ? `${name} — ${PAGE_TITLE}` : PAGE_TITLE;
+}
+
 /** The browser tab: the film on the card, then the site name. */
 function usePageTitle(filmTitle: string | null | undefined) {
   useEffect(() => {
-    const name = filmTitle?.trim();
-    document.title = name ? `${name} — ${PAGE_TITLE}` : PAGE_TITLE;
+    document.title = pageTitle(filmTitle);
     return () => {
       document.title = PAGE_TITLE;
     };
@@ -256,7 +298,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           <p className="card-reason">This list has no dates in the coming year.</p>
         )}
         <p className="card-meta">
-          <CopyLink url={shareUrl(null)} />
+          <ShareLinks url={shareUrl(null)} title={pageTitle(null)} />
         </p>
       </main>
     );
@@ -266,7 +308,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   const meta = [
     localTitle(lead.film.title, lead.film.title_pl, homeRegion),
     lead.film.year ? String(lead.film.year) : null,
-    lead.film.directors?.slice(0, 2).join(', ') || null,
+    creditByline(lead.film.directors, lead.film.writers),
     lead.film.type && lead.film.type !== 'movie' ? typeLabel(lead.film.type) : null,
   ].filter((part): part is string => Boolean(part));
 
@@ -323,7 +365,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
                 >
                   IMDb ↗
                 </a>
-                <CopyLink url={shareUrl(lead.film.id)} />
+                <ShareLinks url={shareUrl(lead.film.id)} title={pageTitle(lead.film.title)} />
               </>
             )}
           </p>

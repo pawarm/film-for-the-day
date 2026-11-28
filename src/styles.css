@@ -179,12 +179,13 @@ textarea {
   transition: color 0.15s ease;
 }
 
-.text-btn:hover,
+/* Already the point of the bar: full text at rest, orange once it is the open control. */
 .text-btn.is-strong {
   color: var(--text);
 }
 
-.text-btn.is-strong:hover,
+.text-btn:hover:not(:disabled),
+.text-btn:focus-visible:not(:disabled),
 .text-btn.is-active {
   color: var(--accent);
 }
@@ -202,12 +203,6 @@ textarea {
   position: relative;
   display: inline-flex;
   align-items: center;
-}
-
-.date-switch > .text-btn:hover,
-.date-switch > .text-btn:focus-visible,
-.date-switch > .text-btn.is-active {
-  color: var(--accent);
 }
 
 .date-menu {
@@ -356,12 +351,6 @@ textarea {
   height: 100%;
 }
 
-.home-switch > .text-btn:hover,
-.home-switch > .text-btn:focus-visible,
-.home-switch > .text-btn.is-active {
-  color: var(--accent);
-}
-
 .home-menu {
   position: absolute;
   z-index: 20;
@@ -415,8 +404,9 @@ textarea {
   background: var(--accent-soft);
 }
 
-.theme-switch:hover {
-  color: var(--text);
+.theme-switch:hover,
+.theme-switch:focus-visible {
+  color: var(--accent);
 }
 
 .theme-switch svg {
@@ -481,15 +471,13 @@ textarea {
   padding: 0.35rem 0 0;
 }
 
-.strip-day:hover {
-  color: var(--text-muted);
-}
-
 .strip-day.is-selected {
   color: var(--text);
 }
 
-.strip-day.is-today {
+.strip-day.is-today,
+.strip-day:hover,
+.strip-day:focus-visible {
   color: var(--accent);
 }
 
@@ -629,8 +617,9 @@ textarea {
   transition: color 0.15s ease;
 }
 
-.card-reason-extra:hover {
-  color: var(--text);
+.card-reason-extra:hover,
+.card-reason-extra:focus-visible {
+  color: var(--accent);
 }
 
 .card-meta {
@@ -656,7 +645,9 @@ textarea {
   transition: text-decoration-color 0.15s ease, color 0.15s ease;
 }
 
-.card-link:hover {
+.card-link:hover,
+.card-link:focus-visible {
+  color: var(--accent);
   text-decoration-color: var(--accent);
 }
 
@@ -667,6 +658,13 @@ textarea {
 
 .card-link.is-dim {
   color: var(--text-muted);
+}
+
+/* Share opens the system sheet. The padding is the tap target; the negative
+   margin keeps the word on the same line as the other links. */
+.card-link.is-share {
+  padding-block: 0.75rem;
+  margin-block: -0.75rem;
 }
 
 /* Swaps: another film takes the headline, or a smaller fact the main sentence.
@@ -789,6 +787,26 @@ textarea {
   margin-right: 1.25rem;
 }
 
+/* At rest it says what the button does. Hover or focus names the film it will bring forward. */
+.day-nav-another-title {
+  display: none;
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.day-nav-another:hover .day-nav-another-label,
+.day-nav-another:focus-visible .day-nav-another-label {
+  display: none;
+}
+
+.day-nav-another:hover .day-nav-another-title,
+.day-nav-another:focus-visible .day-nav-another-title {
+  display: inline-block;
+}
+
 .day-arrow {
   background: none;
   border: none;
@@ -801,7 +819,8 @@ textarea {
   transition: color 0.15s ease;
 }
 
-.day-arrow:hover {
+.day-arrow:hover,
+.day-arrow:focus-visible {
   color: var(--accent);
 }
 
@@ -945,7 +964,8 @@ textarea {
   transition: color 0.15s ease;
 }
 
-.title-row:hover .title-row-name {
+.title-row:hover .title-row-name,
+.title-row:focus-visible .title-row-name {
   color: var(--accent);
 }
 
@@ -1387,6 +1407,7 @@ textarea {
 }
 
 .fact-day:hover,
+.fact-day:focus-visible,
 .fact-row.is-on-day .fact-day {
   color: var(--accent);
 }
@@ -1547,6 +1568,7 @@ textarea {
 }
 
 .title-next:hover .title-next-day,
+.title-next:focus-visible .title-next-day,
 .title-item.is-on-day .title-next-day {
   color: var(--accent);
 }

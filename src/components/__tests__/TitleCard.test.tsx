@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DayNav } from '../DayNav';
 import { CardSkeleton, TitleCard } from '../TitleCard';
 import type { PickResult, ScoredReason } from '../../engine/types';
@@ -107,6 +107,7 @@ describe('page title', () => {
     render(<WiredCard picks={[pick('Heat'), pick('Pulp Fiction'), pick('Fargo')]} />);
     expect(screen.queryByText('Or')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Pulp Fiction' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Another one, Pulp Fiction' })).toBeTruthy();
     const another = screen.getByRole('button', { name: /Another one/ });
     fireEvent.click(another);
     expect(document.title).toBe('Pulp Fiction — Film for the Day');
@@ -126,6 +127,22 @@ describe('page title', () => {
     expect(screen.getByRole('button', { name: 'All dates' })).toBeTruthy();
     expect(screen.getByRole('link', { name: /IMDb/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
+  });
+
+  it('names a director once, and says when that person also wrote it', () => {
+    const dances = pick('Dances with Wolves');
+    dances.film.directors = ['Kevin Costner', 'Kevin Costner'];
+    dances.film.writers = ['Michael Blake'];
+    const doubled = renderCard([dances]);
+    expect(screen.getByText('1995 · Kevin Costner')).toBeTruthy();
+    doubled.unmount();
+
+    const blood = pick('There Will Be Blood');
+    blood.film.directors = ['Paul Thomas Anderson'];
+    blood.film.writers = ['Paul Thomas Anderson'];
+    renderCard([blood]);
+    expect(screen.getByText('1995 · Written and directed by Paul Thomas Anderson')).toBeTruthy();
   });
 
   it('hides those links when details are hidden, and keeps the year', () => {
@@ -156,5 +173,111 @@ describe('page title', () => {
     const view = renderCard([pick('Heat')]);
     view.unmount();
     expect(document.title).toBe('Film for the Day');
+  });
+});
+
+describe('Share', () => {
+  const originals = {
+    share: Object.getOwnPropertyDescriptor(navigator, 'share'),
+    canShare: Object.getOwnPropertyDescriptor(navigator, 'canShare'),
+    clipboard: Object.getOwnPropertyDescriptor(navigator, 'clipboard'),
+  };
+
+  afterEach(() => {
+    for (const [key, descriptor] of Object.entries(originals)) {
+      if (descriptor) Object.defineProperty(navigator, key, descriptor);
+      else Reflect.deleteProperty(navigator, key);
+    }
+  });
+
+  function allowShare(share: (data: ShareData) => Promise<void>, canShare: boolean | null = true) {
+    Object.defineProperty(navigator, 'share', { configurable: true, writable: true, value: share });
+    if (canShare === null) {
+      Reflect.deleteProperty(navigator, 'canShare');
+    } else {
+      Object.defineProperty(navigator, 'canShare', {
+        configurable: true,
+        writable: true,
+        value: () => canShare,
+      });
+    }
+  }
+
+  function follows(earlier: HTMLElement, later: HTMLElement) {
+    return (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  }
+
+  it('offers Share ahead of Copy link when the browser can share', () => {
+    allowShare(vi.fn());
+    renderCard([pick('Heat')]);
+    const share = screen.getByRole('button', { name: 'Share' });
+    const copy = screen.getByRole('button', { name: 'Copy link' });
+    expect(follows(share, copy)).toBe(true);
+  });
+
+  it('stays hidden when the browser refuses this link', () => {
+    allowShare(vi.fn(), false);
+    renderCard([pick('Heat')]);
+    expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+  });
+
+  it('offers Share on an empty day, named for the site', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    allowShare(share, null);
+    renderCard([]);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    });
+    expect(share).toHaveBeenCalledWith({ title: 'Film for the Day', url: 'https://example.test' });
+  });
+
+  it('sends the film title and the link', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    allowShare(share);
+    renderCard([pick('Heat')]);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    });
+    expect(share).toHaveBeenCalledWith({
+      title: 'Heat — Film for the Day',
+      url: 'https://example.test',
+    });
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+  });
+
+  it('leaves the row alone when the sheet is dismissed', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    allowShare(vi.fn().mockRejectedValue(new DOMException('dismissed', 'AbortError')));
+    renderCard([pick('Heat')]);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    });
+    expect(writeText).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+  });
+
+  it('copies the link when sharing fails', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    allowShare(vi.fn().mockRejectedValue(new DOMException('blocked', 'NotAllowedError')));
+    renderCard([pick('Heat')]);
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeTruthy();
+    expect(writeText).toHaveBeenCalledWith('https://example.test');
+  });
+
+  it('hides Share with the other details', () => {
+    allowShare(vi.fn());
+    renderCard([pick('Heat')], false);
+    expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull();
   });
 });

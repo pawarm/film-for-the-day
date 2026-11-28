@@ -48,6 +48,17 @@ const rowTexts = () =>
   );
 
 describe('FilmDetailModal', () => {
+  it('lists a repeated director once', () => {
+    renderSheet('PL', {
+      film: { ...godzilla, directors: ['Kevin Costner', 'Kevin Costner'], writers: ['Michael Blake'] },
+    });
+    expect(screen.getByText('Director')).toBeTruthy();
+    expect(screen.queryByText('Directors')).toBeNull();
+    expect(screen.getByText('Kevin Costner')).toBeTruthy();
+    expect(screen.getByText('Writer')).toBeTruthy();
+    expect(screen.getByText('Michael Blake')).toBeTruthy();
+  });
+
   it('lists dates soonest first from the day on screen', () => {
     renderSheet('PL');
     expect(rowTexts()).toEqual([
