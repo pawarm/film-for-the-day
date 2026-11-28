@@ -1,12 +1,7 @@
 import React from 'react';
-import {
-  type CalDate,
-  MONTHS,
-  parseIsoDateString,
-  weekdayMon0,
-  WEEKDAYS,
-} from '../engine/calendar';
+import { type CalDate, MONTHS, weekdayMon0, WEEKDAYS } from '../engine/calendar';
 import type { HomeRegion } from '../engine/region';
+import { DateSwitch } from './DateSwitch';
 import { HomeSwitch } from './HomeSwitch';
 import { ThemeSwitch } from './ThemeSwitch';
 
@@ -25,13 +20,14 @@ function relativeDay(daysFromToday: number): string {
 interface TopbarProps {
   view: 'card' | 'list';
   selectedDate: CalDate;
-  iso: string;
   daysFromToday: number;
   /** The list's name for the right-hand button; empty while lists load. */
   listLabel: string;
   homeRegion: HomeRegion;
   onHomeRegionChange: (region: HomeRegion) => void;
   onPickDate: (date: CalDate) => void;
+  /** Shown beside the date when the day is not today; a click returns to today. */
+  onBackToToday: () => void;
   onToggleView: () => void;
   onShowCard: () => void;
 }
@@ -40,44 +36,26 @@ interface TopbarProps {
 export const Topbar: React.FC<TopbarProps> = ({
   view,
   selectedDate,
-  iso,
   daysFromToday,
   listLabel,
   homeRegion,
   onHomeRegionChange,
   onPickDate,
+  onBackToToday,
   onToggleView,
   onShowCard,
 }) => {
-  const applyPickedDate = (value: string) => {
-    try {
-      onPickDate(parseIsoDateString(value));
-    } catch {
-      // ignore a cleared or partial date
-    }
-  };
-
   return (
     <header className="topbar">
       {view === 'card' ? (
         <div className="topbar-date">
-          <label className="date-picker-hit">
-            <span className="text-btn is-strong" aria-hidden="true">
-              {shortDate(selectedDate)}
-            </span>
-            <input
-              className="date-input"
-              type="date"
-              value={iso}
-              aria-label={`Choose a date, currently ${shortDate(selectedDate)}`}
-              onInput={(e) => applyPickedDate(e.currentTarget.value)}
-              onChange={(e) => {
-                applyPickedDate(e.currentTarget.value);
-                e.currentTarget.blur();
-              }}
-            />
-          </label>
-          {daysFromToday !== 0 && <span className="date-relative">{relativeDay(daysFromToday)}</span>}
+          <DateSwitch selectedDate={selectedDate} onPickDate={onPickDate} />
+          {daysFromToday !== 0 && (
+            <button type="button" className="date-relative" aria-label="Back to today" onClick={onBackToToday}>
+              <span className="date-relative-when">{relativeDay(daysFromToday)}</span>
+              <span className="date-relative-back">Back to today</span>
+            </button>
+          )}
         </div>
       ) : (
         <button className="text-btn is-strong" onClick={onShowCard}>

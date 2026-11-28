@@ -197,49 +197,131 @@ textarea {
   gap: 0.25rem 1rem;
 }
 
-/* Native date input sits on the visible date so Safari gets a real click
-   (showPicker on a 1px hidden field does not dismiss). */
-.date-picker-hit {
+/* A month grid in the page's own type, dropped from the date in the bar. */
+.date-switch {
   position: relative;
   display: inline-flex;
-  align-items: baseline;
-  cursor: pointer;
+  align-items: center;
 }
 
-.date-picker-hit:hover .text-btn.is-strong {
+.date-switch > .text-btn:hover,
+.date-switch > .text-btn:focus-visible,
+.date-switch > .text-btn.is-active {
   color: var(--accent);
 }
 
-.date-input {
+.date-menu {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 1rem;
+  z-index: 20;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  width: 17.5rem;
+  padding: 0.75rem 0.7rem 0.55rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  animation: home-menu-in 0.15s ease-out;
 }
 
-.date-input::-webkit-calendar-picker-indicator {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
+.date-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.date-menu-title {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.date-weekdays,
+.date-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.date-weekday {
+  padding-bottom: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.date-day {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 6px;
+  background: none;
   cursor: pointer;
-  opacity: 0;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.date-day.is-outside {
+  color: var(--text-dim);
+}
+
+.date-day.is-today {
+  color: var(--accent);
+}
+
+.date-day.is-selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.date-day:hover,
+.date-day:focus-visible {
+  background: var(--bg-card-hover);
+  color: var(--accent);
+  outline: none;
+}
+
+.date-day.is-selected:hover,
+.date-day.is-selected:focus-visible {
+  background: var(--accent-soft);
+}
+
+.date-menu-foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.35rem;
 }
 
 .date-relative {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
+}
+
+.date-relative-back {
+  display: none;
+}
+
+.date-relative:hover .date-relative-when,
+.date-relative:focus-visible .date-relative-when {
+  display: none;
+}
+
+.date-relative:hover .date-relative-back,
+.date-relative:focus-visible .date-relative-back {
+  display: inline;
 }
 
 /* A quiet icon at the right edge. The button is the tap target; the glyph stays small. */
@@ -301,7 +383,8 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-menu {
+  .home-menu,
+  .date-menu {
     animation: none;
   }
 }
@@ -691,7 +774,7 @@ textarea {
 .day-nav {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 1rem;
   padding: 1rem 0 1.5rem;
 }

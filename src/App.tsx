@@ -151,12 +151,12 @@ export const App: React.FC = () => {
       <Topbar
         view={view}
         selectedDate={selectedDate}
-        iso={iso}
         daysFromToday={daysFromToday}
         listLabel={listLabel}
         homeRegion={homeRegion}
         onHomeRegionChange={selectHomeRegion}
         onPickDate={setSelectedDate}
+        onBackToToday={() => setSelectedDate(todayCalDate())}
         onToggleView={() => setView(view === 'list' ? 'card' : 'list')}
         onShowCard={() => setView('card')}
       />
@@ -205,9 +205,7 @@ export const App: React.FC = () => {
             />
           )}
           <DayNav
-            isToday={isToday}
             showExtras={hasExtras(cardPicks) ? showExtras : null}
-            onBackToToday={() => setSelectedDate(todayCalDate())}
             onToggleExtras={toggleExtras}
             onShiftDay={shiftDay}
           />
