@@ -85,6 +85,18 @@ function CopyLink({ url }: { url: string }) {
 }
 
 const SWIPE_MIN_PX = 60;
+const PAGE_TITLE = 'Film for the Day';
+
+/** The browser tab: the film on the card, then the site name. */
+function usePageTitle(filmTitle: string | null | undefined) {
+  useEffect(() => {
+    const name = filmTitle?.trim();
+    document.title = name ? `${name} — ${PAGE_TITLE}` : PAGE_TITLE;
+    return () => {
+      document.title = PAGE_TITLE;
+    };
+  }, [filmTitle]);
+}
 
 function titleSize(title: string): 'xl' | 'lg' | 'md' | 'sm' {
   const n = title.length;
@@ -186,6 +198,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   );
   const lead = films[0] || null;
   const others = showExtras ? films.slice(1) : [];
+  usePageTitle(lead?.film.title);
 
   const allFacts = useMemo(
     () =>
@@ -366,22 +379,25 @@ export const TitleCard: React.FC<TitleCardProps> = ({
 export const CardSkeleton: React.FC<{ title?: string | null; year?: number | null }> = ({
   title,
   year,
-}) => (
-  <main className="card" aria-busy="true">
-    {title ? (
-      <h1 className="card-title" data-size={titleSize(title)}>
-        {title}
-      </h1>
-    ) : (
-      <span className="skeleton skeleton-title" aria-hidden="true" />
-    )}
-    <div className="card-detail">
-      <span className="skeleton skeleton-reason" aria-hidden="true" />
-      <span className="skeleton skeleton-reason is-short" aria-hidden="true" />
-      <p className="card-meta">
-        {year ? <span>{year}</span> : null}
-        <span className="skeleton skeleton-meta" aria-hidden="true" />
-      </p>
-    </div>
-  </main>
-);
+}) => {
+  usePageTitle(title);
+  return (
+    <main className="card" aria-busy="true">
+      {title ? (
+        <h1 className="card-title" data-size={titleSize(title)}>
+          {title}
+        </h1>
+      ) : (
+        <span className="skeleton skeleton-title" aria-hidden="true" />
+      )}
+      <div className="card-detail">
+        <span className="skeleton skeleton-reason" aria-hidden="true" />
+        <span className="skeleton skeleton-reason is-short" aria-hidden="true" />
+        <p className="card-meta">
+          {year ? <span>{year}</span> : null}
+          <span className="skeleton skeleton-meta" aria-hidden="true" />
+        </p>
+      </div>
+    </main>
+  );
+};
