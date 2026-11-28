@@ -71,9 +71,11 @@ export const DayStrip: React.FC<DayStripProps> = ({
                 aria-label={`${weekday} ${fmtDmy(d.day, d.month, d.year)}${isToday ? ', today' : ''}`}
                 aria-current={isSelected ? 'date' : undefined}
               >
-                <span className="strip-weekday">{isToday ? 'Today' : weekday.slice(0, 3)}</span>
-                <span className="strip-num">{d.day}</span>
-                <span className={`strip-dot ${hasMatch(d) ? 'is-on' : ''}`} />
+                <span className="strip-day-body">
+                  <span className="strip-weekday">{isToday ? 'Today' : weekday.slice(0, 3)}</span>
+                  <span className="strip-num">{d.day}</span>
+                  <span className={`strip-dot ${hasMatch(d) ? 'is-on' : ''}`} />
+                </span>
               </button>
             );
           })}

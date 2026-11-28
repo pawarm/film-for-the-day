@@ -422,18 +422,18 @@ textarea {
 }
 
 /* Day strip: appears when the day on screen is not today. Its space is always
-   reserved so the card does not jump when it fades in. The track is zero-width
-   so the selected day stays in the window centre even when the row overflows. */
+   reserved so the card does not jump when it fades in. The selected day is the
+   middle of the row. Safari start-aligns a flex item once it overflows, so the
+   row is centered with a translate instead of justify-content. */
 .day-strip {
   --strip-cell: 3.5rem;
-  display: flex;
-  justify-content: center;
+  position: relative;
+  left: 50%;
   overflow: hidden;
   height: 4.75rem;
   width: 100vw;
-  margin-left: calc(50% - 50vw);
   opacity: 0;
-  transform: translateY(-0.4rem);
+  transform: translateX(-50%) translateY(-0.4rem);
   transition: opacity 0.3s ease, transform 0.3s ease;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
@@ -441,14 +441,14 @@ textarea {
 
 .day-strip.is-active {
   opacity: 1;
-  transform: none;
+  transform: translateX(-50%);
 }
 
 .day-strip-track {
-  display: flex;
-  justify-content: center;
-  flex: 0 0 0;
-  width: 0;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .day-strip-row {
@@ -457,16 +457,26 @@ textarea {
 
 .strip-day {
   flex: 0 0 var(--strip-cell);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.35rem 0 0;
+  width: var(--strip-cell);
+  margin: 0;
+  padding: 0;
+  appearance: none;
   background: none;
   border: none;
   cursor: pointer;
   color: var(--text-dim);
   transition: color 0.3s ease;
+}
+
+/* Flex on the button itself is unreliable in Safari; the inner span lays out
+   the weekday, number, and dot. */
+.strip-day-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.35rem 0 0;
 }
 
 .strip-day:hover {
@@ -485,7 +495,10 @@ textarea {
   font-family: var(--font-mono);
   font-size: 0.62rem;
   letter-spacing: 0.1em;
+  /* Trailing letter-spacing would pull the label off the cell centre. */
+  margin-inline-end: -0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .strip-num {
