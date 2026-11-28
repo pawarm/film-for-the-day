@@ -153,7 +153,7 @@ interface ListsPanelProps {
   onListBuilt: () => Promise<void>;
   /** The list was rebuilt or cleared. */
   onListChanged: () => Promise<void>;
-  /** More sections at the foot of the tab (home country, light or dark). */
+  /** More sections at the foot of the tab (home country). */
   children?: React.ReactNode;
 }
 

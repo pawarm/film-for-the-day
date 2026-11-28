@@ -6,6 +6,7 @@ import {
   weekdayMon0,
   WEEKDAYS,
 } from '../engine/calendar';
+import { ThemeSwitch } from './ThemeSwitch';
 
 function shortDate(d: CalDate): string {
   const weekday = WEEKDAYS[weekdayMon0(d)].slice(0, 3);
@@ -31,7 +32,7 @@ interface TopbarProps {
   onShowCard: () => void;
 }
 
-/** The day on the left (a date picker on the card), the list on the right. */
+/** The day on the left (a date picker on the card), the list and appearance on the right. */
 export const Topbar: React.FC<TopbarProps> = ({
   view,
   selectedDate,
@@ -77,13 +78,16 @@ export const Topbar: React.FC<TopbarProps> = ({
           ← {shortDate(selectedDate)}
         </button>
       )}
-      <button
-        className={`text-btn ${view === 'list' ? 'is-active' : ''}`}
-        onClick={onToggleView}
-        title="Films, your list and settings"
-      >
-        {listLabel}
-      </button>
+      <div className="topbar-side">
+        <button
+          className={`text-btn ${view === 'list' ? 'is-active' : ''}`}
+          onClick={onToggleView}
+          title="Films, your list and settings"
+        >
+          {listLabel}
+        </button>
+        <ThemeSwitch />
+      </div>
     </header>
   );
 };

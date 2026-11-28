@@ -32,7 +32,7 @@
 }
 
 /*
- * Light: the system's choice unless Settings says dark, or Settings says light.
+ * Light: the system's choice, unless a choice was picked by hand.
  * The two blocks hold the same values.
  */
 @media (prefers-color-scheme: light) {
@@ -149,10 +149,16 @@ textarea {
 .topbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1.5rem;
   padding: 1.5rem 0;
+}
+
+.topbar-side {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
 }
 
 .app-shell:not(.is-card) .topbar {
@@ -234,6 +240,30 @@ textarea {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
+}
+
+/* A quiet icon at the right edge. The button is the tap target; the glyph stays small. */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.theme-switch:hover {
+  color: var(--text);
+}
+
+.theme-switch svg {
+  display: block;
 }
 
 /* Day strip: appears when the day on screen is not today. Its space is always

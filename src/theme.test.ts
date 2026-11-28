@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { applyTheme, readTheme, writeTheme } from './theme';
+import { applyTheme, nextTheme, readTheme, writeTheme } from './theme';
 
 function metas() {
   document.head.innerHTML = `
@@ -22,6 +22,12 @@ describe('theme', () => {
     writeTheme('system');
     expect(readTheme()).toBe('system');
     expect(localStorage.getItem('fftd.theme')).toBeNull();
+  });
+
+  it('steps Light, then Dark, then Auto', () => {
+    expect(nextTheme('light')).toBe('dark');
+    expect(nextTheme('dark')).toBe('system');
+    expect(nextTheme('system')).toBe('light');
   });
 
   it('marks the page and colours the browser bar for a fixed choice', () => {

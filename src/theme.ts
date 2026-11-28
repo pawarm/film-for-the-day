@@ -3,11 +3,17 @@ import { readPref, writePref } from './prefs';
 /** Light or dark: the system's choice, or one picked by hand. */
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
+/** One step on the appearance button: Light, then Dark, then Auto. */
 export const THEME_OPTIONS: Array<{ id: ThemeChoice; label: string }> = [
-  { id: 'system', label: 'Same as this device' },
   { id: 'light', label: 'Light' },
   { id: 'dark', label: 'Dark' },
+  { id: 'system', label: 'Auto' },
 ];
+
+export function nextTheme(choice: ThemeChoice): ThemeChoice {
+  const i = THEME_OPTIONS.findIndex((opt) => opt.id === choice);
+  return THEME_OPTIONS[(i + 1) % THEME_OPTIONS.length].id;
+}
 
 /** The browser bar's colour for each theme: the page background. */
 const THEME_COLORS = { light: '#f7f5f0', dark: '#0f1115' } as const;
