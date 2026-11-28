@@ -24,6 +24,7 @@ vi.mock('./engine/wikidata', async (importOriginal) => {
       out[ids[0]].credits_enriched = true;
     }),
     fetchFilmSubjects: vi.fn(async () => {}),
+    fetchFilmDetails: vi.fn(async () => {}),
     fetchPeople: vi.fn(async (): Promise<Record<string, PersonCacheRecord>> => ({
       nm0594503: {
         qid: 'Q55400',

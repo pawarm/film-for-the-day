@@ -1,6 +1,6 @@
 import { addDate, isDay, mmdd } from './dateEntry';
 import { fmtDmy } from './pick';
-import type { DateEntry, ParsedIsoDate, PersonCacheRecord, PersonCredit } from './types';
+import type { DateEntry, ParsedIsoDate, PersonCacheRecord, PersonCredit, PersonRole } from './types';
 
 /** Cast and crew: their names, and the birth and death dates a film gets from them. */
 
@@ -36,7 +36,7 @@ export function creditName(
 export function emitPerson(
   dates: DateEntry[],
   p: PersonCredit,
-  roleKey: 'director' | 'writer' | 'composer' | 'cast',
+  roleKey: Exclude<PersonRole, 'voice' | null>,
   people: Record<string, PersonCacheRecord>,
   looked?: Set<string>,
   matched?: Set<string>

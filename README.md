@@ -37,10 +37,12 @@ To add a list, click the list name in the top-right corner, open **Lists**, and 
 ## Date Sources & Ranking
 
 - **Premieres** — Wikidata (`P577`, split into world / US / UK / Poland).
-- **People** — director, writer, composer, and lead cast with birth and death dates from Wikidata (`P569` / `P570`). Suspicious “1 January” dates (a common Wikidata precision error) are ignored.
+- **People** — director, writer, composer, lead cast, cinematographer, editor, up to three producers, and the author of the book or play the film is based on (`P144` → `P50`), with birth and death dates from Wikidata (`P569` / `P570`). Someone with several roles is named once, in their main one. Suspicious “1 January” dates (a common Wikidata precision error) are ignored.
 - **Story and historical dates** — from Wikidata (`P1080`, `P921`, `P2408`, `P585`) and from the curated file `data/overrides/story_dates.json`, which takes priority.
 - **Themed-day calendar** — `data/calendar/themed_days.json` (Christmas, Halloween, Easter, Thanksgiving, Midsummer Eve, Pi Day, Star Wars Day, Polish Independence Day, St. Andrew's Eve, etc.).
 - **Premiere overrides** — `data/overrides/releases.json`.
+
+Wikidata also supplies genres (`P136`, added to any from an IMDb CSV; they help match themed days, e.g. a "Christmas film" on Christmas), the latest IMDb rating it records (`P444`, used only when the CSV has none, to break ties), and links to the film on TMDB, Filmweb (for a Polish home) and Wikipedia.
 
 A national premiere counts only in its own country, except the US one, which counts everywhere (so a UK user never sees "premiered in Poland"). The home country is set under **Settings**.
 

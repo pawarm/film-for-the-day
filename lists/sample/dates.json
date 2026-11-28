@@ -9,13 +9,13 @@
       "with_polish_premiere": 3,
       "with_person_day": 26,
       "with_story_or_event": 20,
-      "people_looked_up": 207,
-      "people_matched": 207
+      "people_looked_up": 295,
+      "people_matched": 295
     },
     "built_at": "2026-11-28",
     "coverage_people": {
-      "people_looked_up": 207,
-      "people_matched": 207
+      "people_looked_up": 295,
+      "people_matched": 295
     }
   },
   "titles": [
@@ -26,8 +26,18 @@
       "year": 1999,
       "id": "tt0133093",
       "type": "movie",
-      "imdb_rating": null,
-      "genres": [],
+      "imdb_rating": 8.7,
+      "genres": [
+        "Action",
+        "Action thriller",
+        "Cyberpunk",
+        "Dystopian",
+        "Film noir",
+        "Post-apocalyptic",
+        "Science fiction",
+        "Superhero",
+        "Thriller"
+      ],
       "directors": [
         "Lana Wachowski",
         "Lilly Wachowski"
@@ -45,6 +55,21 @@
         "Hugo Weaving",
         "Joe Pantoliano"
       ],
+      "cinematographers": [
+        "Bill Pope"
+      ],
+      "editors": [
+        "Zach Staenberg"
+      ],
+      "producers": [
+        "Joel Silver"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/603",
+        "filmweb": "https://www.filmweb.pl/film?Id=628",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/The_Matrix",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Matrix"
+      },
       "dates": [
         {
           "date": "03-31",
@@ -144,6 +169,26 @@
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
+        },
+        {
+          "date": "06-19",
+          "year": 1952,
+          "kind": "birth",
+          "description": "Bill Pope was born 19 June 1952",
+          "person": "Bill Pope",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-14",
+          "year": 1952,
+          "kind": "birth",
+          "description": "Joel Silver was born 14 July 1952",
+          "person": "Joel Silver",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
         }
       ]
     },
@@ -154,8 +199,14 @@
       "year": 1942,
       "id": "tt0034583",
       "type": "movie",
-      "imdb_rating": null,
-      "genres": [],
+      "imdb_rating": 8.5,
+      "genres": [
+        "Drama",
+        "Film noir",
+        "Flashback",
+        "Romance",
+        "War"
+      ],
       "directors": [
         "Michael Curtiz"
       ],
@@ -176,6 +227,23 @@
         "Claude Rains",
         "Conrad Veidt"
       ],
+      "authors": [
+        "Murray Burnett"
+      ],
+      "cinematographers": [
+        "Arthur Edeson"
+      ],
+      "editors": [
+        "Owen Marks"
+      ],
+      "producers": [
+        "Hal B. Wallis"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/289",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Casablanca_(film)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Casablanca_(film)"
+      },
       "dates": [
         {
           "date": "11-26",
@@ -436,6 +504,86 @@
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
+        },
+        {
+          "date": "12-28",
+          "year": 1910,
+          "kind": "birth",
+          "description": "Murray Burnett was born 28 December 1910",
+          "person": "Murray Burnett",
+          "role": "author",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-23",
+          "year": 1997,
+          "kind": "death",
+          "description": "Murray Burnett died 23 September 1997",
+          "person": "Murray Burnett",
+          "role": "author",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-24",
+          "year": 1891,
+          "kind": "birth",
+          "description": "Arthur Edeson was born 24 October 1891",
+          "person": "Arthur Edeson",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-14",
+          "year": 1970,
+          "kind": "death",
+          "description": "Arthur Edeson died 14 February 1970",
+          "person": "Arthur Edeson",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-08",
+          "year": 1899,
+          "kind": "birth",
+          "description": "Owen Marks was born 8 August 1899",
+          "person": "Owen Marks",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-18",
+          "year": 1960,
+          "kind": "death",
+          "description": "Owen Marks died 18 September 1960",
+          "person": "Owen Marks",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-14",
+          "year": 1899,
+          "kind": "birth",
+          "description": "Hal B. Wallis was born 14 September 1899",
+          "person": "Hal B. Wallis",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-05",
+          "year": 1986,
+          "kind": "death",
+          "description": "Hal B. Wallis died 5 October 1986",
+          "person": "Hal B. Wallis",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
         }
       ]
     },
@@ -446,8 +594,12 @@
       "year": 2019,
       "id": "tt6751668",
       "type": "movie",
-      "imdb_rating": null,
-      "genres": [],
+      "imdb_rating": 8.5,
+      "genres": [
+        "Black comedy",
+        "Comedy drama",
+        "Thriller"
+      ],
       "directors": [
         "Bong Joon-ho"
       ],
@@ -465,6 +617,22 @@
         "Park So-dam",
         "Cho Yeo-jeong"
       ],
+      "cinematographers": [
+        "Hong Kyung-pyo"
+      ],
+      "editors": [
+        "Yang Jin-mo"
+      ],
+      "producers": [
+        "Bong Joon-ho",
+        "Kwak Sin-ae"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/496243",
+        "filmweb": "https://www.filmweb.pl/film?Id=798143",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Parasite",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Parasite_(2019_film)"
+      },
       "dates": [
         {
           "date": "05-21",
@@ -574,6 +742,26 @@
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
+        },
+        {
+          "date": "08-11",
+          "year": 1962,
+          "kind": "birth",
+          "description": "Hong Kyung-pyo was born 11 August 1962",
+          "person": "Hong Kyung-pyo",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-23",
+          "year": 1968,
+          "kind": "birth",
+          "description": "Kwak Sin-ae was born 23 October 1968",
+          "person": "Kwak Sin-ae",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
         }
       ]
     },
@@ -585,7 +773,12 @@
       "id": "tt0211915",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Comedy",
+        "Drama",
+        "Magic realist",
+        "Romantic comedy"
+      ],
       "directors": [
         "Jean-Pierre Jeunet"
       ],
@@ -604,6 +797,21 @@
         "Michel Serrault",
         "Yolande Moreau"
       ],
+      "cinematographers": [
+        "Bruno Delbonnel"
+      ],
+      "editors": [
+        "Hervé Schneid"
+      ],
+      "producers": [
+        "Claudie Ossard"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/194",
+        "filmweb": "https://www.filmweb.pl/film?Id=31416",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Am%C3%A9lie",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Amelia_(film)"
+      },
       "dates": [
         {
           "date": "04-25",
@@ -743,6 +951,16 @@
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
+        },
+        {
+          "date": "05-11",
+          "year": 1956,
+          "kind": "birth",
+          "description": "Hervé Schneid was born 11 May 1956",
+          "person": "Hervé Schneid",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
         }
       ]
     },
@@ -753,8 +971,16 @@
       "year": 2001,
       "id": "tt0245429",
       "type": "movie",
-      "imdb_rating": null,
-      "genres": [],
+      "imdb_rating": 8.6,
+      "genres": [
+        "Children's",
+        "Coming-of-age",
+        "Drama",
+        "Fantasy",
+        "Fantasy anime and manga",
+        "Isekai",
+        "Supernatural"
+      ],
       "directors": [
         "Hayao Miyazaki"
       ],
@@ -771,6 +997,21 @@
         "Bunta Sugawara",
         "Rumi Hiiragi"
       ],
+      "cinematographers": [
+        "Atsushi Okui"
+      ],
+      "editors": [
+        "Takeshi Seyama"
+      ],
+      "producers": [
+        "Toshio Suzuki"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/129",
+        "filmweb": "https://www.filmweb.pl/film?Id=33288",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Spirited_Away:_W_krainie_bog%C3%B3w",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Spirited_Away"
+      },
       "dates": [
         {
           "date": "07-20",
@@ -870,6 +1111,16 @@
           "role": "voice",
           "confidence": "high",
           "source": "wikidata"
+        },
+        {
+          "date": "08-19",
+          "year": 1948,
+          "kind": "birth",
+          "description": "Toshio Suzuki was born 19 August 1948",
+          "person": "Toshio Suzuki",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
         }
       ]
     },
@@ -880,8 +1131,15 @@
       "year": 1946,
       "id": "tt0038650",
       "type": "movie",
-      "imdb_rating": null,
-      "genres": [],
+      "imdb_rating": 8.6,
+      "genres": [
+        "Christmas",
+        "Comedy",
+        "Drama",
+        "Fantasy",
+        "Flashback",
+        "Romantic comedy"
+      ],
       "directors": [
         "Frank Capra"
       ],
@@ -903,6 +1161,26 @@
         "Gloria Grahame",
         "Thomas Mitchell"
       ],
+      "authors": [
+        "Philip Van Doren Stern"
+      ],
+      "cinematographers": [
+        "Victor Milner",
+        "Joseph F. Biroc",
+        "Joseph Walker"
+      ],
+      "editors": [
+        "William Hornbeck"
+      ],
+      "producers": [
+        "Frank Capra"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/1585",
+        "filmweb": "https://www.filmweb.pl/film?Id=31793",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/To_wspania%C5%82e_%C5%BCycie",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/It%27s_a_Wonderful_Life"
+      },
       "dates": [
         {
           "date": "12-20",
@@ -1175,6 +1453,86 @@
           "source": "wikidata"
         },
         {
+          "date": "12-15",
+          "year": 1893,
+          "kind": "birth",
+          "description": "Victor Milner was born 15 December 1893",
+          "person": "Victor Milner",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-29",
+          "year": 1972,
+          "kind": "death",
+          "description": "Victor Milner died 29 October 1972",
+          "person": "Victor Milner",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-12",
+          "year": 1903,
+          "kind": "birth",
+          "description": "Joseph F. Biroc was born 12 February 1903",
+          "person": "Joseph F. Biroc",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-07",
+          "year": 1996,
+          "kind": "death",
+          "description": "Joseph F. Biroc died 7 September 1996",
+          "person": "Joseph F. Biroc",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-22",
+          "year": 1892,
+          "kind": "birth",
+          "description": "Joseph Walker was born 22 August 1892",
+          "person": "Joseph Walker",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-01",
+          "year": 1985,
+          "kind": "death",
+          "description": "Joseph Walker died 1 August 1985",
+          "person": "Joseph Walker",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-23",
+          "year": 1901,
+          "kind": "birth",
+          "description": "William Hornbeck was born 23 August 1901",
+          "person": "William Hornbeck",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-11",
+          "year": 1983,
+          "kind": "death",
+          "description": "William Hornbeck died 11 October 1983",
+          "person": "William Hornbeck",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "12-24",
           "year": 1945,
           "kind": "story",
@@ -1190,6 +1548,30 @@
           "person": null,
           "confidence": "high",
           "source": "wikipedia"
+        },
+        {
+          "date": "12-24",
+          "year": null,
+          "kind": "holiday",
+          "description": "Christmas Eve.",
+          "person": null,
+          "confidence": "medium",
+          "source": "calendar",
+          "regions": [
+            "*"
+          ]
+        },
+        {
+          "date": "12-25",
+          "year": null,
+          "kind": "holiday",
+          "description": "Christmas.",
+          "person": null,
+          "confidence": "medium",
+          "source": "calendar",
+          "regions": [
+            "*"
+          ]
         }
       ]
     },
@@ -1201,7 +1583,12 @@
       "id": "tt0319343",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Christmas",
+        "Comedy",
+        "Family",
+        "Fantasy"
+      ],
       "directors": [
         "Jon Favreau"
       ],
@@ -1218,6 +1605,21 @@
         "Zooey Deschanel",
         "James Caan"
       ],
+      "cinematographers": [
+        "Greg Gardiner"
+      ],
+      "editors": [
+        "Dan Lebental"
+      ],
+      "producers": [
+        "Shauna Robertson"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/10719",
+        "filmweb": "https://www.filmweb.pl/film?Id=97848",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Elf_(film)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Elf_(film)"
+      },
       "dates": [
         {
           "date": "11-07",
@@ -1339,6 +1741,36 @@
           "source": "wikidata"
         },
         {
+          "date": "09-16",
+          "year": 1960,
+          "kind": "birth",
+          "description": "Greg Gardiner was born 16 September 1960",
+          "person": "Greg Gardiner",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-06",
+          "year": 1970,
+          "kind": "birth",
+          "description": "Dan Lebental was born 6 August 1970",
+          "person": "Dan Lebental",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-18",
+          "year": 1974,
+          "kind": "birth",
+          "description": "Shauna Robertson was born 18 December 1974",
+          "person": "Shauna Robertson",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "12-24",
           "kind": "story",
           "description": "A Christmas comedy; the story leads to Christmas Eve in New York.",
@@ -1353,6 +1785,30 @@
           "person": null,
           "confidence": "high",
           "source": "wikipedia"
+        },
+        {
+          "date": "12-24",
+          "year": null,
+          "kind": "holiday",
+          "description": "Christmas Eve.",
+          "person": null,
+          "confidence": "medium",
+          "source": "calendar",
+          "regions": [
+            "*"
+          ]
+        },
+        {
+          "date": "12-25",
+          "year": null,
+          "kind": "holiday",
+          "description": "Christmas.",
+          "person": null,
+          "confidence": "medium",
+          "source": "calendar",
+          "regions": [
+            "*"
+          ]
         }
       ]
     },
@@ -1364,7 +1820,15 @@
       "id": "tt0170016",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Adventure",
+        "Children's",
+        "Christmas",
+        "Comedy",
+        "Family",
+        "Fantasy",
+        "Musical"
+      ],
       "directors": [
         "Ron Howard"
       ],
@@ -1382,6 +1846,25 @@
         "Ron Howard",
         "Bryce Dallas Howard"
       ],
+      "authors": [
+        "Dr. Seuss"
+      ],
+      "cinematographers": [
+        "Donald Peterman"
+      ],
+      "editors": [
+        "Daniel P. Hanley"
+      ],
+      "producers": [
+        "Ron Howard",
+        "Brian Grazer"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/8871",
+        "filmweb": "https://www.filmweb.pl/film?Id=1429",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Grinch:_%C5%9Awi%C4%85t_nie_b%C4%99dzie_(film_2000)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/How_the_Grinch_Stole_Christmas_(2000_film)"
+      },
       "dates": [
         {
           "date": "11-08",
@@ -1503,6 +1986,56 @@
           "source": "wikidata"
         },
         {
+          "date": "03-02",
+          "year": 1904,
+          "kind": "birth",
+          "description": "Dr. Seuss was born 2 March 1904",
+          "person": "Dr. Seuss",
+          "role": "author",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-24",
+          "year": 1991,
+          "kind": "death",
+          "description": "Dr. Seuss died 24 September 1991",
+          "person": "Dr. Seuss",
+          "role": "author",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-03",
+          "year": 1932,
+          "kind": "birth",
+          "description": "Donald Peterman was born 3 January 1932",
+          "person": "Donald Peterman",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-05",
+          "year": 2011,
+          "kind": "death",
+          "description": "Donald Peterman died 5 February 2011",
+          "person": "Donald Peterman",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-12",
+          "year": 1951,
+          "kind": "birth",
+          "description": "Brian Grazer was born 12 July 1951",
+          "person": "Brian Grazer",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "12-24",
           "kind": "story",
           "description": "On Christmas Eve the Grinch steals Christmas from the people of Whoville.",
@@ -1552,7 +2085,14 @@
       "id": "tt1877830",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Action",
+        "Crime",
+        "Detective",
+        "Drama",
+        "Superhero",
+        "Thriller"
+      ],
       "directors": [
         "Matt Reeves"
       ],
@@ -1570,6 +2110,22 @@
         "John Turturro",
         "Zoë Kravitz"
       ],
+      "cinematographers": [
+        "Greig Fraser"
+      ],
+      "editors": [
+        "William Hoy"
+      ],
+      "producers": [
+        "Matt Reeves",
+        "Dylan Clark"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/414906",
+        "filmweb": "https://www.filmweb.pl/film?Id=626318",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Batman_(film_2022)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/The_Batman_(film)"
+      },
       "dates": [
         {
           "date": "02-23",
@@ -1671,6 +2227,16 @@
           "source": "wikidata"
         },
         {
+          "date": "10-03",
+          "year": 1975,
+          "kind": "birth",
+          "description": "Greig Fraser was born 3 October 1975",
+          "person": "Greig Fraser",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "10-31",
           "kind": "story",
           "description": "The story begins on Halloween: the Riddler murders the mayor of Gotham.",
@@ -1688,7 +2254,14 @@
       "id": "tt0073629",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Comedy horror",
+        "Erotic thriller",
+        "Horror",
+        "LGBTQ-related",
+        "Musical",
+        "Science fiction"
+      ],
       "directors": [
         "Jim Sharman"
       ],
@@ -1706,6 +2279,21 @@
         "Barry Bostwick",
         "Charles Gray"
       ],
+      "cinematographers": [
+        "Peter Suschitzky"
+      ],
+      "editors": [
+        "Graeme Clifford"
+      ],
+      "producers": [
+        "Michael White"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/36685",
+        "filmweb": "https://www.filmweb.pl/film?Id=1462",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/The_Rocky_Horror_Picture_Show",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/The_Rocky_Horror_Picture_Show"
+      },
       "dates": [
         {
           "date": "08-14",
@@ -1837,6 +2425,36 @@
           "source": "wikidata"
         },
         {
+          "date": "07-25",
+          "year": 1941,
+          "kind": "birth",
+          "description": "Peter Suschitzky was born 25 July 1941",
+          "person": "Peter Suschitzky",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-16",
+          "year": 1936,
+          "kind": "birth",
+          "description": "Michael White was born 16 January 1936",
+          "person": "Michael White",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-07",
+          "year": 2016,
+          "kind": "death",
+          "description": "Michael White died 7 March 2016",
+          "person": "Michael White",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "10-31",
           "kind": "thematic",
           "description": "A cult film often screened at midnight on Halloween.",
@@ -1854,7 +2472,14 @@
       "id": "tt1142977",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Children's",
+        "Comedy",
+        "Fantasy",
+        "Horror",
+        "Monster",
+        "Science fiction"
+      ],
       "directors": [
         "Tim Burton"
       ],
@@ -1872,6 +2497,19 @@
         "Catherine O'Hara",
         "Elle Fanning"
       ],
+      "editors": [
+        "Chris Lebenzon"
+      ],
+      "producers": [
+        "Tim Burton",
+        "Allison Abbate"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/62214",
+        "filmweb": "https://www.filmweb.pl/film?Id=465816",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Frankenweenie_(film_2012)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Frankenweenie_(2012_film)"
+      },
       "dates": [
         {
           "date": "09-20",
@@ -2003,6 +2641,16 @@
           "source": "wikidata"
         },
         {
+          "date": "10-29",
+          "year": 1953,
+          "kind": "birth",
+          "description": "Chris Lebenzon was born 29 October 1953",
+          "person": "Chris Lebenzon",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "11-18",
           "year": 1928,
           "kind": "thematic",
@@ -2029,7 +2677,14 @@
       "id": "tt0074958",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Black comedy",
+        "Comedy",
+        "Comedy drama",
+        "Drama",
+        "Romantic comedy",
+        "Satirical"
+      ],
       "directors": [
         "Sidney Lumet"
       ],
@@ -2046,6 +2701,21 @@
         "William Holden",
         "John Carpenter"
       ],
+      "cinematographers": [
+        "Owen Roizman"
+      ],
+      "editors": [
+        "Alan Heim"
+      ],
+      "producers": [
+        "Fred C. Caruso"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/10774",
+        "filmweb": "https://www.filmweb.pl/film?Id=35352",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Sie%C4%87_(film)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Network_(1976_film)"
+      },
       "dates": [
         {
           "date": "11-14",
@@ -2222,6 +2892,36 @@
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
+        },
+        {
+          "date": "09-22",
+          "year": 1936,
+          "kind": "birth",
+          "description": "Owen Roizman was born 22 September 1936",
+          "person": "Owen Roizman",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-06",
+          "year": 2023,
+          "kind": "death",
+          "description": "Owen Roizman died 6 January 2023",
+          "person": "Owen Roizman",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-21",
+          "year": 1936,
+          "kind": "birth",
+          "description": "Alan Heim was born 21 May 1936",
+          "person": "Alan Heim",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
         }
       ]
     },
@@ -2233,7 +2933,11 @@
       "id": "tt0075148",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Action",
+        "Boxing",
+        "Drama"
+      ],
       "directors": [
         "John G. Avildsen"
       ],
@@ -2250,6 +2954,22 @@
         "Talia Shire",
         "Carl Weathers"
       ],
+      "cinematographers": [
+        "James Crabe"
+      ],
+      "editors": [
+        "Scott Conrad"
+      ],
+      "producers": [
+        "Irwin Winkler",
+        "Robert Chartoff"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/1366",
+        "filmweb": "https://www.filmweb.pl/film?Id=9190",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Rocky",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Rocky"
+      },
       "dates": [
         {
           "date": "11-21",
@@ -2381,6 +3101,56 @@
           "source": "wikidata"
         },
         {
+          "date": "08-19",
+          "year": 1931,
+          "kind": "birth",
+          "description": "James Crabe was born 19 August 1931",
+          "person": "James Crabe",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-02",
+          "year": 1989,
+          "kind": "death",
+          "description": "James Crabe died 2 May 1989",
+          "person": "James Crabe",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-25",
+          "year": 1931,
+          "kind": "birth",
+          "description": "Irwin Winkler was born 25 May 1931",
+          "person": "Irwin Winkler",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-26",
+          "year": 1933,
+          "kind": "birth",
+          "description": "Robert Chartoff was born 26 August 1933",
+          "person": "Robert Chartoff",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-10",
+          "year": 2015,
+          "kind": "death",
+          "description": "Robert Chartoff died 10 June 2015",
+          "person": "Robert Chartoff",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "01-01",
           "kind": "story",
           "description": "Rocky's fight with Apollo Creed takes place on New Year's Day.",
@@ -2397,8 +3167,12 @@
       "year": 2013,
       "id": "tt1392214",
       "type": "movie",
-      "imdb_rating": null,
-      "genres": [],
+      "imdb_rating": 8.2,
+      "genres": [
+        "Crime",
+        "Drama",
+        "Vigilante"
+      ],
       "directors": [
         "Denis Villeneuve"
       ],
@@ -2415,6 +3189,23 @@
         "Melissa Leo",
         "Dylan Minnette"
       ],
+      "cinematographers": [
+        "Roger Deakins"
+      ],
+      "editors": [
+        "Joel Cox",
+        "Gary D. Roach"
+      ],
+      "producers": [
+        "Broderick Johnson",
+        "Andrew Kosove",
+        "Kira Davis"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/146233",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Labirynt_(film_2013)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Prisoners_(2013_film)"
+      },
       "dates": [
         {
           "date": "08-30",
@@ -2527,6 +3318,36 @@
           "source": "wikidata"
         },
         {
+          "date": "05-24",
+          "year": 1949,
+          "kind": "birth",
+          "description": "Roger Deakins was born 24 May 1949",
+          "person": "Roger Deakins",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-02",
+          "year": 1942,
+          "kind": "birth",
+          "description": "Joel Cox was born 2 April 1942",
+          "person": "Joel Cox",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-05",
+          "year": 1964,
+          "kind": "birth",
+          "description": "Gary D. Roach was born 5 February 1964",
+          "person": "Gary D. Roach",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "kind": "holiday",
           "description": "The girls disappear on Thanksgiving, while the families are celebrating dinner together.",
           "person": null,
@@ -2544,7 +3365,11 @@
       "id": "tt8772262",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Drama",
+        "Horror",
+        "Thriller"
+      ],
       "directors": [
         "Ari Aster"
       ],
@@ -2561,6 +3386,22 @@
         "Jack Reynor",
         "William Jackson Harper"
       ],
+      "cinematographers": [
+        "Paweł Pogorzelski"
+      ],
+      "editors": [
+        "Lucian Johnston"
+      ],
+      "producers": [
+        "Patrik Andersson",
+        "Lars Knudsen"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/530385",
+        "filmweb": "https://www.filmweb.pl/film?Id=817414",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Midsommar._W_bia%C5%82y_dzie%C5%84",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Midsommar"
+      },
       "dates": [
         {
           "date": "07-03",
@@ -2652,6 +3493,16 @@
           "source": "wikidata"
         },
         {
+          "date": "08-18",
+          "year": 1971,
+          "kind": "birth",
+          "description": "Patrik Andersson was born 18 August 1971",
+          "person": "Patrik Andersson",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "kind": "holiday",
           "description": "The story takes place during the Swedish midsummer festival (Midsommar).",
           "person": null,
@@ -2669,7 +3520,14 @@
       "id": "tt0138704",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Arthouse science fiction",
+        "Drama",
+        "Horror",
+        "Science fiction",
+        "Thriller",
+        "Unreliable narrator"
+      ],
       "directors": [
         "Darren Aronofsky"
       ],
@@ -2688,6 +3546,18 @@
         "Sean Gullette",
         "Ajay Naidu"
       ],
+      "cinematographers": [
+        "Matthew Libatique"
+      ],
+      "producers": [
+        "Darren Aronofsky",
+        "Eric Watson"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/473",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Pi_(film)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Pi_(film)"
+      },
       "dates": [
         {
           "date": "07-10",
@@ -2770,6 +3640,16 @@
           "source": "wikidata"
         },
         {
+          "date": "07-19",
+          "year": 1968,
+          "kind": "birth",
+          "description": "Matthew Libatique was born 19 July 1968",
+          "person": "Matthew Libatique",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "03-14",
           "kind": "thematic",
           "description": "Pi Day (14 March, 3.14) — a natural day for Aronofsky's film about an obsession with the number π.",
@@ -2787,7 +3667,19 @@
       "id": "tt18412256",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Horror",
+        "Monster",
+        "Science fiction",
+        "Science fiction action",
+        "Science fiction horror",
+        "Suspense",
+        "Teen",
+        "Teen horror",
+        "Thriller"
+      ],
       "directors": [
         "Fede Álvarez"
       ],
@@ -2805,6 +3697,20 @@
         "Archie Renaux",
         "Spike Fearn"
       ],
+      "cinematographers": [
+        "Galo Olivares"
+      ],
+      "editors": [
+        "Jake Roberts"
+      ],
+      "producers": [
+        "Ridley Scott"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/945961",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Alien:_Romulus",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Obcy:_Romulus"
+      },
       "dates": [
         {
           "date": "08-15",
@@ -2896,6 +3802,16 @@
           "source": "wikidata"
         },
         {
+          "date": "06-26",
+          "year": 1977,
+          "kind": "birth",
+          "description": "Jake Roberts was born 26 June 1977",
+          "person": "Jake Roberts",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "04-26",
           "kind": "thematic",
           "description": "Alien Day (26 April, “AM 4/26”) — the fandom day for the Alien series.",
@@ -2913,7 +3829,18 @@
       "id": "tt23289160",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Action",
+        "Adventure",
+        "Disaster",
+        "Drama",
+        "Horror",
+        "Japanese mythology",
+        "Kaiju",
+        "Monster",
+        "Science fiction",
+        "Thriller"
+      ],
       "directors": [
         "Takashi Yamazaki"
       ],
@@ -2930,6 +3857,21 @@
         "Yuki Yamada",
         "Munetaka Aoki"
       ],
+      "cinematographers": [
+        "Kōzō Shibazaki"
+      ],
+      "editors": [
+        "Ryūji Miyajima"
+      ],
+      "producers": [
+        "Minami Ichikawa"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/940721",
+        "filmweb": "https://www.filmweb.pl/film?Id=10038861",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Godzilla_Minus_One",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Godzilla_Minus_One"
+      },
       "dates": [
         {
           "date": "11-01",
@@ -3041,6 +3983,26 @@
           "source": "wikidata"
         },
         {
+          "date": "01-30",
+          "year": 1958,
+          "kind": "birth",
+          "description": "Kōzō Shibazaki was born 30 January 1958",
+          "person": "Kōzō Shibazaki",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-13",
+          "year": 1967,
+          "kind": "birth",
+          "description": "Ryūji Miyajima was born 13 July 1967",
+          "person": "Ryūji Miyajima",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "11-03",
           "kind": "thematic",
           "description": "Godzilla Day (3 November) — the anniversary of the Japanese premiere of the original 1954 Godzilla.",
@@ -3057,8 +4019,16 @@
       "year": 1997,
       "id": "tt0120338",
       "type": "movie",
-      "imdb_rating": null,
-      "genres": [],
+      "imdb_rating": 8,
+      "genres": [
+        "Disaster",
+        "Drama",
+        "Epic",
+        "Flashback",
+        "Historical",
+        "Melodrama",
+        "Romance"
+      ],
       "directors": [
         "James Cameron"
       ],
@@ -3075,6 +4045,24 @@
         "Kathy Bates",
         "Bill Paxton"
       ],
+      "cinematographers": [
+        "Russell Carpenter"
+      ],
+      "editors": [
+        "James Cameron",
+        "Conrad Buff IV",
+        "Richard A. Harris"
+      ],
+      "producers": [
+        "James Cameron",
+        "Jon Landau"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/597",
+        "filmweb": "https://www.filmweb.pl/film?Id=187",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Titanic_(1997_film)",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Titanic_(film_1997)"
+      },
       "dates": [
         {
           "date": "11-01",
@@ -3176,6 +4164,46 @@
           "source": "wikidata"
         },
         {
+          "date": "12-09",
+          "year": 1950,
+          "kind": "birth",
+          "description": "Russell Carpenter was born 9 December 1950",
+          "person": "Russell Carpenter",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-08",
+          "year": 1948,
+          "kind": "birth",
+          "description": "Conrad Buff IV was born 8 July 1948",
+          "person": "Conrad Buff IV",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-23",
+          "year": 1960,
+          "kind": "birth",
+          "description": "Jon Landau was born 23 July 1960",
+          "person": "Jon Landau",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-05",
+          "year": 2024,
+          "kind": "death",
+          "description": "Jon Landau died 5 July 2024",
+          "person": "Jon Landau",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "04-14",
           "year": 1912,
           "kind": "event",
@@ -3202,8 +4230,12 @@
       "year": 1998,
       "id": "tt0120815",
       "type": "movie",
-      "imdb_rating": null,
-      "genres": [],
+      "imdb_rating": 8.6,
+      "genres": [
+        "Action",
+        "Drama",
+        "War"
+      ],
       "directors": [
         "Steven Spielberg"
       ],
@@ -3220,6 +4252,22 @@
         "John de Lancie",
         "Bryan Cranston"
       ],
+      "cinematographers": [
+        "Janusz Kamiński"
+      ],
+      "editors": [
+        "Michael Kahn"
+      ],
+      "producers": [
+        "Steven Spielberg",
+        "Ian Bryce",
+        "Mark Gordon"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/857",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Szeregowiec_Ryan",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Saving_Private_Ryan"
+      },
       "dates": [
         {
           "date": "07-24",
@@ -3311,6 +4359,36 @@
           "source": "wikidata"
         },
         {
+          "date": "06-27",
+          "year": 1959,
+          "kind": "birth",
+          "description": "Janusz Kamiński was born 27 June 1959",
+          "person": "Janusz Kamiński",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-08",
+          "year": 1930,
+          "kind": "birth",
+          "description": "Michael Kahn was born 8 December 1930",
+          "person": "Michael Kahn",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-10",
+          "year": 1956,
+          "kind": "birth",
+          "description": "Mark Gordon was born 10 October 1956",
+          "person": "Mark Gordon",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "06-06",
           "year": 1944,
           "kind": "event",
@@ -3328,8 +4406,12 @@
       "year": 2017,
       "id": "tt5013056",
       "type": "movie",
-      "imdb_rating": null,
-      "genres": [],
+      "imdb_rating": 7.8,
+      "genres": [
+        "Drama",
+        "Historical",
+        "War"
+      ],
       "directors": [
         "Christopher Nolan"
       ],
@@ -3346,6 +4428,22 @@
         "Harry Styles",
         "Olivia Wilde"
       ],
+      "cinematographers": [
+        "Hoyte van Hoytema"
+      ],
+      "editors": [
+        "Lee Smith"
+      ],
+      "producers": [
+        "Christopher Nolan",
+        "Emma Thomas",
+        "Erwin Godschalk"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/374720",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Dunkierka_(film_2017)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Dunkirk_(2017_film)"
+      },
       "dates": [
         {
           "date": "07-13",
@@ -3457,6 +4555,36 @@
           "source": "wikidata"
         },
         {
+          "date": "10-04",
+          "year": 1971,
+          "kind": "birth",
+          "description": "Hoyte van Hoytema was born 4 October 1971",
+          "person": "Hoyte van Hoytema",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-10",
+          "year": 1960,
+          "kind": "birth",
+          "description": "Lee Smith was born 10 June 1960",
+          "person": "Lee Smith",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-09",
+          "year": 1971,
+          "kind": "birth",
+          "description": "Emma Thomas was born 9 December 1971",
+          "person": "Emma Thomas",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "05-26",
           "year": 1940,
           "kind": "event",
@@ -3484,7 +4612,10 @@
       "id": "tt0112471",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Drama",
+        "Romance"
+      ],
       "directors": [
         "Richard Linklater"
       ],
@@ -3502,6 +4633,18 @@
         "Erni Mangold",
         "Hanno Pöschl"
       ],
+      "cinematographers": [
+        "Lee Daniel"
+      ],
+      "editors": [
+        "Sandra Adair"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/76",
+        "filmweb": "https://www.filmweb.pl/film?Id=4095",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Before_Sunrise",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Przed_wschodem_s%C5%82o%C5%84ca"
+      },
       "dates": [
         {
           "date": "01-27",
@@ -3613,6 +4756,16 @@
           "source": "wikidata"
         },
         {
+          "date": "01-23",
+          "year": 1962,
+          "kind": "birth",
+          "description": "Lee Daniel was born 23 January 1962",
+          "person": "Lee Daniel",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "06-16",
           "year": 1994,
           "kind": "story",
@@ -3631,7 +4784,10 @@
       "id": "tt8579674",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Drama",
+        "War"
+      ],
       "directors": [
         "Sam Mendes"
       ],
@@ -3649,6 +4805,22 @@
         "Richard Madden",
         "Andrew Scott"
       ],
+      "cinematographers": [
+        "Roger Deakins"
+      ],
+      "editors": [
+        "Lee Smith"
+      ],
+      "producers": [
+        "Sam Mendes",
+        "Pippa Harris",
+        "Callum McDougall"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/530915",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/1917_(film)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/1917_(2019_film)"
+      },
       "dates": [
         {
           "date": "12-04",
@@ -3771,6 +4943,36 @@
           "source": "wikidata"
         },
         {
+          "date": "05-24",
+          "year": 1949,
+          "kind": "birth",
+          "description": "Roger Deakins was born 24 May 1949",
+          "person": "Roger Deakins",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-10",
+          "year": 1960,
+          "kind": "birth",
+          "description": "Lee Smith was born 10 June 1960",
+          "person": "Lee Smith",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-27",
+          "year": 1967,
+          "kind": "birth",
+          "description": "Pippa Harris was born 27 March 1967",
+          "person": "Pippa Harris",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "04-06",
           "year": 1917,
           "kind": "story",
@@ -3789,7 +4991,18 @@
       "id": "tt0081505",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [],
+      "genres": [
+        "Drama",
+        "Ghost",
+        "Horror",
+        "Mystery",
+        "Psychological drama",
+        "Psychological horror",
+        "Psychological thriller",
+        "Supernatural horror",
+        "Suspense",
+        "Thriller"
+      ],
       "directors": [
         "Stanley Kubrick"
       ],
@@ -3807,6 +5020,23 @@
         "Scatman Crothers",
         "Joe Turkel"
       ],
+      "authors": [
+        "Stephen King"
+      ],
+      "cinematographers": [
+        "John Alcott"
+      ],
+      "editors": [
+        "Ray Lovejoy"
+      ],
+      "producers": [
+        "Stanley Kubrick"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/694",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/L%C5%9Bnienie_(film)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/The_Shining_(film)"
+      },
       "dates": [
         {
           "date": "05-23",
@@ -3959,6 +5189,56 @@
           "source": "wikidata"
         },
         {
+          "date": "09-21",
+          "year": 1947,
+          "kind": "birth",
+          "description": "Stephen King was born 21 September 1947",
+          "person": "Stephen King",
+          "role": "author",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-27",
+          "year": 1930,
+          "kind": "birth",
+          "description": "John Alcott was born 27 November 1930",
+          "person": "John Alcott",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-28",
+          "year": 1986,
+          "kind": "death",
+          "description": "John Alcott died 28 July 1986",
+          "person": "John Alcott",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-18",
+          "year": 1939,
+          "kind": "birth",
+          "description": "Ray Lovejoy was born 18 February 1939",
+          "person": "Ray Lovejoy",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-18",
+          "year": 2001,
+          "kind": "death",
+          "description": "Ray Lovejoy died 18 October 2001",
+          "person": "Ray Lovejoy",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "07-04",
           "year": 1921,
           "kind": "story",
@@ -3976,8 +5256,23 @@
       "year": 1974,
       "id": "tt0071562",
       "type": "movie",
-      "imdb_rating": null,
-      "genres": [],
+      "imdb_rating": 9,
+      "genres": [
+        "Action",
+        "Crime",
+        "Crime drama",
+        "Crime thriller",
+        "Drama",
+        "Epic",
+        "Flashback",
+        "Gangster",
+        "Historical",
+        "Historical drama",
+        "Mystery",
+        "Police procedural",
+        "Suspense",
+        "Thriller"
+      ],
       "directors": [
         "Francis Ford Coppola"
       ],
@@ -3995,6 +5290,27 @@
         "Robert Duvall",
         "James Caan"
       ],
+      "authors": [
+        "Mario Puzo"
+      ],
+      "cinematographers": [
+        "Gordon Willis"
+      ],
+      "editors": [
+        "Peter Zinner",
+        "Richard Marks",
+        "Barry Malkin"
+      ],
+      "producers": [
+        "Francis Ford Coppola",
+        "Fred Roos"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/240",
+        "filmweb": "https://www.filmweb.pl/film?Id=1090",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Ojciec_chrzestny_II",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/The_Godfather_Part_II"
+      },
       "dates": [
         {
           "date": "12-12",
@@ -4146,6 +5462,106 @@
           "source": "wikidata"
         },
         {
+          "date": "05-28",
+          "year": 1931,
+          "kind": "birth",
+          "description": "Gordon Willis was born 28 May 1931",
+          "person": "Gordon Willis",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-18",
+          "year": 2014,
+          "kind": "death",
+          "description": "Gordon Willis died 18 May 2014",
+          "person": "Gordon Willis",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-24",
+          "year": 1919,
+          "kind": "birth",
+          "description": "Peter Zinner was born 24 July 1919",
+          "person": "Peter Zinner",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-13",
+          "year": 2007,
+          "kind": "death",
+          "description": "Peter Zinner died 13 November 2007",
+          "person": "Peter Zinner",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-10",
+          "year": 1943,
+          "kind": "birth",
+          "description": "Richard Marks was born 10 November 1943",
+          "person": "Richard Marks",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-31",
+          "year": 2018,
+          "kind": "death",
+          "description": "Richard Marks died 31 December 2018",
+          "person": "Richard Marks",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-26",
+          "year": 1938,
+          "kind": "birth",
+          "description": "Barry Malkin was born 26 October 1938",
+          "person": "Barry Malkin",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-04",
+          "year": 2019,
+          "kind": "death",
+          "description": "Barry Malkin died 4 April 2019",
+          "person": "Barry Malkin",
+          "role": "editor",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-22",
+          "year": 1934,
+          "kind": "birth",
+          "description": "Fred Roos was born 22 May 1934",
+          "person": "Fred Roos",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-18",
+          "year": 2024,
+          "kind": "death",
+          "description": "Fred Roos died 18 May 2024",
+          "person": "Fred Roos",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
           "date": "12-31",
           "year": 1958,
           "kind": "story",
@@ -4172,8 +5588,13 @@
       "year": 2017,
       "id": "tt4686844",
       "type": "movie",
-      "imdb_rating": null,
-      "genres": [],
+      "imdb_rating": 7.3,
+      "genres": [
+        "Black comedy",
+        "Drama",
+        "Political satire",
+        "Satirical"
+      ],
       "directors": [
         "Armando Iannucci"
       ],
@@ -4193,6 +5614,24 @@
         "Jason Isaacs",
         "Andrea Riseborough"
       ],
+      "authors": [
+        "Fabien Nury",
+        "Thierry Robin"
+      ],
+      "cinematographers": [
+        "Zac Nicholson"
+      ],
+      "producers": [
+        "Sidonie Dumas",
+        "Laurent Zeitoun",
+        "Nicolas Duval Adassovsky"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/402897",
+        "filmweb": "https://www.filmweb.pl/film?Id=776099",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/The_Death_of_Stalin",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/%C5%9Amier%C4%87_Stalina_(film)"
+      },
       "dates": [
         {
           "date": "09-08",
@@ -4300,6 +5739,66 @@
           "description": "Andrea Riseborough was born 20 November 1981",
           "person": "Andrea Riseborough",
           "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-31",
+          "year": 1976,
+          "kind": "birth",
+          "description": "Fabien Nury was born 31 May 1976",
+          "person": "Fabien Nury",
+          "role": "author",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-30",
+          "year": 1958,
+          "kind": "birth",
+          "description": "Thierry Robin was born 30 September 1958",
+          "person": "Thierry Robin",
+          "role": "author",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-07",
+          "year": 1971,
+          "kind": "birth",
+          "description": "Zac Nicholson was born 7 March 1971",
+          "person": "Zac Nicholson",
+          "role": "cinematographer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-28",
+          "year": 1967,
+          "kind": "birth",
+          "description": "Sidonie Dumas was born 28 April 1967",
+          "person": "Sidonie Dumas",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-16",
+          "year": 1973,
+          "kind": "birth",
+          "description": "Laurent Zeitoun was born 16 June 1973",
+          "person": "Laurent Zeitoun",
+          "role": "producer",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-26",
+          "year": 1958,
+          "kind": "birth",
+          "description": "Nicolas Duval Adassovsky was born 26 January 1958",
+          "person": "Nicolas Duval Adassovsky",
+          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },

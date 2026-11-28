@@ -21,6 +21,7 @@ import type {
   PersonCacheRecord,
   ThemedDay,
   TitleRecord,
+  PersonCredit,
 } from './types';
 import { isSeriesType } from './titleTypes';
 import * as wikidata from './wikidata';
@@ -62,6 +63,18 @@ export function buildOneRecord(
   for (const w of writers) emitPerson(dates, w, 'writer', peopleMap, looked, matched);
   for (const c of composers) emitPerson(dates, c, 'composer', peopleMap, looked, matched);
   for (const c of cast) emitPerson(dates, c, 'cast', peopleMap, looked, matched);
+  // Crew after the main credits: someone who both directed and produced a film
+  // is named once, as its director (dates of one person on one day count once).
+  const crew = {
+    authors: mergePeople([film.authors]),
+    cinematographers: mergePeople([film.cinematographers]),
+    editors: mergePeople([film.editors]),
+    producers: mergePeople([film.producers]),
+  };
+  for (const p of crew.authors) emitPerson(dates, p, 'author', peopleMap, looked, matched);
+  for (const p of crew.cinematographers) emitPerson(dates, p, 'cinematographer', peopleMap, looked, matched);
+  for (const p of crew.editors) emitPerson(dates, p, 'editor', peopleMap, looked, matched);
+  for (const p of crew.producers) emitPerson(dates, p, 'producer', peopleMap, looked, matched);
 
   const curated = storyOv[t.id] || [];
   for (const s of curated) {
@@ -90,6 +103,9 @@ export function buildOneRecord(
   const labelPl = cleanFilmLabel(film.label_pl);
   const resolvedTitle = hasPlaceholderTitle ? labelEn || labelPl || t.title || t.id : t.title;
   const titlePl = labelPl || resolvedTitle;
+  const genres = mergeGenres(t.genres, film.genres);
+  const names = (list: PersonCredit[]) =>
+    list.map((p) => creditName(p, peopleMap)).filter((n): n is string => Boolean(n));
   const resolvedYear = t.year ?? earliestAnyReleaseYear(releases);
 
   for (const item of themedDatesFor(
@@ -97,6 +113,7 @@ export function buildOneRecord(
       ...t,
       title: resolvedTitle,
       title_pl: titlePl,
+      genres,
     },
     film.subjects || [],
     cal
@@ -113,14 +130,35 @@ export function buildOneRecord(
     year: resolvedYear,
     id: t.id,
     type: t.type || 'movie',
-    imdb_rating: t.imdb_rating ?? null,
-    genres: t.genres || [],
+    imdb_rating: t.imdb_rating ?? film.imdb_rating ?? null,
+    genres,
     directors: directors.map((d) => creditName(d, peopleMap)).filter((n): n is string => Boolean(n)),
     writers: writers.map((w) => creditName(w, peopleMap)).filter((n): n is string => Boolean(n)),
     composers: composers.map((c) => creditName(c, peopleMap)).filter((n): n is string => Boolean(n)),
-    cast: cast.map((c) => creditName(c, peopleMap)).filter((n): n is string => Boolean(n)),
+    cast: names(cast),
+    ...(crew.authors.length ? { authors: names(crew.authors) } : {}),
+    ...(crew.cinematographers.length ? { cinematographers: names(crew.cinematographers) } : {}),
+    ...(crew.editors.length ? { editors: names(crew.editors) } : {}),
+    ...(crew.producers.length ? { producers: names(crew.producers) } : {}),
+    ...(film.links && Object.keys(film.links).length ? { links: { ...film.links } } : {}),
     dates: finalDates,
   };
+}
+
+/** The list's own genres first, then Wikidata's, each name once whatever its case. */
+export function mergeGenres(
+  listGenres?: string[] | null,
+  wdGenres?: string[] | null
+): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const g of [...(listGenres || []), ...(wdGenres || [])]) {
+    const k = g.trim().toLowerCase();
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(g.trim());
+  }
+  return out;
 }
 
 export function coverageStats(records: TitleRecord[]): CoverageStats {
@@ -283,10 +321,7 @@ export async function buildDatasetInBrowser(
       t.writers,
       t.composers,
       t.cast,
-      recF.directors,
-      recF.writers,
-      recF.composers,
-      recF.cast,
+      ...wikidata.CREDIT_FIELDS.map((f) => recF[f]),
     ]);
     for (const p of merged) {
       if (p.nconst && !seenN.has(p.nconst) && !cache.personByNconst(p.nconst)) {

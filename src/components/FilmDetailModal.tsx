@@ -14,6 +14,7 @@ import {
   premierePhrase,
   shortDayMonth,
 } from '../engine/dateLabels';
+import { filmLinks } from '../engine/links';
 import { diffDays, parseIsoDateString, type CalDate } from '../engine/pick';
 import {
   dateVisibleInRegion,
@@ -36,7 +37,17 @@ interface FilmDetailModalProps {
   onAddDate: (titleId: string, item: DateEntry) => void;
 }
 
-const ROLES: PersonRole[] = ['director', 'writer', 'composer', 'cast', 'voice'];
+const ROLES: PersonRole[] = [
+  'director',
+  'writer',
+  'composer',
+  'cast',
+  'voice',
+  'author',
+  'cinematographer',
+  'editor',
+  'producer',
+];
 
 const ROLE_LABELS: Record<string, string> = {
   director: 'Director',
@@ -44,6 +55,10 @@ const ROLE_LABELS: Record<string, string> = {
   composer: 'Composer',
   cast: 'Cast',
   voice: 'Voice',
+  author: 'Source author',
+  cinematographer: 'Cinematographer',
+  editor: 'Editor',
+  producer: 'Producer',
 };
 
 const FOCUSABLE =
@@ -204,6 +219,10 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
     [film.directors?.length === 1 ? 'Director' : 'Directors', film.directors],
     [film.writers?.length === 1 ? 'Writer' : 'Writers', film.writers],
     ['Music', film.composers],
+    ['Based on', film.authors],
+    ['Cinematography', film.cinematographers],
+    ['Editing', film.editors],
+    [film.producers?.length === 1 ? 'Producer' : 'Producers', film.producers],
     ['Cast', film.cast],
   ];
 
@@ -243,22 +262,11 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
             ← Close
           </button>
           <div className="sheet-links">
-            <a
-              className="text-btn"
-              href={`https://www.imdb.com/title/${film.id}/`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              IMDb ↗
-            </a>
-            <a
-              className="text-btn"
-              href={`https://letterboxd.com/imdb/${film.id}/`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Letterboxd ↗
-            </a>
+            {filmLinks(film, homeRegion).map((link) => (
+              <a key={link.label} className="text-btn" href={link.href} target="_blank" rel="noreferrer">
+                {link.label} ↗
+              </a>
+            ))}
           </div>
         </div>
 

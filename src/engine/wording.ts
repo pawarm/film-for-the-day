@@ -125,6 +125,10 @@ const ROLE_CLAUSE: Record<string, string> = {
   composer: 'who scored it',
   cast: 'who appears in it',
   voice: 'who voices a character in it',
+  author: 'whose work it is based on',
+  cinematographer: 'who shot it',
+  editor: 'who edited it',
+  producer: 'who produced it',
 };
 
 const NEAR_SUFFIX_RE = / \((?:yesterday|tomorrow|\d+ days ago|in \d+ days)\)$/;

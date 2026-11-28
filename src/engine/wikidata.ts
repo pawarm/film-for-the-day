@@ -288,13 +288,36 @@ export function emptyFilmRecord(tt: string): FilmCacheRecord {
     writers: [],
     composers: [],
     cast: [],
+    producers: [],
+    cinematographers: [],
+    editors: [],
+    authors: [],
     subjects: [],
+    genres: [],
+    links: {},
+    imdb_rating: null,
     credits_enriched: false,
     labels_version: LABELS_VERSION,
   };
 }
 
 type FilmRecords = Record<string, FilmCacheRecord>;
+
+/** Every credit list on a film record, in the order their dates are added. */
+export const CREDIT_FIELDS = [
+  'directors',
+  'writers',
+  'composers',
+  'cast',
+  'authors',
+  'cinematographers',
+  'editors',
+  'producers',
+] as const;
+export type CreditField = (typeof CREDIT_FIELDS)[number];
+
+/** Long lists kept to the best known: cast, and producers (often a dozen). */
+const CREDIT_CAPS: Partial<Record<CreditField, number>> = { cast: 8, producers: 3 };
 
 /**
  * Labels, series check and premieres. Each of the three parts fills its own
@@ -361,7 +384,10 @@ WHERE {
   }
 }
 
-/** Director, writer, composer and cast, in billing order. */
+/**
+ * Director, writer, composer and cast, in billing order; then producers,
+ * cinematographer, editor, and the authors of the work it is based on.
+ */
 export async function fetchFilmCredits(
   ttids: string[],
   out: FilmRecords,
@@ -387,6 +413,15 @@ WHERE {
   } UNION {
     ?item p:P725 ?st . BIND("voice" AS ?rel) .
     ?st ps:P725 ?person . OPTIONAL { ?st pq:P1545 ?ord }
+  } UNION {
+    ?item p:P162 ?st . BIND("producer" AS ?rel) .
+    ?st ps:P162 ?person . OPTIONAL { ?st pq:P1545 ?ord }
+  } UNION {
+    ?item wdt:P344 ?person . BIND("cinematographer" AS ?rel) .
+  } UNION {
+    ?item wdt:P1040 ?person . BIND("editor" AS ?rel) .
+  } UNION {
+    ?item wdt:P144 ?work . ?work wdt:P50 ?person . BIND("author" AS ?rel) .
   }
   OPTIONAL { ?person wdt:P345 ?nimdb }
   OPTIONAL { ?person wikibase:sitelinks ?links }
@@ -398,14 +433,15 @@ WHERE {
   // billing order, which Wikidata rarely records for cast.
   const prominence = new Map<string, number>();
 
-  const bucketMap: Record<
-    string,
-    'directors' | 'writers' | 'composers' | 'cast'
-  > = {
+  const bucketMap: Record<string, CreditField> = {
     director: 'directors',
     writer: 'writers',
     composer: 'composers',
     cast: 'cast',
+    producer: 'producers',
+    cinematographer: 'cinematographers',
+    editor: 'editors',
+    author: 'authors',
   };
   // Voice actors (P725) are the cast of an animated film. They are kept apart
   // and placed after the on-screen cast (P161), so live-action films still lead
@@ -436,20 +472,20 @@ WHERE {
     if (key === 'voice') {
       (voices[imdb] ??= []).push({ ...credit, voice: true });
     } else {
-      out[imdb][key].push(credit);
+      (out[imdb][key] ??= []).push(credit);
     }
     out[imdb].credits_enriched = true;
   }
 
   for (const rec of Object.values(out)) {
-    for (const field of ['directors', 'writers', 'composers', 'cast'] as const) {
+    for (const field of CREDIT_FIELDS) {
       const items: PersonCredit[] =
         field === 'cast'
           ? [
               ...byCreditOrder(rec.cast, prominence),
               ...byCreditOrder(voices[rec.id] || [], prominence),
             ]
-          : byCreditOrder(rec[field], prominence);
+          : byCreditOrder(rec[field] || [], prominence);
       const seenP = new Set<string>();
       const uniq: PersonCredit[] = [];
       for (const d of items) {
@@ -458,7 +494,8 @@ WHERE {
         seenP.add(k);
         uniq.push(d);
       }
-      rec[field] = field === 'cast' ? uniq.slice(0, 8) : uniq;
+      const cap = CREDIT_CAPS[field];
+      rec[field] = cap ? uniq.slice(0, cap) : uniq;
     }
   }
 }
@@ -522,6 +559,90 @@ WHERE {
   }
 }
 
+/** Wikidata item for IMDb, as the source (P447) of a review score (P444). */
+const IMDB_QID = 'Q37312';
+
+/**
+ * A Wikidata genre label in the style of IMDb's: "horror film" becomes
+ * "Horror", "science fiction film" becomes "Science fiction".
+ */
+export function genreName(label: string | null): string | null {
+  const s = (label || '').trim().replace(/\s+film$/i, '').trim();
+  if (!s) return null;
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** "8.7/10" (or "8,7/10") as 8.7; anything not out of 10 is null. */
+export function parseTenPointScore(raw: string | null): number | null {
+  const m = /^\s*(\d+(?:[.,]\d+)?)\s*\/\s*10\s*$/.exec(raw || '');
+  if (!m) return null;
+  const n = Number(m[1].replace(',', '.'));
+  return Number.isFinite(n) && n >= 0 && n <= 10 ? n : null;
+}
+
+/**
+ * Genres, the latest IMDb rating Wikidata has recorded, and the film's pages
+ * on Filmweb, TMDB and the English and Polish Wikipedias.
+ */
+export async function fetchFilmDetails(
+  ttids: string[],
+  out: FilmRecords,
+  { signal, quick = false }: FetchOptions = {}
+): Promise<void> {
+  const q = `
+SELECT ?imdb ?genre ?genreLabel ?score ?when ?filmweb ?tmdb ?article ?wiki
+WHERE {
+  VALUES ?imdb { ${quoted(ttids)} }
+  ?item wdt:P345 ?imdb .
+  {
+    ?item wdt:P136 ?genre .
+  } UNION {
+    ?item p:P444 ?st . ?st ps:P444 ?score ; pq:P447 wd:${IMDB_QID} .
+    OPTIONAL { ?st pq:P585 ?when }
+  } UNION {
+    ?item wdt:P5032 ?filmweb .
+  } UNION {
+    ?item wdt:P4947 ?tmdb .
+  } UNION {
+    VALUES ?wiki { <https://en.wikipedia.org/> <https://pl.wikipedia.org/> }
+    ?article schema:about ?item ; schema:isPartOf ?wiki .
+  }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "${LABEL_LANGUAGES}". }
+}
+`;
+
+  const genres: Record<string, Set<string>> = {};
+  const ratedAt: Record<string, string> = {};
+  for (const row of await runSparql(q, 4, signal, quick)) {
+    const imdb = val(row, 'imdb');
+    if (!imdb || !out[imdb]) continue;
+    const g = genreName(labelVal(row, 'genreLabel'));
+    if (g) (genres[imdb] ??= new Set()).add(g);
+    const links = (out[imdb].links ??= {});
+    const filmweb = val(row, 'filmweb');
+    if (filmweb) links.filmweb = `https://www.filmweb.pl/film?Id=${encodeURIComponent(filmweb)}`;
+    const tmdb = val(row, 'tmdb');
+    if (tmdb) links.tmdb = `https://www.themoviedb.org/movie/${encodeURIComponent(tmdb)}`;
+    const article = val(row, 'article');
+    const wiki = val(row, 'wiki');
+    if (article && wiki === 'https://en.wikipedia.org/') links.wikipedia_en = article;
+    if (article && wiki === 'https://pl.wikipedia.org/') links.wikipedia_pl = article;
+    const score = parseTenPointScore(val(row, 'score'));
+    if (score !== null) {
+      // Wikidata keeps old scores next to new ones; the latest dated one wins.
+      const when = val(row, 'when') || '';
+      if (out[imdb].imdb_rating == null || when > (ratedAt[imdb] ?? '')) {
+        out[imdb].imdb_rating = score;
+        ratedAt[imdb] = when;
+      }
+    }
+  }
+  for (const [imdb, set] of Object.entries(genres)) {
+    // Sorted, so the same film always lists its genres the same way.
+    out[imdb].genres = [...set].sort((a, b) => a.localeCompare(b));
+  }
+}
+
 export async function fetchFilmData(
   ttids: string[],
   signal?: AbortSignal
@@ -533,6 +654,7 @@ export async function fetchFilmData(
   await fetchFilmCore(ttids, out, { signal });
   await fetchFilmCredits(ttids, out, { signal });
   await fetchFilmSubjects(ttids, out, { signal });
+  await fetchFilmDetails(ttids, out, { signal });
   return out;
 }
 

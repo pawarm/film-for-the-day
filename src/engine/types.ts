@@ -12,7 +12,25 @@ export type DateKind =
   | 'holiday';
 
 /** `voice` is cast heard rather than seen: the voice actors of an animated film. */
-export type PersonRole = 'director' | 'writer' | 'composer' | 'cast' | 'voice' | null;
+export type PersonRole =
+  | 'director'
+  | 'writer'
+  | 'composer'
+  | 'cast'
+  | 'voice'
+  | 'author'
+  | 'cinematographer'
+  | 'editor'
+  | 'producer'
+  | null;
+
+/** A film's pages elsewhere, as full URLs. */
+export interface FilmLinks {
+  filmweb?: string;
+  tmdb?: string;
+  wikipedia_en?: string;
+  wikipedia_pl?: string;
+}
 
 type ConfidenceLevel = 'high' | 'medium' | 'low';
 
@@ -96,6 +114,12 @@ export interface TitleRecord {
   writers?: string[];
   composers?: string[];
   cast?: string[];
+  producers?: string[];
+  cinematographers?: string[];
+  editors?: string[];
+  /** Authors of the book, play or story the film is based on. */
+  authors?: string[];
+  links?: FilmLinks;
   dates: DateEntry[];
 }
 
@@ -198,7 +222,17 @@ export interface FilmCacheRecord {
   writers: PersonCredit[];
   composers: PersonCredit[];
   cast: PersonCredit[];
+  producers?: PersonCredit[];
+  cinematographers?: PersonCredit[];
+  editors?: PersonCredit[];
+  /** Authors of the work the film is based on (P144 → P50). */
+  authors?: PersonCredit[];
   subjects: SubjectFact[];
+  links?: FilmLinks;
+  /** Wikidata genres (P136), IMDb-style: "Horror", "Science fiction". */
+  genres?: string[];
+  /** The latest IMDb rating Wikidata records (P444 by IMDb), out of 10. */
+  imdb_rating?: number | null;
   credits_enriched?: boolean;
   /** LABELS_VERSION when fetched; older records may lack "mul" titles and names. */
   labels_version?: number;
