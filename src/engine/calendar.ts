@@ -163,6 +163,22 @@ export function easterDate(year: number): CalDate {
   return { year, month, day };
 }
 
+export function isFriday13th(d: CalDate): boolean {
+  return d.day === 13 && weekdayMon0(d) === 4;
+}
+
+/** The first Friday the 13th on or after `from`; there is at least one every 14 months. */
+export function nextFriday13th(from: CalDate): CalDate {
+  let d: CalDate = from.day <= 13 ? { ...from, day: 13 } : { ...addMonths(from, 1), day: 13 };
+  while (!isFriday13th(d)) d = { ...addMonths(d, 1), day: 13 };
+  return d;
+}
+
+function addMonths(d: CalDate, n: number): CalDate {
+  const index = d.year * 12 + (d.month - 1) + n;
+  return { year: Math.floor(index / 12), month: (index % 12) + 1, day: 1 };
+}
+
 export function holidayOn(name: string, year: number): CalDate | null {
   switch (name) {
     case 'thanksgiving':
@@ -182,6 +198,7 @@ export function holidayOn(name: string, year: number): CalDate | null {
     case 'halloween':
       return { year, month: 10, day: 31 };
     case 'monday':
+    case 'friday_13th':
       return null;
     default:
       return null;
@@ -235,6 +252,14 @@ export function expandHolidayDates(
         `${String(on.month).padStart(2, '0')}-${String(on.day).padStart(2, '0')}`,
         on.year,
       ];
+    }
+    return [null, null];
+  }
+  if (name === 'friday_13th') {
+    // The nearest one within two days, like the yearly holidays below.
+    for (const delta of [0, -1, 1, -2, 2]) {
+      const d = addDays(on, delta);
+      if (isFriday13th(d)) return [`${String(d.month).padStart(2, '0')}-13`, d.year];
     }
     return [null, null];
   }

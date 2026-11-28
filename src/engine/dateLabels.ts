@@ -5,6 +5,7 @@ import {
   holidayOn,
   isValidCalDate,
   MONTHS,
+  nextFriday13th,
   parseMmdd,
   weekdayMon0,
 } from './calendar';
@@ -57,6 +58,7 @@ const HOLIDAY_LABELS: Record<string, string> = {
   christmas_eve: 'Christmas Eve',
   midsummer_eve: 'Midsummer Eve',
   monday: 'Every Monday',
+  friday_13th: 'Friday the 13th',
 };
 
 /** A movable holiday as people read it, e.g. "midsummer_eve" → "Midsummer Eve". */
@@ -87,6 +89,7 @@ export function nextOccurrence(item: DateEntry, from: CalDate): CalDate | null {
     if (item.holiday_name === 'monday') {
       return addDays(from, (7 - weekdayMon0(from)) % 7);
     }
+    if (item.holiday_name === 'friday_13th') return nextFriday13th(from);
     for (let year = from.year; year <= from.year + 1; year++) {
       const d = holidayOn(item.holiday_name, year);
       if (d && diffDays(d, from) >= 0) return d;

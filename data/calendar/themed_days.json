@@ -22,6 +22,16 @@
       "note": "Epiphany (Three Kings)."
     },
     {
+      "id": "groundhog_day",
+      "name": "Groundhog Day",
+      "date": "02-02",
+      "kind": "thematic",
+      "regions": ["*"],
+      "keywords": ["groundhog day", "groundhog", "punxsutawney", "dzień świstaka"],
+      "subjects": ["Groundhog Day"],
+      "note": "2 February: the groundhog in Punxsutawney forecasts the spring, and Phil Connors relives the day."
+    },
+    {
       "id": "valentine",
       "name": "Valentine's Day",
       "date": "02-14",
@@ -93,6 +103,16 @@
       "note": "International Children's Day."
     },
     {
+      "id": "bloomsday",
+      "name": "Bloomsday",
+      "date": "06-16",
+      "kind": "thematic",
+      "regions": ["*"],
+      "keywords": ["bloomsday", "leopold bloom", "james joyce"],
+      "subjects": ["Bloomsday", "James Joyce", "Leopold Bloom"],
+      "note": "16 June: the day Joyce's Ulysses takes place, celebrated in Dublin. Not the bare word 'ulysses', which also means Odysseus."
+    },
+    {
       "id": "midsummer",
       "name": "Midsummer Eve",
       "holiday_name": "midsummer_eve",
@@ -103,6 +123,26 @@
       "note": "Summer solstice / Midsummer Eve."
     },
     {
+      "id": "independence_us",
+      "name": "Independence Day",
+      "date": "07-04",
+      "kind": "holiday",
+      "regions": ["US"],
+      "keywords": ["independence day", "fourth of july", "4th of july", "july 4th", "declaration of independence"],
+      "subjects": ["Independence Day (United States)", "United States Declaration of Independence", "American Revolution", "American Revolutionary War"],
+      "note": "4 July, for a US home only, like the Polish national days for a Polish one."
+    },
+    {
+      "id": "bastille_day",
+      "name": "Bastille Day",
+      "date": "07-14",
+      "kind": "holiday",
+      "regions": ["*"],
+      "keywords": ["bastille day", "storming of the bastille", "quatorze juillet", "french revolution", "rewolucja francuska", "zburzenie bastylii"],
+      "subjects": ["Bastille Day", "Storming of the Bastille", "French Revolution"],
+      "note": "14 July, the French national day. Every home sees it (there's no French home); only films about the Bastille or the Revolution match."
+    },
+    {
       "id": "assumption_pl",
       "name": "Polish Armed Forces Day",
       "date": "08-15",
@@ -111,6 +151,17 @@
       "keywords": ["wniebowzięcie", "święto wojska polskiego", "assumption of mary", "cud nad wisłą"],
       "subjects": ["Assumption of Mary", "Polish Armed Forces Day"],
       "note": "15 August — the Assumption of Mary and Polish Armed Forces Day."
+    },
+    {
+      "id": "back_to_the_future_day",
+      "name": "Back to the Future Day",
+      "date": "10-21",
+      "kind": "thematic",
+      "regions": ["*"],
+      "titles": ["back to the future", "back to the future part ii", "back to the future part iii", "powrót do przyszłości", "powrót do przyszłości ii", "powrót do przyszłości iii"],
+      "keywords": ["back to the future", "marty mcfly", "delorean"],
+      "subjects": ["Back to the Future"],
+      "note": "21 October 2015: the day Marty and Doc travel to in Part II."
     },
     {
       "id": "all_saints",
@@ -222,6 +273,16 @@
       "keywords": ["easter", "wielkanoc", "good friday", "wielki piątek"],
       "subjects": ["Easter", "Good Friday"],
       "note": "Easter."
+    },
+    {
+      "id": "friday_13th",
+      "name": "Friday the 13th",
+      "holiday_name": "friday_13th",
+      "kind": "thematic",
+      "regions": ["*"],
+      "keywords": ["friday the 13th", "jason voorhees", "piątek trzynastego", "piątek 13"],
+      "subjects": ["Friday the 13th", "Friday the 13th (franchise)", "Jason Voorhees"],
+      "note": "Every Friday that falls on the 13th: one to three times a year."
     },
     {
       "id": "alien_day",

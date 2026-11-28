@@ -185,6 +185,15 @@ function genrePhrase(genre: string, dayName: string): string {
   return `${article(word)} ${word} film`;
 }
 
+/** Wikidata names events without "the": "French Revolution", "Storming of the Bastille". */
+const EVENT_NOUN_RE =
+  /^(?:[A-Z][\w'’-]*\s+)*(?:Revolution|Revolutionary War|War|Battle|Siege|Storming|Declaration|Uprising|Rising|Invasion|Landings?|Armistice|Restoration)\b/;
+
+/** A subject inside a sentence: "the French Revolution", but "Midsummer" and "maypole" as they are. */
+function subjectPhrase(label: string): string {
+  return EVENT_NOUN_RE.test(label) ? `the ${label}` : label;
+}
+
 /**
  * Why a themed day fits the film, in one sentence about the day on screen:
  * "It's Christmas, and it's a Christmas film."
@@ -198,11 +207,11 @@ export function occasionSentence(dayName: string, match: ThemedMatch): string {
       return `It's ${name}, when the story is set.`;
     case 'about':
       return label && !sameAsDay
-        ? `It's ${name}, and the film is about ${label}.`
+        ? `It's ${name}, and the film is about ${subjectPhrase(label)}.`
         : `It's ${name}, which the film is about.`;
     case 'features':
       return label && !sameAsDay
-        ? `It's ${name}, and the film features ${label}.`
+        ? `It's ${name}, and the film features ${subjectPhrase(label)}.`
         : `It's ${name}, and the film features it.`;
     case 'genre':
       return label ? `It's ${name}, and it's ${genrePhrase(label, name)}.` : `It's ${name}.`;
