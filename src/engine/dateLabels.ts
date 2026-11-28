@@ -1,13 +1,12 @@
 import {
-  addDays,
+  type CalDate,
   diffDays,
   holidayOn,
   isValidCalDate,
   MONTHS,
+  nextFriday13th,
   parseMmdd,
-  weekdayMon0,
-  type CalDate,
-} from './pick';
+} from './calendar';
 import type { DateEntry } from './types';
 
 const KIND_LABELS: Record<string, string> = {
@@ -29,12 +28,34 @@ export function kindLabel(kind: string): string {
   return KIND_LABELS[kind] ?? kind.replace(/_/g, ' ');
 }
 
+/** Places named with "the": "in the United States", not "in United States". */
+const THE_PLACES = /^(united states|united kingdom|soviet union|netherlands|czech republic|philippines|united arab emirates)$/i;
+/** Festivals, cinemas and conventions: you premiere "at" them, not "in". */
+const VENUE = /festival|biennale|berlinale|theatre|theater|cinema|imax|odeon|expo\b|comic-con|awards/i;
+
+/**
+ * "World premiere (2017 Toronto International Film Festival)" → "World premiere
+ * at the 2017 Toronto International Film Festival"; "(Japan)" → "in Japan".
+ * Text in another shape is returned as it came.
+ */
+export function premierePhrase(text: string): string {
+  const m = /^World premiere \((.+)\)$/.exec(text.trim());
+  if (!m) return text;
+  const place = m[1].trim();
+  if (VENUE.test(place)) {
+    // "Grauman's Egyptian Theatre" already says whose; others take "the".
+    const article = /^the\b|'s\b/i.test(place) ? '' : 'the ';
+    return `World premiere at ${article}${place}`;
+  }
+  return `World premiere in ${THE_PLACES.test(place) ? 'the ' : ''}${place}`;
+}
+
 const HOLIDAY_LABELS: Record<string, string> = {
   new_year: "New Year's Day",
   new_year_eve: "New Year's Eve",
   christmas_eve: 'Christmas Eve',
   midsummer_eve: 'Midsummer Eve',
-  monday: 'Every Monday',
+  friday_13th: 'Friday the 13th',
 };
 
 /** A movable holiday as people read it, e.g. "midsummer_eve" → "Midsummer Eve". */
@@ -62,9 +83,7 @@ export function longDate(d: CalDate): string {
  */
 export function nextOccurrence(item: DateEntry, from: CalDate): CalDate | null {
   if (item.holiday_name) {
-    if (item.holiday_name === 'monday') {
-      return addDays(from, (7 - weekdayMon0(from)) % 7);
-    }
+    if (item.holiday_name === 'friday_13th') return nextFriday13th(from);
     for (let year = from.year; year <= from.year + 1; year++) {
       const d = holidayOn(item.holiday_name, year);
       if (d && diffDays(d, from) >= 0) return d;

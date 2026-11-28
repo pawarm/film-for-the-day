@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build:sample": "vite-node scripts/build-sample.ts",
-    "refresh:sample": "vite-node scripts/refresh-sample-cache.ts"
+    "refresh:sample": "vite-node scripts/refresh-sample-cache.ts",
+    "suggest:sample": "vite-node scripts/suggest-sample.ts"
   },
   "dependencies": {
     "react": "^19.0.0",

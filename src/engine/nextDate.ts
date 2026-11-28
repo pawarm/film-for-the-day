@@ -1,5 +1,6 @@
 import { holidayLabel, kindLabel, nextOccurrence } from './dateLabels';
-import { diffDays, formatIsoDate, scoreItem, type CalDate } from './pick';
+import { type CalDate, diffDays, formatIsoDate } from './calendar';
+import { scoreItem } from './scoring';
 import { dateVisibleInRegion, isReleaseKind, type HomeRegion } from './region';
 import type { DateEntry, TitleRecord } from './types';
 

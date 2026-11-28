@@ -4,7 +4,7 @@ A client-side film recommendation engine based on calendar dates. It works with 
 
 Runs **100% in the browser** as a static Single Page Application (Vite + React + TypeScript) designed for zero-cost hosting on **GitHub Pages**.
 
-A clone of this repository includes a demo list (`sample`). Personal lists imported in the browser are stored locally in your browser's `IndexedDB` and are never uploaded anywhere.
+The app starts with a bundled demo list of 52 films (`sample`), which has a film on about 335 days of the year, and a strong reason (a premiere, a story date, a themed day, or a director or lead actor's birthday) on about 260. Your own list replaces it. It's stored in your browser's `IndexedDB` and never uploaded anywhere.
 
 ## Quick start
 
@@ -13,7 +13,13 @@ npm install
 npm run dev      # start local dev server
 npm test         # run engine unit tests (Vitest)
 npm run build    # build static bundle into dist/
+
+npm run suggest:sample   # propose films that would give the sample a strong reason on more days
+npm run refresh:sample   # fetch the sample's films and people from Wikidata into data/cache/ (-- --force to refetch all)
+npm run build:sample     # rebuild lists/sample/ from data/cache/ and the curated overrides
 ```
+
+The sample's films are listed in `scripts/sample-films.ts`. To change them, run `suggest:sample`, add the picks you want to that file, then `refresh:sample` and `build:sample`. A themed day no film is tied to on Wikidata can get one by hand: a line in `data/overrides/story_dates.json` and the film in `sample-films.ts`. A test holds the sample to its coverage (`scripts/sample-coverage.ts`).
 
 ## Deploying to GitHub Pages
 
@@ -21,38 +27,56 @@ npm run build    # build static bundle into dist/
 2. In your GitHub repository, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
 3. Every push to `main` (or manual workflow dispatch) runs `.github/workflows/deploy.yml`, which tests, builds, and publishes `dist/` to GitHub Pages.
 
-## Importing & Building a List in the Browser
+## Using the app
 
 The app opens on a single title card: one film for the day and the reason in one sentence. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top; a dot marks days that have a film. Click the date to jump to any day.
 
-A day shows at most three films and three facts per film. Click another film or fact to make it the main one. "Hide extras" leaves just the film and its main fact, for a clean screenshot; the choice is remembered.
+The card leads with one film and up to three facts. Click another fact to make it the main one. Another one, beside the arrows, switches to the next film for the day, and around again; hovering it shows that film's title. "Hide details" leaves the film, its main fact, and the year and director, for a clean screenshot, and hides further facts, All dates, IMDb, and Copy link. The choice is remembered. A day with no film says so and names the closest film from the day before or after.
 
-To add a list, click the list name in the top-right corner, open **Lists**, and drop a file or paste text (home country, the optional TMDB key and saved data are under **Settings**):
+"All dates" opens a film's credits, every date it has (next first) and links to IMDb, Letterboxd, TMDB, Filmweb (for a Polish home) and Wikipedia. You can hide a date that's wrong; hidden dates are kept with your list and left out of its backup.
+
+"Copy link" copies a link to the day, with your list's name, a short fingerprint of its films, and the film on screen. Someone who opens it with a different list sees that film anyway (fetched from Wikidata), with a note that it came from your list.
+
+Below the list: your home country (Poland, United States, United Kingdom or World) and light or dark (follows the device unless you pick one).
+
+## Your list
+
+A browser holds one list. Click the list name in the top-right corner, open **Add yours** (or **Your list** once you have one), and drop a file or paste text:
 
 1. **IMDb CSV export** (`watchlist`, `list`, or `ratings` — columns include `Const`, `Title`, `Year`, `Title Type`, `Release Date`).
-2. **Letterboxd CSV export** (`watchlist.csv` or `films.csv` — columns `Name`, `Year`). Missing IMDb `tt…` IDs are resolved automatically via Wikidata SPARQL (and optional TMDB fallback).
-3. **Plain text list of `tt…` IDs or IMDb URLs** (or use the built-in 1-click **IMDb Watchlist Extractor** console snippet to copy all `tt…` IDs from an open IMDb list tab).
-4. **Pre-built `dates.json`** (instant import with zero network calls; you can export any built list as `dates.json` to back it up or load it on another device).
+2. **Letterboxd CSV export** (`watchlist.csv` or `films.csv` — columns `Name`, `Year`). Missing IMDb `tt…` IDs are resolved automatically via Wikidata SPARQL.
+3. **Plain text list of `tt…` IDs or IMDb URLs**.
+4. **A `dates.json` backup** (instant import with zero network calls). "Download backup" saves your list this way, without the dates you hid, to restore it later or on another device.
 
-## Date Sources & Ranking
+Building a new list replaces the one you have, with its hidden dates. TV series are left out, and anything that couldn't be read or matched is named after the build. **Rebuild** fetches every fact again from Wikidata; **Remove** deletes it from the browser and brings the sample back.
 
-- **Premieres** — Wikidata (`P577`, split into world / US / Poland). Optional fill-in from TMDB (`release_dates`) when a free TMDB v3 API key is added in the app settings.
-- **People** — director, writer, composer, and lead cast with birth and death dates from Wikidata (`P569` / `P570`). Suspicious “1 January” dates (a common Wikidata precision error) are ignored.
+## Date sources
+
+- **Premieres** — Wikidata (`P577`), split into world, US, UK and Poland, with corrections in `data/overrides/releases.json`. A national premiere counts only in its own country, except the US one, which counts everywhere (so a UK user never sees "premiered in Poland").
+- **People** — director, writer, composer, up to five lead cast, cinematographer, editor, up to three producers, and the author of the book or play the film is based on (`P144` → `P50`), with birth and death dates from Wikidata (`P569` / `P570`). Someone with several roles is named once, in their main one. Dates Wikidata knows only to the month or year (often stored as 1 January) are ignored.
 - **Story and historical dates** — from Wikidata (`P1080`, `P921`, `P2408`, `P585`) and from the curated file `data/overrides/story_dates.json`, which takes priority.
-- **Themed-day calendar** — `data/calendar/themed_days.json` (Christmas, Halloween, Easter, Thanksgiving, Midsummer Eve, Pi Day, Star Wars Day, Polish Independence Day, St. Andrew's Eve, etc.).
-- **Premiere overrides** — `data/overrides/releases.json`.
+- **Themed days** — `data/calendar/themed_days.json`, 30 days such as Christmas, Halloween, Easter, Thanksgiving, Midsummer Eve, Groundhog Day, Pi Day, Star Wars Day, Bloomsday, Bastille Day, Back to the Future Day, Polish Independence Day and St. Andrew's Eve, plus every Friday the 13th. A film gets one when its titles, plot, genres or Wikidata subjects match the day's keywords. Some days count only for their country (Polish Independence Day for a Polish home, 4 July for a US one). The card says why the film fits, from the strongest tie it finds: the story is set then, the film is about or shows the day (Wikidata `P2408`, `P921`, `P180`), or the day's word is in its genre, title or plot. For example: "It's Christmas, and it's a Christmas film." Each day's `name` is what the card shows; its `note` is for whoever edits the file. A hand-written line in `story_dates.json` wins over these. Lists built before this show just the day's name until they're rebuilt.
 
-A national premiere counts only in its own country, except the US one, which counts everywhere (so a UK user never sees "premiered in Poland"). The home country is set under **Settings**.
+Wikidata also supplies genres (`P136`, added to any from an IMDb CSV; they help match themed days), the latest IMDb rating it records (`P444`, used only when the CSV has none), and links to the film on TMDB, Filmweb and Wikipedia. Genres and ratings aren't shown; they only feed the matching and ranking.
 
-Exact day matches rank first. Multiple dates on **the same calendar day** (e.g. a Polish and US premiere, or a curated holiday date and a calendar hit) count once using the strongest reason, while the day before and the day after ($\pm 1$ day) combine with decay. Round anniversaries (`5, 10, 25, 50, 75, 100`) receive bonus weight.
+## Ranking
+
+The card shows only films with a date on the day itself. Each film is scored by its reasons:
+
+- Dates on **the same calendar day** (e.g. a Polish and US premiere, or a curated holiday date and a calendar hit) count once, by the strongest; other days add 30% of their score.
+- A date on the day before or after counts at 45% of its weight. It can lift a film that already has a date on the day, and on a day with none it gives the "Closest" suggestion.
+- Round anniversaries get a bonus: a larger one for 5, 10, 25, 50, 75 and 100 years, a smaller one for 20, 30, 40, 60, 80, 150 and 200.
+- Ties go to the higher IMDb rating.
 
 ## Directory layout
 
 ```
-src/engine/                # TypeScript core (pick, build, wikidata, tmdb, adapters, themed, IndexedDB storage)
-src/components/            # React UI components (TitleCard, DayStrip, ListView, ListsPanel, SettingsPanel, FilmDetailModal)
+src/engine/                # TypeScript core (pick, build, wikidata, adapters, themed, IndexedDB storage)
+src/components/            # React UI components (TitleCard, DayStrip, ListView, ListsPanel, Preferences, FilmDetailModal)
 lists/sample/              # Demo list bundled with the app
 data/overrides/            # Curated story dates and premiere corrections
 data/calendar/             # Holiday and themed-day calendar
+data/cache/                # Wikidata facts for the sample and suggest:sample's candidates (not committed)
+scripts/                   # suggest:sample, refresh:sample, build:sample and the sample's film list
 samples/                   # Sample Letterboxd CSV for testing imports
 ```

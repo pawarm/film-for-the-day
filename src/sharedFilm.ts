@@ -1,4 +1,6 @@
-import { collect, type CalDate } from './engine/pick';
+import { CREDIT_FIELDS } from './engine/creditFields';
+import type { CalDate } from './engine/calendar';
+import { collect } from './engine/pick';
 import { HOME_REGION_OPTIONS, type HomeRegion } from './engine/region';
 import { SharedCache } from './engine/storage';
 import type { FilmCacheRecord, ImportedTitle, PickResult, TitleRecord } from './engine/types';
@@ -15,7 +17,7 @@ export interface SharedFilmProgress {
 function missingPeople(rec: FilmCacheRecord, cache: SharedCache): { nconsts: string[]; qids: string[] } {
   const nconsts = new Set<string>();
   const qids = new Set<string>();
-  for (const p of [...rec.directors, ...rec.writers, ...rec.composers, ...rec.cast]) {
+  for (const p of CREDIT_FIELDS.flatMap((f) => rec[f] || [])) {
     if (p.nconst) {
       if (!cache.personByNconst(p.nconst)) nconsts.add(p.nconst);
     } else if (p.qid && !cache.people[p.qid]) {
@@ -106,7 +108,11 @@ export async function loadSharedFilm(
         report();
         return fetchPeople();
       }),
-      wikidata.fetchFilmSubjects([id], out, quick).then(() => {
+      // Genres feed the themed days, so they count with the subjects.
+      Promise.all([
+        wikidata.fetchFilmSubjects([id], out, quick),
+        wikidata.fetchFilmDetails([id], out, quick),
+      ]).then(() => {
         got.subjects = true;
         report();
       }),

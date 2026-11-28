@@ -1,17 +1,16 @@
 import type { DateEntry } from './types';
 import { calendarRegionsFor } from './themed';
 import { cleanFilmLabel } from './titleLabels';
+import { readPref, writePref } from '../prefs';
 
 export type HomeRegion = 'PL' | 'US' | 'GB' | 'WORLD';
 
 export const DEFAULT_HOME_REGION: HomeRegion = 'PL';
-export const HOME_REGION_KEY = 'fftd.homeRegion';
-
-export const HOME_REGION_OPTIONS: Array<{ id: HomeRegion; label: string }> = [
-  { id: 'PL', label: 'Poland' },
-  { id: 'US', label: 'United States' },
-  { id: 'GB', label: 'United Kingdom' },
-  { id: 'WORLD', label: 'World' },
+export const HOME_REGION_OPTIONS: Array<{ id: HomeRegion; label: string; code: string }> = [
+  { id: 'PL', label: 'Poland', code: 'PL' },
+  { id: 'US', label: 'United States', code: 'US' },
+  { id: 'GB', label: 'United Kingdom', code: 'UK' },
+  { id: 'WORLD', label: 'World', code: 'World' },
 ];
 
 const REGION_IDS = new Set<HomeRegion>(HOME_REGION_OPTIONS.map((o) => o.id));
@@ -51,26 +50,23 @@ export function detectHomeRegion(langs?: string | readonly string[] | null): Hom
 }
 
 export function readHomeRegion(): HomeRegion {
-  try {
-    const stored = parseHomeRegion(localStorage.getItem(HOME_REGION_KEY));
-    if (stored) return stored;
-  } catch {
-    // private mode
-  }
+  const stored = parseHomeRegion(readPref('homeRegion'));
+  if (stored) return stored;
   if (typeof navigator === 'undefined') return detectHomeRegion([]);
   return detectHomeRegion(navigator.languages?.length ? navigator.languages : [navigator.language]);
 }
 
 export function writeHomeRegion(region: HomeRegion): void {
-  try {
-    localStorage.setItem(HOME_REGION_KEY, region);
-  } catch {
-    // private mode
-  }
+  writePref('homeRegion', region);
 }
 
 export function regionLabel(region: HomeRegion): string {
   return HOME_REGION_OPTIONS.find((o) => o.id === region)?.label || region;
+}
+
+/** The short mark for the top bar: a country code, or World, which has none. */
+export function regionCode(region: HomeRegion): string {
+  return HOME_REGION_OPTIONS.find((o) => o.id === region)?.code || region;
 }
 
 export function countryFromRelease(item: {

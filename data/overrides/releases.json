@@ -42,6 +42,132 @@
           "source": "imdb"
         }
       ]
+    },
+    "tt0073629": {
+      "title": "The Rocky Horror Picture Show",
+      "year": 1975,
+      "dates": [
+        {
+          "date": "08-14",
+          "year": 1975,
+          "kind": "premiere",
+          "description": "World premiere (United Kingdom) 14 August 1975",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "08-14",
+          "year": 1975,
+          "kind": "release_gb",
+          "description": "UK premiere 14 August 1975",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia",
+          "country": "GB"
+        },
+        {
+          "date": "09-26",
+          "year": 1975,
+          "kind": "release_us",
+          "description": "US premiere 26 September 1975",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia",
+          "country": "US"
+        }
+      ]
+    },
+    "tt0211915": {
+      "title": "Amélie",
+      "year": 2001,
+      "dates": [
+        {
+          "date": "04-25",
+          "year": 2001,
+          "kind": "premiere",
+          "description": "Released in France 25 April 2001",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "10-05",
+          "year": 2001,
+          "kind": "release_gb",
+          "description": "UK premiere 5 October 2001",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "GB"
+        },
+        {
+          "date": "10-19",
+          "year": 2001,
+          "kind": "release_pl",
+          "description": "Polish premiere 19 October 2001",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "PL"
+        },
+        {
+          "date": "11-02",
+          "year": 2001,
+          "kind": "release_us",
+          "description": "US premiere 2 November 2001",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
+        }
+      ]
+    },
+    "tt8579674": {
+      "title": "1917",
+      "year": 2019,
+      "dates": [
+        {
+          "date": "12-04",
+          "year": 2019,
+          "kind": "premiere",
+          "description": "World premiere (London) 4 December 2019",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "12-25",
+          "year": 2019,
+          "kind": "release_us",
+          "description": "US premiere 25 December 2019",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia",
+          "country": "US"
+        },
+        {
+          "date": "01-10",
+          "year": 2020,
+          "kind": "release_us",
+          "description": "US wide release 10 January 2020",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US",
+          "release_stage": "wide"
+        },
+        {
+          "date": "01-10",
+          "year": 2020,
+          "kind": "release_gb",
+          "description": "UK release 10 January 2020",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia",
+          "country": "GB"
+        }
+      ]
     }
   }
 }

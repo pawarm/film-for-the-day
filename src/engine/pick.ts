@@ -1,29 +1,21 @@
 /**
  * Picking films for a day: which titles match a date, in what order, and the
- * next day with a match. The calendar, scoring and wording helpers live in their
- * own modules and are re-exported here.
+ * next day with a match. Dates, scoring and wording live in their own modules.
  */
 import {
   addDays,
   anniversaryAge,
-  daysInMonth,
   diffDays,
   expandHolidayDates,
-  formatIsoDate,
   isLeapYear,
   isValidCalDate,
   parseMmdd,
-  toUtcMs,
   type CalDate,
 } from './calendar';
 import { dateVisibleInRegion, DEFAULT_HOME_REGION, type HomeRegion } from './region';
 import { scoreItem, STRONG_ROUNDS, totalScore } from './scoring';
 import type { PickResult, ScoredReason, TitleRecord } from './types';
 import { reasonText } from './wording';
-
-export * from './calendar';
-export * from './scoring';
-export * from './wording';
 
 /** A film also counts for a day when one of its dates is this many days before or after. */
 const NEAR_DAYS = 1;
@@ -105,28 +97,14 @@ export function collect(
         year: item.year,
         age,
         isStrongRound: age !== null && STRONG_ROUNDS.has(age),
+        ...(item.match ? { match: item.match } : {}),
       });
     }
     if (reasons.length === 0) continue;
     reasons.sort((a, b) => b.score - a.score);
     const total = totalScore(reasons);
     const hasExact = reasons.some((r) => r.delta === 0);
-    results.push({
-      title: t.title,
-      title_pl: t.title_pl || t.title,
-      year: t.year,
-      id: t.id,
-      type: t.type,
-      imdb_rating: t.imdb_rating,
-      genres: t.genres || [],
-      directors: t.directors || [],
-      writers: t.writers || [],
-      composers: t.composers || [],
-      cast: t.cast || [],
-      score: total,
-      reasons,
-      has_exact: hasExact,
-    });
+    results.push({ film: t, score: total, reasons, has_exact: hasExact });
   }
 
   results.sort((a, b) => {
@@ -136,7 +114,7 @@ export function collect(
     if (b.score !== a.score) {
       return b.score - a.score;
     }
-    return (b.imdb_rating || 0) - (a.imdb_rating || 0);
+    return (b.film.imdb_rating || 0) - (a.film.imdb_rating || 0);
   });
   return results;
 }
@@ -199,89 +177,3 @@ export function exactMatchIndex(
   };
 }
 
-interface DaySummary {
-  date: CalDate;
-  iso: string;
-  topPick: PickResult | null;
-  exactCount: number;
-  nearCount: number;
-  hasStrongRound: boolean;
-}
-
-export function collectMonthSummaries(
-  titles: TitleRecord[],
-  year: number,
-  month: number,
-  region: HomeRegion = DEFAULT_HOME_REGION
-): DaySummary[] {
-  const numDays = daysInMonth(year, month);
-  const out: DaySummary[] = [];
-  for (let day = 1; day <= numDays; day++) {
-    const d: CalDate = { year, month, day };
-    const picks = collect(titles, d, NEAR_DAYS, region);
-    const exact = picks.filter((p) => p.has_exact);
-    const near = picks.filter((p) => !p.has_exact);
-    const topPick = picks[0] || null;
-    const hasStrongRound = exact.some((p) =>
-      p.reasons.some((r) => r.delta === 0 && r.isStrongRound)
-    );
-    out.push({
-      date: d,
-      iso: formatIsoDate(d),
-      topPick,
-      exactCount: exact.length,
-      nearCount: near.length,
-      hasStrongRound,
-    });
-  }
-  return out;
-}
-
-interface RoundAnniversaryHighlight {
-  date: CalDate;
-  iso: string;
-  title: string;
-  id: string;
-  filmYear?: number | null;
-  age: number;
-  kind: string;
-  reasonText: string;
-  score: number;
-}
-
-export function findRoundAnniversariesInYear(
-  titles: TitleRecord[],
-  year: number,
-  region: HomeRegion = DEFAULT_HOME_REGION
-): RoundAnniversaryHighlight[] {
-  const highlights: RoundAnniversaryHighlight[] = [];
-  for (const t of titles) {
-    for (const item of t.dates || []) {
-      if (item.hidden || !dateVisibleInRegion(item, region)) continue;
-      const [m, d] = parseMmdd(item.date);
-      if (!m || !d || !item.year) continue;
-      if (!isValidCalDate(year, m, d)) continue;
-      const cal: CalDate = { year, month: m, day: d };
-      const age = anniversaryAge(item.year, m, d, cal);
-      if (age !== null && STRONG_ROUNDS.has(age)) {
-        highlights.push({
-          date: cal,
-          iso: formatIsoDate(cal),
-          title: t.title,
-          id: t.id,
-          filmYear: t.year,
-          age,
-          kind: item.kind,
-          reasonText: reasonText(item, cal, 0),
-          score: scoreItem(item, cal, 0, region),
-        });
-      }
-    }
-  }
-  highlights.sort((a, b) => {
-    const diff = toUtcMs(a.date) - toUtcMs(b.date);
-    if (diff !== 0) return diff;
-    return b.score - a.score;
-  });
-  return highlights;
-}

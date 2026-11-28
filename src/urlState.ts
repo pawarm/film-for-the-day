@@ -1,4 +1,4 @@
-import { formatIsoDate, parseIsoDateString, type CalDate } from './engine/pick';
+import { type CalDate, formatIsoDate, parseIsoDateString } from './engine/calendar';
 
 const LIST_NAME_RE = /^[a-z0-9][a-z0-9_-]*$/i;
 const FINGERPRINT_RE = /^[a-z0-9]{1,12}$/;
@@ -21,14 +21,15 @@ export interface ShareExtras {
 
 /**
  * Reads `date`, `list`, `v` (list fingerprint) and `film` from a query string
- * (`?date=…&list=…` or without `?`). Anything malformed reads as null.
+ * (`?date=…&list=…` or without `?`). Anything malformed reads as null, so a
+ * bad date simply opens on today.
  */
 export function parseShareSearch(search: string): ShareState {
   const q = search.startsWith('?') ? search.slice(1) : search;
   const params = new URLSearchParams(q);
 
   let date: CalDate | null = null;
-  const dateRaw = params.get('date');
+  const dateRaw = (params.get('date') || '').trim();
   if (dateRaw) {
     try {
       date = parseIsoDateString(dateRaw);

@@ -36,7 +36,6 @@ function renderSheet(homeRegion: HomeRegion = 'PL', overrides = {}) {
     onJumpTo: vi.fn(),
     onHideDate: vi.fn(),
     onShowDate: vi.fn(),
-    onAddDate: vi.fn(),
     ...overrides,
   };
   render(<FilmDetailModal {...props} />);
@@ -49,13 +48,24 @@ const rowTexts = () =>
   );
 
 describe('FilmDetailModal', () => {
+  it('lists a repeated director once', () => {
+    renderSheet('PL', {
+      film: { ...godzilla, directors: ['Kevin Costner', 'Kevin Costner'], writers: ['Michael Blake'] },
+    });
+    expect(screen.getByText('Director')).toBeTruthy();
+    expect(screen.queryByText('Directors')).toBeNull();
+    expect(screen.getByText('Kevin Costner')).toBeTruthy();
+    expect(screen.getByText('Writer')).toBeTruthy();
+    expect(screen.getByText('Michael Blake')).toBeTruthy();
+  });
+
   it('lists dates soonest first from the day on screen', () => {
     renderSheet('PL');
     expect(rowTexts()).toEqual([
       '1 Dec Polish premiere',
       '1 Dec US premiere',
       '18 Feb Sakura Andō',
-      '1 Nov World premiere (Tokyo International Film Festival)',
+      '1 Nov World premiere at the Tokyo International Film Festival',
     ]);
   });
 

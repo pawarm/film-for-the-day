@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { parseContent } from '../adapters';
-import { addDays, collect, thanksgivingDate } from '../pick';
+import { addDays, thanksgivingDate } from '../calendar';
+import { collect } from '../pick';
 import type { DatesDataset } from '../types';
+import { listCoverage } from '../../../scripts/sample-coverage';
 import sampleDates from '../../../lists/sample/dates.json';
 import letterboxdCsv from '../../../samples/letterboxd_sample.csv?raw';
 
@@ -17,8 +19,8 @@ describe('bundled sample list', () => {
 
   it('leads with a 50th premiere on 27 November 2026', () => {
     const [lead] = collect(titles, { year: 2026, month: 11, day: 27 });
-    expect(lead.id).toBe('tt0074958');
-    expect(lead.title).toBe('Network');
+    expect(lead.film.id).toBe('tt0074958');
+    expect(lead.film.title).toBe('Network');
     expect(lead.has_exact).toBe(true);
     expect(lead.reasons.some((r) => r.delta === 0 && r.age === 50 && r.isStrongRound)).toBe(true);
   });
@@ -27,13 +29,13 @@ describe('bundled sample list', () => {
     const thanks = thanksgivingDate(2026);
     const names = collect(titles, thanks, 0, 'PL')
       .filter((p) => p.has_exact)
-      .map((p) => p.title);
+      .map((p) => p.film.title);
     expect(names).toContain('Prisoners');
   });
 
   it('puts Christmas Eve films on 24 December 2026', () => {
     const picks = collect(titles, { year: 2026, month: 12, day: 24 });
-    const names = picks.filter((p) => p.has_exact).map((p) => p.title);
+    const names = picks.filter((p) => p.has_exact).map((p) => p.film.title);
     expect(names).toEqual(
       expect.arrayContaining(["It's a Wonderful Life", 'Elf', 'How the Grinch Stole Christmas'])
     );
@@ -48,21 +50,31 @@ describe('bundled sample list', () => {
 
   it('puts Halloween films on 31 October 2026', () => {
     const picks = collect(titles, { year: 2026, month: 10, day: 31 });
-    const names = picks.filter((p) => p.has_exact).map((p) => p.title);
+    const names = picks.filter((p) => p.has_exact).map((p) => p.film.title);
     expect(names).toEqual(
       expect.arrayContaining(['The Batman', 'The Rocky Horror Picture Show', 'Frankenweenie'])
     );
   });
 
-  it('still has days with nothing to show', () => {
-    const empty: string[] = [];
+  it('has days with no film of its own, each with one a day away', () => {
+    const quiet: string[] = [];
     for (let i = 0; i < 365; i++) {
       const day = addDays({ year: 2026, month: 1, day: 1 }, i);
-      if (collect(titles, day).length === 0) empty.push(`${day.month}-${day.day}`);
+      if (collect(titles, day, 0).length > 0) continue;
+      quiet.push(`${day.month}-${day.day}`);
+      // The card says "Nothing on this day" and names the closest film.
+      expect(collect(titles, day).length).toBeGreaterThan(0);
     }
-    expect(empty.length).toBeGreaterThan(0);
-    // 18 March 2026 has nothing, not even a film from the day before or after.
-    expect(collect(titles, { year: 2026, month: 3, day: 18 })).toEqual([]);
+    expect(quiet.length).toBeGreaterThan(0);
+  });
+
+  it('has a strong reason on most days, and films for nearly every themed day', () => {
+    // The measure suggest-sample.ts picks films by; see scripts/sample-coverage.ts.
+    for (const region of ['PL', 'US', 'GB', 'WORLD'] as const) {
+      const { strong, themed } = listCoverage(titles, 2027, region);
+      expect(strong.size).toBeGreaterThanOrEqual(255);
+      expect(themed.size).toBeGreaterThanOrEqual(18);
+    }
   });
 
   it('matches the Letterboxd sample CSV', () => {

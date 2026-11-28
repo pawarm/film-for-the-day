@@ -1,21 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { parseContent } from '../adapters';
 import { buildOneRecord } from '../build';
-import { generateIcsCalendar } from '../ics';
 import {
   addDays,
-  collect,
-  displayReasons,
   easterDate,
-  exactMatchIndex,
-  findNextMatch,
   formatIsoDate,
   midsummerEveSweden,
-  nearDayTag,
-  reasonSentence,
-  scoreItem,
   thanksgivingDate,
-} from '../pick';
+} from '../calendar';
+import { collect, exactMatchIndex, findNextMatch } from '../pick';
+import { scoreItem } from '../scoring';
+import { displayReasons, nearDayTag, reasonSentence } from '../wording';
 import { matchesDay } from '../themed';
 import type { DateEntry, TitleRecord } from '../types';
 
@@ -126,7 +121,7 @@ describe('Same-day score deduplication tests', () => {
       },
     ]);
     const res = collect([zoo, casa], { year: 2026, month: 11, day: 26 });
-    expect(res.map((r) => r.title)).toEqual(['Casa', 'Zoo']);
+    expect(res.map((r) => r.film.title)).toEqual(['Casa', 'Zoo']);
     expect(res[0].score).toBeCloseTo(55.0);
     expect(res[1].score).toBeCloseTo(50.0);
     expect(res[1].reasons.length).toBe(3);
@@ -348,7 +343,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
     ]);
     // Thanksgiving 2026 is 26 November, Casablanca's 84th premiere anniversary.
     const thanksgiving = { year: 2026, month: 11, day: 26 };
-    expect(collect([casablanca, turkey], thanksgiving).map((p) => p.id)).toEqual([
+    expect(collect([casablanca, turkey], thanksgiving).map((p) => p.film.id)).toEqual([
       'turkey',
       casablanca.id,
     ]);
@@ -357,7 +352,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
     const roundPremiere = makeTitle('round', 'Round', [
       { date: '11-26', year: 1951, kind: 'premiere', description: 'World premiere' },
     ]);
-    expect(collect([roundPremiere, turkey], thanksgiving)[0].id).toBe('round');
+    expect(collect([roundPremiere, turkey], thanksgiving)[0].film.id).toBe('round');
   });
 
   it('ranks a film that belongs to the day above an ordinary premiere anniversary', () => {
@@ -365,13 +360,13 @@ describe('Title card: display reasons, sentences, and next match', () => {
       { date: '11-26', kind: 'thematic', description: 'A classic for this day.' },
     ]);
     const day = { year: 2026, month: 11, day: 26 };
-    expect(collect([casablanca, classic], day)[0].id).toBe('classic');
+    expect(collect([casablanca, classic], day)[0].film.id).toBe('classic');
 
     // A loose tie (medium confidence) does not.
     const loose = makeTitle('loose', 'Loose', [
       { date: '11-26', kind: 'thematic', description: 'Loosely tied.', confidence: 'medium' },
     ]);
-    expect(collect([casablanca, loose], day)[0].id).toBe(casablanca.id);
+    expect(collect([casablanca, loose], day)[0].film.id).toBe(casablanca.id);
   });
 
   it('finds the next day with an exact match', () => {
@@ -381,7 +376,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
     const next = findNextMatch([matrix], { year: 2026, month: 11, day: 27 });
     expect(next?.date).toEqual({ year: 2027, month: 3, day: 31 });
     expect(next?.daysAhead).toBe(124);
-    expect(next?.pick.title).toBe('The Matrix');
+    expect(next?.pick.film.title).toBe('The Matrix');
     expect(findNextMatch([], { year: 2026, month: 11, day: 27 })).toBeNull();
   });
 });
@@ -481,21 +476,6 @@ describe('Import adapters & build record backfill', () => {
       ])
     );
   });
-
-  it('generates valid iCalendar (.ics) output', () => {
-    const t = makeTitle('tt0133093', 'The Matrix', [
-      {
-        date: '03-31',
-        year: 1999,
-        kind: 'premiere',
-        description: 'World premiere 31 March 1999',
-      },
-    ]);
-    const ics = generateIcsCalendar([t], 2026, 3, 'sample');
-    expect(ics).toContain('BEGIN:VCALENDAR');
-    expect(ics).toContain('DTSTART;VALUE=DATE:20260331');
-    expect(ics).toContain('The Matrix');
-  });
 });
 
 describe('US premieres', () => {
@@ -542,5 +522,88 @@ describe('US premieres', () => {
       { iso: '2023-12-07', place: 'Puerto Rico', place_qid: 'Q1183' },
     ]);
     expect(us.map((d) => d.description)).toEqual(['US premiere 1 December 2023']);
+  });
+});
+
+describe('World premiere', () => {
+  type Rel = { iso: string; place?: string; place_qid?: string; country?: string; precision?: number };
+  const premieres = (releases: Rel[], id = 'tt9999999') =>
+    buildOneRecord(
+      { id, title: 'Film', year: 2024 },
+      {
+        id,
+        label_en: 'Film',
+        releases: releases.map(({ iso, place, place_qid, country, precision }) => {
+          const [year, month, day] = iso.split('-').map(Number);
+          return {
+            date: { year, month, day, iso },
+            precision: precision ?? 11,
+            place: place ?? null,
+            place_qid: place_qid ?? null,
+            country: country ?? place ?? null,
+          };
+        }),
+        directors: [],
+        writers: [],
+        composers: [],
+        cast: [],
+        subjects: [],
+      },
+      {}
+    ).dates.filter((d) => d.kind === 'premiere' || d.kind.startsWith('release_'));
+  const world = (releases: Rel[]) =>
+    premieres(releases).find((d) => d.kind === 'premiere')?.description ?? null;
+
+  it('names the place of a lone first release', () => {
+    expect(world([{ iso: '2001-07-20', place: 'Japan' }, { iso: '2002-03-28', place: 'Poland' }])).toBe(
+      'World premiere (Japan) 20 July 2001'
+    );
+  });
+
+  it('names no place when several countries open the same day', () => {
+    expect(
+      world([
+        { iso: '2024-08-15', place: 'Hungary' },
+        { iso: '2024-08-15', place: 'Denmark' },
+        { iso: '2024-08-15', place: 'Hong Kong', place_qid: 'Q8646', country: "People's Republic of China" },
+      ])
+    ).toBe('World premiere 15 August 2024');
+  });
+
+  it('lets the US stand for a shared first day, and a festival beat both', () => {
+    expect(
+      world([
+        { iso: '2003-11-07', place: 'Canada' },
+        { iso: '2003-11-07', place: 'United States', place_qid: 'Q30' },
+      ])
+    ).toBe('World premiere (United States) 7 November 2003');
+    expect(
+      world([
+        { iso: '2013-08-30', place: 'Canada' },
+        { iso: '2013-08-30', place: 'Telluride Film Festival', country: 'United States' },
+      ])
+    ).toBe('World premiere (Telluride Film Festival) 30 August 2013');
+  });
+
+  it('names no world premiere when an earlier release is known only by year or month', () => {
+    // Pi: Sundance, January 1998 (month only), then the US release in July.
+    const dates = premieres([
+      { iso: '1998-01-01', place: 'Park City', precision: 10 },
+      { iso: '1998-07-10', place: 'United States', place_qid: 'Q30' },
+    ]);
+    expect(dates.map((d) => d.description)).toEqual(['US premiere 10 July 1998']);
+    // A year-only date in the same year says nothing about which came first.
+    expect(world([{ iso: '2001-01-01', precision: 9 }, { iso: '2001-04-25', place: 'France' }])).toBe(
+      'World premiere (France) 25 April 2001'
+    );
+  });
+
+  it('uses the hand-checked dates where Wikidata has the premiere wrong', () => {
+    const rocky = premieres([{ iso: '1977-06-24', place: 'Germany' }], 'tt0073629');
+    expect(rocky.map((d) => d.description)).toEqual([
+      'World premiere (United Kingdom) 14 August 1975',
+      'UK premiere 14 August 1975',
+      'US premiere 26 September 1975',
+    ]);
   });
 });

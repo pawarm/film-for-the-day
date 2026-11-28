@@ -6,6 +6,7 @@
 # Web build & dependencies
 node_modules/
 dist/
+.vite/
 
 # Local cache (if any)
 data/cache/

@@ -1,6 +1,13 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { addDays, diffDays, fmtDmy, formatIsoDate, WEEKDAYS, weekdayMon0 } from '../engine/pick';
-import type { CalDate } from '../engine/pick';
+import {
+  addDays,
+  type CalDate,
+  diffDays,
+  fmtDmy,
+  formatIsoDate,
+  weekdayMon0,
+  WEEKDAYS,
+} from '../engine/calendar';
 
 interface DayStripProps {
   selectedDate: CalDate;
@@ -64,9 +71,11 @@ export const DayStrip: React.FC<DayStripProps> = ({
                 aria-label={`${weekday} ${fmtDmy(d.day, d.month, d.year)}${isToday ? ', today' : ''}`}
                 aria-current={isSelected ? 'date' : undefined}
               >
-                <span className="strip-weekday">{isToday ? 'Today' : weekday.slice(0, 3)}</span>
-                <span className="strip-num">{d.day}</span>
-                <span className={`strip-dot ${hasMatch(d) ? 'is-on' : ''}`} />
+                <span className="strip-day-body">
+                  <span className="strip-weekday">{isToday ? 'Today' : weekday.slice(0, 3)}</span>
+                  <span className="strip-num">{d.day}</span>
+                  <span className={`strip-dot ${hasMatch(d) ? 'is-on' : ''}`} />
+                </span>
               </button>
             );
           })}

@@ -1,22 +1,25 @@
 import React, { useMemo, useState } from 'react';
 import { ListsPanel } from './ListsPanel';
-import { SettingsPanel } from './SettingsPanel';
 import { longDate, shortDayMonth } from '../engine/dateLabels';
 import { visibleDates } from '../engine/dateEdits';
 import { nextFilmDate, shortFactLabel, type NextFilmDate } from '../engine/nextDate';
-import type { CalDate } from '../engine/pick';
+import type { CalDate } from '../engine/calendar';
+import { creditByline } from '../engine/credits';
 import { localTitle, type HomeRegion } from '../engine/region';
 import { listDisplayName, type StoredList } from '../engine/storage';
 import type { TitleRecord } from '../engine/types';
+import { readPref, writePref } from '../prefs';
 
 interface ListViewProps {
-  lists: StoredList[];
-  activeList: StoredList;
+  /** Your list, or the sample until you build one. */
+  list: StoredList;
   titles: TitleRecord[];
   homeRegion: HomeRegion;
-  onHomeRegionChange: (region: HomeRegion) => void;
-  onSelectList: (name: string) => void;
-  onListsChanged: () => Promise<void>;
+  onShowCard: () => void;
+  /** A new list was saved in place of the old one. */
+  onListBuilt: () => Promise<void>;
+  /** The list was rebuilt or cleared. */
+  onListChanged: () => Promise<void>;
   onInspect: (film: TitleRecord) => void;
   /** The day on the card: "next date" counts from here. */
   onScreen: CalDate;
@@ -24,7 +27,7 @@ interface ListViewProps {
   onJumpTo: (date: CalDate) => void;
 }
 
-type ListTab = 'titles' | 'lists' | 'settings';
+type ListTab = 'titles' | 'lists';
 
 type FilmSort = 'next' | 'list' | 'title';
 
@@ -34,43 +37,27 @@ const FILM_SORTS: Array<{ id: FilmSort; label: string }> = [
   { id: 'title', label: 'A–Z' },
 ];
 
-const FILM_SORT_KEY = 'fftd.filmSort';
-
 function readFilmSort(): FilmSort {
-  try {
-    const v = localStorage.getItem(FILM_SORT_KEY);
-    if (FILM_SORTS.some((s) => s.id === v)) return v as FilmSort;
-  } catch {
-    // private mode
-  }
-  return 'next';
-}
-
-function writeFilmSort(sort: FilmSort): void {
-  try {
-    localStorage.setItem(FILM_SORT_KEY, sort);
-  } catch {
-    // the choice lasts for this visit only
-  }
+  const v = readPref('filmSort');
+  return FILM_SORTS.some((s) => s.id === v) ? (v as FilmSort) : 'next';
 }
 
 const byTitle = (a: TitleRecord, b: TitleRecord) =>
   a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true });
 
 export const ListView: React.FC<ListViewProps> = ({
-  lists,
-  activeList,
+  list,
   titles,
   homeRegion,
-  onHomeRegionChange,
-  onSelectList,
-  onListsChanged,
+  onShowCard,
+  onListBuilt,
+  onListChanged,
   onInspect,
   onScreen,
   onJumpTo,
 }) => {
   // Someone still on the bundled sample most likely came here to add their own list.
-  const [tab, setTab] = useState<ListTab>(activeList.isBuiltin ? 'lists' : 'titles');
+  const [tab, setTab] = useState<ListTab>(list.isBuiltin ? 'lists' : 'titles');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<FilmSort>(readFilmSort);
 
@@ -108,19 +95,18 @@ export const ListView: React.FC<ListViewProps> = ({
 
   const chooseSort = (next: FilmSort) => {
     setSort(next);
-    writeFilmSort(next);
+    writePref('filmSort', next);
   };
 
   const tabs: Array<{ id: ListTab; label: string }> = [
     { id: 'titles', label: `Films (${titles.length})` },
-    { id: 'lists', label: `Lists (${lists.length})` },
-    { id: 'settings', label: 'Settings' },
+    { id: 'lists', label: list.isBuiltin ? 'Add yours' : 'Your list' },
   ];
 
   return (
     <div className="list-page">
       <div className="view-head">
-        <h2 className="view-title">{listDisplayName(activeList)}</h2>
+        <h2 className="view-title">{listDisplayName(list)}</h2>
         <div className="view-tabs" role="tablist" aria-label="List view">
           {tabs.map((t) => (
             <button
@@ -173,7 +159,7 @@ export const ListView: React.FC<ListViewProps> = ({
                 const dates = visibleDates(t.dates).length;
                 const meta = [
                   localized,
-                  (t.directors || []).slice(0, 2).join(', ') || null,
+                  creditByline(t.directors),
                   `${dates} date${dates === 1 ? '' : 's'}`,
                 ].filter(Boolean);
                 const next = nextDates.get(t.id);
@@ -208,16 +194,12 @@ export const ListView: React.FC<ListViewProps> = ({
 
       {tab === 'lists' && (
         <ListsPanel
-          lists={lists}
-          activeListName={activeList.name}
+          list={list}
           homeRegion={homeRegion}
-          onSelectList={onSelectList}
-          onListsChanged={onListsChanged}
+          onShowCard={onShowCard}
+          onListBuilt={onListBuilt}
+          onListChanged={onListChanged}
         />
-      )}
-
-      {tab === 'settings' && (
-        <SettingsPanel homeRegion={homeRegion} onHomeRegionChange={onHomeRegionChange} />
       )}
     </div>
   );

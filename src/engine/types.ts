@@ -12,9 +12,40 @@ export type DateKind =
   | 'holiday';
 
 /** `voice` is cast heard rather than seen: the voice actors of an animated film. */
-export type PersonRole = 'director' | 'writer' | 'composer' | 'cast' | 'voice' | null;
+export type PersonRole =
+  | 'director'
+  | 'writer'
+  | 'composer'
+  | 'cast'
+  | 'voice'
+  | 'author'
+  | 'cinematographer'
+  | 'editor'
+  | 'producer'
+  | null;
+
+/** A film's pages elsewhere, as full URLs. */
+export interface FilmLinks {
+  filmweb?: string;
+  tmdb?: string;
+  wikipedia_en?: string;
+  wikipedia_pl?: string;
+}
 
 type ConfidenceLevel = 'high' | 'medium' | 'low';
+
+/**
+ * What tied a film to a themed day, strongest first: the calendar lists it,
+ * the story is set then (P2408), it's about the day (P921), it shows it
+ * (P180, P793), or the day's word is in its genres, titles or plot.
+ */
+export type ThemedMatchBy = 'listed' | 'setting' | 'about' | 'features' | 'genre' | 'title' | 'plot';
+
+export interface ThemedMatch {
+  by: ThemedMatchBy;
+  /** The film's word that matched, as written: the subject's label or the genre. */
+  on?: string | null;
+}
 
 export interface DateEntry {
   date?: string | null; // "MM-DD"
@@ -33,6 +64,8 @@ export interface DateEntry {
   release_stage?: 'wide' | null;
   /** Calendar tags such as `*` or `PL`. Only on `source: 'calendar'` dates. */
   regions?: string[] | null;
+  /** Why a calendar date matched the film; `description` then holds the day's name. */
+  match?: ThemedMatch | null;
   /** Set on a user-added date so hide/show can target it after rebuild. */
   id?: string;
   /** Runtime only: applied from the per-list overlay, not stored on the dataset. */
@@ -42,7 +75,6 @@ export interface DateEntry {
 export interface PersonCredit {
   nconst?: string | null;
   qid?: string | null;
-  tmdb_id?: number | null;
   name?: string | null;
   order?: number | null;
   /** A voice role (Wikidata P725) rather than an on-screen one. */
@@ -97,6 +129,12 @@ export interface TitleRecord {
   writers?: string[];
   composers?: string[];
   cast?: string[];
+  producers?: string[];
+  cinematographers?: string[];
+  editors?: string[];
+  /** Authors of the book, play or story the film is based on. */
+  authors?: string[];
+  links?: FilmLinks;
   dates: DateEntry[];
 }
 
@@ -104,7 +142,6 @@ export interface CoverageStats {
   titles: number;
   with_any_date: number;
   with_release_day: number;
-  with_polish_premiere: number;
   with_person_day: number;
   with_story_or_event: number;
   people_looked_up?: number;
@@ -116,12 +153,6 @@ interface DatasetMeta {
   title_count: number;
   coverage?: CoverageStats;
   built_at?: string;
-  source_watchlist?: string;
-  list_id?: string;
-  coverage_people?: {
-    people_looked_up: number;
-    people_matched: number;
-  };
   /** LABELS_VERSION of the build; lists built before it may show Polish or tt… titles. */
   labels_version?: number;
   /** TV series, miniseries and episodes left out of the list. */
@@ -147,20 +178,13 @@ export interface ScoredReason {
   year?: number | null;
   age?: number | null;
   isStrongRound?: boolean;
+  /** Why a themed day fits the film, for calendar dates. */
+  match?: ThemedMatch | null;
 }
 
+/** A film that matches a day, with why and how strongly. */
 export interface PickResult {
-  title: string;
-  title_pl: string;
-  year?: number | null;
-  id: string;
-  type?: string | null;
-  imdb_rating?: number | null;
-  genres: string[];
-  directors: string[];
-  writers: string[];
-  composers: string[];
-  cast: string[];
+  film: TitleRecord;
   score: number;
   reasons: ScoredReason[];
   has_exact: boolean;
@@ -199,7 +223,17 @@ export interface FilmCacheRecord {
   writers: PersonCredit[];
   composers: PersonCredit[];
   cast: PersonCredit[];
+  producers?: PersonCredit[];
+  cinematographers?: PersonCredit[];
+  editors?: PersonCredit[];
+  /** Authors of the work the film is based on (P144 → P50). */
+  authors?: PersonCredit[];
   subjects: SubjectFact[];
+  links?: FilmLinks;
+  /** Wikidata genres (P136), IMDb-style: "Horror", "Science fiction". */
+  genres?: string[];
+  /** The latest IMDb rating Wikidata records (P444 by IMDb), out of 10. */
+  imdb_rating?: number | null;
   credits_enriched?: boolean;
   /** LABELS_VERSION when fetched; older records may lack "mul" titles and names. */
   labels_version?: number;
@@ -210,7 +244,6 @@ export interface FilmCacheRecord {
 export interface PersonCacheRecord {
   qid?: string | null;
   nconst?: string | null;
-  tmdb_id?: number | null;
   name?: string | null;
   birth?: ParsedIsoDate | null;
   birth_precision?: number | null;
@@ -233,7 +266,8 @@ export interface ThemedDay {
   imdb_ids?: string[];
   subjects?: string[];
   genres_with_keyword?: string[];
-  description?: string;
+  /** For whoever edits the calendar; never shown. The card uses `name`. */
+  note?: string;
   /** `*` = every home region. `WORLD` only sees `*`. */
   regions?: string[];
 }

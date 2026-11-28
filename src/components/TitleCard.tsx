@@ -1,31 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  displayReasons,
-  fmtDmy,
-  reasonSentence,
-  typeLabel,
-  WEEKDAYS,
-  weekdayMon0,
-  nearDayTag,
-} from '../engine/pick';
-import type { CalDate, NextMatch } from '../engine/pick';
+import { addDays, type CalDate, fmtDmy, weekdayMon0, WEEKDAYS } from '../engine/calendar';
+import type { NextMatch } from '../engine/pick';
+import { creditByline } from '../engine/credits';
+import { displayReasons, nearDayTag, reasonSentence, typeLabel } from '../engine/wording';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { PickResult, ScoredReason } from '../engine/types';
-import { MAX_FACTS, MAX_FILMS } from '../cardContent';
+import { closestPick, dayFilms, MAX_FACTS, MAX_FILMS } from '../cardContent';
 import { withViewTransition } from '../viewTransition';
 
 interface TitleCardProps {
-  /** Ranked picks for the selected day, best first. */
+  /** Ranked picks for the selected day, best first; on a day with no film of its own,
+   *  films from the day before or after, offered as a suggestion. */
   picks: PickResult[];
-  /** The next day with a match; only looked up when `picks` is empty. */
+  /** The next day with a match; only looked up when nothing is on or next to the day. */
   next: NextMatch | null;
   selectedDate: CalDate;
   isToday: boolean;
-  /** When false, only the headline film and its main fact are shown. */
+  /** When false, the card keeps the film, its main fact, and the year and director. */
   showExtras: boolean;
   homeRegion: HomeRegion;
-  /** A film to lead with if it's among the day's picks: the one a link was copied from. */
-  leadFilm?: string | null;
   /** Parts of a shared film still loading: drawn as placeholder lines. */
   pending?: { credits: boolean; facts: boolean };
   /** Permalink for this day and list, naming the film the card leads with. */
@@ -57,9 +50,27 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-function CopyLink({ url }: { url: string }) {
+/** True when this browser can hand the link to the system share sheet. */
+function canNativeShare(data: ShareData): boolean {
+  if (typeof navigator.share !== 'function') return false;
+  if (typeof navigator.canShare !== 'function') return true;
+  try {
+    return navigator.canShare(data);
+  } catch {
+    return false;
+  }
+}
+
+/** The sheet was closed without sending. That is not a failed share. */
+function shareDismissed(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && 'name' in err && err.name === 'AbortError';
+}
+
+/** Copy link, and Share on browsers that open the system share sheet. */
+function ShareLinks({ url, title }: { url: string; title: string }) {
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<number | null>(null);
+  const canShare = canNativeShare({ title, url });
 
   useEffect(
     () => () => {
@@ -68,9 +79,7 @@ function CopyLink({ url }: { url: string }) {
     []
   );
 
-  const copy = async () => {
-    const ok = await copyText(url);
-    if (!ok) return;
+  const markCopied = () => {
     setCopied(true);
     if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
     copiedTimer.current = window.setTimeout(() => {
@@ -79,18 +88,55 @@ function CopyLink({ url }: { url: string }) {
     }, 2000);
   };
 
+  const copy = async () => {
+    if (await copyText(url)) markCopied();
+  };
+
+  const share = async () => {
+    if (typeof navigator.share !== 'function') {
+      await copy();
+      return;
+    }
+    try {
+      await navigator.share({ title, url });
+    } catch (err) {
+      if (shareDismissed(err)) return;
+      await copy();
+    }
+  };
+
   return (
-    <button
-      className="card-link"
-      onClick={() => void copy()}
-      aria-live="polite"
-    >
-      {copied ? 'Copied' : 'Copy link'}
-    </button>
+    <>
+      {canShare && (
+        <button type="button" className="card-link is-share" onClick={() => void share()}>
+          Share
+        </button>
+      )}
+      <button type="button" className="card-link" onClick={() => void copy()} aria-live="polite">
+        {copied ? 'Copied' : 'Copy link'}
+      </button>
+    </>
   );
 }
 
 const SWIPE_MIN_PX = 60;
+const PAGE_TITLE = 'Film for the Day';
+
+/** The browser tab, and the title handed to the share sheet. */
+function pageTitle(filmTitle: string | null | undefined): string {
+  const name = filmTitle?.trim();
+  return name ? `${name} — ${PAGE_TITLE}` : PAGE_TITLE;
+}
+
+/** The browser tab: the film on the card, then the site name. */
+function usePageTitle(filmTitle: string | null | undefined) {
+  useEffect(() => {
+    document.title = pageTitle(filmTitle);
+    return () => {
+      document.title = PAGE_TITLE;
+    };
+  }, [filmTitle]);
+}
 
 function titleSize(title: string): 'xl' | 'lg' | 'md' | 'sm' {
   const n = title.length;
@@ -100,7 +146,7 @@ function titleSize(title: string): 'xl' | 'lg' | 'md' | 'sm' {
   return 'sm';
 }
 
-/** Shared by a film's headline and its "Or" link, so the browser animates one into the other. */
+/** The headline, named so a swap replaces the words instead of dissolving them. */
 function transitionName(id: string): string {
   return `film-${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
 }
@@ -152,6 +198,12 @@ function longDate(d: CalDate, withYear: boolean): string {
   return `${WEEKDAYS[weekdayMon0(d)]} ${fmtDmy(d.day, d.month, withYear ? d.year : null)}`;
 }
 
+/** Where a film from the next day over sits: "tomorrow", or "the day before" off today. */
+function nextDayWord(delta: number, isToday: boolean): string {
+  if (isToday) return delta < 0 ? 'yesterday' : 'tomorrow';
+  return delta < 0 ? 'the day before' : 'the day after';
+}
+
 export const TitleCard: React.FC<TitleCardProps> = ({
   picks,
   next,
@@ -159,58 +211,32 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   isToday,
   showExtras,
   homeRegion,
-  leadFilm = null,
   pending,
   shareUrl,
   onShiftDay,
   onJumpTo,
   onInspect,
 }) => {
-  // Film ids in display order once the user has swapped; the first is the headline.
-  // A link's film starts in front, as it was when the link was copied.
-  const [filmOrder, setFilmOrder] = useState<string[] | undefined>(() => {
-    const ids = picks.slice(0, MAX_FILMS).map((p) => p.id);
-    const index = leadFilm ? ids.indexOf(leadFilm) : -1;
-    return index > 0 ? tradeWithFirst(ids, index) : undefined;
-  });
   // Per film, fact keys in display order once the user has swapped; the first leads.
   const [factOrders, setFactOrders] = useState<Record<string, string[]>>({});
   // What led before the last swap; it shrinks back into a link instead of fading.
-  const [outgoingFilm, setOutgoingFilm] = useState<string | null>(null);
   const [outgoingFact, setOutgoingFact] = useState<string | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
-  const films = useMemo(
-    () => inOrder(picks.slice(0, MAX_FILMS), (p) => p.id, filmOrder),
-    [picks, filmOrder]
-  );
+  const films = useMemo(() => dayFilms(picks).slice(0, MAX_FILMS), [picks]);
   const lead = films[0] || null;
-  const others = showExtras ? films.slice(1) : [];
+  usePageTitle(lead?.film.title);
 
   const allFacts = useMemo(
     () =>
       lead
-        ? inOrder(displayReasons(lead.reasons).slice(0, MAX_FACTS), factKey, factOrders[lead.id])
+        ? inOrder(displayReasons(lead.reasons).slice(0, MAX_FACTS), factKey, factOrders[lead.film.id])
         : [],
     [lead, factOrders]
   );
   const facts = showExtras ? allFacts : allFacts.slice(0, 1);
 
-  /** Trade places: the chosen film becomes the headline, the headline takes its slot. */
-  const swapFilm = (id: string) => {
-    const index = films.findIndex((p) => p.id === id);
-    if (index <= 0) return;
-    const ids = tradeWithFirst(
-      films.map((p) => p.id),
-      index
-    );
-    withViewTransition('film', () => {
-      setFilmOrder(ids);
-      setOutgoingFilm(ids[index]);
-    });
-  };
-
-  /** The same for facts: the chosen fact leads, the leading one takes its line. */
+  /** The chosen fact leads; the leading one takes its line. */
   const swapFact = (key: string) => {
     if (!lead) return;
     const keys = allFacts.map(factKey);
@@ -218,7 +244,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     if (index <= 0) return;
     const swapped = tradeWithFirst(keys, index);
     withViewTransition('fact', () => {
-      setFactOrders((prev) => ({ ...prev, [lead.id]: swapped }));
+      setFactOrders((prev) => ({ ...prev, [lead.film.id]: swapped }));
       setOutgoingFact(swapped[index]);
     });
   };
@@ -242,16 +268,28 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   };
 
   if (!lead) {
+    const closest = closestPick(picks);
     return (
       <main className="card" {...swipeHandlers}>
         <h1 className="card-title is-empty" data-size="lg">
           {isToday ? 'Nothing today.' : 'Nothing on this day.'}
         </h1>
-        {next ? (
+        {closest ? (
+          <p className="card-reason">
+            Closest:{' '}
+            <button
+              className="card-link is-accent"
+              onClick={() => onJumpTo(addDays(selectedDate, closest.delta))}
+            >
+              {closest.pick.film.title}
+            </button>
+            , {nextDayWord(closest.delta, isToday)}.
+          </p>
+        ) : next ? (
           <p className="card-reason">
             Next:{' '}
             <button className="card-link is-accent" onClick={() => onJumpTo(next.date)}>
-              {next.pick.title}
+              {next.pick.film.title}
             </button>{' '}
             on {longDate(next.date, next.date.year !== selectedDate.year)},{' '}
             {isToday ? `in ${next.daysAhead} days` : `${next.daysAhead} days later`}.
@@ -260,7 +298,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           <p className="card-reason">This list has no dates in the coming year.</p>
         )}
         <p className="card-meta">
-          <CopyLink url={shareUrl(null)} />
+          <ShareLinks url={shareUrl(null)} title={pageTitle(null)} />
         </p>
       </main>
     );
@@ -268,10 +306,10 @@ export const TitleCard: React.FC<TitleCardProps> = ({
 
   const [mainFact, ...extraFacts] = facts;
   const meta = [
-    localTitle(lead.title, lead.title_pl, homeRegion),
-    lead.year ? String(lead.year) : null,
-    lead.directors.slice(0, 2).join(', ') || null,
-    lead.type && lead.type !== 'movie' ? typeLabel(lead.type) : null,
+    localTitle(lead.film.title, lead.film.title_pl, homeRegion),
+    lead.film.year ? String(lead.film.year) : null,
+    creditByline(lead.film.directors),
+    lead.film.type && lead.film.type !== 'movie' ? typeLabel(lead.film.type) : null,
   ].filter((part): part is string => Boolean(part));
 
   const factStyle = (r: ScoredReason) =>
@@ -281,10 +319,10 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     <main className="card" aria-busy={pending?.facts || pending?.credits || undefined} {...swipeHandlers}>
       <h1
         className="card-title"
-        data-size={titleSize(lead.title)}
-        style={{ viewTransitionName: transitionName(lead.id) }}
+        data-size={titleSize(lead.film.title)}
+        style={{ viewTransitionName: transitionName(lead.film.id) }}
       >
-        {lead.title}
+        {lead.film.title}
       </h1>
       <div className="card-detail">
         <p
@@ -310,39 +348,29 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           <span className="skeleton skeleton-fact" aria-hidden="true" />
         )}
 
-        <p className="card-meta">
-          {meta.length > 0 && <span>{meta.join(' · ')}</span>}
-          {pending?.credits && <span className="skeleton skeleton-meta" aria-hidden="true" />}
-          <button className="card-link" onClick={() => onInspect(lead.id)}>
-            All dates
-          </button>
-          <a
-            className="card-link"
-            href={`https://www.imdb.com/title/${lead.id}/`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            IMDb ↗
-          </a>
-          <CopyLink url={shareUrl(lead.id)} />
-        </p>
+        {(meta.length > 0 || pending?.credits || showExtras) && (
+          <p className="card-meta">
+            {meta.length > 0 && <span>{meta.join(' · ')}</span>}
+            {pending?.credits && <span className="skeleton skeleton-meta" aria-hidden="true" />}
+            {showExtras && (
+              <>
+                <button className="card-link" type="button" onClick={() => onInspect(lead.film.id)}>
+                  All dates
+                </button>
+                <a
+                  className="card-link"
+                  href={`https://www.imdb.com/title/${lead.film.id}/`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  IMDb ↗
+                </a>
+                <ShareLinks url={shareUrl(lead.film.id)} title={pageTitle(lead.film.title)} />
+              </>
+            )}
+          </p>
+        )}
       </div>
-
-      {others.length > 0 && (
-        <p className="card-others">
-          <span className="card-others-label">Or</span>
-          {others.map((p) => (
-            <button
-              key={p.id}
-              className={`card-link ${p.id === outgoingFilm ? 'was-headline' : ''}`}
-              style={{ viewTransitionName: transitionName(p.id) }}
-              onClick={() => swapFilm(p.id)}
-            >
-              {p.title}
-            </button>
-          ))}
-        </p>
-      )}
     </main>
   );
 };
@@ -354,22 +382,25 @@ export const TitleCard: React.FC<TitleCardProps> = ({
 export const CardSkeleton: React.FC<{ title?: string | null; year?: number | null }> = ({
   title,
   year,
-}) => (
-  <main className="card" aria-busy="true">
-    {title ? (
-      <h1 className="card-title" data-size={titleSize(title)}>
-        {title}
-      </h1>
-    ) : (
-      <span className="skeleton skeleton-title" aria-hidden="true" />
-    )}
-    <div className="card-detail">
-      <span className="skeleton skeleton-reason" aria-hidden="true" />
-      <span className="skeleton skeleton-reason is-short" aria-hidden="true" />
-      <p className="card-meta">
-        {year ? <span>{year}</span> : null}
-        <span className="skeleton skeleton-meta" aria-hidden="true" />
-      </p>
-    </div>
-  </main>
-);
+}) => {
+  usePageTitle(title);
+  return (
+    <main className="card" aria-busy="true">
+      {title ? (
+        <h1 className="card-title" data-size={titleSize(title)}>
+          {title}
+        </h1>
+      ) : (
+        <span className="skeleton skeleton-title" aria-hidden="true" />
+      )}
+      <div className="card-detail">
+        <span className="skeleton skeleton-reason" aria-hidden="true" />
+        <span className="skeleton skeleton-reason is-short" aria-hidden="true" />
+        <p className="card-meta">
+          {year ? <span>{year}</span> : null}
+          <span className="skeleton skeleton-meta" aria-hidden="true" />
+        </p>
+      </div>
+    </main>
+  );
+};

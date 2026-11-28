@@ -17,7 +17,7 @@
           "date": "12-25",
           "kind": "thematic",
           "confidence": "high",
-          "description": "A classic Christmas film.",
+          "description": "TV stations showed it every Christmas from the 1970s, which is how it became a Christmas classic.",
           "source": "wikipedia"
         }
       ]
@@ -57,7 +57,7 @@
           "date": "12-25",
           "kind": "thematic",
           "confidence": "high",
-          "description": "A classic Christmas film.",
+          "description": "Buddy was raised by Santa's elves at the North Pole, so Christmas is everything to him.",
           "source": "wikipedia"
         }
       ]
@@ -176,6 +176,14 @@
           "kind": "story",
           "confidence": "high",
           "description": "The film's story begins on 6 April 1917.",
+          "source": "wikipedia"
+        },
+        {
+          "date": "11-11",
+          "year": 1918,
+          "kind": "event",
+          "confidence": "high",
+          "description": "The Armistice of 11 November 1918 ended the war the film is set in, and the same day Poland regained its independence.",
           "source": "wikipedia"
         }
       ]
@@ -866,19 +874,6 @@
         }
       ]
     },
-    "tt0067484": {
-      "title": "I Hate Mondays",
-      "year": 1971,
-      "dates": [
-        {
-          "holiday_name": "monday",
-          "kind": "holiday",
-          "confidence": "high",
-          "description": "A Polish comedy whose title and plot revolve around an unlucky Monday.",
-          "source": "curated"
-        }
-      ]
-    },
     "tt0073629": {
       "title": "The Rocky Horror Picture Show",
       "year": 1975,
@@ -963,6 +958,144 @@
           "kind": "thematic",
           "confidence": "medium",
           "description": "Burton's tale of a dog brought back to life — a film with a Halloween mood.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt0117991": {
+      "title": "Twelfth Night",
+      "year": 1996,
+      "dates": [
+        {
+          "date": "01-06",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "Shakespeare named the play after Twelfth Night, the eve of Epiphany that ends the Christmas season.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt0120762": {
+      "title": "Mulan",
+      "year": 1998,
+      "dates": [
+        {
+          "date": "03-08",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "Mulan takes her father's place in the army and saves China: a film for International Women's Day.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt1837562": {
+      "title": "A Royal Night Out",
+      "year": 2015,
+      "dates": [
+        {
+          "date": "05-08",
+          "year": 1945,
+          "kind": "holiday",
+          "confidence": "high",
+          "description": "On VE Day, Princesses Elizabeth and Margaret slip out of the palace to celebrate in London.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt0032910": {
+      "title": "Pinocchio",
+      "year": 1940,
+      "dates": [
+        {
+          "date": "06-01",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "A puppet who wants to be a real boy: a film for Children's Day.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt0062414": {
+      "title": "Ulysses",
+      "year": 1967,
+      "dates": [
+        {
+          "date": "06-16",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "Bloomsday: the one day in Dublin that Joyce's Ulysses, and this film of it, follows.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt1783244": {
+      "title": "Battle of Warsaw 1920",
+      "year": 2011,
+      "dates": [
+        {
+          "date": "08-15",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "Poland marks the 1920 Battle of Warsaw, the “Miracle on the Vistula” this film is about, as Armed Forces Day.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt2380307": {
+      "title": "Coco",
+      "year": 2017,
+      "dates": [
+        {
+          "date": "11-01",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "All Saints' Day opens Día de Muertos, the festival of remembering the dead that the film is set during.",
+          "source": "curated"
+        },
+        {
+          "date": "11-02",
+          "kind": "holiday",
+          "confidence": "high",
+          "description": "The story takes place on Día de Muertos, when families welcome back their dead: Mexico's All Souls' Day.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt0094737": {
+      "title": "Big",
+      "year": 1988,
+      "dates": [
+        {
+          "date": "11-29",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "A wish made to Zoltar, a fortune-telling machine, starts it all: a film for St. Andrew's Eve, the night Poles tell fortunes.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt0112573": {
+      "title": "Braveheart",
+      "year": 1995,
+      "dates": [
+        {
+          "date": "11-30",
+          "kind": "thematic",
+          "confidence": "high",
+          "description": "St. Andrew is Scotland's patron saint, and this is the story of William Wallace, who fought for Scotland's freedom.",
+          "source": "curated"
+        }
+      ]
+    },
+    "tt0040308": {
+      "title": "Easter Parade",
+      "year": 1948,
+      "dates": [
+        {
+          "holiday_name": "easter",
+          "kind": "holiday",
+          "confidence": "high",
+          "description": "The story runs from one Easter to the next, ending at New York's Easter Parade.",
           "source": "curated"
         }
       ]

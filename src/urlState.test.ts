@@ -33,6 +33,7 @@ describe('share URL state', () => {
       fingerprint: null,
       film: null,
     });
+    expect(parseShareSearch('?date=2027-02-29').date).toBeNull();
   });
 
   it('reads the list fingerprint and the film, and drops malformed ones', () => {

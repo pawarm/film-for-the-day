@@ -1,0 +1,184 @@
+import React, { useEffect, useId, useRef, useState } from 'react';
+import {
+  addDays,
+  type CalDate,
+  daysInMonth,
+  fmtDmy,
+  formatIsoDate,
+  MONTHS,
+  weekdayMon0,
+  WEEKDAYS,
+  todayCalDate,
+} from '../engine/calendar';
+
+function shortDate(d: CalDate): string {
+  const weekday = WEEKDAYS[weekdayMon0(d)].slice(0, 3);
+  return `${weekday} ${d.day} ${MONTHS[d.month].slice(0, 3)} ${d.year}`;
+}
+
+function sameDay(a: CalDate, b: CalDate): boolean {
+  return a.year === b.year && a.month === b.month && a.day === b.day;
+}
+
+/** The same day in another month, clamped when that month is shorter. */
+function shiftMonth(d: CalDate, delta: number): CalDate {
+  const moved = new Date(Date.UTC(d.year, d.month - 1 + delta, 1));
+  const year = moved.getUTCFullYear();
+  const month = moved.getUTCMonth() + 1;
+  return { year, month, day: Math.min(d.day, daysInMonth(year, month)) };
+}
+
+/** Six weeks, Monday first, with the days that spill in from the months beside. */
+function monthCells(cursor: CalDate): CalDate[] {
+  const first = { year: cursor.year, month: cursor.month, day: 1 };
+  const start = addDays(first, -weekdayMon0(first));
+  return Array.from({ length: 42 }, (_, i) => addDays(start, i));
+}
+
+interface DateSwitchProps {
+  selectedDate: CalDate;
+  onPickDate: (date: CalDate) => void;
+}
+
+/**
+ * The day in the top bar. Opening it shows a month in the page's own type,
+ * rather than the browser's calendar.
+ */
+export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate }) => {
+  const [open, setOpen] = useState(false);
+  const [cursor, setCursor] = useState(selectedDate);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogId = useId();
+  const today = todayCalDate();
+
+  useEffect(() => {
+    if (!open) return;
+    rootRef.current?.querySelector<HTMLElement>(`[data-iso="${formatIsoDate(cursor)}"]`)?.focus();
+    const onPointer = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    return () => document.removeEventListener('pointerdown', onPointer);
+  }, [open, cursor]);
+
+  const choose = (date: CalDate) => {
+    onPickDate(date);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const openMenu = () => {
+    setCursor(selectedDate);
+    setOpen(true);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!open) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        e.stopPropagation();
+        openMenu();
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+    const step =
+      e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' ? -7 : e.key === 'ArrowDown' ? 7 : 0;
+    if (step !== 0) {
+      e.preventDefault();
+      e.stopPropagation();
+      setCursor((current) => addDays(current, step));
+    }
+  };
+
+  const cells = monthCells(cursor);
+  const weeks = [0, 1, 2, 3, 4, 5].map((week) => cells.slice(week * 7, week * 7 + 7));
+
+  return (
+    <div className="date-switch" ref={rootRef} onKeyDown={onKeyDown}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`text-btn is-strong ${open ? 'is-active' : ''}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={dialogId}
+        aria-label={`Choose a date, currently ${shortDate(selectedDate)}`}
+        onClick={() => (open ? setOpen(false) : openMenu())}
+      >
+        {shortDate(selectedDate)}
+      </button>
+      {open && (
+        <div id={dialogId} className="date-menu" role="dialog" aria-label="Choose a date">
+          <div className="date-menu-head">
+            <button
+              type="button"
+              className="text-btn"
+              aria-label="Previous month"
+              onClick={() => setCursor((current) => shiftMonth(current, -1))}
+            >
+              ←
+            </button>
+            <span className="date-menu-title">
+              {MONTHS[cursor.month]} {cursor.year}
+            </span>
+            <button
+              type="button"
+              className="text-btn"
+              aria-label="Next month"
+              onClick={() => setCursor((current) => shiftMonth(current, 1))}
+            >
+              →
+            </button>
+          </div>
+          <div className="date-grid" role="grid" aria-label={`${MONTHS[cursor.month]} ${cursor.year}`}>
+            <div className="date-weekdays" role="row">
+              {WEEKDAYS.map((name) => (
+                <span key={name} role="columnheader" className="date-weekday">
+                  {name.slice(0, 2)}
+                </span>
+              ))}
+            </div>
+            {weeks.map((week) => (
+              <div key={formatIsoDate(week[0])} className="date-week" role="row">
+                {week.map((day) => {
+                  const selected = sameDay(day, selectedDate);
+                  const focused = sameDay(day, cursor);
+                  const isToday = sameDay(day, today);
+                  const outside = day.month !== cursor.month;
+                  return (
+                    <button
+                      key={formatIsoDate(day)}
+                      type="button"
+                      role="gridcell"
+                      data-iso={formatIsoDate(day)}
+                      tabIndex={focused ? 0 : -1}
+                      aria-selected={selected}
+                      aria-label={`${WEEKDAYS[weekdayMon0(day)]} ${fmtDmy(day.day, day.month, day.year)}${isToday ? ', today' : ''}`}
+                      className={`date-day ${outside ? 'is-outside' : ''} ${isToday ? 'is-today' : ''} ${selected ? 'is-selected' : ''}`}
+                      onClick={() => choose(day)}
+                    >
+                      {day.day}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          <div className="date-menu-foot">
+            <button type="button" className="text-btn" onClick={() => choose(today)}>
+              Today
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

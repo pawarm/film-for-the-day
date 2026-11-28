@@ -1,27 +1,23 @@
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  buildUserDate,
-  dateNeedsPerson,
-  defaultIncludeYear,
-  USER_DATE_KINDS,
-  visibleDates,
-} from '../engine/dateEdits';
+import React, { useEffect, useRef } from 'react';
+import { visibleDates } from '../engine/dateEdits';
 import {
   holidayLabel,
   kindLabel,
   longDate,
   nextOccurrence,
+  premierePhrase,
   shortDayMonth,
 } from '../engine/dateLabels';
-import { diffDays, parseIsoDateString, type CalDate } from '../engine/pick';
+import { uniqueNames } from '../engine/credits';
+import { filmLinks } from '../engine/links';
+import { type CalDate, diffDays, parseIsoDateString } from '../engine/calendar';
 import {
   dateVisibleInRegion,
   isReleaseKind,
   localTitle,
-  nationalReleaseInRegion,
   type HomeRegion,
 } from '../engine/region';
-import type { DateEntry, DateKind, PersonRole, TitleRecord } from '../engine/types';
+import type { DateEntry, TitleRecord } from '../engine/types';
 
 interface FilmDetailModalProps {
   film: TitleRecord | null;
@@ -32,10 +28,7 @@ interface FilmDetailModalProps {
   onJumpTo: (date: CalDate) => void;
   onHideDate: (titleId: string, item: DateEntry) => void;
   onShowDate: (titleId: string, item: DateEntry) => void;
-  onAddDate: (titleId: string, item: DateEntry) => void;
 }
-
-const ROLES: PersonRole[] = ['director', 'writer', 'composer', 'cast', 'voice'];
 
 const ROLE_LABELS: Record<string, string> = {
   director: 'Director',
@@ -43,6 +36,10 @@ const ROLE_LABELS: Record<string, string> = {
   composer: 'Composer',
   cast: 'Cast',
   voice: 'Voice',
+  author: 'Source author',
+  cinematographer: 'Cinematographer',
+  editor: 'Editor',
+  producer: 'Producer',
 };
 
 const FOCUSABLE =
@@ -116,7 +113,7 @@ export function factLine(d: DateEntry): { main: string; detail: string[] } {
     const verb = d.kind === 'birth' ? 'born' : 'died';
     detail.push(d.year ? `${verb} ${d.year}` : verb);
   } else if (isReleaseKind(d.kind)) {
-    main = (d.description && withoutTrailingDate(d.description)) || kindLabel(d.kind);
+    main = (d.description && premierePhrase(withoutTrailingDate(d.description))) || kindLabel(d.kind);
     if (d.year) detail.push(String(d.year));
   } else {
     main =
@@ -130,6 +127,29 @@ export function factLine(d: DateEntry): { main: string; detail: string[] } {
   return { main, detail };
 }
 
+/** An eye. Slashed when the date is hidden. */
+const EyeIcon: React.FC<{ off?: boolean }> = ({ off = false }) => (
+  <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinejoin="round"
+      d="M1.6 8s2.3-3.3 6.4-3.3S14.4 8 14.4 8s-2.3 3.3-6.4 3.3S1.6 8 1.6 8z"
+    />
+    <circle cx="8" cy="8" r="1.5" fill="none" stroke="currentColor" strokeWidth="1.25" />
+    {off && (
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        d="M3.2 12.6L12.8 3.4"
+      />
+    )}
+  </svg>
+);
+
 export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   film,
   homeRegion,
@@ -138,27 +158,8 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   onJumpTo,
   onHideDate,
   onShowDate,
-  onAddDate,
 }) => {
-  const [iso, setIso] = useState(defaultIso);
-  const [kind, setKind] = useState<DateKind>('story');
-  const [note, setNote] = useState('');
-  const [person, setPerson] = useState('');
-  const [role, setRole] = useState<PersonRole>('director');
-  /** Null until the user ticks or unticks the box; then their choice sticks. */
-  const [yearChoice, setYearChoice] = useState<boolean | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
   const dialogRef = useDialogFocus(film !== null, onClose);
-
-  useEffect(() => {
-    setIso(defaultIso);
-    setKind('story');
-    setNote('');
-    setPerson('');
-    setRole('director');
-    setYearChoice(null);
-    setFormError(null);
-  }, [film?.id, defaultIso]);
 
   if (!film) return null;
   const localized = localTitle(film.title, film.title_pl, homeRegion);
@@ -192,39 +193,19 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   const shownCount = visibleDates(rows.map((r) => r.d)).length;
   const hiddenCount = rows.length - shownCount;
 
-  const kindOptions = USER_DATE_KINDS.filter((opt) =>
-    nationalReleaseInRegion({ kind: opt.id }, homeRegion)
-  );
-  const needsPerson = dateNeedsPerson(kind);
-  const includeYear = yearChoice ?? defaultIncludeYear(iso, defaultIso);
-  const pickedYear = /^\d{4}/.exec(iso)?.[0];
-
-  const credits: Array<[string, string[] | undefined]> = [
-    [film.directors?.length === 1 ? 'Director' : 'Directors', film.directors],
-    [film.writers?.length === 1 ? 'Writer' : 'Writers', film.writers],
-    ['Music', film.composers],
-    ['Cast', film.cast],
+  const directors = uniqueNames(film.directors);
+  const writers = uniqueNames(film.writers);
+  const producers = uniqueNames(film.producers);
+  const credits: Array<[string, string[]]> = [
+    [directors.length === 1 ? 'Director' : 'Directors', directors],
+    [writers.length === 1 ? 'Writer' : 'Writers', writers],
+    ['Music', uniqueNames(film.composers)],
+    ['Based on', uniqueNames(film.authors)],
+    ['Cinematography', uniqueNames(film.cinematographers)],
+    ['Editing', uniqueNames(film.editors)],
+    [producers.length === 1 ? 'Producer' : 'Producers', producers],
+    ['Cast', uniqueNames(film.cast)],
   ];
-
-  const submitAdd = (e: React.FormEvent) => {
-    e.preventDefault();
-    const item = buildUserDate({
-      iso,
-      kind,
-      description: note,
-      person,
-      role: needsPerson ? role : null,
-      includeYear,
-    });
-    if (!item) {
-      setFormError(needsPerson ? 'Pick a date and name the person.' : 'Pick a valid date.');
-      return;
-    }
-    onAddDate(film.id, item);
-    setNote('');
-    setPerson('');
-    setFormError(null);
-  };
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
@@ -238,26 +219,15 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sheet-top">
-          <button className="text-btn is-strong" onClick={onClose}>
-            ← Close
+          <button type="button" className="day-arrow" aria-label="Close" onClick={onClose}>
+            ←
           </button>
           <div className="sheet-links">
-            <a
-              className="text-btn"
-              href={`https://www.imdb.com/title/${film.id}/`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              IMDb ↗
-            </a>
-            <a
-              className="text-btn"
-              href={`https://letterboxd.com/imdb/${film.id}/`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Letterboxd ↗
-            </a>
+            {filmLinks(film, homeRegion).map((link) => (
+              <a key={link.label} className="text-btn" href={link.href} target="_blank" rel="noreferrer">
+                {link.label} ↗
+              </a>
+            ))}
           </div>
         </div>
 
@@ -289,7 +259,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
           </h3>
 
           {rows.length === 0 ? (
-            <p className="section-lede">No dates for this film yet. Add one below.</p>
+            <p className="section-lede">No dates for this film yet.</p>
           ) : (
             <ul className="fact-rows">
               {rows.map(({ d, next, daysAway }, idx) => {
@@ -325,19 +295,23 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
                       </div>
                       {d.hidden ? (
                         <button
-                          className="text-btn"
-                          onClick={() => onShowDate(film.id, d)}
+                          type="button"
+                          className="icon-btn"
+                          aria-label="Show"
                           title="Show this date again"
+                          onClick={() => onShowDate(film.id, d)}
                         >
-                          Show
+                          <EyeIcon off />
                         </button>
                       ) : (
                         <button
-                          className="text-btn"
-                          onClick={() => onHideDate(film.id, d)}
+                          type="button"
+                          className="icon-btn"
+                          aria-label="Hide"
                           title="Leave this date out of daily picks"
+                          onClick={() => onHideDate(film.id, d)}
                         >
-                          Hide
+                          <EyeIcon />
                         </button>
                       )}
                     </li>
@@ -347,97 +321,6 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
             </ul>
           )}
 
-          <details className="howto">
-            <summary>Add a date</summary>
-            <form className="date-add" onSubmit={submitAdd}>
-              <p className="section-lede">
-                Kept in this browser with the list. Hidden and added dates survive a rebuild.
-              </p>
-              <div className="add-row">
-                <label className="field">
-                  <span className="field-label">Day</span>
-                  <input
-                    className="input-control"
-                    type="date"
-                    value={iso}
-                    onChange={(e) => setIso(e.target.value)}
-                    required
-                  />
-                </label>
-                <label className="field">
-                  <span className="field-label">Kind</span>
-                  <select
-                    className="input-control"
-                    value={kind}
-                    onChange={(e) => setKind(e.target.value as DateKind)}
-                  >
-                    {kindOptions.map((opt) => (
-                      <option key={opt.id} value={opt.id}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {needsPerson && (
-                  <>
-                    <label className="field field-grow">
-                      <span className="field-label">Person</span>
-                      <input
-                        className="input-control"
-                        type="text"
-                        value={person}
-                        onChange={(e) => setPerson(e.target.value)}
-                        placeholder="Name"
-                        required
-                      />
-                    </label>
-                    <label className="field">
-                      <span className="field-label">Role</span>
-                      <select
-                        className="input-control"
-                        value={role || 'cast'}
-                        onChange={(e) => setRole(e.target.value as PersonRole)}
-                      >
-                        {ROLES.map((r) => (
-                          <option key={r} value={r || ''}>
-                            {ROLE_LABELS[r || ''] ?? r}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </>
-                )}
-              </div>
-              <label className="field">
-                <span className="field-label">Note</span>
-                <input
-                  className="input-control"
-                  type="text"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="What happened, or leave blank"
-                />
-              </label>
-              <label className="date-add-year">
-                <input
-                  type="checkbox"
-                  checked={includeYear}
-                  onChange={(e) => setYearChoice(e.target.checked)}
-                />
-                {pickedYear
-                  ? `Count years since ${pickedYear} (anniversaries)`
-                  : 'Count the year (anniversaries)'}
-              </label>
-              {formError && (
-                <p className="form-error" role="alert">
-                  {formError}
-                </p>
-              )}
-              <button className="btn btn-primary" type="submit">
-                Add date
-              </button>
-            </form>
-          </details>
         </section>
       </div>
     </div>

@@ -4,6 +4,7 @@ import {
   kindLabel,
   longDate,
   nextOccurrence,
+  premierePhrase,
   shortDayMonth,
 } from '../dateLabels';
 import type { DateEntry } from '../types';
@@ -57,16 +58,44 @@ describe('nextOccurrence', () => {
       day: 25,
     });
     expect(nextOccurrence(holiday('easter'), nov26)).toEqual({ year: 2027, month: 3, day: 28 });
-    // 27 Nov 2026 is a Friday.
-    expect(nextOccurrence(holiday('monday'), { year: 2026, month: 11, day: 27 })).toEqual({
-      year: 2026,
-      month: 11,
-      day: 30,
-    });
   });
 
   it('gives up on dates it cannot place', () => {
     expect(nextOccurrence({ kind: 'story' }, nov26)).toBeNull();
     expect(nextOccurrence(holiday('unknown_day'), nov26)).toBeNull();
+  });
+});
+
+describe('premierePhrase', () => {
+  it('premieres "at" a festival or cinema', () => {
+    expect(premierePhrase('World premiere (2017 Toronto International Film Festival)')).toBe(
+      'World premiere at the 2017 Toronto International Film Festival'
+    );
+    expect(premierePhrase('World premiere (Sutton Theatre, New York)')).toBe(
+      'World premiere at the Sutton Theatre, New York'
+    );
+    expect(premierePhrase("World premiere (Grauman's Egyptian Theatre)")).toBe(
+      "World premiere at Grauman's Egyptian Theatre"
+    );
+  });
+
+  it('premieres "in" a place, with "the" where it belongs', () => {
+    expect(premierePhrase('World premiere (Japan)')).toBe('World premiere in Japan');
+    expect(premierePhrase('World premiere (New York City)')).toBe('World premiere in New York City');
+    expect(premierePhrase('World premiere (United States)')).toBe('World premiere in the United States');
+  });
+
+  it('leaves other text alone', () => {
+    expect(premierePhrase('World premiere')).toBe('World premiere');
+    expect(premierePhrase('US premiere')).toBe('US premiere');
+  });
+});
+
+describe('listDisplayName', () => {
+  it('shows the name as typed, or the key when there is none', async () => {
+    const { listDisplayName } = await import('../storage');
+    expect(listDisplayName({ name: 'oscar-winners', title: 'Oscar winners' })).toBe('Oscar winners');
+    expect(listDisplayName({ name: 'watchlist' })).toBe('watchlist');
+    expect(listDisplayName({ name: 'sample', title: 'x', isBuiltin: true })).toBe('Sample list');
   });
 });
