@@ -27,7 +27,7 @@ The app opens on a single title card: one film for the day and the reason in one
 
 A day shows at most three films and three facts per film. Click another film or fact to make it the main one. "Hide extras" leaves just the film and its main fact, for a clean screenshot; the choice is remembered.
 
-To add a list, click the list name in the top-right corner, open **Lists & import**, and drop a file or paste text:
+To add a list, click the list name in the top-right corner, open **Lists**, and drop a file or paste text (home country, the optional TMDB key and saved data are under **Settings**):
 
 1. **IMDb CSV export** (`watchlist`, `list`, or `ratings` — columns include `Const`, `Title`, `Year`, `Title Type`, `Release Date`).
 2. **Letterboxd CSV export** (`watchlist.csv` or `films.csv` — columns `Name`, `Year`). Missing IMDb `tt…` IDs are resolved automatically via Wikidata SPARQL (and optional TMDB fallback).
@@ -48,7 +48,7 @@ Exact day matches rank first. Multiple dates on **the same calendar day** (e.g. 
 
 ```
 src/engine/                # TypeScript core (pick, build, wikidata, tmdb, adapters, themed, IndexedDB storage)
-src/components/            # React UI components (TitleCard, DayStrip, ListView, ImportBuildPanel, FilmDetailModal)
+src/components/            # React UI components (TitleCard, DayStrip, ListView, ListsPanel, SettingsPanel, FilmDetailModal)
 lists/sample/              # Demo list bundled with the app
 data/overrides/            # Curated story dates and premiere corrections
 data/calendar/             # Holiday and themed-day calendar

@@ -28,13 +28,25 @@ export function parseHomeRegion(raw?: string | null): HomeRegion | null {
   return null;
 }
 
-/** First-visit hint only. Unknown locales stay Poland so existing ranking does not jump. */
-export function detectHomeRegion(lang?: string | null): HomeRegion {
-  const l = (lang || '').toLowerCase().replace('_', '-');
+function regionForLanguage(lang: string): HomeRegion | null {
+  const l = lang.toLowerCase().replace('_', '-');
   if (l.startsWith('pl')) return 'PL';
   if (l.startsWith('en-us')) return 'US';
   if (l.startsWith('en-gb')) return 'GB';
-  return DEFAULT_HOME_REGION;
+  return null;
+}
+
+/**
+ * A first-visit guess from the browser's languages, most preferred first. The
+ * first one we know decides; with none we know, World ranks every country alike.
+ */
+export function detectHomeRegion(langs?: string | readonly string[] | null): HomeRegion {
+  const list = typeof langs === 'string' ? [langs] : langs || [];
+  for (const lang of list) {
+    const region = regionForLanguage(lang);
+    if (region) return region;
+  }
+  return 'WORLD';
 }
 
 export function readHomeRegion(): HomeRegion {
@@ -44,7 +56,8 @@ export function readHomeRegion(): HomeRegion {
   } catch {
     // private mode
   }
-  return detectHomeRegion(typeof navigator === 'undefined' ? '' : navigator.language);
+  if (typeof navigator === 'undefined') return detectHomeRegion([]);
+  return detectHomeRegion(navigator.languages?.length ? navigator.languages : [navigator.language]);
 }
 
 export function writeHomeRegion(region: HomeRegion): void {

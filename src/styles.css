@@ -637,105 +637,339 @@ textarea {
   border-color: var(--accent);
 }
 
-/* Search bar */
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-  margin-bottom: 1.5rem;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.7rem 0.9rem;
+/* List page: films, lists and settings, set like the title card */
+.list-page {
+  max-width: 48rem;
 }
 
-.filter-search {
-  flex: 1 1 220px;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 0.35rem 0.65rem;
-}
-
-.filter-search input {
-  background: transparent;
-  border: none;
-  outline: none;
+.title-search {
   width: 100%;
-  font-size: 0.85rem;
-}
-
-/* Catalogue */
-.catalogue-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 0.85rem;
-}
-
-.film-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.1rem 1.25rem;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border-strong);
+  padding: 0.6rem 0;
+  margin-bottom: 0.25rem;
+  font-size: 1rem;
+  color: var(--text);
+  outline: none;
   transition: border-color 0.15s ease;
 }
 
-.film-card:hover {
-  border-color: var(--border-strong);
+.title-search:focus {
+  border-bottom-color: var(--accent);
 }
 
-.catalogue-card {
+.title-search::placeholder {
+  color: var(--text-dim);
+}
+
+.title-rows,
+.list-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.title-row {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  gap: 0.15rem;
   width: 100%;
+  padding: 0.85rem 0;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: inherit;
+  font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.catalogue-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.5rem;
+.title-row-name {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: color 0.15s ease;
 }
 
-.catalogue-card-credits {
+.title-row:hover .title-row-name {
+  color: var(--accent);
+}
+
+.title-row-year {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.title-row-meta {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.page-section {
+  padding: 2.25rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.page-section:first-child {
+  border-top: none;
+  padding-top: 0.5rem;
+}
+
+.section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0 0 0.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.section-title-note,
+.field-label,
+.dropzone-hint,
+.list-row-state {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.section-title-note {
+  color: var(--text-dim);
+}
+
+.section-lede {
+  max-width: 60ch;
+  margin: 0 0 1.25rem;
+  color: var(--text-muted);
+}
+
+.section-note {
+  margin: 1.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.section-note code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.dropzone {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  margin-top: 0.65rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  align-items: center;
+  gap: 0.35rem;
+  padding: 2rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.film-title {
+.dropzone:hover,
+.dropzone.is-dragging {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dropzone-main {
   font-family: var(--font-serif);
-  font-size: 1.08rem;
-  font-weight: 600;
-  margin: 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
 }
 
-.film-year {
+.dropzone-hint {
+  color: var(--text-dim);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+}
+
+.field-label {
+  color: var(--text-muted);
+}
+
+.field-textarea {
+  min-height: 6rem;
+  resize: vertical;
   font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
+}
+
+.field-select {
+  min-width: 14rem;
+  max-width: 100%;
+}
+
+.field-grow {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin-top: 1.25rem;
+}
+
+.section-lede + .add-row {
+  margin-top: 0;
+}
+
+.add-row .field {
+  margin-top: 0;
+}
+
+.field-name {
+  flex: 1 1 12rem;
+}
+
+.build-progress {
+  margin-top: 1rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
 }
 
-.film-subtitle-pl {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  font-style: italic;
+.build-progress-track {
+  height: 2px;
+  margin-top: 0.5rem;
+  background: var(--border);
+  overflow: hidden;
 }
+
+.build-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.form-error {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  color: var(--rose);
+}
+
+.howto {
+  margin-top: 1.75rem;
+}
+
+.howto summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+
+.howto summary:hover,
+.howto[open] summary {
+  color: var(--text);
+}
+
+.howto ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 60ch;
+  margin: 1rem 0;
+  padding-left: 1.25rem;
+  color: var(--text-muted);
+}
+
+.howto strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.snippet {
+  max-height: 12rem;
+  margin: 0 0 0.75rem;
+  padding: 1rem;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.list-row {
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.list-row:first-child {
+  padding-top: 0.25rem;
+}
+
+.list-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.list-row-name {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.list-row-state {
+  color: var(--accent);
+}
+
+.list-row-meta,
+.list-row-facts {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+}
+
+.list-row-facts {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.list-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.85rem;
+}
+
+.text-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.text-btn.is-danger:hover:not(:disabled) {
+  color: var(--rose);
+}
+
 
 /* Badges */
 .list-stale-note {
   margin: 0.6rem 0 0;
-  max-width: 34ch;
+  max-width: 60ch;
   font-size: 0.8rem;
   line-height: 1.4;
   color: var(--accent);
@@ -750,12 +984,6 @@ textarea {
   border: 1px solid var(--border);
   background: var(--bg-subtle);
   color: var(--text-muted);
-}
-
-.badge-score {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
 }
 
 .badge-rating {
@@ -800,64 +1028,6 @@ textarea {
 .kind-thematic {
   background: var(--rose-soft);
   color: var(--rose);
-}
-
-/* Panels & Cards */
-.panel-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1.25rem;
-}
-
-.panel-card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.25rem;
-}
-
-.panel-card h3 {
-  font-family: var(--font-serif);
-  margin: 0 0 0.5rem;
-  font-size: 1.15rem;
-}
-
-.dropzone {
-  border: 2px dashed var(--border-strong);
-  border-radius: 10px;
-  padding: 1.5rem;
-  text-align: center;
-  background: var(--bg-subtle);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.dropzone:hover,
-.dropzone.dragging {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.progress-box {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.85rem;
-  margin-top: 1rem;
-}
-
-.progress-bar-track {
-  height: 8px;
-  background: var(--bg-card);
-  border-radius: 999px;
-  overflow: hidden;
-  margin-top: 0.5rem;
-}
-
-.progress-bar-fill {
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.25s ease;
 }
 
 /* Modal */

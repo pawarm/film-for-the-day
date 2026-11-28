@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Search } from 'lucide-react';
-import { ImportBuildPanel } from './ImportBuildPanel';
+import { ListsPanel } from './ListsPanel';
+import { SettingsPanel } from './SettingsPanel';
 import { visibleDates } from '../engine/dateEdits';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { StoredList } from '../engine/storage';
@@ -17,7 +17,7 @@ interface ListViewProps {
   onInspect: (film: TitleRecord) => void;
 }
 
-type ListTab = 'titles' | 'import';
+type ListTab = 'titles' | 'lists' | 'settings';
 
 export const ListView: React.FC<ListViewProps> = ({
   lists,
@@ -30,7 +30,7 @@ export const ListView: React.FC<ListViewProps> = ({
   onInspect,
 }) => {
   // Someone still on the bundled sample most likely came here to add their own list.
-  const [tab, setTab] = useState<ListTab>(activeList.isBuiltin ? 'import' : 'titles');
+  const [tab, setTab] = useState<ListTab>(activeList.isBuiltin ? 'lists' : 'titles');
   const [query, setQuery] = useState('');
 
   const q = query.trim().toLowerCase();
@@ -43,91 +43,87 @@ export const ListView: React.FC<ListViewProps> = ({
       )
     : titles;
 
+  const tabs: Array<{ id: ListTab; label: string }> = [
+    { id: 'titles', label: `Films (${titles.length})` },
+    { id: 'lists', label: `Lists (${lists.length})` },
+    { id: 'settings', label: 'Settings' },
+  ];
+
   return (
-    <div>
+    <div className="list-page">
       <div className="view-head">
         <h2 className="view-title">{activeList.name}</h2>
-        <div className="view-tabs">
-          <button
-            className={`text-btn ${tab === 'titles' ? 'is-active' : ''}`}
-            onClick={() => setTab('titles')}
-          >
-            Titles ({titles.length})
-          </button>
-          <button
-            className={`text-btn ${tab === 'import' ? 'is-active' : ''}`}
-            onClick={() => setTab('import')}
-          >
-            Lists &amp; import ({lists.length})
-          </button>
+        <div className="view-tabs" role="tablist" aria-label="List view">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={tab === t.id}
+              className={`text-btn ${tab === t.id ? 'is-active' : ''}`}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
       </div>
 
       {tab === 'titles' && (
         <>
-          <div className="filter-bar">
-            <div className="filter-search">
-              <Search size={15} style={{ color: 'var(--text-muted)' }} />
-              <input
-                type="text"
-                placeholder={
-                  homeRegion === 'PL'
-                    ? 'Search titles, directors, cast, or local title…'
-                    : 'Search titles, directors, or cast…'
-                }
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
-          </div>
+          <input
+            type="search"
+            className="title-search"
+            aria-label="Search films"
+            placeholder={
+              homeRegion === 'PL'
+                ? 'Search by title, local title, director or cast'
+                : 'Search by title, director or cast'
+            }
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
 
-          <div className="catalogue-grid">
-            {shownTitles.map((t) => {
-              const localized = localTitle(t.title, t.title_pl, homeRegion);
-              return (
-              <button
-                key={t.id}
-                className="film-card catalogue-card"
-                onClick={() => onInspect(t)}
-              >
-                <div className="catalogue-card-head">
-                  <div>
-                    <h3 className="film-title">
-                      {t.title}{' '}
-                      {t.year && <span className="film-year">({t.year})</span>}
-                    </h3>
-                    {localized && (
-                      <div className="film-subtitle-pl">{localized}</div>
-                    )}
-                  </div>
-                  <span className="badge badge-score">
-                    {visibleDates(t.dates).length} dates
-                  </span>
-                </div>
-                <div className="catalogue-card-credits">
-                  {(t.directors || []).length > 0 && (
-                    <div>Dir: {(t.directors || []).join(', ')}</div>
-                  )}
-                  {(t.cast || []).length > 0 && (
-                    <div>Cast: {(t.cast || []).slice(0, 3).join(', ')}</div>
-                  )}
-                </div>
-              </button>
-              );
-            })}
-          </div>
+          {shownTitles.length === 0 ? (
+            <p className="section-lede">No films match “{query}”.</p>
+          ) : (
+            <ul className="title-rows">
+              {shownTitles.map((t) => {
+                const localized = localTitle(t.title, t.title_pl, homeRegion);
+                const dates = visibleDates(t.dates).length;
+                const meta = [
+                  localized,
+                  (t.directors || []).slice(0, 2).join(', ') || null,
+                  `${dates} date${dates === 1 ? '' : 's'}`,
+                ].filter(Boolean);
+                return (
+                  <li key={t.id}>
+                    <button className="title-row" onClick={() => onInspect(t)}>
+                      <span className="title-row-name">
+                        {t.title}
+                        {t.year && <span className="title-row-year"> {t.year}</span>}
+                      </span>
+                      <span className="title-row-meta">{meta.join(' · ')}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </>
       )}
 
-      {tab === 'import' && (
-        <ImportBuildPanel
+      {tab === 'lists' && (
+        <ListsPanel
           lists={lists}
           activeListName={activeList.name}
           homeRegion={homeRegion}
-          onHomeRegionChange={onHomeRegionChange}
           onSelectList={onSelectList}
           onListsChanged={onListsChanged}
         />
+      )}
+
+      {tab === 'settings' && (
+        <SettingsPanel homeRegion={homeRegion} onHomeRegionChange={onHomeRegionChange} />
       )}
     </div>
   );

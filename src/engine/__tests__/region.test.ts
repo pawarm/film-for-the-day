@@ -66,8 +66,11 @@ describe('home region storage helpers', () => {
     expect(detectHomeRegion('pl-PL')).toBe('PL');
     expect(detectHomeRegion('en-US')).toBe('US');
     expect(detectHomeRegion('en_GB')).toBe('GB');
-    expect(detectHomeRegion('en')).toBe('PL');
-    expect(detectHomeRegion('de-DE')).toBe('PL');
+    expect(detectHomeRegion('en')).toBe('WORLD');
+    expect(detectHomeRegion('de-DE')).toBe('WORLD');
+    // The first language we know decides.
+    expect(detectHomeRegion(['de-DE', 'pl', 'en-US'])).toBe('PL');
+    expect(detectHomeRegion([])).toBe('WORLD');
   });
 
   it('shows the Polish title only when Poland is home', () => {

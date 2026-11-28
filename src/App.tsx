@@ -294,7 +294,7 @@ export const App: React.FC = () => {
         <button
           className={`text-btn ${view === 'list' ? 'is-active' : ''}`}
           onClick={() => setView(view === 'list' ? 'card' : 'list')}
-          title="Titles, lists and import"
+          title="Films, lists and settings"
         >
           {listLabel}
         </button>
