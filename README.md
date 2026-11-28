@@ -31,7 +31,7 @@ The sample's films are listed in `scripts/sample-films.ts`. To change them, run 
 
 The app opens on a single title card: one film for the day and the reason in one sentence. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top; a dot marks days that have a film. Click the date to jump to any day.
 
-A day shows at most three films and three facts per film. Click another film or fact to make it the main one. "Hide extras" leaves just the film and its main fact, for a clean screenshot; the choice is remembered. A day with no film says so and names the closest film from the day before or after.
+The card leads with one film and up to three facts. Click another fact to make it the main one. Another one, beside the arrows, switches to the next film for the day, and around again. "Hide details" leaves the film, its main fact, and the year and director, for a clean screenshot, and hides further facts, All dates, IMDb, and Copy link. The choice is remembered. A day with no film says so and names the closest film from the day before or after.
 
 "All dates" opens a film's credits, every date it has (next first) and links to IMDb, Letterboxd, TMDB, Filmweb (for a Polish home) and Wikipedia. You can hide a date that's wrong; hidden dates are kept with your list and left out of its backup.
 

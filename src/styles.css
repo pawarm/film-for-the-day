@@ -633,27 +633,14 @@ textarea {
   color: var(--text);
 }
 
-.card-meta,
-.card-others {
+.card-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.35rem 1.25rem;
-  margin: 0;
+  margin: clamp(2rem, 5vw, 3.5rem) 0 0;
   font-size: 0.9rem;
   color: var(--text-muted);
-}
-
-.card-meta {
-  margin-top: clamp(2rem, 5vw, 3.5rem);
-}
-
-.card-others {
-  margin-top: 0.6rem;
-}
-
-.card-others-label {
-  color: var(--text-dim);
 }
 
 .card-link {
@@ -682,9 +669,9 @@ textarea {
   color: var(--text-muted);
 }
 
-/* Swaps: a film from the "Or" line trades places with the headline, or a smaller
-   fact with the main sentence. The two travelling items get the classes below;
-   html[data-swap] says which kind of swap is running. */
+/* Swaps: another film takes the headline, or a smaller fact the main sentence.
+   The travelling items get the classes below; html[data-swap] says which kind
+   of swap is running. */
 ::view-transition-group(*) {
   animation-duration: 0.6s;
   animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
@@ -695,7 +682,6 @@ textarea {
   view-transition-class: to-headline;
 }
 
-.card-link.was-headline,
 .card-fact.was-main {
   view-transition-class: from-headline;
 }
@@ -708,11 +694,6 @@ textarea {
 /* Whatever sits below the facts slides to its new place instead of cross-fading. */
 [data-swap='fact'] .card-meta {
   view-transition-name: card-meta;
-}
-
-[data-swap='fact'] .card-others,
-[data-swap='film'] .card-others {
-  view-transition-name: card-others;
 }
 
 /* The item coming up sets off a moment after the leading one starts to recede. */
@@ -796,11 +777,15 @@ textarea {
 
 .day-nav-arrows {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
+  justify-content: flex-end;
+  gap: 0.75rem 0.25rem;
+  max-width: 100%;
 }
 
-.day-nav-toggle {
+.day-nav-toggle,
+.day-nav-another {
   margin-right: 1.25rem;
 }
 

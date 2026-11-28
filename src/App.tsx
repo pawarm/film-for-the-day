@@ -19,6 +19,7 @@ import { useDateEdits } from './useDateEdits';
 import { useShareLink } from './useShareLink';
 import { useYourList } from './useYourList';
 import { readPref, writePref } from './prefs';
+import { useFilmOrder } from './useFilmOrder';
 
 // The list page carries the list builder (CSV parsing, Wikidata): load it
 // only when someone opens it, so the title card starts quicker.
@@ -91,6 +92,8 @@ export const App: React.FC = () => {
 
   const sharedLoading = sharedHere?.status === 'loading';
   const cardPicks = showingShared ? sharedPicks : picks;
+  const cardKey = `${showingShared ? 'shared' : activeList.name}|${iso}|${homeRegion}`;
+  const ordered = useFilmOrder(cardPicks, iso === bootIso ? bootShare.film : null, cardKey);
 
   const shiftDay = useCallback((delta: number) => {
     setSelectedDate((d) => addDays(d, delta));
@@ -183,14 +186,13 @@ export const App: React.FC = () => {
             <CardSkeleton title={sharedHere?.film?.title} year={sharedHere?.film?.year} />
           ) : (
             <TitleCard
-              key={`${showingShared ? 'shared' : activeList.name}|${iso}|${homeRegion}`}
-              picks={cardPicks}
+              key={cardKey}
+              picks={ordered.picks}
               next={showingShared ? null : nextMatch}
               selectedDate={selectedDate}
               isToday={isToday}
               showExtras={showExtras}
               homeRegion={homeRegion}
-              leadFilm={iso === bootIso ? bootShare.film : null}
               pending={showingShared ? sharedHere?.pending : undefined}
               shareUrl={shareUrlFor}
               onShiftDay={shiftDay}
@@ -208,6 +210,8 @@ export const App: React.FC = () => {
             showExtras={hasExtras(cardPicks) ? showExtras : null}
             onToggleExtras={toggleExtras}
             onShiftDay={shiftDay}
+            others={sharedLoading && !showingShared ? [] : ordered.others}
+            onAnother={ordered.nextFilm}
           />
         </>
       )}

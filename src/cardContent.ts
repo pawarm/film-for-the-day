@@ -21,9 +21,7 @@ export function closestPick(picks: PickResult[]): { pick: PickResult; delta: num
   return delta ? { pick, delta } : null;
 }
 
-/** Whether the day has anything that "Hide extras" would hide. */
+/** Whether the day has a film, so its links and further facts can be hidden. */
 export function hasExtras(picks: PickResult[]): boolean {
-  const top = dayFilms(picks).slice(0, MAX_FILMS);
-  if (top.length > 1) return true;
-  return top.length === 1 && displayReasons(top[0].reasons).length > 1;
+  return dayFilms(picks).length > 0;
 }

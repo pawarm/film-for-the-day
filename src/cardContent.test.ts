@@ -47,4 +47,8 @@ describe('a day with no film of its own', () => {
   it('suggests nothing when nothing is near', () => {
     expect(closestPick([])).toBeNull();
   });
+
+  it('can hide details for a single film', () => {
+    expect(hasExtras([film('Heat', [0])])).toBe(true);
+  });
 });

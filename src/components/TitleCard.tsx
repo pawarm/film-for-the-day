@@ -15,11 +15,9 @@ interface TitleCardProps {
   next: NextMatch | null;
   selectedDate: CalDate;
   isToday: boolean;
-  /** When false, only the headline film and its main fact are shown. */
+  /** When false, the card keeps the film, its main fact, and the year and director. */
   showExtras: boolean;
   homeRegion: HomeRegion;
-  /** A film to lead with if it's among the day's picks: the one a link was copied from. */
-  leadFilm?: string | null;
   /** Parts of a shared film still loading: drawn as placeholder lines. */
   pending?: { credits: boolean; facts: boolean };
   /** Permalink for this day and list, naming the film the card leads with. */
@@ -106,7 +104,7 @@ function titleSize(title: string): 'xl' | 'lg' | 'md' | 'sm' {
   return 'sm';
 }
 
-/** Shared by a film's headline and its "Or" link, so the browser animates one into the other. */
+/** The headline, named so a swap replaces the words instead of dissolving them. */
 function transitionName(id: string): string {
   return `film-${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
 }
@@ -171,33 +169,20 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   isToday,
   showExtras,
   homeRegion,
-  leadFilm = null,
   pending,
   shareUrl,
   onShiftDay,
   onJumpTo,
   onInspect,
 }) => {
-  // Film ids in display order once the user has swapped; the first is the headline.
-  // A link's film starts in front, as it was when the link was copied.
-  const [filmOrder, setFilmOrder] = useState<string[] | undefined>(() => {
-    const ids = dayFilms(picks).slice(0, MAX_FILMS).map((p) => p.film.id);
-    const index = leadFilm ? ids.indexOf(leadFilm) : -1;
-    return index > 0 ? tradeWithFirst(ids, index) : undefined;
-  });
   // Per film, fact keys in display order once the user has swapped; the first leads.
   const [factOrders, setFactOrders] = useState<Record<string, string[]>>({});
   // What led before the last swap; it shrinks back into a link instead of fading.
-  const [outgoingFilm, setOutgoingFilm] = useState<string | null>(null);
   const [outgoingFact, setOutgoingFact] = useState<string | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
-  const films = useMemo(
-    () => inOrder(dayFilms(picks).slice(0, MAX_FILMS), (p) => p.film.id, filmOrder),
-    [picks, filmOrder]
-  );
+  const films = useMemo(() => dayFilms(picks).slice(0, MAX_FILMS), [picks]);
   const lead = films[0] || null;
-  const others = showExtras ? films.slice(1) : [];
   usePageTitle(lead?.film.title);
 
   const allFacts = useMemo(
@@ -209,21 +194,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   );
   const facts = showExtras ? allFacts : allFacts.slice(0, 1);
 
-  /** Trade places: the chosen film becomes the headline, the headline takes its slot. */
-  const swapFilm = (id: string) => {
-    const index = films.findIndex((p) => p.film.id === id);
-    if (index <= 0) return;
-    const ids = tradeWithFirst(
-      films.map((p) => p.film.id),
-      index
-    );
-    withViewTransition('film', () => {
-      setFilmOrder(ids);
-      setOutgoingFilm(ids[index]);
-    });
-  };
-
-  /** The same for facts: the chosen fact leads, the leading one takes its line. */
+  /** The chosen fact leads; the leading one takes its line. */
   const swapFact = (key: string) => {
     if (!lead) return;
     const keys = allFacts.map(factKey);
@@ -335,39 +306,29 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           <span className="skeleton skeleton-fact" aria-hidden="true" />
         )}
 
-        <p className="card-meta">
-          {meta.length > 0 && <span>{meta.join(' · ')}</span>}
-          {pending?.credits && <span className="skeleton skeleton-meta" aria-hidden="true" />}
-          <button className="card-link" onClick={() => onInspect(lead.film.id)}>
-            All dates
-          </button>
-          <a
-            className="card-link"
-            href={`https://www.imdb.com/title/${lead.film.id}/`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            IMDb ↗
-          </a>
-          <CopyLink url={shareUrl(lead.film.id)} />
-        </p>
+        {(meta.length > 0 || pending?.credits || showExtras) && (
+          <p className="card-meta">
+            {meta.length > 0 && <span>{meta.join(' · ')}</span>}
+            {pending?.credits && <span className="skeleton skeleton-meta" aria-hidden="true" />}
+            {showExtras && (
+              <>
+                <button className="card-link" type="button" onClick={() => onInspect(lead.film.id)}>
+                  All dates
+                </button>
+                <a
+                  className="card-link"
+                  href={`https://www.imdb.com/title/${lead.film.id}/`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  IMDb ↗
+                </a>
+                <CopyLink url={shareUrl(lead.film.id)} />
+              </>
+            )}
+          </p>
+        )}
       </div>
-
-      {others.length > 0 && (
-        <p className="card-others">
-          <span className="card-others-label">Or</span>
-          {others.map((p) => (
-            <button
-              key={p.film.id}
-              className={`card-link ${p.film.id === outgoingFilm ? 'was-headline' : ''}`}
-              style={{ viewTransitionName: transitionName(p.film.id) }}
-              onClick={() => swapFilm(p.film.id)}
-            >
-              {p.film.title}
-            </button>
-          ))}
-        </p>
-      )}
     </main>
   );
 };
