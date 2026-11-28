@@ -10,7 +10,6 @@ import {
 import { SharedCache } from './storage';
 import { autoStoryDates, loadStoryOverrides } from './stories';
 import { loadDefaultCalendar, themedDatesFor } from './themed';
-import * as tmdb from './tmdb';
 import { cleanFilmLabel } from './titleLabels';
 import type {
   BuildProgress,
@@ -181,50 +180,6 @@ function resolveFromFilmCache(
   return hits[0] || null;
 }
 
-async function enrichWithTmdb(
-  tt: string,
-  rec: FilmCacheRecord,
-  signal?: AbortSignal
-): Promise<FilmCacheRecord> {
-  if (!tmdb.getTmdbApiKey()) return rec;
-  const copy: FilmCacheRecord = {
-    ...rec,
-    releases: [...(rec.releases || [])],
-  };
-  try {
-    const tmdbRel = await tmdb.releaseDates(tt, signal);
-    const existing = new Set(
-      copy.releases.map(
-        (r) => `${r.date?.iso ?? ''}|${r.country_code || r.country_qid || r.place || ''}`
-      )
-    );
-    for (const r of tmdbRel) {
-      const k = `${r.date?.iso ?? ''}|${r.country_code || ''}`;
-      if (existing.has(k)) continue;
-      copy.releases.push(r);
-      existing.add(k);
-    }
-  } catch (err) {
-    if ((err as Error)?.name === 'AbortError') throw err;
-  }
-
-  if (!copy.credits_enriched || (copy.directors.length === 0 && copy.cast.length === 0)) {
-    try {
-      const creds = await tmdb.credits(tt, signal);
-      for (const field of ['directors', 'writers', 'composers', 'cast'] as const) {
-        if (copy[field].length === 0 && creds[field].length > 0) {
-          copy[field] = creds[field];
-        }
-      }
-      copy.credits_enriched = true;
-    } catch (err) {
-      if ((err as Error)?.name === 'AbortError') throw err;
-    }
-  }
-
-  return copy;
-}
-
 export async function buildDatasetInBrowser(
   listName: string,
   rawTitles: ImportedTitle[],
@@ -271,17 +226,11 @@ export async function buildDatasetInBrowser(
 
       const hits = await wikidata.resolveTitleYear(t.title, t.year, signal);
       await wikidata.sleep(600, signal);
-      let tt: string | null = hits[0]?.id || null;
-      let via: string | undefined = tt ? 'wikidata' : undefined;
-
-      if (!tt && tmdb.getTmdbApiKey()) {
-        tt = await tmdb.resolveTitleYear(t.title, t.year, signal);
-        if (tt) via = 'tmdb';
-      }
+      const tt: string | null = hits[0]?.id || null;
 
       if (tt) {
         t.id = tt;
-        t.resolved_via = via;
+        t.resolved_via = 'wikidata';
         cache.rememberTitle(t.title, t.year, tt);
         await cache.save();
       }
@@ -305,9 +254,7 @@ export async function buildDatasetInBrowser(
       });
       const part = await wikidata.fetchFilmData(batch, signal);
       for (const [tt, rec] of Object.entries(part)) {
-        cache.films[tt] = tmdb.getTmdbApiKey()
-          ? await enrichWithTmdb(tt, rec, signal)
-          : rec;
+        cache.films[tt] = rec;
       }
       await cache.save();
       if (i + 1 < batches.length) {
@@ -323,13 +270,11 @@ export async function buildDatasetInBrowser(
   const usable = withIds.filter((t) => !seriesIds.has(t.id));
   const skippedSeries = (options?.skippedSeries ?? 0) + seriesIds.size;
 
-  // Collect missing people (nconsts, qids, and TMDB person IDs)
+  // Collect missing people (nconsts and qids)
   const nconsts: string[] = [];
   const qids: string[] = [];
-  const tmdbPersonIds: number[] = [];
   const seenN = new Set<string>();
   const seenQ = new Set<string>();
-  const seenTmdb = new Set<number>();
 
   for (const t of usable) {
     const recF = cache.films[t.id] || {};
@@ -350,22 +295,13 @@ export async function buildDatasetInBrowser(
       } else if (p.qid && !p.nconst && !seenQ.has(p.qid) && !cache.people[p.qid]) {
         seenQ.add(p.qid);
         qids.push(p.qid);
-      } else if (
-        p.tmdb_id &&
-        !p.nconst &&
-        !p.qid &&
-        !seenTmdb.has(p.tmdb_id) &&
-        !cache.personByTmdbId(p.tmdb_id)
-      ) {
-        seenTmdb.add(p.tmdb_id);
-        tmdbPersonIds.push(p.tmdb_id);
       }
     }
   }
 
   const nBatches = wikidata.chunks(nconsts, PEOPLE_BATCH);
   const qBatches = wikidata.chunks(qids, PEOPLE_BATCH);
-  const totalPeopleSteps = nBatches.length + qBatches.length + (tmdbPersonIds.length > 0 ? 1 : 0);
+  const totalPeopleSteps = nBatches.length + qBatches.length;
   let peopleStep = 0;
 
   for (const batch of nBatches) {
@@ -408,22 +344,6 @@ export async function buildDatasetInBrowser(
     }
     await cache.save();
     await wikidata.sleep(800, signal);
-  }
-
-  if (tmdbPersonIds.length > 0 && tmdb.getTmdbApiKey()) {
-    peopleStep++;
-    onProgress?.({
-      phase: 'people',
-      message: `Fetching TMDB person dates (${tmdbPersonIds.length} people)…`,
-      current: peopleStep,
-      total: totalPeopleSteps,
-    });
-    for (const id of tmdbPersonIds) {
-      const rec = await tmdb.fetchPersonByTmdbId(id, signal);
-      const key = `tmdb:${id}`;
-      cache.people[key] = rec || { tmdb_id: id, unmatched: true };
-    }
-    await cache.save();
   }
 
   onProgress?.({

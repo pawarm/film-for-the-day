@@ -29,7 +29,7 @@ import { sharedFilmPicks } from './sharedFilm';
 import { useDateEdits } from './useDateEdits';
 import { useSharedFilm } from './useSharedFilm';
 
-// The list page carries the list builder (CSV parsing, Wikidata, TMDB): load it
+// The list page carries the list builder (CSV parsing, Wikidata): load it
 // only when someone opens it, so the title card starts quicker.
 const ListView = lazy(() =>
   import('./components/ListView').then((m) => ({ default: m.ListView }))

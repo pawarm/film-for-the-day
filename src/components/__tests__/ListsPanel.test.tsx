@@ -65,7 +65,6 @@ describe('BuildSummaryNote', () => {
           dropped: ['garbage line'],
           unmatched: ['Lost Film (1950)'],
         }}
-        hasTmdbKey={false}
         onShowCard={onShowCard}
       />
     );
@@ -73,7 +72,7 @@ describe('BuildSummaryNote', () => {
     expect(screen.getByText('1 line has no IMDb link or ID, so it was left out:')).toBeTruthy();
     expect(screen.getByText('garbage line')).toBeTruthy();
     expect(screen.getByText('Lost Film (1950)')).toBeTruthy();
-    expect(screen.getByText(/TMDB key under Settings/)).toBeTruthy();
+    expect(screen.getByText(/Check the title and year in your export/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Use this list →' }));
     expect(onShowCard).toHaveBeenCalled();
   });
@@ -88,7 +87,6 @@ describe('BuildSummaryNote', () => {
           dropped: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
           unmatched: [],
         }}
-        hasTmdbKey={false}
         onShowCard={() => {}}
       />
     );
@@ -101,7 +99,6 @@ describe('BuildSummaryNote', () => {
     const { rerender } = render(
       <BuildSummaryNote
         summary={{ list: 'mixed', films: 2, unit: 'line', dropped: [], unmatched: [], series: 1 }}
-        hasTmdbKey={false}
         onShowCard={() => {}}
       />
     );
@@ -109,7 +106,6 @@ describe('BuildSummaryNote', () => {
     rerender(
       <BuildSummaryNote
         summary={{ list: 'mixed', films: 2, unit: 'line', dropped: [], unmatched: [], series: 3 }}
-        hasTmdbKey={false}
         onShowCard={() => {}}
       />
     );

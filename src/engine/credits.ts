@@ -10,7 +10,6 @@ function personInfo(
 ): PersonCacheRecord | null {
   if (p.nconst && people[p.nconst]) return people[p.nconst];
   if (p.qid && people[p.qid]) return people[p.qid];
-  if (p.tmdb_id && people[`tmdb:${p.tmdb_id}`]) return people[`tmdb:${p.tmdb_id}`];
   if (p.nconst) {
     for (const rec of Object.values(people)) {
       if (rec.nconst === p.nconst) return rec;
@@ -42,7 +41,7 @@ export function emitPerson(
   looked?: Set<string>,
   matched?: Set<string>
 ): void {
-  const personKey = p.nconst || p.qid || (p.tmdb_id ? `tmdb:${p.tmdb_id}` : null);
+  const personKey = p.nconst || p.qid;
   const name = creditName(p, people);
   if (personKey && looked) looked.add(personKey);
 
@@ -104,7 +103,7 @@ export function mergePeople(
   const out: PersonCredit[] = [];
   for (const lst of lists) {
     for (const p of lst || []) {
-      const key = p.nconst || p.qid || (p.tmdb_id ? `tmdb:${p.tmdb_id}` : null) || p.name;
+      const key = p.nconst || p.qid || p.name;
       if (!key || seen.has(key)) continue;
       seen.add(key);
       out.push(p);

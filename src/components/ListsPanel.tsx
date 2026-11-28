@@ -14,7 +14,6 @@ import {
 } from '../engine/storage';
 import type { BuildProgress } from '../engine/types';
 import { LABELS_VERSION } from '../engine/labelsVersion';
-import { getTmdbApiKey } from '../engine/tmdb';
 
 /** A list built with older Wikidata fetching (before "mul" labels or series detection). */
 function needsLabelRebuild(list: StoredList): boolean {
@@ -95,7 +94,7 @@ export interface BuildSummary {
   unit: 'line' | 'row';
   /** Lines or rows that held no film. */
   dropped: string[];
-  /** Films named in the import that Wikidata (or TMDB) couldn't match to an IMDb ID. */
+  /** Films named in the import that Wikidata couldn't match to an IMDb ID. */
   unmatched: string[];
   /** TV series left out, whether the import or Wikidata said so. */
   series?: number;
@@ -119,9 +118,8 @@ const NamedItems: React.FC<{ items: string[] }> = ({ items }) => {
 
 export const BuildSummaryNote: React.FC<{
   summary: BuildSummary;
-  hasTmdbKey: boolean;
   onShowCard: () => void;
-}> = ({ summary, hasTmdbKey, onShowCard }) => {
+}> = ({ summary, onShowCard }) => {
   const { list, films, unit, dropped, unmatched, series = 0 } = summary;
   return (
     <div className="build-summary" role="status">
@@ -158,9 +156,7 @@ export const BuildSummaryNote: React.FC<{
           </p>
           <NamedItems items={unmatched} />
           <p className="build-summary-hint">
-            {hasTmdbKey
-              ? 'Check the title and year in your export, then build again.'
-              : 'A free TMDB key under Settings may find them when you rebuild.'}
+            Check the title and year in your export, then build again.
           </p>
         </>
       )}
@@ -470,7 +466,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         {summary && !isBuilding && (
           <BuildSummaryNote
             summary={summary}
-            hasTmdbKey={Boolean(getTmdbApiKey())}
             onShowCard={() => onSelectList(summary.list)}
           />
         )}

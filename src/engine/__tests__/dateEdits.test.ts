@@ -22,7 +22,7 @@ const usPremiere: DateEntry = {
   year: 1976,
   kind: 'release_us',
   description: 'US nationwide premiere 27 November 1976',
-  source: 'tmdb',
+  source: 'wikidata',
 };
 
 const story: DateEntry = {

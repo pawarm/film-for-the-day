@@ -27,16 +27,16 @@ The app opens on a single title card: one film for the day and the reason in one
 
 A day shows at most three films and three facts per film. Click another film or fact to make it the main one. "Hide extras" leaves just the film and its main fact, for a clean screenshot; the choice is remembered.
 
-To add a list, click the list name in the top-right corner, open **Lists**, and drop a file or paste text (home country, the optional TMDB key and saved data are under **Settings**):
+To add a list, click the list name in the top-right corner, open **Lists**, and drop a file or paste text (home country and saved data are under **Settings**):
 
 1. **IMDb CSV export** (`watchlist`, `list`, or `ratings` — columns include `Const`, `Title`, `Year`, `Title Type`, `Release Date`).
-2. **Letterboxd CSV export** (`watchlist.csv` or `films.csv` — columns `Name`, `Year`). Missing IMDb `tt…` IDs are resolved automatically via Wikidata SPARQL (and optional TMDB fallback).
+2. **Letterboxd CSV export** (`watchlist.csv` or `films.csv` — columns `Name`, `Year`). Missing IMDb `tt…` IDs are resolved automatically via Wikidata SPARQL.
 3. **Plain text list of `tt…` IDs or IMDb URLs** (or use the built-in 1-click **IMDb Watchlist Extractor** console snippet to copy all `tt…` IDs from an open IMDb list tab).
 4. **Pre-built `dates.json`** (instant import with zero network calls; you can export any built list as `dates.json` to back it up or load it on another device).
 
 ## Date Sources & Ranking
 
-- **Premieres** — Wikidata (`P577`, split into world / US / Poland). Optional fill-in from TMDB (`release_dates`) when a free TMDB v3 API key is added in the app settings.
+- **Premieres** — Wikidata (`P577`, split into world / US / UK / Poland).
 - **People** — director, writer, composer, and lead cast with birth and death dates from Wikidata (`P569` / `P570`). Suspicious “1 January” dates (a common Wikidata precision error) are ignored.
 - **Story and historical dates** — from Wikidata (`P1080`, `P921`, `P2408`, `P585`) and from the curated file `data/overrides/story_dates.json`, which takes priority.
 - **Themed-day calendar** — `data/calendar/themed_days.json` (Christmas, Halloween, Easter, Thanksgiving, Midsummer Eve, Pi Day, Star Wars Day, Polish Independence Day, St. Andrew's Eve, etc.).
@@ -49,7 +49,7 @@ Exact day matches rank first. Multiple dates on **the same calendar day** (e.g. 
 ## Directory layout
 
 ```
-src/engine/                # TypeScript core (pick, build, wikidata, tmdb, adapters, themed, IndexedDB storage)
+src/engine/                # TypeScript core (pick, build, wikidata, adapters, themed, IndexedDB storage)
 src/components/            # React UI components (TitleCard, DayStrip, ListView, ListsPanel, SettingsPanel, FilmDetailModal)
 lists/sample/              # Demo list bundled with the app
 data/overrides/            # Curated story dates and premiere corrections

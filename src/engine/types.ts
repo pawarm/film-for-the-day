@@ -42,7 +42,6 @@ export interface DateEntry {
 export interface PersonCredit {
   nconst?: string | null;
   qid?: string | null;
-  tmdb_id?: number | null;
   name?: string | null;
   order?: number | null;
   /** A voice role (Wikidata P725) rather than an on-screen one. */
@@ -210,7 +209,6 @@ export interface FilmCacheRecord {
 export interface PersonCacheRecord {
   qid?: string | null;
   nconst?: string | null;
-  tmdb_id?: number | null;
   name?: string | null;
   birth?: ParsedIsoDate | null;
   birth_precision?: number | null;

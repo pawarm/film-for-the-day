@@ -1,25 +1,15 @@
 import React, { useState } from 'react';
 import { HOME_REGION_OPTIONS, type HomeRegion } from '../engine/region';
 import { SharedCache } from '../engine/storage';
-import { getTmdbApiKey, setTmdbApiKey } from '../engine/tmdb';
 
 interface SettingsPanelProps {
   homeRegion: HomeRegion;
   onHomeRegionChange: (region: HomeRegion) => void;
 }
 
-/** The Settings tab: home country, the optional TMDB key, and saved film data. */
+/** The Settings tab: home country and saved film data. */
 export const SettingsPanel: React.FC<SettingsPanelProps> = ({ homeRegion, onHomeRegionChange }) => {
-  const [tmdbKey, setTmdbKey] = useState(() => getTmdbApiKey() || '');
-  const [tmdbSaved, setTmdbSaved] = useState(false);
   const [cacheCleared, setCacheCleared] = useState(false);
-
-  const saveTmdbKey = (e: React.FormEvent) => {
-    e.preventDefault();
-    setTmdbApiKey(tmdbKey);
-    setTmdbSaved(true);
-    setTimeout(() => setTmdbSaved(false), 2000);
-  };
 
   const clearCache = async () => {
     const cache = await SharedCache.load();
@@ -50,32 +40,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ homeRegion, onHome
             </option>
           ))}
         </select>
-      </section>
-
-      <section className="page-section">
-        <h3 className="section-title">
-          <label htmlFor="tmdb-key">TMDB key</label>
-          <span className="section-title-note">optional</span>
-        </h3>
-        <p className="section-lede">
-          Everything works with Wikidata alone. A free key from The Movie Database fills in
-          release dates and credits Wikidata is missing, the next time you build a list. Saved in
-          this browser only.
-        </p>
-        <form className="add-row" onSubmit={saveTmdbKey}>
-          <input
-            id="tmdb-key"
-            type="password"
-            autoComplete="off"
-            className="input-control field-grow"
-            value={tmdbKey}
-            onChange={(e) => setTmdbKey(e.target.value)}
-            placeholder="TMDB v3 API key"
-          />
-          <button className="btn" type="submit">
-            {tmdbSaved ? 'Saved' : 'Save'}
-          </button>
-        </form>
       </section>
 
       <section className="page-section">

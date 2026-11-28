@@ -164,15 +164,6 @@ export class SharedCache {
     return null;
   }
 
-  personByTmdbId(tmdbId: number): PersonCacheRecord | null {
-    const key = `tmdb:${tmdbId}`;
-    if (this.people[key]) return this.people[key];
-    for (const rec of Object.values(this.people)) {
-      if (rec.tmdb_id === tmdbId) return rec;
-    }
-    return null;
-  }
-
   resolveTitle(title: string, year?: number | null): string | null {
     const k = SharedCache.resolveKey(title, year);
     return this.resolve[k] || null;
