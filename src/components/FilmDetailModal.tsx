@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Calendar, ExternalLink, Eye, EyeOff, Plus, X } from 'lucide-react';
 import {
   buildUserDate,
   dateNeedsPerson,
@@ -14,8 +13,14 @@ import {
   nextOccurrence,
   shortDayMonth,
 } from '../engine/dateLabels';
-import { fmtDmy, parseIsoDateString, parseMmdd, typeLabel, type CalDate } from '../engine/pick';
-import { localTitle, type HomeRegion } from '../engine/region';
+import { diffDays, parseIsoDateString, type CalDate } from '../engine/pick';
+import {
+  dateVisibleInRegion,
+  isReleaseKind,
+  localTitle,
+  nationalReleaseInRegion,
+  type HomeRegion,
+} from '../engine/region';
 import type { DateEntry, DateKind, PersonRole, TitleRecord } from '../engine/types';
 
 interface FilmDetailModalProps {
@@ -30,10 +35,18 @@ interface FilmDetailModalProps {
   onAddDate: (titleId: string, item: DateEntry) => void;
 }
 
-const ROLES: PersonRole[] = ['director', 'writer', 'composer', 'cast'];
+const ROLES: PersonRole[] = ['director', 'writer', 'composer', 'cast', 'voice'];
+
+const ROLE_LABELS: Record<string, string> = {
+  director: 'Director',
+  writer: 'Writer',
+  composer: 'Composer',
+  cast: 'Cast',
+  voice: 'Voice',
+};
 
 const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
 /**
  * Dialog focus handling: focus moves into the dialog when it opens, Tab stays
@@ -84,6 +97,39 @@ function useDialogFocus(open: boolean, onClose: () => void) {
   return dialogRef;
 }
 
+/** "World premiere (Tokyo International Film Festival) 1 November 2023" → without the date. */
+function withoutTrailingDate(text: string): string {
+  return text.replace(/\s+\d{1,2} [A-Z][a-z]+ \d{4}\.?$/, '').trim();
+}
+
+/**
+ * One date as a short line: what it is, then the details in a quieter line.
+ * The day itself sits in its own column, so the text doesn't repeat it.
+ */
+export function factLine(d: DateEntry): { main: string; detail: string[] } {
+  const detail: string[] = [];
+  let main: string;
+
+  if ((d.kind === 'birth' || d.kind === 'death') && d.person) {
+    main = d.person;
+    if (d.role && ROLE_LABELS[d.role]) detail.push(ROLE_LABELS[d.role]);
+    const verb = d.kind === 'birth' ? 'born' : 'died';
+    detail.push(d.year ? `${verb} ${d.year}` : verb);
+  } else if (isReleaseKind(d.kind)) {
+    main = (d.description && withoutTrailingDate(d.description)) || kindLabel(d.kind);
+    if (d.year) detail.push(String(d.year));
+  } else {
+    main =
+      d.description?.trim() ||
+      (d.holiday_name ? holidayLabel(d.holiday_name) : kindLabel(d.kind));
+    detail.push(kindLabel(d.kind));
+    if (d.year) detail.push(String(d.year));
+  }
+
+  if (d.source === 'user') detail.push('added by you');
+  return { main, detail };
+}
+
 export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   film,
   homeRegion,
@@ -116,16 +162,36 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
 
   if (!film) return null;
   const localized = localTitle(film.title, film.title_pl, homeRegion);
-
-  const sortedDates = [...(film.dates || [])].sort((a, b) => {
-    if (!!a.hidden !== !!b.hidden) return a.hidden ? 1 : -1;
-    return (a.date || '99-99').localeCompare(b.date || '99-99');
-  });
-  const visibleCount = visibleDates(film.dates).length;
-  const needsPerson = dateNeedsPerson(kind);
   const onScreen = parseIsoDateString(defaultIso);
+
+  // Dates that can't pick the film where you live (another country's premiere or
+  // holiday) are left out; dates you hid stay, at the end, so you can bring them back.
+  const rows = (film.dates || [])
+    .filter((d) => dateVisibleInRegion(d, homeRegion))
+    .map((d) => {
+      const next = nextOccurrence(d, onScreen);
+      return { d, next, daysAway: next ? diffDays(next, onScreen) : Infinity };
+    })
+    .sort((a, b) => {
+      if (!!a.d.hidden !== !!b.d.hidden) return a.d.hidden ? 1 : -1;
+      return a.daysAway - b.daysAway;
+    });
+  const shownCount = visibleDates(rows.map((r) => r.d)).length;
+  const hiddenCount = rows.length - shownCount;
+
+  const kindOptions = USER_DATE_KINDS.filter((opt) =>
+    nationalReleaseInRegion({ kind: opt.id }, homeRegion)
+  );
+  const needsPerson = dateNeedsPerson(kind);
   const includeYear = yearChoice ?? defaultIncludeYear(iso, defaultIso);
   const pickedYear = /^\d{4}/.exec(iso)?.[0];
+
+  const credits: Array<[string, string[] | undefined]> = [
+    [film.directors?.length === 1 ? 'Director' : 'Directors', film.directors],
+    [film.writers?.length === 1 ? 'Writer' : 'Writers', film.writers],
+    ['Music', film.composers],
+    ['Cast', film.cast],
+  ];
 
   const submitAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,9 +204,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
       includeYear,
     });
     if (!item) {
-      setFormError(
-        needsPerson ? 'Pick a date and name the person.' : 'Pick a valid date.'
-      );
+      setFormError(needsPerson ? 'Pick a date and name the person.' : 'Pick a valid date.');
       return;
     }
     onAddDate(film.id, item);
@@ -150,9 +214,9 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="sheet-backdrop" onClick={onClose}>
       <div
-        className="modal-content"
+        className="sheet"
         role="dialog"
         aria-modal="true"
         aria-labelledby="film-detail-title"
@@ -160,149 +224,72 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
         ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
       >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            gap: '1rem',
-            borderBottom: '1px solid var(--border)',
-            paddingBottom: '1rem',
-            marginBottom: '1rem',
-          }}
-        >
-          <div>
-            <h2
-              id="film-detail-title"
-              style={{
-                fontFamily: 'var(--font-serif)',
-                margin: 0,
-                fontSize: '1.45rem',
-              }}
-            >
-              {film.title}{' '}
-              {film.year ? (
-                <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>
-                  ({film.year})
-                </span>
-              ) : null}
-            </h2>
-            {localized && (
-              <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                Local title: <em>{localized}</em>
-              </div>
-            )}
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '0.45rem',
-                marginTop: '0.55rem',
-              }}
-            >
-              <span className="badge">{typeLabel(film.type)}</span>
-              <span className="badge">{film.id}</span>
-              {film.imdb_rating && (
-                <span className="badge badge-rating">IMDb {film.imdb_rating}</span>
-              )}
-              {(film.genres || []).map((g) => (
-                <span key={g} className="badge">
-                  {g}
-                </span>
-              ))}
-            </div>
-          </div>
-          <button className="btn btn-sm" onClick={onClose} aria-label="Close">
-            <X size={16} />
+        <div className="sheet-top">
+          <button className="text-btn is-strong" onClick={onClose}>
+            ← Close
           </button>
+          <div className="sheet-links">
+            <a
+              className="text-btn"
+              href={`https://www.imdb.com/title/${film.id}/`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              IMDb ↗
+            </a>
+            <a
+              className="text-btn"
+              href={`https://letterboxd.com/imdb/${film.id}/`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Letterboxd ↗
+            </a>
+          </div>
         </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: '0.75rem',
-            fontSize: '0.84rem',
-            background: 'var(--bg-subtle)',
-            padding: '0.85rem',
-            borderRadius: '8px',
-            marginBottom: '1.25rem',
-          }}
-        >
-          {film.directors && film.directors.length > 0 && (
-            <div>
-              <strong style={{ color: 'var(--text-muted)' }}>Director:</strong>{' '}
-              {film.directors.join(', ')}
-            </div>
-          )}
-          {film.writers && film.writers.length > 0 && (
-            <div>
-              <strong style={{ color: 'var(--text-muted)' }}>Writer:</strong>{' '}
-              {film.writers.join(', ')}
-            </div>
-          )}
-          {film.composers && film.composers.length > 0 && (
-            <div>
-              <strong style={{ color: 'var(--text-muted)' }}>Composer:</strong>{' '}
-              {film.composers.join(', ')}
-            </div>
-          )}
-          {film.cast && film.cast.length > 0 && (
-            <div style={{ gridColumn: '1 / -1' }}>
-              <strong style={{ color: 'var(--text-muted)' }}>Lead Cast:</strong>{' '}
-              {film.cast.join(', ')}
-            </div>
-          )}
-        </div>
+        <header className="sheet-head">
+          <h2 id="film-detail-title" className="sheet-title">
+            {film.title}
+            {film.year ? <span className="sheet-year"> {film.year}</span> : null}
+          </h2>
+          {localized && <p className="sheet-local">{localized}</p>}
+          <dl className="sheet-credits">
+            {credits.map(([label, names]) =>
+              names && names.length > 0 ? (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{names.join(', ')}</dd>
+                </div>
+              ) : null
+            )}
+          </dl>
+        </header>
 
-        <h3
-          style={{
-            fontFamily: 'var(--font-serif)',
-            fontSize: '1.08rem',
-            margin: '0 0 0.75rem',
-          }}
-        >
-          Dates ({visibleCount}
-          {sortedDates.length > visibleCount
-            ? `, ${sortedDates.length - visibleCount} hidden`
-            : ''}
-          )
-        </h3>
+        <section className="page-section">
+          <h3 className="section-title">
+            Dates
+            <span className="section-title-note">
+              {shownCount}
+              {hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ''} · next first
+            </span>
+          </h3>
 
-        {sortedDates.length === 0 ? (
-          <p style={{ color: 'var(--text-muted)' }}>No dates recorded for this title.</p>
-        ) : (
-          <div className="date-rows">
-            {sortedDates.map((d, idx) => {
-              const [m, day] = parseMmdd(d.date);
-              const labelDate =
-                m && day
-                  ? fmtDmy(day, m, d.year)
-                  : d.holiday_name
-                  ? holidayLabel(d.holiday_name)
-                  : 'Movable';
-              const next = nextOccurrence(d, onScreen);
-              return (
-                <div
-                  key={`${d.id || d.date}-${d.kind}-${d.person}-${idx}`}
-                  className={`date-row ${d.hidden ? 'is-hidden' : ''}`}
-                >
-                  <div className="date-row-main">
-                    <span className={`kind-pill kind-${d.kind}`}>{kindLabel(d.kind)}</span>
-                    <div>
-                      <div>{d.description || labelDate}</div>
-                      <div className="date-row-meta">
-                        {labelDate}
-                        {d.role ? ` • role: ${d.role}` : ''}
-                        {d.source ? ` • source: ${d.source}` : ''}
-                        {d.hidden ? ' • hidden' : ''}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="date-row-actions">
-                    {next && (
+          {rows.length === 0 ? (
+            <p className="section-lede">No dates for this film yet. Add one below.</p>
+          ) : (
+            <ul className="fact-rows">
+              {rows.map(({ d, next, daysAway }, idx) => {
+                const { main, detail } = factLine(d);
+                const onDay = daysAway === 0;
+                return (
+                  <li
+                    key={`${d.id || d.date}-${d.kind}-${d.person}-${idx}`}
+                    className={`fact-row ${d.hidden ? 'is-hidden' : ''} ${onDay ? 'is-on-day' : ''}`}
+                  >
+                    {next ? (
                       <button
-                        className="btn btn-sm"
+                        className="fact-day"
                         onClick={() => {
                           onJumpTo(next);
                           onClose();
@@ -310,153 +297,132 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
                         title={`Show ${longDate(next)}`}
                         aria-label={`Show ${longDate(next)}`}
                       >
-                        <Calendar size={13} />
                         {shortDayMonth(next, onScreen)}
                       </button>
+                    ) : (
+                      <span className="fact-day">—</span>
                     )}
+                    <div className="fact-body">
+                      <span className="fact-main">{main}</span>
+                      {detail.length > 0 && (
+                        <span className="fact-detail">{detail.join(' · ')}</span>
+                      )}
+                    </div>
                     {d.hidden ? (
                       <button
-                        className="btn btn-sm"
+                        className="text-btn"
                         onClick={() => onShowDate(film.id, d)}
                         title="Show this date again"
                       >
-                        <Eye size={13} />
                         Show
                       </button>
                     ) : (
                       <button
-                        className="btn btn-sm"
+                        className="text-btn"
                         onClick={() => onHideDate(film.id, d)}
-                        title="Hide this date from daily picks"
+                        title="Leave this date out of daily picks"
                       >
-                        <EyeOff size={13} />
                         Hide
                       </button>
                     )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
 
-        <form className="date-add" onSubmit={submitAdd}>
-          <h3>
-            <Plus size={16} />
-            Add a date
-          </h3>
-          <p>
-            Stored in this browser with the list. Hidden and added dates survive a rebuild.
-          </p>
-          <div className="date-add-grid">
-            <label>
-              Day
-              <input
-                className="input-control"
-                type="date"
-                value={iso}
-                onChange={(e) => setIso(e.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Kind
-              <select
-                className="input-control"
-                value={kind}
-                onChange={(e) => setKind(e.target.value as DateKind)}
-              >
-                {USER_DATE_KINDS.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="date-add-note">
-              Note
-              <input
-                className="input-control"
-                type="text"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="What happened, or leave blank"
-              />
-            </label>
-            {needsPerson && (
-              <>
-                <label>
-                  Person
+          <details className="howto">
+            <summary>Add a date</summary>
+            <form className="date-add" onSubmit={submitAdd}>
+              <p className="section-lede">
+                Kept in this browser with the list. Hidden and added dates survive a rebuild.
+              </p>
+              <div className="add-row">
+                <label className="field">
+                  <span className="field-label">Day</span>
                   <input
                     className="input-control"
-                    type="text"
-                    value={person}
-                    onChange={(e) => setPerson(e.target.value)}
-                    placeholder="Name"
+                    type="date"
+                    value={iso}
+                    onChange={(e) => setIso(e.target.value)}
                     required
                   />
                 </label>
-                <label>
-                  Role
+                <label className="field">
+                  <span className="field-label">Kind</span>
                   <select
                     className="input-control"
-                    value={role || 'cast'}
-                    onChange={(e) => setRole(e.target.value as PersonRole)}
+                    value={kind}
+                    onChange={(e) => setKind(e.target.value as DateKind)}
                   >
-                    {ROLES.map((r) => (
-                      <option key={r} value={r || ''}>
-                        {r}
+                    {kindOptions.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
                       </option>
                     ))}
                   </select>
                 </label>
-              </>
-            )}
-          </div>
-          <label className="date-add-year">
-            <input
-              type="checkbox"
-              checked={includeYear}
-              onChange={(e) => setYearChoice(e.target.checked)}
-            />
-            {pickedYear ? `Count years since ${pickedYear} (anniversaries)` : 'Count the year (anniversaries)'}
-          </label>
-          {formError && <p className="date-add-error">{formError}</p>}
-          <button className="btn btn-sm btn-primary" type="submit">
-            Add date
-          </button>
-        </form>
-
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: '0.6rem',
-            marginTop: '1.25rem',
-            paddingTop: '1rem',
-            borderTop: '1px solid var(--border)',
-          }}
-        >
-          <a
-            href={`https://www.imdb.com/title/${film.id}/`}
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-sm"
-          >
-            Open on IMDb <ExternalLink size={13} />
-          </a>
-          <a
-            href={`https://letterboxd.com/imdb/${film.id}/`}
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-sm"
-          >
-            Open on Letterboxd <ExternalLink size={13} />
-          </a>
-          <button className="btn btn-sm btn-primary" onClick={onClose}>
-            Done
-          </button>
-        </div>
+                {needsPerson && (
+                  <>
+                    <label className="field field-grow">
+                      <span className="field-label">Person</span>
+                      <input
+                        className="input-control"
+                        type="text"
+                        value={person}
+                        onChange={(e) => setPerson(e.target.value)}
+                        placeholder="Name"
+                        required
+                      />
+                    </label>
+                    <label className="field">
+                      <span className="field-label">Role</span>
+                      <select
+                        className="input-control"
+                        value={role || 'cast'}
+                        onChange={(e) => setRole(e.target.value as PersonRole)}
+                      >
+                        {ROLES.map((r) => (
+                          <option key={r} value={r || ''}>
+                            {ROLE_LABELS[r || ''] ?? r}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </>
+                )}
+              </div>
+              <label className="field">
+                <span className="field-label">Note</span>
+                <input
+                  className="input-control"
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="What happened, or leave blank"
+                />
+              </label>
+              <label className="date-add-year">
+                <input
+                  type="checkbox"
+                  checked={includeYear}
+                  onChange={(e) => setYearChoice(e.target.checked)}
+                />
+                {pickedYear
+                  ? `Count years since ${pickedYear} (anniversaries)`
+                  : 'Count the year (anniversaries)'}
+              </label>
+              {formError && (
+                <p className="form-error" role="alert">
+                  {formError}
+                </p>
+              )}
+              <button className="btn btn-primary" type="submit">
+                Add date
+              </button>
+            </form>
+          </details>
+        </section>
       </div>
     </div>
   );

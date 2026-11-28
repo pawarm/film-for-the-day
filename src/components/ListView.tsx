@@ -3,7 +3,7 @@ import { ListsPanel } from './ListsPanel';
 import { SettingsPanel } from './SettingsPanel';
 import { visibleDates } from '../engine/dateEdits';
 import { localTitle, type HomeRegion } from '../engine/region';
-import type { StoredList } from '../engine/storage';
+import { listDisplayName, type StoredList } from '../engine/storage';
 import type { TitleRecord } from '../engine/types';
 
 interface ListViewProps {
@@ -52,7 +52,7 @@ export const ListView: React.FC<ListViewProps> = ({
   return (
     <div className="list-page">
       <div className="view-head">
-        <h2 className="view-title">{activeList.name}</h2>
+        <h2 className="view-title">{listDisplayName(activeList)}</h2>
         <div className="view-tabs" role="tablist" aria-label="List view">
           {tabs.map((t) => (
             <button

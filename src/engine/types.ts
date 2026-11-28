@@ -11,7 +11,8 @@ export type DateKind =
   | 'thematic'
   | 'holiday';
 
-export type PersonRole = 'director' | 'writer' | 'composer' | 'cast' | null;
+/** `voice` is cast heard rather than seen: the voice actors of an animated film. */
+export type PersonRole = 'director' | 'writer' | 'composer' | 'cast' | 'voice' | null;
 
 type ConfidenceLevel = 'high' | 'medium' | 'low';
 
@@ -42,6 +43,8 @@ export interface PersonCredit {
   tmdb_id?: number | null;
   name?: string | null;
   order?: number | null;
+  /** A voice role (Wikidata P725) rather than an on-screen one. */
+  voice?: boolean;
   birth?: ParsedIsoDate | null;
   death?: ParsedIsoDate | null;
   birth_precision?: number | null;

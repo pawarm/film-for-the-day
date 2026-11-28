@@ -8,6 +8,7 @@ import {
 import {
   countHomePremieres,
   dateVisibleInRegion,
+  nationalReleaseInRegion,
   detectHomeRegion,
   localTitle,
   nationalReleaseWeight,
@@ -119,8 +120,19 @@ describe('national premiere weights', () => {
       makeTitle('us', 'US open', [us]),
     ];
     expect(collect(titles, on, 0, 'PL').map((p) => p.title)).toEqual(['Polish open', 'US open']);
-    expect(collect(titles, on, 0, 'US').map((p) => p.title)).toEqual(['US open', 'Polish open']);
-    expect(collect(titles, on, 0, 'WORLD').map((p) => p.score)).toEqual([36, 36]);
+    expect(collect(titles, on, 0, 'US').map((p) => p.title)).toEqual(['US open']);
+    expect(collect(titles, on, 0, 'WORLD').map((p) => p.title)).toEqual(['US open']);
+  });
+
+  it('counts a national premiere only at home, or the US one anywhere', () => {
+    expect(nationalReleaseInRegion(pl, 'PL')).toBe(true);
+    expect(nationalReleaseInRegion(pl, 'GB')).toBe(false);
+    expect(nationalReleaseInRegion(pl, 'WORLD')).toBe(false);
+    expect(nationalReleaseInRegion(gb, 'GB')).toBe(true);
+    expect(nationalReleaseInRegion(gb, 'US')).toBe(false);
+    expect(nationalReleaseInRegion(us, 'GB')).toBe(true);
+    expect(nationalReleaseInRegion(us, 'WORLD')).toBe(true);
+    expect(nationalReleaseInRegion({ date: '01-15', year: 2000, kind: 'premiere' }, 'GB')).toBe(true);
   });
 
   it('counts home premieres for the coverage badge', () => {

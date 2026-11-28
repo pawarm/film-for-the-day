@@ -4,6 +4,9 @@ import type {
   PersonCacheRecord,
   PersonCredit,
 } from './types';
+import { LABELS_VERSION } from './labelsVersion';
+
+export { LABELS_VERSION };
 
 const SPARQL_ENDPOINT = 'https://query.wikidata.org/sparql';
 
@@ -88,11 +91,6 @@ function val(row: SparqlBinding, key: string): string | null {
  */
 const LABEL_LANGUAGES = 'en,mul,pl';
 
-/**
- * Bumped when what we fetch per film changes, so older cached records and lists
- * get refreshed: 2 read "mul" labels, 3 detects TV series, 4 adds voice casts.
- */
-export const LABELS_VERSION = 4;
 
 /** Wikidata classes for TV series, miniseries, episodes and web series. */
 const SERIES_CLASSES = 'wd:Q5398426 wd:Q1259759 wd:Q21191270 wd:Q526877';
@@ -395,7 +393,7 @@ WHERE {
       order,
     };
     if (key === 'voice') {
-      (voices[imdb] ??= []).push(credit);
+      (voices[imdb] ??= []).push({ ...credit, voice: true });
     } else {
       out[imdb][key].push(credit);
     }

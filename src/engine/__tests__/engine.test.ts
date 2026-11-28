@@ -278,18 +278,18 @@ describe('Title card: display reasons, sentences, and next match', () => {
     expect(sentenceOn(12, 6)).toBe('Attack on Pearl Harbor. 85 years ago tomorrow.');
   });
 
-  it('avoids "today" and "yesterday" when the day on screen is not today', () => {
+  it('names the date of a nearby day when the day on screen is not today', () => {
     const [exact] = collect([casablanca], { year: 2026, month: 11, day: 26 });
     expect(reasonSentence(exact.reasons[0], { isToday: false })).toBe(
       'premiered 84 years ago on this day.'
     );
     const [dayAfter] = collect([casablanca], { year: 2026, month: 11, day: 27 });
     expect(reasonSentence(dayAfter.reasons[0], { isToday: false })).toBe(
-      'premiered 84 years ago the day before.'
+      'premiered 84 years ago on 26 November.'
     );
     const [dayBefore] = collect([casablanca], { year: 2026, month: 11, day: 25 });
     expect(reasonSentence(dayBefore.reasons[0], { isToday: false })).toBe(
-      'premiered 84 years ago the day after.'
+      'premiered 84 years ago on 26 November.'
     );
   });
 

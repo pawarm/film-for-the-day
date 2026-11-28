@@ -6,13 +6,14 @@ import { datasetForExport } from '../engine/dateEdits';
 import { countHomePremieres, regionLabel, type HomeRegion } from '../engine/region';
 import {
   deleteStoredList,
+  listDisplayName,
   loadDateEdits,
   saveStoredList,
   SharedCache,
   type StoredList,
 } from '../engine/storage';
 import type { BuildProgress } from '../engine/types';
-import { LABELS_VERSION } from '../engine/wikidata';
+import { LABELS_VERSION } from '../engine/labelsVersion';
 
 /** A list built with older Wikidata fetching (before "mul" labels or series detection). */
 function needsLabelRebuild(list: StoredList): boolean {
@@ -110,6 +111,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const [busyList, setBusyList] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -249,10 +251,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   };
 
   const handleDelete = async (list: StoredList) => {
-    const ok = window.confirm(
-      `Delete "${list.name}" from this browser? Its hidden and added dates go with it. This can't be undone.`
-    );
-    if (!ok) return;
+    setConfirmingDelete(null);
     await deleteStoredList(list.name);
     await onListsChanged();
     if (activeListName === list.name) onSelectList('sample');
@@ -401,7 +400,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             return (
               <li key={l.name} className={`list-row ${isActive ? 'is-active' : ''}`}>
                 <div className="list-row-head">
-                  <span className="list-row-name">{l.name}</span>
+                  <span className="list-row-name">{listDisplayName(l)}</span>
                   {isActive ? (
                     <span className="list-row-state">In use</span>
                   ) : (
@@ -441,16 +440,35 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
                       Download backup
                     </button>
                   )}
-                  {!l.isBuiltin && (
+                  {!l.isBuiltin && confirmingDelete !== l.name && (
                     <button
                       className="text-btn is-danger"
                       disabled={isBuilding}
-                      onClick={() => void handleDelete(l)}
+                      onClick={() => setConfirmingDelete(l.name)}
                     >
                       Delete
                     </button>
                   )}
                 </div>
+                {confirmingDelete === l.name && (
+                  <div className="delete-confirm" role="alert">
+                    <p>
+                      Delete this list from this browser? Its hidden and added dates go with it,
+                      and it can&apos;t be undone.
+                    </p>
+                    <div className="list-row-actions">
+                      <button
+                        className="text-btn is-danger is-strong"
+                        onClick={() => void handleDelete(l)}
+                      >
+                        Yes, delete
+                      </button>
+                      <button className="text-btn" onClick={() => setConfirmingDelete(null)}>
+                        Keep it
+                      </button>
+                    </div>
+                  </div>
+                )}
               </li>
             );
           })}

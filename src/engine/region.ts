@@ -1,5 +1,6 @@
 import type { DateEntry } from './types';
 import { calendarRegionsFor } from './themed';
+import { cleanFilmLabel } from './titleLabels';
 
 export type HomeRegion = 'PL' | 'US' | 'GB' | 'WORLD';
 
@@ -108,8 +109,23 @@ export function regionIncludes(home: HomeRegion, tags: string[]): boolean {
   return tags.includes(home);
 }
 
-/** Calendar-tagged dates follow the home region; curated story dates always show. */
+/**
+ * A national premiere counts at home, and the US one everywhere as the major
+ * market. Another country's premiere ("premiered in Poland" for someone in the
+ * UK) is not a reason to watch a film that day.
+ */
+export function nationalReleaseInRegion(item: DateEntry, region: HomeRegion): boolean {
+  if (!isNationalReleaseKind(item.kind)) return true;
+  const country = countryFromRelease(item);
+  return country === 'US' || country === region;
+}
+
+/**
+ * Calendar-tagged dates follow the home region, as do national premieres;
+ * curated story dates always show.
+ */
 export function dateVisibleInRegion(item: DateEntry, region: HomeRegion): boolean {
+  if (!nationalReleaseInRegion(item, region)) return false;
   const tags = calendarRegionsFor(item);
   if (tags === null) return true;
   return regionIncludes(region, tags);
@@ -130,6 +146,8 @@ export function localTitle(
   region: HomeRegion
 ): string | null {
   if (region !== 'PL') return null;
-  if (!titlePl || titlePl === title) return null;
-  return titlePl;
+  // Lists built before titles were cleaned may still carry "(film 1997)".
+  const local = cleanFilmLabel(titlePl);
+  if (!local || local === title) return null;
+  return local;
 }

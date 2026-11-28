@@ -966,7 +966,6 @@ textarea {
 }
 
 
-/* Badges */
 .list-stale-note {
   margin: 0.6rem 0 0;
   max-width: 60ch;
@@ -975,180 +974,227 @@ textarea {
   color: var(--accent);
 }
 
-.badge {
-  font-family: var(--font-mono);
-  font-size: 0.73rem;
-  font-weight: 500;
-  padding: 0.16rem 0.5rem;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--bg-subtle);
+.delete-confirm {
+  margin-top: 0.85rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--rose);
+}
+
+.delete-confirm p {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 0.85rem;
   color: var(--text-muted);
 }
 
-.badge-rating {
-  color: var(--emerald);
-  background: var(--emerald-soft);
-  border-color: rgba(16, 185, 129, 0.35);
+.delete-confirm .list-row-actions {
+  margin-top: 0.6rem;
 }
 
-.kind-pill {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  padding: 0.08rem 0.42rem;
-  border-radius: 4px;
-  flex-shrink: 0;
-  margin-top: 0.12rem;
-}
-
-.kind-premiere,
-.kind-release_pl,
-.kind-release_us,
-.kind-release_gb,
-.kind-release_imdb {
-  background: var(--blue-soft);
-  color: var(--blue);
-}
-
-.kind-birth,
-.kind-death {
-  background: var(--purple-soft);
-  color: var(--purple);
-}
-
-.kind-story,
-.kind-event {
-  background: var(--emerald-soft);
-  color: var(--emerald);
-}
-
-.kind-holiday,
-.kind-thematic {
-  background: var(--rose-soft);
+.text-btn.is-danger.is-strong {
   color: var(--rose);
 }
 
-/* Modal */
-.modal-backdrop {
+/* Film sheet: every date of one film, set like the list page */
+.sheet-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(3px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.25rem;
   z-index: 100;
-}
-
-.modal-content {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  border-radius: 14px;
-  max-width: 720px;
-  width: 100%;
-  max-height: 86vh;
   overflow-y: auto;
-  padding: 1.5rem;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  overscroll-behavior: contain;
+  background: var(--bg);
+  animation: sheet-in 0.2s ease-out;
 }
 
-.date-rows {
+.sheet {
+  max-width: 48rem;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 3rem) 4rem;
+  outline: none;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-backdrop {
+    animation: none;
+  }
+}
+
+.sheet-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.sheet-links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.sheet-head {
+  padding: 2.25rem 0 2rem;
+}
+
+.sheet-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 6vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.sheet-year {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.sheet-local {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--text-muted);
+}
+
+.sheet-credits {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.45rem 1.25rem;
+  margin: 1.75rem 0 0;
+}
+
+.sheet-credits > div {
+  display: contents;
+}
+
+.sheet-credits dt {
+  padding-top: 0.2em;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.sheet-credits dd {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.fact-rows {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.fact-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.fact-day {
+  justify-self: start;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text);
+  transition: color 0.15s ease;
+}
+
+.fact-day:hover,
+.fact-row.is-on-day .fact-day {
+  color: var(--accent);
+}
+
+.fact-body {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-}
-
-.date-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: 8px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  font-size: 0.86rem;
-}
-
-.date-row.is-hidden {
-  opacity: 0.55;
-}
-
-.date-row-main {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
+  gap: 0.1rem;
   min-width: 0;
 }
 
-.date-row-meta {
-  font-size: 0.75rem;
+.fact-main {
+  overflow-wrap: anywhere;
+}
+
+.fact-row.is-on-day .fact-main {
+  color: var(--accent);
+}
+
+.fact-detail {
+  font-size: 0.85rem;
   color: var(--text-muted);
 }
 
-.date-row-actions {
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.35rem;
+.fact-row.is-hidden .fact-day,
+.fact-row.is-hidden .fact-body {
+  opacity: 0.4;
+}
+
+.fact-row.is-hidden .fact-main {
+  text-decoration: line-through;
+  text-decoration-color: var(--text-dim);
+}
+
+@media (max-width: 30rem) {
+  .fact-row {
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    gap: 0.75rem;
+  }
+
+  /* "19 Feb 2027" breaks before the year rather than running into the text. */
+  .fact-day {
+    white-space: normal;
+  }
 }
 
 .date-add {
-  margin-top: 1.25rem;
-  padding: 0.9rem 1rem;
-  border: 1px dashed var(--border-strong);
-  border-radius: 10px;
-  background: var(--bg-subtle);
+  margin-top: 1rem;
 }
 
-.date-add h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: var(--font-serif);
-  font-size: 1.08rem;
-  margin: 0 0 0.25rem;
-}
-
-.date-add p {
-  margin: 0 0 0.75rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.date-add-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 0.55rem 0.75rem;
-  margin-bottom: 0.65rem;
-}
-
-.date-add-grid label,
-.date-add-year {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.date-add-note {
-  grid-column: 1 / -1;
+.date-add .add-row {
+  margin-top: 0;
 }
 
 .date-add-year {
-  flex-direction: row;
+  display: flex;
   align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 0.7rem;
+  gap: 0.5rem;
+  margin: 1.25rem 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
 }
 
-.date-add-error {
-  margin: 0 0 0.55rem;
-  font-size: 0.8rem;
-  color: var(--rose);
+/* The Stop button sits beside "Build list": match its height so the labels line up. */
+.add-row > .btn,
+.add-row > .text-btn {
+  min-height: 2.4rem;
+}
+
+.add-row > .text-btn {
+  display: inline-flex;
+  align-items: center;
 }

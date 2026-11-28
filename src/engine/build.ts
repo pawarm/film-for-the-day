@@ -4,6 +4,7 @@ import { fmtDmy } from './pick';
 import { SharedCache } from './storage';
 import { loadDefaultCalendar, themedDatesFor } from './themed';
 import * as tmdb from './tmdb';
+import { cleanFilmLabel } from './titleLabels';
 import type {
   BuildProgress,
   CoverageStats,
@@ -398,6 +399,7 @@ function emitPerson(
 
   // Without a name the sentence would read "null was born…"; skip the person.
   if (!name) return;
+  const role = roleKey === 'cast' && p.voice ? 'voice' : roleKey;
 
   if (isDay(birth, bp) && !(birth.month === 1 && birth.day === 1)) {
     addDate(dates, {
@@ -406,7 +408,7 @@ function emitPerson(
       kind: 'birth',
       description: `${name} was born ${fmtDmy(birth.day, birth.month, birth.year)}`,
       person: name,
-      role: roleKey,
+      role,
       confidence: 'high',
       source: 'wikidata',
     });
@@ -419,7 +421,7 @@ function emitPerson(
       kind: 'death',
       description: `${name} died ${fmtDmy(death.day, death.month, death.year)}`,
       person: name,
-      role: roleKey,
+      role,
       confidence: 'high',
       source: 'wikidata',
     });
@@ -502,10 +504,10 @@ export function buildOneRecord(
 
   // Backfill title from Wikidata when imported from raw tt IDs
   const hasPlaceholderTitle = !t.title || t.title === t.id;
-  const resolvedTitle = hasPlaceholderTitle
-    ? film.label_en || film.label_pl || t.title || t.id
-    : t.title;
-  const titlePl = film.label_pl || resolvedTitle;
+  const labelEn = cleanFilmLabel(film.label_en);
+  const labelPl = cleanFilmLabel(film.label_pl);
+  const resolvedTitle = hasPlaceholderTitle ? labelEn || labelPl || t.title || t.id : t.title;
+  const titlePl = labelPl || resolvedTitle;
   const resolvedYear = t.year ?? earliestAnyReleaseYear(releases);
 
   for (const item of themedDatesFor(

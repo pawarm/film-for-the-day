@@ -1,7 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { DayStrip } from './components/DayStrip';
 import { FilmDetailModal } from './components/FilmDetailModal';
-import { ListView } from './components/ListView';
 import { TitleCard } from './components/TitleCard';
 import {
   addDays,
@@ -31,6 +30,7 @@ import {
 } from './engine/region';
 import {
   getBuiltinSampleList,
+  listDisplayName,
   loadAllLists,
   loadDateEdits,
   saveDateEdits,
@@ -46,6 +46,12 @@ import {
   shareHref,
 } from './urlState';
 import { withViewTransition } from './viewTransition';
+
+// The list page carries the list builder (CSV parsing, Wikidata, TMDB): load it
+// only when someone opens it, so the title card starts quicker.
+const ListView = lazy(() =>
+  import('./components/ListView').then((m) => ({ default: m.ListView }))
+);
 
 type View = 'card' | 'list';
 
@@ -260,7 +266,7 @@ export const App: React.FC = () => {
   const listLabel = waitingForList
     ? ''
     : activeList?.isBuiltin
-    ? `${activeList.name} list · add yours`
+    ? `${listDisplayName(activeList)} · add yours`
     : activeList?.name;
 
   return (
@@ -348,19 +354,21 @@ export const App: React.FC = () => {
       )}
 
       {view === 'list' && activeList && (
-        <ListView
-          lists={lists}
-          activeList={activeList}
-          titles={titles}
-          homeRegion={homeRegion}
-          onHomeRegionChange={selectHomeRegion}
-          onSelectList={(name) => {
-            selectList(name);
-            setView('card');
-          }}
-          onListsChanged={refreshLists}
-          onInspect={setInspectedFilm}
-        />
+        <Suspense fallback={null}>
+          <ListView
+            lists={lists}
+            activeList={activeList}
+            titles={titles}
+            homeRegion={homeRegion}
+            onHomeRegionChange={selectHomeRegion}
+            onSelectList={(name) => {
+              selectList(name);
+              setView('card');
+            }}
+            onListsChanged={refreshLists}
+            onInspect={setInspectedFilm}
+          />
+        </Suspense>
       )}
 
       <FilmDetailModal

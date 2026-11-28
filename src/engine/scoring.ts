@@ -42,6 +42,7 @@ export const ROLE_BIRTH: Record<string, number> = {
   writer: 36,
   composer: 34,
   cast: 22,
+  voice: 22,
 };
 
 export const ROLE_DEATH: Record<string, number> = {
@@ -49,6 +50,7 @@ export const ROLE_DEATH: Record<string, number> = {
   writer: 38,
   composer: 36,
   cast: 24,
+  voice: 24,
 };
 
 export const CONF_MULT: Record<string, number> = {

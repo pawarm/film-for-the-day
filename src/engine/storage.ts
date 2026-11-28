@@ -1,7 +1,7 @@
 import sampleDatesJson from '../../lists/sample/dates.json';
 import sampleTitlesJson from '../../lists/sample/titles.json';
 import type { ListDateEdits } from './dateEdits';
-import { LABELS_VERSION } from './wikidata';
+import { LABELS_VERSION } from './labelsVersion';
 import type {
   DatesDataset,
   FilmCacheRecord,
@@ -183,6 +183,11 @@ export class SharedCache {
     const norm = (title || '').trim().toLowerCase().replace(/\s+/g, ' ');
     return year ? `${norm}|${year}` : norm;
   }
+}
+
+/** A list's name as shown: "Sample list" for the bundled one, yours as you typed it. */
+export function listDisplayName(list: Pick<StoredList, 'name' | 'isBuiltin'>): string {
+  return list.isBuiltin ? 'Sample list' : list.name;
 }
 
 export function getBuiltinSampleList(): StoredList {

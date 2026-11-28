@@ -2,7 +2,15 @@
  * How a reason reads on screen: the plain sentences on the card, the longer
  * reason text, which facts to show, and film type labels.
  */
-import { addDays, anniversaryAge, fmtDmy, ordinal, parseMmdd, type CalDate } from './calendar';
+import {
+  addDays,
+  anniversaryAge,
+  fmtDmy,
+  MONTHS,
+  ordinal,
+  parseMmdd,
+  type CalDate,
+} from './calendar';
 import { isReleaseKind } from './region';
 import { dayKey, strongestBy } from './scoring';
 import type { DateEntry, ScoredReason } from './types';
@@ -108,15 +116,19 @@ const ROLE_CLAUSE: Record<string, string> = {
   writer: 'who wrote it',
   composer: 'who scored it',
   cast: 'who appears in it',
+  voice: 'who voices a character in it',
 };
 
 const WIKIDATA_SUBJECT_RE = /^Wikidata subject \/ event:\s*(.+?)\s*\([^()]*\)\.?$/;
 
 /**
- * Where a reason's day sits relative to the day on screen. "today" and "yesterday"
- * are only true when that day really is today; other days get neutral wording.
+ * Where a reason's day sits relative to the day on screen. On today it reads
+ * "today", "tomorrow", "yesterday". On any other day those would be wrong, and
+ * "the day after" leaves you asking "after what?", so a nearby day is named by
+ * its date: "on 1 December". Movable dates with no fixed day fall back to
+ * "the day before" / "the day after".
  */
-function dayWord(delta: number, isToday: boolean): string {
+function dayWord(delta: number, isToday: boolean, mmdd?: string | null): string {
   if (isToday) {
     if (delta === 0) return 'today';
     if (delta === -1) return 'yesterday';
@@ -126,14 +138,16 @@ function dayWord(delta: number, isToday: boolean): string {
     return delta < 0 ? `${-delta} days ago` : `in ${delta} days`;
   }
   if (delta === 0) return 'on this day';
+  const [month, day] = parseMmdd(mmdd);
+  if (month && day) return `on ${day} ${MONTHS[month]}`;
   if (delta === -1) return 'the day before';
   if (delta === 1) return 'the day after';
   const count = Math.abs(delta) === 2 ? 'two' : String(Math.abs(delta));
   return `${count} days ${delta < 0 ? 'before' : 'after'}`;
 }
 
-function agoPhrase(age: number, delta: number, isToday: boolean): string {
-  const when = dayWord(delta, isToday);
+function agoPhrase(age: number, delta: number, isToday: boolean, mmdd?: string | null): string {
+  const when = dayWord(delta, isToday, mmdd);
   if (age === 0) return when;
   return `${age === 1 ? 'a year' : `${age} years`} ago ${when}`;
 }
@@ -159,15 +173,15 @@ export function reasonSentence(
     const clause = r.role ? ROLE_CLAUSE[r.role] : undefined;
     const who = clause ? `${r.person}, ${clause},` : r.person;
     const verb = r.kind === 'birth' ? 'was born' : 'died';
-    return `${who} ${verb} ${agoPhrase(age, r.delta, isToday)}.`;
+    return `${who} ${verb} ${agoPhrase(age, r.delta, isToday, r.date)}.`;
   }
 
   const verbs = RELEASE_VERBS[r.kind];
   if (verbs && age !== null) {
     if (age === 0) {
-      return `${r.delta < 0 ? verbs[0] : verbs[1]} ${dayWord(r.delta, isToday)}.`;
+      return `${r.delta < 0 ? verbs[0] : verbs[1]} ${dayWord(r.delta, isToday, r.date)}.`;
     }
-    return `${verbs[0]} ${agoPhrase(age, r.delta, isToday)}.`;
+    return `${verbs[0]} ${agoPhrase(age, r.delta, isToday, r.date)}.`;
   }
 
   const desc = (r.description || '').trim();
@@ -175,8 +189,8 @@ export function reasonSentence(
     const subject = WIKIDATA_SUBJECT_RE.exec(desc);
     const base = withPeriod(subject ? subject[1] : desc);
     let tail = '';
-    if (age !== null && age > 0) tail = agoPhrase(age, r.delta, isToday);
-    else if (r.delta !== 0) tail = dayWord(r.delta, isToday);
+    if (age !== null && age > 0) tail = agoPhrase(age, r.delta, isToday, r.date);
+    else if (r.delta !== 0) tail = dayWord(r.delta, isToday, r.date);
     return tail ? `${base} ${tail[0].toUpperCase()}${tail.slice(1)}.` : base;
   }
 

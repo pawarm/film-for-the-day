@@ -816,7 +816,7 @@
           "kind": "birth",
           "description": "Miyu Irino was born 19 February 1988",
           "person": "Miyu Irino",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -826,7 +826,7 @@
           "kind": "birth",
           "description": "Ryūnosuke Kamiki was born 19 May 1993",
           "person": "Ryūnosuke Kamiki",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -836,7 +836,7 @@
           "kind": "birth",
           "description": "Mari Natsuki was born 2 May 1952",
           "person": "Mari Natsuki",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -846,7 +846,7 @@
           "kind": "birth",
           "description": "Bunta Sugawara was born 16 August 1933",
           "person": "Bunta Sugawara",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -856,7 +856,7 @@
           "kind": "death",
           "description": "Bunta Sugawara died 28 November 2014",
           "person": "Bunta Sugawara",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -866,7 +866,7 @@
           "kind": "birth",
           "description": "Rumi Hiiragi was born 1 August 1987",
           "person": "Rumi Hiiragi",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -1906,7 +1906,7 @@
           "kind": "birth",
           "description": "Christopher Lee was born 27 May 1922",
           "person": "Christopher Lee",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -1916,7 +1916,7 @@
           "kind": "death",
           "description": "Christopher Lee died 7 June 2015",
           "person": "Christopher Lee",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -1926,7 +1926,7 @@
           "kind": "birth",
           "description": "Winona Ryder was born 29 October 1971",
           "person": "Winona Ryder",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -1936,7 +1936,7 @@
           "kind": "birth",
           "description": "Martin Landau was born 20 June 1928",
           "person": "Martin Landau",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -1946,7 +1946,7 @@
           "kind": "death",
           "description": "Martin Landau died 15 July 2017",
           "person": "Martin Landau",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -1956,7 +1956,7 @@
           "kind": "birth",
           "description": "Catherine O'Hara was born 4 March 1954",
           "person": "Catherine O'Hara",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -1966,7 +1966,7 @@
           "kind": "death",
           "description": "Catherine O'Hara died 30 January 2026",
           "person": "Catherine O'Hara",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -1976,7 +1976,7 @@
           "kind": "birth",
           "description": "Elle Fanning was born 9 April 1998",
           "person": "Elle Fanning",
-          "role": "cast",
+          "role": "voice",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -3048,7 +3048,7 @@
     },
     {
       "title": "Titanic",
-      "title_pl": "Titanic (film 1997)",
+      "title_pl": "Titanic",
       "original_title": "Titanic",
       "year": 1997,
       "id": "tt0120338",

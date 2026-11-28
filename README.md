@@ -42,6 +42,8 @@ To add a list, click the list name in the top-right corner, open **Lists**, and 
 - **Themed-day calendar** — `data/calendar/themed_days.json` (Christmas, Halloween, Easter, Thanksgiving, Midsummer Eve, Pi Day, Star Wars Day, Polish Independence Day, St. Andrew's Eve, etc.).
 - **Premiere overrides** — `data/overrides/releases.json`.
 
+A national premiere counts only in its own country, except the US one, which counts everywhere (so a UK user never sees "premiered in Poland"). The home country is set under **Settings**.
+
 Exact day matches rank first. Multiple dates on **the same calendar day** (e.g. a Polish and US premiere, or a curated holiday date and a calendar hit) count once using the strongest reason, while the day before and the day after ($\pm 1$ day) combine with decay. Round anniversaries (`5, 10, 25, 50, 75, 100`) receive bonus weight.
 
 ## Directory layout

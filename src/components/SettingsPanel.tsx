@@ -34,9 +34,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ homeRegion, onHome
           <label htmlFor="home-region">Home country</label>
         </h3>
         <p className="section-lede">
-          Decides which national premiere counts most, which holidays apply, and whether local
-          titles show. World treats every country alike. It starts from your browser&apos;s
-          language.
+          Decides which national premiere counts, which holidays apply, and whether local titles
+          show. US premieres count everywhere; other countries&apos; only at home, so World keeps
+          world and US premieres. It starts from your browser&apos;s language.
         </p>
         <select
           id="home-region"
