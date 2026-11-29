@@ -60,6 +60,7 @@ function useDialogFocus(open: boolean, onClose: () => void) {
       if (!dialog) return;
       if (e.key === 'Escape') {
         e.preventDefault();
+        e.stopPropagation();
         onCloseRef.current();
         return;
       }

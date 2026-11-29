@@ -9,6 +9,9 @@ export const SAMPLE = {
   stAndrew: '2026-11-29',
   /** Grinch, Wonderful Life, and Elf all have a primary Christmas reason. */
   christmasEve: '2026-12-24',
+  /** Premiere plus a cast birthday: two facts on the card. */
+  extrasDate: '2026-05-23',
+  thanksgiving: '2026-11-26',
   network: { id: 'tt0074958', title: 'Network' },
 } as const;
 
@@ -84,6 +87,40 @@ export function localIso(from = new Date()): string {
 export function addLocalDays(delta: number, from = new Date()): string {
   const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + delta);
   return localIso(d);
+}
+
+/** Swipe the card by `dx` pixels (negative = next day). Needs a real TouchEvent. */
+export async function swipeCard(page: Page, dx: number, dy = 0) {
+  await page.locator('main.card').evaluate(
+    (el, delta) => {
+      const rect = el.getBoundingClientRect();
+      const startX = rect.left + rect.width / 2;
+      const startY = rect.top + Math.min(80, rect.height / 2);
+      const makeTouch = (x: number, y: number) =>
+        new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+      const start = makeTouch(startX, startY);
+      const end = makeTouch(startX + delta.dx, startY + delta.dy);
+      el.dispatchEvent(
+        new TouchEvent('touchstart', {
+          bubbles: true,
+          cancelable: true,
+          touches: [start],
+          targetTouches: [start],
+          changedTouches: [start],
+        })
+      );
+      el.dispatchEvent(
+        new TouchEvent('touchend', {
+          bubbles: true,
+          cancelable: true,
+          touches: [],
+          targetTouches: [],
+          changedTouches: [end],
+        })
+      );
+    },
+    { dx, dy }
+  );
 }
 
 /** Top-bar date label, e.g. "Fri 27 Nov 2026". */

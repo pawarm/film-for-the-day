@@ -24,6 +24,27 @@ test.describe('Film sheet', () => {
     await expect(dialog.getByRole('button', { name: 'Close' })).toBeVisible();
   });
 
+  test('S02 dates are next first, and another country’s premiere is left out', async ({ page }) => {
+    await openNetworkSheet(page);
+    await expect(page.getByRole('heading', { name: /Dates/ })).toContainText('next first');
+    await expect(page.locator('.fact-row').first()).toHaveClass(/is-on-day/);
+
+    await page.getByRole('button', { name: 'Close' }).click();
+    await page.getByRole('tab', { name: /^Films/ }).click();
+    await page.getByLabel('Search films').fill('Amélie');
+    await filmRow(page, 'Amélie').click();
+    await expect(page.getByRole('dialog').getByText(/Polish premiere/)).toBeVisible();
+    await page.getByRole('button', { name: 'Close' }).click();
+
+    await page.getByRole('button', { name: /^Home country/ }).click();
+    await page.getByRole('option', { name: 'United States' }).click();
+    await page.getByLabel('Search films').fill('Amélie');
+    await filmRow(page, 'Amélie').click();
+    await expect(page.getByRole('dialog').getByText(/Polish premiere/)).toHaveCount(0);
+    await expect(page.getByRole('dialog').getByText(/UK premiere/)).toHaveCount(0);
+    await expect(page.getByRole('dialog').getByText(/US premiere/)).toBeVisible();
+  });
+
   test('S03 a date in the sheet jumps to the card', async ({ page }) => {
     await openNetworkSheet(page);
     await page.locator('.fact-row:not(.is-on-day) .fact-day').first().click();
@@ -54,5 +75,36 @@ test.describe('Film sheet', () => {
     await hidden.getByRole('button', { name: 'Show', exact: true }).click();
     await expect(hidden).toHaveCount(0);
     await expect(page.getByRole('dialog').getByText(main).first()).toBeVisible();
+  });
+
+  test('S05 hiding the on-day date says why the film left the day', async ({ page }) => {
+    await openNetworkSheet(page);
+    const onDayHide = page
+      .locator('.fact-row.is-on-day')
+      .getByRole('button', { name: 'Hide', exact: true });
+    while ((await onDayHide.count()) > 0) {
+      await onDayHide.first().click();
+    }
+    await expect(page.getByRole('status')).toContainText(
+      /This film is off .+ because a date is hidden/
+    );
+  });
+
+  test('S07 focus stays in the sheet and Escape restores it', async ({ page }) => {
+    await openCard(page);
+    await openFilms(page);
+    await page.getByLabel('Search films').fill('Network');
+    const row = filmRow(page, 'Network');
+    await row.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toBeFocused();
+    await page.keyboard.press('Tab');
+    expect(
+      await page.evaluate(() => document.querySelector('.sheet')?.contains(document.activeElement))
+    ).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(row).toBeFocused();
   });
 });

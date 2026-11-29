@@ -2,13 +2,17 @@ import { test as base } from '@playwright/test';
 
 /**
  * Every test starts with Poland as home, so leads do not depend on the
- * runner's language. IndexedDB is empty: Playwright gives each test its own context.
+ * runner's language. Pass `home: null` to leave the first-visit guess in place.
+ * IndexedDB is empty: Playwright gives each test its own context.
  */
-export const test = base.extend({
-  page: async ({ page }, use) => {
-    await page.addInitScript(() => {
-      localStorage.setItem('fftd.homeRegion', 'PL');
-    });
+export const test = base.extend<{ home: string | null }>({
+  home: ['PL', { option: true }],
+  page: async ({ page, home }, use) => {
+    if (home) {
+      await page.addInitScript((region: string) => {
+        localStorage.setItem('fftd.homeRegion', region);
+      }, home);
+    }
     await use(page);
   },
 });

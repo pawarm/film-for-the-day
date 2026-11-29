@@ -42,6 +42,22 @@ jobs:
       - name: Run Playwright tests
         run: npm run test:e2e
 
+      - name: Prepare Playwright HTML report
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f playwright-report/index.html ]; then
+            cp playwright-report/index.html playwright-report.html
+          fi
+
+      - name: Upload Playwright HTML report
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          path: playwright-report.html
+          archive: false
+          retention-days: 14
+          if-no-files-found: ignore
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

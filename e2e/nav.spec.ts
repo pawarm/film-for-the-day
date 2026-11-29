@@ -1,4 +1,13 @@
-import { addLocalDays, dateButton, openCard, SAMPLE, shortDateLabel, waitForCard } from './app';
+import {
+  addLocalDays,
+  dateButton,
+  openCard,
+  openFilms,
+  SAMPLE,
+  shortDateLabel,
+  swipeCard,
+  waitForCard,
+} from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Navigation', () => {
@@ -21,6 +30,41 @@ test.describe('Navigation', () => {
     await expect(page).toHaveURL(/date=2026-11-27/);
   });
 
+  test('N03 arrow keys are ignored while typing or in the sheet', async ({ page }) => {
+    await openCard(page);
+    await openFilms(page);
+    const search = page.getByLabel('Search films');
+    await search.fill('Net');
+    await search.press('ArrowRight');
+    await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
+
+    await page.getByLabel('Search films').fill('Network');
+    await page.locator('.title-row').filter({ hasText: 'Network' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+
+  test.describe('touch swipe', () => {
+    test.use({ hasTouch: true });
+
+    test('N04 a horizontal swipe of 60px changes the day', async ({ page }) => {
+      await openCard(page);
+      await swipeCard(page, 30);
+      await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
+
+      await swipeCard(page, -80);
+      await expect(page).toHaveURL(/date=2026-11-28/);
+
+      await swipeCard(page, 80);
+      await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
+
+      await swipeCard(page, -70, 80);
+      await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
+    });
+  });
+
   test('N05 day strip only appears away from today', async ({ page }) => {
     await page.goto('/');
     await waitForCard(page);
@@ -29,6 +73,17 @@ test.describe('Navigation', () => {
     await openCard(page, `?date=${SAMPLE.emptyDate}`);
     await expect(page.locator('.day-strip')).toHaveClass(/is-active/);
     await expect(page.locator('.strip-day.is-selected')).toHaveAttribute('aria-current', 'date');
+  });
+
+  test('N06 strip dots mark days that have a film', async ({ page }) => {
+    await openCard(page, `?date=${SAMPLE.emptyDate}`);
+    await expect(page.locator('.strip-day.is-selected .strip-dot')).not.toHaveClass(/is-on/);
+    await expect(
+      page.getByRole('button', { name: 'Tuesday 1 December 2026' }).locator('.strip-dot')
+    ).toHaveClass(/is-on/);
+    await expect(
+      page.getByRole('button', { name: 'Thursday 3 December 2026' }).locator('.strip-dot')
+    ).toHaveClass(/is-on/);
   });
 
   test('N07 Back to today', async ({ page }) => {
@@ -41,6 +96,15 @@ test.describe('Navigation', () => {
     await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
   });
 
+  test('N08 the relative day names yesterday, tomorrow, and N days ago', async ({ page }) => {
+    await openCard(page, `?date=${addLocalDays(-1)}`);
+    await expect(page.getByRole('button', { name: 'yesterday · Back to today' })).toBeVisible();
+    await openCard(page, `?date=${addLocalDays(1)}`);
+    await expect(page.getByRole('button', { name: 'tomorrow · Back to today' })).toBeVisible();
+    await openCard(page, `?date=${addLocalDays(-5)}`);
+    await expect(page.getByRole('button', { name: '5 days ago · Back to today' })).toBeVisible();
+  });
+
   test('N09 date control opens an in-page month, not the OS picker', async ({ page }) => {
     await openCard(page);
     await expect(page.locator('input[type=date]')).toHaveCount(0);
@@ -51,5 +115,51 @@ test.describe('Navigation', () => {
     await expect(page.getByRole('dialog', { name: 'Choose a date' })).toHaveCount(0);
     await expect(page).toHaveURL(/date=2026-11-15/);
     await expect(dateButton(page)).toContainText(shortDateLabel('2026-11-15'));
+  });
+
+  test('N10 the calendar can change month, jump to today, mark films, and close', async ({
+    page,
+  }) => {
+    await openCard(page);
+    await dateButton(page).click();
+    const cal = page.getByRole('dialog', { name: 'Choose a date' });
+    await expect(cal).toBeVisible();
+    await cal.getByRole('button', { name: 'Previous month' }).click();
+    await expect(page.getByRole('grid', { name: 'October 2026' })).toBeVisible();
+    await cal.getByRole('button', { name: 'Next month' }).click();
+    await expect(page.getByRole('grid', { name: 'November 2026' })).toBeVisible();
+    await expect(cal.locator('.date-dot.is-on').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(cal).toHaveCount(0);
+
+    await openCard(page, `?date=${SAMPLE.emptyDate}`);
+    await dateButton(page).click();
+    await cal.getByRole('button', { name: 'Today', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Choose a date' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Back to today/ })).toHaveCount(0);
+  });
+
+  test('N11 ArrowDown opens the calendar; arrows move the focused day', async ({ page }) => {
+    await openCard(page);
+    await dateButton(page).focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('dialog', { name: 'Choose a date' })).toBeVisible();
+    await expect(page.locator('.date-day:focus')).toHaveAttribute('data-iso', SAMPLE.networkDate);
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.date-day:focus')).toHaveAttribute('data-iso', '2026-11-28');
+  });
+
+  test('N12 Home and Appearance swallow left and right arrows', async ({ page }) => {
+    await openCard(page);
+    await page.getByRole('button', { name: /^Home country/ }).click();
+    await expect(page.getByRole('listbox', { name: 'Home country' })).toBeVisible();
+    await page.keyboard.press('ArrowLeft');
+    await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: /^Appearance/ }).click();
+    await expect(page.getByRole('listbox', { name: 'Appearance' })).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
   });
 });

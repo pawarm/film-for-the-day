@@ -21,8 +21,22 @@ test.describe('Boot', () => {
     await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
   });
 
+  test('B03 a bad date query opens today', async ({ page }) => {
+    await page.goto('/?date=not-a-date');
+    await waitForCard(page);
+    const today = shortDateLabel(localIso());
+    await expect(dateButton(page)).toHaveAttribute('aria-label', `Choose a date, currently ${today}`);
+    await expect(page).not.toHaveURL(/date=not-a-date/);
+  });
+
   test('B04 tab title names the film', async ({ page }) => {
     await openCard(page);
     await expect(page).toHaveTitle(`${SAMPLE.network.title} — Film for the Day`);
+  });
+
+  test('B05 the sample list invites you to add yours', async ({ page }) => {
+    await openCard(page);
+    await expect(listButton(page)).toHaveAttribute('aria-label', 'Sample list · add yours');
+    await expect(page.locator('.topbar-hint')).toBeVisible();
   });
 });
