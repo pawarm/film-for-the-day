@@ -26,6 +26,8 @@ interface TitleCardProps {
   shareUrl: string;
   onShiftDay: (delta: number) => void;
   onJumpTo: (date: CalDate) => void;
+  /** A vertical flick: down is positive. Cycles the day's other films. */
+  onShiftVertical?: (delta: number) => void;
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -137,6 +139,7 @@ function ShareLinks({ url, title }: { url: string; title: string }) {
 }
 
 const SWIPE_MIN_PX = 60;
+const SWIPE_FLICK_MS = 500;
 const PAGE_TITLE = 'Film for the Day';
 
 /** The browser tab, and the title handed to the share sheet. */
@@ -260,12 +263,13 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   shareUrl,
   onShiftDay,
   onJumpTo,
+  onShiftVertical,
 }) => {
   // Per film, fact keys in display order once the user has swapped; the first leads.
   const [factOrders, setFactOrders] = useState<Record<string, string[]>>({});
   // What led before the last swap; it shrinks back into a link instead of fading.
   const [outgoingFact, setOutgoingFact] = useState<string | null>(null);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const touchStart = useRef<{ x: number; y: number; at: number } | null>(null);
 
   const lead = useMemo(() => leadOf(picks), [picks]);
   usePageTitle(lead?.film.title);
@@ -295,7 +299,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   const swipeHandlers = {
     onTouchStart: (e: React.TouchEvent) => {
       const t = e.touches[0];
-      touchStart.current = { x: t.clientX, y: t.clientY };
+      touchStart.current = { x: t.clientX, y: t.clientY, at: Date.now() };
     },
     onTouchEnd: (e: React.TouchEvent) => {
       const start = touchStart.current;
@@ -306,6 +310,15 @@ export const TitleCard: React.FC<TitleCardProps> = ({
       const dy = t.clientY - start.y;
       if (Math.abs(dx) >= SWIPE_MIN_PX && Math.abs(dx) > 2 * Math.abs(dy)) {
         onShiftDay(dx < 0 ? 1 : -1);
+        return;
+      }
+      if (
+        onShiftVertical &&
+        Date.now() - start.at <= SWIPE_FLICK_MS &&
+        Math.abs(dy) >= SWIPE_MIN_PX &&
+        Math.abs(dy) > 2 * Math.abs(dx)
+      ) {
+        onShiftVertical(dy > 0 ? 1 : -1);
       }
     },
   };

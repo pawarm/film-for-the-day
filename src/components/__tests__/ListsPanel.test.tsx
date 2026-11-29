@@ -11,7 +11,7 @@ vi.mock('../../engine/storage', async (importOriginal) => ({
 }));
 
 const { ListsPanel, BuildSummaryNote } = await import('../ListsPanel');
-const { getBuiltinSampleList } = await import('../../engine/storage');
+const { emptyBuiltinSample } = await import('../../engine/storage');
 type StoredList = import('../../engine/storage').StoredList;
 
 afterEach(() => {
@@ -36,7 +36,7 @@ function renderPanel(
 
 describe('ListsPanel', () => {
   it('on the sample, offers to add a list and has nothing to remove', () => {
-    renderPanel(getBuiltinSampleList());
+    renderPanel(emptyBuiltinSample());
     expect(screen.getByText('Add your own list')).toBeTruthy();
     expect(screen.queryByText('Your list')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();

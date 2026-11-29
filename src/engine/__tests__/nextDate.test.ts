@@ -1,22 +1,52 @@
 import { describe, expect, it } from 'vitest';
-import { nextFilmDate, shortFactLabel } from '../nextDate';
+import { compareNextFilmDates, nextFilmDate, shortFactLabel } from '../nextDate';
 import type { DateEntry, TitleRecord } from '../types';
 
 const film = (dates: DateEntry[]): TitleRecord => ({ id: 'tt1', title: 'Film', dates });
 const on = { year: 2026, month: 11, day: 30 };
 
 describe('nextFilmDate', () => {
-  it('finds the soonest date on or after the day, wrapping into next year', () => {
+  it('wraps into next year when every date this year has passed', () => {
+    const next = nextFilmDate(film([{ date: '01-01', year: 2000, kind: 'story' }]), on, 'PL');
+    expect(next?.date).toEqual({ year: 2027, month: 1, day: 1 });
+  });
+
+  it('prefers a stronger reason later over a weaker one sooner', () => {
     const next = nextFilmDate(
       film([
-        { date: '11-29', year: 1964, kind: 'birth', person: 'A', role: 'director' },
-        { date: '02-18', year: 1986, kind: 'birth', person: 'B', role: 'cast' },
+        { date: '12-01', year: 1906, kind: 'birth', person: 'A', role: 'voice' },
+        { date: '02-15', year: 1950, kind: 'premiere', description: 'World premiere 15 February 1950' },
       ]),
       on,
       'PL'
     );
-    expect(next?.date).toEqual({ year: 2027, month: 2, day: 18 });
+    expect(next?.item.kind).toBe('premiere');
+    expect(next?.date).toEqual({ year: 2027, month: 2, day: 15 });
+  });
+
+  it('prefers a premiere over a round crew anniversary that scores higher', () => {
+    const next = nextFilmDate(
+      film([
+        { date: '12-01', year: 2001, kind: 'death', person: 'A', role: 'writer' },
+        { date: '02-15', year: 1950, kind: 'premiere', description: 'World premiere 15 February 1950' },
+      ]),
+      on,
+      'PL'
+    );
+    expect(next?.item.kind).toBe('premiere');
+  });
+
+  it('when two reasons score the same, takes the sooner', () => {
+    const next = nextFilmDate(
+      film([
+        { date: '02-18', year: 1964, kind: 'birth', person: 'A', role: 'director' },
+        { date: '12-05', year: 1964, kind: 'birth', person: 'B', role: 'director' },
+      ]),
+      on,
+      'PL'
+    );
     expect(next?.item.person).toBe('B');
+    expect(next?.date).toEqual({ year: 2026, month: 12, day: 5 });
   });
 
   it('counts the day itself as 0 days away', () => {
@@ -64,5 +94,30 @@ describe('shortFactLabel', () => {
       'Christmas Eve'
     );
     expect(shortFactLabel({ date: '12-24', kind: 'story' })).toBe('Story date');
+  });
+});
+
+describe('compareNextFilmDates', () => {
+  it('sorts by score, then by how soon, and puts missing dates last', () => {
+    const christmas = {
+      date: { year: 2026, month: 12, day: 25 },
+      daysAway: 25,
+      item: { date: '12-25', kind: 'story' } as DateEntry,
+      score: 58,
+    };
+    const premiere = {
+      date: { year: 2026, month: 12, day: 1 },
+      daysAway: 1,
+      item: { date: '12-01', kind: 'premiere' } as DateEntry,
+      score: 55,
+    };
+    const voice = {
+      date: { year: 2026, month: 12, day: 2 },
+      daysAway: 2,
+      item: { date: '12-02', kind: 'birth' } as DateEntry,
+      score: 22,
+    };
+    const ranked = [voice, premiere, christmas, null].sort(compareNextFilmDates);
+    expect(ranked.map((r) => r?.score ?? null)).toEqual([58, 55, 22, null]);
   });
 });

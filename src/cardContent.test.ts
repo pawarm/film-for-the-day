@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardFacts, closestPick, dayFilms, hasExtras, leadOf } from './cardContent';
+import { cardFacts, closestPick, dayFilms, hasExtras, leadOf, rotationFilms } from './cardContent';
 import type { PickResult, ScoredReason } from './engine/types';
 
 function reason(delta: number, kind = 'release'): ScoredReason {
@@ -55,6 +55,25 @@ describe('a day with no film of its own', () => {
 
   it('can hide details for a single film', () => {
     expect(hasExtras([film('Heat', [0])])).toBe(true);
+  });
+});
+
+describe('Also rotation', () => {
+  it('keeps the lead and other films with a premiere, and skips a voice birthday', () => {
+    const heat = film('Heat', [0]);
+    heat.reasons[0].kind = 'premiere';
+    const pulp = film('Pulp Fiction', [0]);
+    pulp.reasons[0].kind = 'premiere';
+    const cinderella = film('Cinderella', [0]);
+    cinderella.film.cast = ['Ilene Woods', 'Luis van Rooten'];
+    cinderella.reasons[0] = { ...cinderella.reasons[0], kind: 'birth', role: 'voice', person: 'Luis van Rooten' };
+    expect(rotationFilms([heat, pulp, cinderella]).map((p) => p.film.id)).toEqual(['Heat', 'Pulp Fiction']);
+  });
+
+  it('still leads with a weak film when it is the day\'s only match', () => {
+    const cinderella = film('Cinderella', [0]);
+    cinderella.reasons[0] = { ...cinderella.reasons[0], kind: 'birth', role: 'voice', person: 'Luis van Rooten' };
+    expect(rotationFilms([cinderella]).map((p) => p.film.id)).toEqual(['Cinderella']);
   });
 });
 

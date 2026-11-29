@@ -156,31 +156,95 @@ textarea {
   gap: 1.15rem;
 }
 
-/* The sample-list nudge. Hidden on a narrow screen so the bar stays one line. */
+.topbar-list {
+  display: inline-flex;
+  align-items: center;
+}
+
+.topbar-list-icon {
+  display: none;
+}
+
+.date-label-compact {
+  display: none;
+}
+
+/* Date + “back to today” + the list name no longer fit. The strip still has Today. */
+@media (max-width: 48rem) {
+  .topbar {
+    flex-wrap: nowrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .topbar-date {
+    flex-wrap: nowrap;
+  }
+
+  .date-switch > .text-btn,
+  .topbar-side > .text-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 2.25rem;
+  }
+
+  .date-relative,
+  .topbar-hint {
+    display: none;
+  }
+}
+
+/* The sample-list nudge. Hidden on a phone so the bar stays one line. */
 @media (max-width: 30rem) {
   .topbar {
     flex-wrap: nowrap;
     gap: 0.5rem 0.65rem;
+    padding: 0.85rem 0 0.65rem;
   }
 
   .topbar > :first-child {
-    flex: 1 1 auto;
-    min-width: 0;
+    flex: 0 0 auto;
   }
 
   .topbar-side {
     gap: 0.7rem;
     min-width: 0;
+    margin-left: auto;
   }
 
-  .topbar-hint {
+  .topbar-hint,
+  .topbar-list-name {
     display: none;
   }
 
+  .topbar-list-icon {
+    display: block;
+  }
+
+  .date-switch > .text-btn,
   .topbar-side > .text-btn {
+    display: inline-flex;
+    align-items: center;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    height: 2.25rem;
+  }
+
+  .topbar-side > .topbar-list {
+    width: 2.25rem;
+    justify-content: center;
+    overflow: visible;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-dim);
+  }
+
+  /* The weekday is in the compact date; jump days with the calendar or the arrows. */
+  .date-label-full,
+  .date-relative {
+    display: none;
+  }
+
+  .date-label-compact {
+    display: inline;
     white-space: nowrap;
   }
 }
@@ -560,6 +624,17 @@ textarea {
   background: currentColor;
 }
 
+@media (max-width: 30rem) {
+  .day-strip,
+  .day-strip.is-active {
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .day-strip,
   .strip-day,
@@ -572,9 +647,9 @@ textarea {
 .card {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   min-width: 0;
-  padding: 1.5rem 0 2.5rem;
+  padding: clamp(1.5rem, 5.5vh, 3rem) 0 2.5rem;
   animation: card-in 0.28s ease both;
 }
 
@@ -865,25 +940,61 @@ textarea {
 
 /* Day navigation */
 .day-nav {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: flex-end;
-  gap: 1rem;
+  column-gap: 0.5rem;
   padding: 1rem 0 1.5rem;
 }
 
-.day-nav-arrows {
+.day-nav-mid {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem 0.25rem;
+  justify-content: center;
+  gap: 0.35rem 0.75rem;
+  min-width: 0;
   max-width: 100%;
 }
 
-.day-nav-toggle,
+.day-nav-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-dim);
+}
+
+.day-nav-toggle-label {
+  display: none;
+}
+
+.day-nav-toggle-icon {
+  display: block;
+}
+
 .day-nav-another {
-  margin-right: 1.25rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.day-nav-another-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.day-nav-another:hover .day-nav-another-label,
+.day-nav-another:focus-visible .day-nav-another-label,
+.day-nav-another:hover .day-nav-another-title,
+.day-nav-another:focus-visible .day-nav-another-title {
+  color: var(--accent);
 }
 
 /* The next film sits in the control, the same way the accessible name says it. */
@@ -893,7 +1004,13 @@ textarea {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  vertical-align: bottom;
+  vertical-align: baseline;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--text-muted);
 }
 
 .day-arrow {
@@ -911,6 +1028,55 @@ textarea {
 .day-arrow:hover,
 .day-arrow:focus-visible {
   color: var(--accent);
+}
+
+@media (max-width: 30rem) {
+  .day-nav {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    column-gap: 0.15rem;
+    padding: 0.55rem max(0.1rem, env(safe-area-inset-right)) max(0.85rem, env(safe-area-inset-bottom))
+      max(0.1rem, env(safe-area-inset-left));
+  }
+
+  .day-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+  }
+
+  .day-nav-another {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 100%;
+    padding: 0.35rem 0.4rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .day-nav-another-label {
+    white-space: nowrap;
+    font-size: 0.62rem;
+  }
+
+  .day-nav-another-title {
+    display: block;
+    max-width: 100%;
+    font-size: 0.82rem;
+  }
+
+  .day-nav-mid {
+    gap: 0.15rem;
+  }
+
+  .day-nav-toggle {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
 /* List view */
@@ -1723,6 +1889,31 @@ textarea {
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   color: var(--text-dim);
+}
+
+.fact-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 1.75rem 0 0;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.fact-row.is-quiet .fact-day,
+.fact-row.is-quiet .fact-body {
+  opacity: 0.55;
+}
+
+.fact-row.is-quiet.is-on-day .fact-day,
+.fact-row.is-quiet.is-on-day .fact-main {
+  opacity: 1;
 }
 
 /* Placeholders for a shared film's parts still loading */

@@ -4,10 +4,12 @@ import {
   kindLabel,
   longDate,
   nextOccurrence,
+  premiereDupKey,
   premierePhrase,
   shortDayMonth,
 } from '../dateLabels';
 import type { DateEntry } from '../types';
+
 
 const fixed = (date: string): DateEntry => ({ date, kind: 'premiere' });
 const holiday = (holiday_name: string): DateEntry => ({ kind: 'holiday', holiday_name });
@@ -88,6 +90,39 @@ describe('premierePhrase', () => {
   it('leaves other text alone', () => {
     expect(premierePhrase('World premiere')).toBe('World premiere');
     expect(premierePhrase('US premiere')).toBe('US premiere');
+  });
+
+  it('treats a world premiere in the US as the same market as a US premiere', () => {
+    const world: DateEntry = {
+      date: '02-15',
+      year: 1950,
+      kind: 'premiere',
+      description: 'World premiere (United States) 15 February 1950',
+    };
+    const us: DateEntry = {
+      date: '02-15',
+      year: 1950,
+      kind: 'release_us',
+      country: 'US',
+      description: 'US premiere 15 February 1950',
+    };
+    expect(premiereDupKey(world)).toBe(premiereDupKey(us));
+  });
+
+  it('keeps a festival premiere apart from a national one', () => {
+    const tokyo: DateEntry = {
+      date: '11-01',
+      year: 2023,
+      kind: 'premiere',
+      description: 'World premiere (Tokyo International Film Festival) 1 November 2023',
+    };
+    const us: DateEntry = {
+      date: '11-01',
+      year: 2023,
+      kind: 'release_us',
+      country: 'US',
+    };
+    expect(premiereDupKey(tokyo)).not.toBe(premiereDupKey(us));
   });
 });
 

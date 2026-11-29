@@ -15,7 +15,7 @@ function reason(): ScoredReason {
   return {
     score: 10,
     delta: 0,
-    kind: 'release',
+    kind: 'premiere',
     role: null,
     person: null,
     confidence: 'high',
@@ -104,6 +104,13 @@ describe('page title', () => {
     expect(document.title).toBe('Pulp Fiction — Film for the Day');
   });
 
+  it('names Hide details on the day bar', () => {
+    window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
+    render(<WiredCard picks={[pick('Heat')]} />);
+    const toggle = screen.getByRole('button', { name: 'Hide details' });
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('rotates through the other films and keeps them off the card', () => {
     window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     render(<WiredCard picks={[pick('Heat'), pick('Pulp Fiction'), pick('Fargo')]} />);
@@ -117,6 +124,49 @@ describe('page title', () => {
     expect(document.title).toBe('Fargo — Film for the Day');
     fireEvent.click(screen.getByRole('button', { name: /Also/ }));
     expect(document.title).toBe('Heat — Film for the Day');
+  });
+
+  it('rotates back through the other films', () => {
+    function Probe() {
+      const ordered = useFilmOrder(
+        [pick('Heat'), pick('Pulp Fiction'), pick('Fargo')],
+        null,
+        'day'
+      );
+      return (
+        <>
+          <h1>{ordered.picks[0].film.title}</h1>
+          <button type="button" onClick={ordered.prevFilm}>
+            Previous film
+          </button>
+        </>
+      );
+    }
+    render(<Probe />);
+    fireEvent.click(screen.getByRole('button', { name: 'Previous film' }));
+    expect(screen.getByRole('heading').textContent).toBe('Fargo');
+    fireEvent.click(screen.getByRole('button', { name: 'Previous film' }));
+    expect(screen.getByRole('heading').textContent).toBe('Pulp Fiction');
+  });
+
+  it('does not offer Also a film whose only reason is a voice actor', () => {
+    window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
+    const cinderella: PickResult = {
+      film: {
+        id: 'tt0042332',
+        title: 'Cinderella',
+        year: 1950,
+        type: 'movie',
+        imdb_rating: 7,
+        dates: [],
+        cast: ['Ilene Woods', 'Eleanor Audley', 'Luis van Rooten'],
+      },
+      score: 22,
+      reasons: [{ ...reason(), kind: 'birth', role: 'voice', person: 'Luis van Rooten', score: 22 }],
+      has_exact: true,
+    };
+    render(<WiredCard picks={[pick('Heat'), cinderella]} />);
+    expect(screen.queryByRole('button', { name: /Also/ })).toBeNull();
   });
 
   it('starts from the film a link named', () => {

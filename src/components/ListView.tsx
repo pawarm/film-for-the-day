@@ -2,7 +2,12 @@ import React, { useMemo, useState } from 'react';
 import { ListsPanel } from './ListsPanel';
 import { longDate, shortDayMonth } from '../engine/dateLabels';
 import { visibleDates } from '../engine/dateEdits';
-import { nextFilmDate, shortFactLabel, type NextFilmDate } from '../engine/nextDate';
+import {
+  compareNextFilmDates,
+  nextFilmDate,
+  shortFactLabel,
+  type NextFilmDate,
+} from '../engine/nextDate';
 import type { CalDate } from '../engine/calendar';
 import { creditByline } from '../engine/credits';
 import { localTitle, type HomeRegion } from '../engine/region';
@@ -70,16 +75,11 @@ export const ListView: React.FC<ListViewProps> = ({
   const sortedTitles = useMemo(() => {
     if (sort === 'list') return titles;
     if (sort === 'title') return [...titles].sort(byTitle);
-    // Soonest first, the card's favourite first on a shared day; films with no
-    // date that counts go last, A–Z.
+    // Strongest upcoming reason first, then soonest; films with no date that
+    // counts go last, A–Z.
     return [...titles].sort((a, b) => {
-      const na = nextDates.get(a.id);
-      const nb = nextDates.get(b.id);
-      const da = na?.daysAway ?? Infinity;
-      const db = nb?.daysAway ?? Infinity;
-      if (da !== db) return da - db;
-      if (na && nb && na.score !== nb.score) return nb.score - na.score;
-      return byTitle(a, b);
+      const byNext = compareNextFilmDates(nextDates.get(a.id) ?? null, nextDates.get(b.id) ?? null);
+      return byNext !== 0 ? byNext : byTitle(a, b);
     });
   }, [titles, sort, nextDates]);
 

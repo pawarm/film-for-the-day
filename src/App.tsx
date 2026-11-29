@@ -1,7 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { DayNav } from './components/DayNav';
 import { DayStrip } from './components/DayStrip';
-import { FilmDetailModal } from './components/FilmDetailModal';
 import { CardSkeleton, TitleCard } from './components/TitleCard';
 import { Topbar } from './components/Topbar';
 import { addDays, type CalDate, diffDays, formatIsoDate, todayCalDate } from './engine/calendar';
@@ -26,12 +25,19 @@ import { useFilmOrder } from './useFilmOrder';
 const ListView = lazy(() =>
   import('./components/ListView').then((m) => ({ default: m.ListView }))
 );
+const FilmDetailModal = lazy(() =>
+  import('./components/FilmDetailModal').then((m) => ({ default: m.FilmDetailModal }))
+);
 
 type View = 'card' | 'list';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+}
+
+function isChooserTarget(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest('[aria-haspopup]') !== null;
 }
 
 export const App: React.FC = () => {
@@ -117,6 +123,27 @@ export const App: React.FC = () => {
     setSelectedDate((d) => addDays(d, delta));
   }, []);
 
+  const toggleExtras = useCallback(() => {
+    withViewTransition('extras', () => {
+      setShowExtras((shown) => {
+        writePref('showExtras', shown ? 'no' : 'yes');
+        return !shown;
+      });
+    });
+  }, []);
+
+  const nextFilm = ordered.nextFilm;
+  const prevFilm = ordered.prevFilm;
+
+  /** Down (positive) is the next Also film; up is the previous. */
+  const shiftVertical = useCallback(
+    (delta: number) => {
+      if (delta > 0) nextFilm();
+      else prevFilm();
+    },
+    [nextFilm, prevFilm]
+  );
+
   const modalOpen = inspectedFilm !== null;
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -127,10 +154,14 @@ export const App: React.FC = () => {
       }
       if (e.key === 'ArrowLeft') shiftDay(-1);
       if (e.key === 'ArrowRight') shiftDay(1);
+      if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !isChooserTarget(e.target)) {
+        e.preventDefault();
+        shiftVertical(e.key === 'ArrowDown' ? 1 : -1);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, modalOpen, shiftDay]);
+  }, [view, modalOpen, shiftDay, shiftVertical]);
 
   const handleJumpTo = (date: CalDate) => {
     setSelectedDate(date);
@@ -143,15 +174,6 @@ export const App: React.FC = () => {
       return titleById.get(current.id) ?? current;
     });
   }, [titleById]);
-
-  const toggleExtras = () => {
-    withViewTransition('extras', () => {
-      setShowExtras((shown) => {
-        writePref('showExtras', shown ? 'no' : 'yes');
-        return !shown;
-      });
-    });
-  };
 
   const today = todayCalDate();
   const daysFromToday = diffDays(selectedDate, today);
@@ -206,6 +228,7 @@ export const App: React.FC = () => {
               shareUrl={shareUrl}
               onShiftDay={shiftDay}
               onJumpTo={setSelectedDate}
+              onShiftVertical={shiftVertical}
             />
           )}
           <DayNav
@@ -234,15 +257,19 @@ export const App: React.FC = () => {
         </Suspense>
       )}
 
-      <FilmDetailModal
-        film={inspectedFilm}
-        homeRegion={homeRegion}
-        defaultIso={iso}
-        onClose={() => setInspectedFilm(null)}
-        onJumpTo={handleJumpTo}
-        onHideDate={dateEdits.hide}
-        onShowDate={dateEdits.show}
-      />
+      {inspectedFilm && (
+        <Suspense fallback={null}>
+          <FilmDetailModal
+            film={inspectedFilm}
+            homeRegion={homeRegion}
+            defaultIso={iso}
+            onClose={() => setInspectedFilm(null)}
+            onJumpTo={handleJumpTo}
+            onHideDate={dateEdits.hide}
+            onShowDate={dateEdits.show}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

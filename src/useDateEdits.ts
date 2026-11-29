@@ -28,7 +28,19 @@ export function useDateEdits(listName: string) {
 
   return {
     dateEdits,
-    hide: (titleId: string, item: DateEntry) => persist(hideDate(dateEdits, titleId, item)),
-    show: (titleId: string, item: DateEntry) => persist(showDate(dateEdits, titleId, item)),
+    hide: (titleId: string, item: DateEntry | DateEntry[]) =>
+      persist(
+        (Array.isArray(item) ? item : [item]).reduce(
+          (edits, d) => hideDate(edits, titleId, d),
+          dateEdits
+        )
+      ),
+    show: (titleId: string, item: DateEntry | DateEntry[]) =>
+      persist(
+        (Array.isArray(item) ? item : [item]).reduce(
+          (edits, d) => showDate(edits, titleId, d),
+          dateEdits
+        )
+      ),
   };
 }

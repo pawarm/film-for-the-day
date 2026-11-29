@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DateSwitch } from '../DateSwitch';
-import { todayCalDate } from '../../engine/calendar';
+import { todayCalDate, WEEKDAYS, weekdayMon0 } from '../../engine/calendar';
 
 afterEach(cleanup);
 
@@ -22,7 +22,10 @@ function renderSwitch() {
 describe('DateSwitch', () => {
   it('shows the day, and a month grid in the page rather than a system calendar', () => {
     const { button } = renderSwitch();
-    expect(button.textContent).toBe('Sat 28 Nov 2026');
+    expect(button.querySelector('.date-label-full')?.textContent).toBe('Sat 28 Nov 2026');
+    expect(button.querySelector('.date-label-compact')?.textContent).toBe(
+      todayCalDate().year === 2026 ? 'Sat 28 Nov' : 'Sat 28 Nov 2026'
+    );
     expect(button.getAttribute('aria-expanded')).toBe('false');
 
     fireEvent.click(button);
@@ -79,5 +82,15 @@ describe('DateSwitch', () => {
     fireEvent.click(button);
     fireEvent.click(screen.getByRole('button', { name: 'Today' }));
     expect(onPickDate).toHaveBeenCalledWith(todayCalDate());
+  });
+
+  it('keeps the year on the compact label when the day is not this year', () => {
+    const later = { year: todayCalDate().year + 2, month: 3, day: 4 };
+    const weekday = WEEKDAYS[weekdayMon0(later)].slice(0, 3);
+    render(<DateSwitch selectedDate={later} onPickDate={() => {}} />);
+    expect(
+      screen.getByRole('button', { name: /^Choose a date/ }).querySelector('.date-label-compact')
+        ?.textContent
+    ).toBe(`${weekday} 4 Mar ${later.year}`);
   });
 });

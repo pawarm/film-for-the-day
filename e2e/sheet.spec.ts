@@ -1,0 +1,110 @@
+import { dateButton, filmRow, openCard, openFilms, SAMPLE, waitForCard } from './app';
+import { expect, test } from './fixtures';
+
+async function openNetworkSheet(page: Parameters<typeof openCard>[0]) {
+  await openCard(page);
+  await openFilms(page);
+  await page.getByLabel('Search films').fill('Network');
+  await filmRow(page, 'Network').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Network/ })).toBeVisible();
+}
+
+test.describe('Film sheet', () => {
+  test('S01 sheet is a modal with credits and links', async ({ page }) => {
+    await openNetworkSheet(page);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toHaveAttribute('aria-modal', 'true');
+    await expect(dialog.getByRole('definition').filter({ hasText: 'Sidney Lumet' })).toBeVisible();
+    await expect(dialog.getByRole('link', { name: /IMDb/ })).toBeVisible();
+    await expect(dialog.getByRole('link', { name: /Letterboxd/ })).toBeVisible();
+    await expect(dialog.getByRole('link', { name: /TMDB/ })).toBeVisible();
+    await expect(dialog.getByRole('link', { name: /Wikipedia/ })).toBeVisible();
+    await expect(dialog.getByRole('link', { name: /Filmweb/ })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Close' })).toBeVisible();
+  });
+
+  test('S02 dates are next first, and another country’s premiere is left out', async ({ page }) => {
+    await openNetworkSheet(page);
+    await expect(page.getByRole('heading', { name: /Dates/ })).toContainText('next first');
+    await expect(page.locator('.fact-row').first()).toHaveClass(/is-on-day/);
+
+    await page.getByRole('button', { name: 'Close' }).click();
+    await page.getByRole('tab', { name: /^Films/ }).click();
+    await page.getByLabel('Search films').fill('Amélie');
+    await filmRow(page, 'Amélie').click();
+    await expect(page.getByRole('dialog').getByText(/Polish premiere/)).toBeVisible();
+    await page.getByRole('button', { name: 'Close' }).click();
+
+    await page.getByRole('button', { name: /^Home country/ }).click();
+    await page.getByRole('option', { name: 'United States' }).click();
+    await page.getByLabel('Search films').fill('Amélie');
+    await filmRow(page, 'Amélie').click();
+    await expect(page.getByRole('dialog').getByText(/Polish premiere/)).toHaveCount(0);
+    await expect(page.getByRole('dialog').getByText(/UK premiere/)).toHaveCount(0);
+    await expect(page.getByRole('dialog').getByText(/US premiere/)).toBeVisible();
+  });
+
+  test('S03 a date in the sheet jumps to the card', async ({ page }) => {
+    await openNetworkSheet(page);
+    await page.locator('.fact-row:not(.is-on-day) .fact-day').first().click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await waitForCard(page);
+    await expect(page).not.toHaveURL(new RegExp(`date=${SAMPLE.networkDate}(?:&|$)`));
+    await expect(dateButton(page)).toBeVisible();
+  });
+
+  test('S04 S06 hide leaves the date in place; show puts it back', async ({ page }) => {
+    await openNetworkSheet(page);
+    const row = page.locator('.fact-row:not(.is-on-day)').first();
+    const main = (await row.locator('.fact-main').textContent())?.trim() ?? '';
+    expect(main).not.toBe('');
+    await row.getByRole('button', { name: 'Hide', exact: true }).click();
+    await expect(row).toHaveClass(/is-hidden/);
+    await expect(row.getByText(/hidden/)).toBeVisible();
+    await expect(row.getByRole('button', { name: 'Show', exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Close' }).click();
+    await page.reload();
+    await openFilms(page);
+    await page.getByLabel('Search films').fill('Network');
+    await filmRow(page, 'Network').click();
+    const hidden = page.locator('.fact-row.is-hidden').filter({ hasText: main });
+    await expect(hidden).toBeVisible();
+
+    await hidden.getByRole('button', { name: 'Show', exact: true }).click();
+    await expect(hidden).toHaveCount(0);
+    await expect(page.getByRole('dialog').getByText(main).first()).toBeVisible();
+  });
+
+  test('S05 hiding the on-day date says why the film left the day', async ({ page }) => {
+    await openNetworkSheet(page);
+    const onDayHide = page
+      .locator('.fact-row.is-on-day')
+      .getByRole('button', { name: 'Hide', exact: true });
+    while ((await onDayHide.count()) > 0) {
+      await onDayHide.first().click();
+    }
+    await expect(page.getByRole('status')).toContainText(
+      /This film is off .+ because a date is hidden/
+    );
+  });
+
+  test('S07 focus stays in the sheet and Escape restores it', async ({ page }) => {
+    await openCard(page);
+    await openFilms(page);
+    await page.getByLabel('Search films').fill('Network');
+    const row = filmRow(page, 'Network');
+    await row.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toBeFocused();
+    await page.keyboard.press('Tab');
+    expect(
+      await page.evaluate(() => document.querySelector('.sheet')?.contains(document.activeElement))
+    ).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(row).toBeFocused();
+  });
+});

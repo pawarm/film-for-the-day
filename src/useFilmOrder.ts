@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { dayFilms, MAX_FILMS } from './cardContent';
+import { dayFilms, MAX_FILMS, rotationFilms } from './cardContent';
 import type { PickResult } from './engine/types';
 import { withViewTransition } from './viewTransition';
 
@@ -37,7 +37,13 @@ export function useFilmOrder(picks: PickResult[], leadFilm: string | null, reset
     activeOrder = undefined;
   }
 
-  const top = dayFilms(picks).slice(0, MAX_FILMS);
+  let top = rotationFilms(picks);
+  if (leadFilm) {
+    const named = dayFilms(picks).find((p) => p.film.id === leadFilm);
+    if (named && !top.some((p) => p.film.id === leadFilm)) {
+      top = [named, ...top].slice(0, MAX_FILMS);
+    }
+  }
   let films = activeOrder ? inOrder(top, (p) => p.film.id, activeOrder) : top;
   if (!activeOrder && leadFilm) {
     const index = films.findIndex((p) => p.film.id === leadFilm);
@@ -55,5 +61,12 @@ export function useFilmOrder(picks: PickResult[], leadFilm: string | null, reset
     withViewTransition('film', () => setOrder([...ids.slice(1), ids[0]]));
   };
 
-  return { picks: orderedPicks, others, nextFilm };
+  /** The last film takes the headline; the rest shift back. */
+  const prevFilm = () => {
+    if (films.length < 2) return;
+    const ids = films.map((p) => p.film.id);
+    withViewTransition('film', () => setOrder([ids[ids.length - 1], ...ids.slice(0, -1)]));
+  };
+
+  return { picks: orderedPicks, others, nextFilm, prevFilm };
 }

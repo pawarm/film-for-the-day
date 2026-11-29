@@ -1,3 +1,4 @@
+import { hasPrimaryReason } from './engine/judgment';
 import { displayReasons } from './engine/wording';
 import type { PickResult, ScoredReason } from './engine/types';
 
@@ -21,6 +22,18 @@ export function cardFacts(reasons: ScoredReason[]): ScoredReason[] {
  */
 export function dayFilms(picks: PickResult[]): PickResult[] {
   return picks.some((p) => p.has_exact) ? picks : [];
+}
+
+/**
+ * Films Also can rotate: the day's lead, then other films that also have a
+ * primary reason. A voice actor's birthday can put a film on the day; it
+ * should not be offered next to a premiere.
+ */
+export function rotationFilms(picks: PickResult[]): PickResult[] {
+  const exact = dayFilms(picks);
+  const lead = exact[0];
+  if (!lead) return [];
+  return [lead, ...exact.slice(1).filter(hasPrimaryReason)].slice(0, MAX_FILMS);
 }
 
 /** The film the card leads with, or null when the day has none of its own. */

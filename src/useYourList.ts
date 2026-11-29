@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getBuiltinSampleList, loadYourList, type StoredList } from './engine/storage';
+import {
+  emptyBuiltinSample,
+  loadBuiltinSampleList,
+  loadYourList,
+  type StoredList,
+} from './engine/storage';
 import { readPref } from './prefs';
 
 /**
@@ -8,12 +13,12 @@ import { readPref } from './prefs';
  * rebuild or removal.
  */
 export function useYourList() {
-  const [sample] = useState(getBuiltinSampleList);
-  const [yours, setYours] = useState<StoredList | null>(null);
+  const [list, setList] = useState<StoredList>(emptyBuiltinSample);
   const [loaded, setLoaded] = useState(false);
 
   const refresh = useCallback(async () => {
-    setYours(await loadYourList(readPref('activeList')));
+    const yours = await loadYourList(readPref('activeList'));
+    setList(yours ?? (await loadBuiltinSampleList()));
     setLoaded(true);
   }, []);
 
@@ -21,5 +26,5 @@ export function useYourList() {
     void refresh();
   }, [refresh]);
 
-  return { list: yours ?? sample, loaded, refresh };
+  return { list, loaded, refresh };
 }

@@ -1,20 +1,38 @@
 import { describe, expect, it } from 'vitest';
 import { parseContent } from '../adapters';
 import { addDays, thanksgivingDate } from '../calendar';
+import { nextFilmDate } from '../nextDate';
 import { collect } from '../pick';
 import type { DatesDataset } from '../types';
 import { listCoverage } from '../../../scripts/sample-coverage';
 import sampleDates from '../../../lists/sample/dates.json';
 import letterboxdCsv from '../../../samples/letterboxd_sample.csv?raw';
+import { loadBuiltinSampleList } from '../storage';
 
 const dataset = sampleDates as unknown as DatesDataset;
 const titles = dataset.titles;
 
 describe('bundled sample list', () => {
+  it('loads on demand, so the first JS chunk does not carry the JSON', async () => {
+    const list = await loadBuiltinSampleList();
+    expect(list.isBuiltin).toBe(true);
+    expect(list.name).toBe('sample');
+    expect(list.dataset?.meta.title_count).toBe(dataset.meta.title_count);
+    expect(list.titles).toHaveLength(dataset.meta.title_count);
+  });
+
   it('is large enough to feel like a list, with story and holiday dates', () => {
     expect(dataset.meta.title_count).toBeGreaterThanOrEqual(20);
     expect(titles).toHaveLength(dataset.meta.title_count);
     expect(dataset.meta.coverage?.with_story_or_event).toBeGreaterThan(0);
+  });
+
+  it('picks Cinderella for its premiere, not a voice actor birthday', () => {
+    const cinderella = titles.find((t) => t.id === 'tt0042332');
+    expect(cinderella).toBeTruthy();
+    const next = nextFilmDate(cinderella!, { year: 2026, month: 11, day: 29 }, 'PL');
+    expect(next?.item.kind).toBe('premiere');
+    expect(next?.date).toEqual({ year: 2027, month: 2, day: 15 });
   });
 
   it('leads with a 50th premiere on 27 November 2026', () => {
