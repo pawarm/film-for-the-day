@@ -380,11 +380,35 @@ describe('Title card: display reasons, sentences, and next match', () => {
       casablanca.id,
     ]);
 
-    // A round anniversary still wins: 26 November 1951 would be the 75th.
+    // A round premiere anniversary still loses: the day belongs to the holiday film.
     const roundPremiere = makeTitle('round', 'Round', [
       { date: '11-26', year: 1951, kind: 'premiere', description: 'World premiere' },
     ]);
-    expect(collect([roundPremiere, turkey], thanksgiving)[0].film.id).toBe('round');
+    expect(collect([roundPremiere, turkey], thanksgiving)[0].film.id).toBe('turkey');
+  });
+
+  it('ranks a story date above a fifth premiere and a director death', () => {
+    const story = makeTitle('story', 'Story', [
+      { date: '12-24', kind: 'story', description: 'The story is set on Christmas Eve.' },
+    ]);
+    const fifth = makeTitle('fifth', 'Fifth', [
+      { date: '12-24', year: 2021, kind: 'premiere', description: 'World premiere' },
+    ]);
+    const death = makeTitle('death', 'Death', [
+      {
+        date: '12-24',
+        year: 1996,
+        kind: 'death',
+        person: 'A Director',
+        role: 'director',
+      },
+    ]);
+    const day = { year: 2026, month: 12, day: 24 };
+    expect(collect([fifth, death, story], day).map((p) => p.film.id)).toEqual([
+      'story',
+      'fifth',
+      'death',
+    ]);
   });
 
   it('ranks a film that belongs to the day above an ordinary premiere anniversary', () => {
@@ -394,7 +418,31 @@ describe('Title card: display reasons, sentences, and next match', () => {
     const day = { year: 2026, month: 11, day: 26 };
     expect(collect([casablanca, classic], day)[0].film.id).toBe('classic');
 
-    // A loose tie (medium confidence) does not.
+    // The day in the title counts even at calendar (medium) confidence.
+    const named = makeTitle('named', 'Named', [
+      {
+        date: '11-26',
+        kind: 'thematic',
+        description: 'Star Wars Day',
+        confidence: 'medium',
+        match: { by: 'title' },
+      },
+    ]);
+    expect(collect([casablanca, named], day)[0].film.id).toBe('named');
+
+    // A hand-written themed line does too.
+    const midnight = makeTitle('midnight', 'Midnight', [
+      {
+        date: '11-26',
+        kind: 'thematic',
+        description: 'Often screened at midnight.',
+        confidence: 'medium',
+        source: 'curated',
+      },
+    ]);
+    expect(collect([casablanca, midnight], day)[0].film.id).toBe('midnight');
+
+    // A loose genre or plot tie does not.
     const loose = makeTitle('loose', 'Loose', [
       { date: '11-26', kind: 'thematic', description: 'Loosely tied.', confidence: 'medium' },
     ]);

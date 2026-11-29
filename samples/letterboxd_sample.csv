@@ -1,53 +1,554 @@
-Name,Year,Letterboxd URI
-The Matrix,1999,https://letterboxd.com/film/the-matrix/
-Casablanca,1942,https://letterboxd.com/film/casablanca/
-Parasite,2019,https://letterboxd.com/film/parasite-2019/
-Amélie,2001,https://letterboxd.com/film/amelie/
-Spirited Away,2001,https://letterboxd.com/film/spirited-away/
-It's a Wonderful Life,1946,https://letterboxd.com/film/its-a-wonderful-life/
-Elf,2003,https://letterboxd.com/film/elf/
-How the Grinch Stole Christmas,2000,https://letterboxd.com/film/how-the-grinch-stole-christmas/
-The Batman,2022,https://letterboxd.com/film/the-batman/
-The Rocky Horror Picture Show,1975,https://letterboxd.com/film/the-rocky-horror-picture-show/
-Frankenweenie,2012,https://letterboxd.com/film/frankenweenie/
-Network,1976,https://letterboxd.com/film/network/
-Rocky,1976,https://letterboxd.com/film/rocky/
-Prisoners,2013,https://letterboxd.com/film/prisoners-2013/
-Midsommar,2019,https://letterboxd.com/film/midsommar/
-Pi,1998,https://letterboxd.com/film/pi/
-Alien: Romulus,2024,https://letterboxd.com/film/alien-romulus/
-Godzilla Minus One,2023,https://letterboxd.com/film/godzilla-minus-one/
-Titanic,1997,https://letterboxd.com/film/titanic-1997/
-Saving Private Ryan,1998,https://letterboxd.com/film/saving-private-ryan/
-Dunkirk,2017,https://letterboxd.com/film/dunkirk-2017/
-Before Sunrise,1995,https://letterboxd.com/film/before-sunrise/
-1917,2019,https://letterboxd.com/film/1917/
-The Shining,1980,https://letterboxd.com/film/the-shining/
-The Godfather Part II,1974,https://letterboxd.com/film/the-godfather-part-ii/
-The Death of Stalin,2017,https://letterboxd.com/film/the-death-of-stalin/
-New Year's Eve,2011,https://letterboxd.com/film/new-years-eve/
-Groundhog Day,1993,https://letterboxd.com/film/groundhog-day/
-Valentine's Day,2010,https://letterboxd.com/film/valentines-day/
-Star Wars: Episode IV – A New Hope,1977,https://letterboxd.com/film/star-wars/
-Quills,2000,https://letterboxd.com/film/quills/
-Friday the 13th,1980,https://letterboxd.com/film/friday-the-13th/
-Back to the Future,1985,https://letterboxd.com/film/back-to-the-future/
-Charlotte's Web,1973,https://letterboxd.com/film/charlottes-web/
-Some Like It Hot,1959,https://letterboxd.com/film/some-like-it-hot/
-Pinocchio,1940,https://letterboxd.com/film/pinocchio/
-Mulan,1998,https://letterboxd.com/film/mulan/
-Cinderella,1950,https://letterboxd.com/film/cinderella/
-The Jungle Book,1967,https://letterboxd.com/film/the-jungle-book/
-Toy Story 2,1999,https://letterboxd.com/film/toy-story-2/
-Citizen Kane,1941,https://letterboxd.com/film/citizen-kane/
-The Incredibles,2004,https://letterboxd.com/film/the-incredibles/
-Alice in Wonderland,1951,https://letterboxd.com/film/alice-in-wonderland-1951/
-The Bridge on the River Kwai,1957,https://letterboxd.com/film/the-bridge-on-the-river-kwai/
-Twelfth Night,1996,
-A Royal Night Out,2015,
-Ulysses,1967,
-Battle of Warsaw 1920,2011,
-Coco,2017,
-Big,1988,
-Braveheart,1995,
-Easter Parade,1948,
+Name,Year,Letterboxd URI,IMDb ID
+The Shawshank Redemption,1994,https://letterboxd.com/film/the-shawshank-redemption/,tt0111161
+The Godfather,1972,https://letterboxd.com/film/the-godfather/,tt0068646
+The Green Mile,1999,https://letterboxd.com/film/the-green-mile/,tt0120689
+12 Angry Men,1957,https://letterboxd.com/film/12-angry-men/,tt0050083
+The Dark Knight,2008,https://letterboxd.com/film/the-dark-knight/,tt0468569
+The Godfather Part II,1974,https://letterboxd.com/film/the-godfather-part-ii/,tt0071562
+The Lord of the Rings: The Return of the King,2003,https://letterboxd.com/film/the-lord-of-the-rings-the-return-of-the-king/,tt0167260
+Seven Samurai,1954,https://letterboxd.com/film/seven-samurai/,tt0047478
+One Flew Over the Cuckoo's Nest,1975,https://letterboxd.com/film/one-flew-over-the-cuckoos-nest/,tt0073486
+Schindler's List,1993,https://letterboxd.com/film/schindlers-list/,tt0108052
+The Lord of the Rings: The Fellowship of the Ring,2001,https://letterboxd.com/film/the-lord-of-the-rings-the-fellowship-of-the-ring/,tt0120737
+Project Hail Mary,2026,https://letterboxd.com/film/project-hail-mary/,tt12042730
+City of God,2002,https://letterboxd.com/film/city-of-god/,tt0317248
+The Lord of the Rings: The Two Towers,2002,https://letterboxd.com/film/the-lord-of-the-rings-the-two-towers/,tt0167261
+"The Good, the Bad and the Ugly",1966,https://letterboxd.com/film/the-good-the-bad-and-the-ugly/,tt0060196
+Life Is Beautiful,1997,https://letterboxd.com/film/life-is-beautiful/,tt0118799
+Inception,2010,https://letterboxd.com/film/inception/,tt1375666
+Cinema Paradiso,1988,https://letterboxd.com/film/cinema-paradiso/,tt0095765
+Fight Club,1999,https://letterboxd.com/film/fight-club/,tt0137523
+Se7en,1995,https://letterboxd.com/film/se7en/,tt0114369
+The Empire Strikes Back,1980,https://letterboxd.com/film/the-empire-strikes-back/,tt0080684
+GoodFellas,1990,https://letterboxd.com/film/goodfellas/,tt0099685
+Interstellar,2014,https://letterboxd.com/film/interstellar/,tt0816692
+Parasite,2019,https://letterboxd.com/film/parasite-2019/,tt6751668
+Spirited Away,2001,https://letterboxd.com/film/spirited-away/,tt0245429
+The Pianist,2002,https://letterboxd.com/film/the-pianist/,tt0253474
+The Silence of the Lambs,1991,https://letterboxd.com/film/the-silence-of-the-lambs/,tt0102926
+La Haine,1995,https://letterboxd.com/film/la-haine/,tt0113247
+Django Unchained,2012,https://letterboxd.com/film/django-unchained/,tt1853728
+Saving Private Ryan,1998,https://letterboxd.com/film/saving-private-ryan/,tt0120815
+Grave of the Fireflies,1988,https://letterboxd.com/film/grave-of-the-fireflies/,tt0095327
+Terminator 2: Judgment Day,1991,https://letterboxd.com/film/terminator-2-judgment-day/,tt0103064
+Good Will Hunting,1997,https://letterboxd.com/film/good-will-hunting/,tt0119217
+Apocalypse Now,1979,https://letterboxd.com/film/apocalypse-now/,tt0078788
+Incendies,2010,https://letterboxd.com/film/incendies/,tt1255953
+Whiplash,2014,https://letterboxd.com/film/whiplash-2014/,tt2582802
+Psycho,1960,https://letterboxd.com/film/psycho/,tt0054215
+The Prestige,2006,https://letterboxd.com/film/the-prestige/,tt0482571
+The Departed,2006,https://letterboxd.com/film/the-departed/,tt0407887
+Spider-Man: Across the Spider-Verse,2023,https://letterboxd.com/film/spider-man-across-the-spider-verse/,tt9362722
+Casablanca,1942,https://letterboxd.com/film/casablanca/,tt0034583
+Spider-Man: Into the Spider-Verse,2018,https://letterboxd.com/film/spider-man-into-the-spider-verse/,tt4633694
+Alien,1979,https://letterboxd.com/film/alien/,tt0078748
+Inglourious Basterds,2009,https://letterboxd.com/film/inglourious-basterds/,tt0361748
+Rear Window,1954,https://letterboxd.com/film/rear-window/,tt0047396
+Howl's Moving Castle,2004,https://letterboxd.com/film/howls-moving-castle/,tt0347149
+Once Upon a Time in the West,1968,https://letterboxd.com/film/once-upon-a-time-in-the-west/,tt0064116
+Dune: Part Two,2024,https://letterboxd.com/film/dune-part-two/,tt15239678
+Princess Mononoke,1997,https://letterboxd.com/film/princess-mononoke/,tt0119698
+Prisoners,2013,https://letterboxd.com/film/prisoners/,tt1392214
+Dead Poets Society,1989,https://letterboxd.com/film/dead-poets-society/,tt0097165
+The Father,2020,https://letterboxd.com/film/the-father-2020/,tt10272386
+Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb,1964,https://letterboxd.com/film/dr-strangelove-or-how-i-learned-to-stop-worrying-and-love-the-bomb/,tt0057012
+Capernaum,2018,https://letterboxd.com/film/capernaum/,tt8267604
+Singin' in the Rain,1952,https://letterboxd.com/film/singin-in-the-rain/,tt0045152
+The Hunt,2012,https://letterboxd.com/film/the-hunt-2012/,tt2106476
+Harakiri,1962,https://letterboxd.com/film/harakiri/,tt0056058
+Come and See,1985,https://letterboxd.com/film/come-and-see/,tt0091251
+Intouchables,2011,https://letterboxd.com/film/the-intouchables/,tt1675434
+High and Low,1963,https://letterboxd.com/film/high-and-low/,tt0057565
+Forrest Gump,1994,https://letterboxd.com/film/forrest-gump/,tt0109830
+Pulp Fiction,1994,https://letterboxd.com/film/pulp-fiction/,tt0110912
+Chainsaw Man – The Movie: Reze Arc,2025,https://letterboxd.com/film/chainsaw-man-the-movie-reze-arc/,tt30472557
+Ikiru,1952,https://letterboxd.com/film/ikiru/,tt0044741
+The Matrix,1999,https://letterboxd.com/film/the-matrix/,tt0133093
+The Lion King,1994,https://letterboxd.com/film/the-lion-king/,tt0110357
+It's a Wonderful Life,1946,https://letterboxd.com/film/its-a-wonderful-life/,tt0038650
+Kimi no na wa.,2016,https://letterboxd.com/film/your-name/,tt5311514
+Scarface,1983,https://letterboxd.com/film/scarface-1983/,tt0086250
+Joker,2019,https://letterboxd.com/film/joker-2019/,tt7286456
+Coco,2017,https://letterboxd.com/film/coco-2017/,tt2380307
+Shutter Island,2010,https://letterboxd.com/film/shutter-island/,tt1130884
+Léon,1994,https://letterboxd.com/film/leon-the-professional/,tt0110413
+Gladiator,2000,https://letterboxd.com/film/gladiator-2000/,tt0172495
+American History X,1998,https://letterboxd.com/film/american-history-x/,tt0120586
+Star Wars,1977,https://letterboxd.com/film/star-wars/,tt0076759
+Wildwood,2026,https://letterboxd.com/film/wildwood-2026/,tt2056785
+Green Book,2018,https://letterboxd.com/film/green-book/,tt6966692
+There Will Be Blood,2007,https://letterboxd.com/film/there-will-be-blood/,tt0469494
+Woman in the Dunes,1964,https://letterboxd.com/film/woman-in-the-dunes/,tt0058625
+Paths of Glory,1957,https://letterboxd.com/film/paths-of-glory/,tt0050825
+Avengers: Infinity War,2018,https://letterboxd.com/film/avengers-infinity-war/,tt4154756
+Sunset Boulevard,1950,https://letterboxd.com/film/sunset-boulevard/,tt0043014
+Hacksaw Ridge,2016,https://letterboxd.com/film/hacksaw-ridge/,tt2119532
+C'era una volta in America,1984,https://letterboxd.com/film/once-upon-a-time-in-america/,tt0087843
+The Apartment,1960,https://letterboxd.com/film/the-apartment/,tt0053604
+Heat,1995,https://letterboxd.com/film/heat-1995/,tt0113277
+Tokyo Story,1953,https://letterboxd.com/film/tokyo-story/,tt0046438
+The Usual Suspects,1995,https://letterboxd.com/film/the-usual-suspects/,tt0114814
+Witness for the Prosecution,1957,https://letterboxd.com/film/witness-for-the-prosecution-1957/,tt0051201
+WALL·E,2008,https://letterboxd.com/film/walle/,tt0910970
+City Lights,1931,https://letterboxd.com/film/city-lights/,tt0021749
+Avengers: Endgame,2019,https://letterboxd.com/film/avengers-endgame/,tt4154796
+The Shining,1980,https://letterboxd.com/film/the-shining/,tt0081505
+The Great Dictator,1940,https://letterboxd.com/film/the-great-dictator/,tt0032553
+Full Metal Jacket,1987,https://letterboxd.com/film/full-metal-jacket/,tt0093058
+Reservoir Dogs,1992,https://letterboxd.com/film/reservoir-dogs/,tt0105236
+Klaus,2019,https://letterboxd.com/film/klaus/,tt4729430
+The Wild Robot,2024,https://letterboxd.com/film/the-wild-robot/,tt29623480
+Das Boot,1981,https://letterboxd.com/film/das-boot/,tt0082096
+Oldboy,2003,https://letterboxd.com/film/oldboy/,tt0364569
+A Clockwork Orange,1971,https://letterboxd.com/film/a-clockwork-orange/,tt0066921
+I Swear,2025,https://letterboxd.com/film/i-swear/,tt31514146
+Persona,1966,https://letterboxd.com/film/persona/,tt0060827
+Double Indemnity,1944,https://letterboxd.com/film/double-indemnity/,tt0036775
+Taxi Driver,1976,https://letterboxd.com/film/taxi-driver/,tt0075314
+Some Like It Hot,1959,https://letterboxd.com/film/some-like-it-hot/,tt0053291
+For a Few Dollars More,1965,https://letterboxd.com/film/for-a-few-dollars-more/,tt0059578
+Bicycle Thieves,1948,https://letterboxd.com/film/bicycle-thieves/,tt0040522
+"Lock, Stock and Two Smoking Barrels",1998,https://letterboxd.com/film/lock-stock-and-two-smoking-barrels/,tt0120735
+Top Gun: Maverick,2022,https://letterboxd.com/film/top-gun-maverick/,tt1745960
+The Seventh Seal,1957,https://letterboxd.com/film/the-seventh-seal/,tt0050976
+Harry Potter and the Deathly Hallows: Part 2,2011,https://letterboxd.com/film/harry-potter-and-the-deathly-hallows-part-2/,tt1201607
+Chinatown,1974,https://letterboxd.com/film/chinatown/,tt0071315
+Mary and Max,2009,https://letterboxd.com/film/mary-and-max/,tt0978762
+Gekijô-ban Kimetsu no Yaiba Mugen Jô-hen,2025,https://letterboxd.com/film/demon-slayer-kimetsu-no-yaiba-infinity-castle/,tt32820897
+The Human Condition I: No Greater Love,1959,https://letterboxd.com/film/the-human-condition-i-no-greater-love/,tt0053114
+Ran,1985,https://letterboxd.com/film/ran/,tt0089881
+A Beautiful Mind,2001,https://letterboxd.com/film/a-beautiful-mind/,tt0268978
+Le Trou,1960,https://letterboxd.com/film/le-trou/,tt0054407
+Gran Torino,2008,https://letterboxd.com/film/gran-torino/,tt1205489
+A Brighter Summer Day,1991,https://letterboxd.com/film/a-brighter-summer-day/,tt0101985
+Neon Genesis Evangelion: The End of Evangelion,1997,https://letterboxd.com/film/neon-genesis-evangelion-the-end-of-evangelion/,tt0169858
+The Battle of Algiers,1966,https://letterboxd.com/film/the-battle-of-algiers/,tt0058946
+Back to the Future,1985,https://letterboxd.com/film/back-to-the-future/,tt0088763
+Braveheart,1995,https://letterboxd.com/film/braveheart/,tt0112573
+Kill Bill: The Whole Bloody Affair,2004,https://letterboxd.com/film/kill-bill-the-whole-bloody-affair/,tt6019206
+David Attenborough: A Life on Our Planet,2020,https://letterboxd.com/film/david-attenborough-a-life-on-our-planet/,tt11989890
+Star Wars: Episode VI - Return of the Jedi,1983,https://letterboxd.com/film/return-of-the-jedi/,tt0086190
+Portrait of a Lady on Fire,2019,https://letterboxd.com/film/portrait-of-a-lady-on-fire/,tt8613070
+Memories of Murder,2003,https://letterboxd.com/film/memories-of-murder/,tt0353969
+The Help,2011,https://letterboxd.com/film/the-help/,tt1454029
+Casino,1995,https://letterboxd.com/film/casino/,tt0112641
+Koe no katachi,2016,https://letterboxd.com/film/a-silent-voice-the-movie/,tt5323662
+Lawrence of Arabia,1962,https://letterboxd.com/film/lawrence-of-arabia/,tt0056172
+Modern Times,1936,https://letterboxd.com/film/modern-times/,tt0027977
+The Passion of Joan of Arc,1928,https://letterboxd.com/film/the-passion-of-joan-of-arc/,tt0019254
+Platoon,1986,https://letterboxd.com/film/platoon/,tt0091763
+Barry Lyndon,1975,https://letterboxd.com/film/barry-lyndon/,tt0072684
+Memento,2000,https://letterboxd.com/film/memento/,tt0209144
+The Voice of Hind Rajab,2025,https://letterboxd.com/film/the-voice-of-hind-rajab/,tt36943034
+Farewell My Concubine,1993,https://letterboxd.com/film/farewell-my-concubine/,tt0106332
+The Lives of Others,2006,https://letterboxd.com/film/the-lives-of-others/,tt0405094
+The Deer Hunter,1978,https://letterboxd.com/film/the-deer-hunter/,tt0077416
+Hachi: A Dog's Tale,2009,https://letterboxd.com/film/hachi-a-dogs-tale/,tt1028532
+A Separation,2011,https://letterboxd.com/film/a-separation/,tt1832382
+Snatch,2000,https://letterboxd.com/film/snatch/,tt0208092
+Monty Python and the Holy Grail,1975,https://letterboxd.com/film/monty-python-and-the-holy-grail/,tt0071853
+The Handmaiden,2016,https://letterboxd.com/film/the-handmaiden/,tt4016934
+The Dark Knight Rises,2012,https://letterboxd.com/film/the-dark-knight-rises/,tt1345836
+Amadeus,1984,https://letterboxd.com/film/amadeus/,tt0086879
+Perfect Blue,1997,https://letterboxd.com/film/perfect-blue/,tt0156887
+Red Beard,1965,https://letterboxd.com/film/red-beard/,tt0058888
+"Three Billboards Outside Ebbing, Missouri",2017,https://letterboxd.com/film/three-billboards-outside-ebbing-missouri/,tt5027774
+Apur Sansar,1959,https://letterboxd.com/film/apur-sansar/,tt0052572
+Judgment at Nuremberg,1961,https://letterboxd.com/film/judgment-at-nuremberg/,tt0055031
+The Sting,1973,https://letterboxd.com/film/the-sting/,tt0070735
+How to Train Your Dragon,2010,https://letterboxd.com/film/how-to-train-your-dragon/,tt0892769
+The Odyssey,2026,https://letterboxd.com/film/the-odyssey-2026/,tt33764258
+American Beauty,1999,https://letterboxd.com/film/american-beauty/,tt0169547
+Catch Me If You Can,2002,https://letterboxd.com/film/catch-me-if-you-can-2002/,tt0264464
+How to Make Millions Before Grandma Dies,2024,https://letterboxd.com/film/how-to-make-millions-before-grandma-dies/,tt31392609
+In the Mood for Love,2000,https://letterboxd.com/film/in-the-mood-for-love/,tt0118694
+Requiem for a Dream,2000,https://letterboxd.com/film/requiem-for-a-dream/,tt0180093
+The Wages of Fear,1953,https://letterboxd.com/film/the-wages-of-fear/,tt0046268
+We All Loved Each Other So Much,1974,https://letterboxd.com/film/we-all-loved-each-other-so-much/,tt0075793
+All About Eve,1950,https://letterboxd.com/film/all-about-eve/,tt0042192
+Eternal Sunshine of the Spotless Mind,2004,https://letterboxd.com/film/eternal-sunshine-of-the-spotless-mind/,tt0338013
+The Sixth Sense,1999,https://letterboxd.com/film/the-sixth-sense/,tt0167404
+Miracle in Cell No. 7,2019,https://letterboxd.com/film/miracle-in-cell-no-7-2019-1/,tt10431500
+2001: A Space Odyssey,1968,https://letterboxd.com/film/2001-a-space-odyssey/,tt0062622
+Central Station,1998,https://letterboxd.com/film/central-station/,tt0140888
+Sherlock Jr.,1924,https://letterboxd.com/film/sherlock-jr/,tt0015324
+The Thing,1982,https://letterboxd.com/film/the-thing/,tt0084787
+M,1931,https://letterboxd.com/film/m/,tt0022100
+Oppenheimer,2023,https://letterboxd.com/film/oppenheimer-2023/,tt15398776
+Gone with the Wind,1939,https://letterboxd.com/film/gone-with-the-wind/,tt0031381
+Vertigo,1958,https://letterboxd.com/film/vertigo/,tt0052357
+The Truman Show,1998,https://letterboxd.com/film/the-truman-show/,tt0120382
+The Wolf of Wall Street,2013,https://letterboxd.com/film/the-wolf-of-wall-street/,tt0993846
+Il Sorpasso,1962,https://letterboxd.com/film/il-sorpasso/,tt0056512
+Room,2015,https://letterboxd.com/film/room-2015/,tt3170832
+Metropolis,1927,https://letterboxd.com/film/metropolis/,tt0017136
+Pirates of the Caribbean: The Curse of the Black Pearl,2003,https://letterboxd.com/film/pirates-of-the-caribbean-the-curse-of-the-black-pearl/,tt0325980
+Trainspotting,1996,https://letterboxd.com/film/trainspotting/,tt0117951
+Evangelion: 3.0+1.0 Thrice Upon a Time,2021,https://letterboxd.com/film/evangelion-3010-thrice-upon-a-time/,tt2458948
+The Elephant Man,1980,https://letterboxd.com/film/the-elephant-man/,tt0080678
+Ford v Ferrari,2019,https://letterboxd.com/film/ford-v-ferrari/,tt1950186
+Mommy,2014,https://letterboxd.com/film/mommy-2014/,tt3612616
+Wild Strawberries,1957,https://letterboxd.com/film/wild-strawberries/,tt0050986
+Unforgiven,1992,https://letterboxd.com/film/unforgiven/,tt0105695
+The Kid,1921,https://letterboxd.com/film/the-kid/,tt0012349
+Rush,2013,https://letterboxd.com/film/rush-2013/,tt1979320
+Before Sunset,2004,https://letterboxd.com/film/before-sunset/,tt0381681
+No Country for Old Men,2007,https://letterboxd.com/film/no-country-for-old-men/,tt0477348
+Look Back,2024,https://letterboxd.com/film/look-back-2024/,tt31711040
+Gone Girl,2014,https://letterboxd.com/film/gone-girl/,tt2267998
+The Treasure of the Sierra Madre,1948,https://letterboxd.com/film/the-treasure-of-the-sierra-madre/,tt0040897
+Song of the Sea,2014,https://letterboxd.com/film/song-of-the-sea/,tt1865505
+Inside Out,2015,https://letterboxd.com/film/inside-out-2015/,tt2096673
+Yojimbo,1961,https://letterboxd.com/film/yojimbo/,tt0055630
+The Grand Budapest Hotel,2014,https://letterboxd.com/film/the-grand-budapest-hotel/,tt2278388
+The Secret in Their Eyes,2009,https://letterboxd.com/film/the-secret-in-their-eyes/,tt1305806
+Rocky,1976,https://letterboxd.com/film/rocky/,tt0075148
+Wolfwalkers,2020,https://letterboxd.com/film/wolfwalkers/,tt5198068
+Before Sunrise,1995,https://letterboxd.com/film/before-sunrise/,tt0112471
+The Iron Giant,1999,https://letterboxd.com/film/the-iron-giant/,tt0129167
+The Bridge on the River Kwai,1957,https://letterboxd.com/film/the-bridge-on-the-river-kwai/,tt0050212
+Warrior,2011,https://letterboxd.com/film/warrior/,tt1291584
+Blade Runner,1982,https://letterboxd.com/film/blade-runner/,tt0083658
+Tonari no Totoro,1988,https://letterboxd.com/film/my-neighbor-totoro/,tt0096283
+Better Days,2019,https://letterboxd.com/film/better-days-2019/,tt9586294
+The Tale of The Princess Kaguya,2013,https://letterboxd.com/film/the-tale-of-the-princess-kaguya/,tt2576852
+The Sound of Music,1965,https://letterboxd.com/film/the-sound-of-music/,tt0059742
+The Best Years of Our Lives,1946,https://letterboxd.com/film/the-best-years-of-our-lives/,tt0036868
+The Human Condition III: A Soldier's Prayer,1961,https://letterboxd.com/film/the-human-condition-iii-a-soldiers-prayer/,tt0055233
+Yi Yi,2000,https://letterboxd.com/film/yi-yi/,tt0244316
+Dilwale Dulhania Le Jayenge,1995,https://letterboxd.com/film/dilwale-dulhania-le-jayenge/,tt0112870
+Autumn Sonata,1978,https://letterboxd.com/film/autumn-sonata/,tt0077711
+The Human Condition II: Road to Eternity,1959,https://letterboxd.com/film/the-human-condition-ii-road-to-eternity/,tt0053115
+I Am Cuba,1964,https://letterboxd.com/film/i-am-cuba/,tt0058604
+The Cranes Are Flying,1957,https://letterboxd.com/film/the-cranes-are-flying/,tt0050634
+La Bola Negra,2026,https://letterboxd.com/film/la-bola-negra/,tt35511966
+Scent of a Woman,1992,https://letterboxd.com/film/scent-of-a-woman/,tt0105323
+Club Kid,2026,https://letterboxd.com/film/club-kid/,tt38058097
+Andrei Rublev,1966,https://letterboxd.com/film/andrei-rublev/,tt0060107
+The Boy in the Striped Pyjamas,2008,https://letterboxd.com/film/the-boy-in-the-striped-pyjamas/,tt0914798
+The Ascent,1977,https://letterboxd.com/film/the-ascent/,tt0075404
+The Legend of Hei,2026,https://letterboxd.com/film/the-legend-of-hei/,tt10734928
+Human,2015,https://letterboxd.com/film/human-2015/,tt3327994
+A Dog's Will,2000,https://letterboxd.com/film/a-dogs-will/,tt0271383
+Swing Girls,2004,https://letterboxd.com/film/swing-girls/,tt0435434
+Hope,2013,https://letterboxd.com/film/hope-2013/,tt3153634
+The Pursuit of Happyness,2006,https://letterboxd.com/film/the-pursuit-of-happyness/,tt0454921
+Nobody Knows,2004,https://letterboxd.com/film/nobody-knows/,tt0408664
+Mishima: A Life in Four Chapters,1985,https://letterboxd.com/film/mishima-a-life-in-four-chapters/,tt0089603
+The Notebook,2004,https://letterboxd.com/film/the-notebook/,tt0332280
+Awakenings,1990,https://letterboxd.com/film/awakenings/,tt0099077
+Raiders of the Lost Ark,1981,https://letterboxd.com/film/raiders-of-the-lost-ark/,tt0082971
+The Red Shoes,1948,https://letterboxd.com/film/the-red-shoes/,tt0040725
+Bogowie,2014,https://letterboxd.com/film/gods-2014/,tt3745620
+Sansho the Bailiff,1954,https://letterboxd.com/film/sansho-the-bailiff/,tt0047445
+Close-Up,1990,https://letterboxd.com/film/close-up/,tt0100234
+Stop Making Sense,2024,https://letterboxd.com/film/stop-making-sense/,tt0088178
+Seven Pounds,2008,https://letterboxd.com/film/seven-pounds/,tt0814314
+A Woman Under the Influence,1974,https://letterboxd.com/film/a-woman-under-the-influence/,tt0072417
+Radical,2023,https://letterboxd.com/film/radical-2023/,tt14570440
+Aliens,1986,https://letterboxd.com/film/aliens/,tt0090605
+Fanny and Alexander,1982,https://letterboxd.com/film/fanny-and-alexander/,tt0083922
+The Devil's Advocate,1997,https://letterboxd.com/film/the-devils-advocate/,tt0118971
+Rain Man,1988,,tt0095953
+Do the Right Thing,1989,https://letterboxd.com/film/do-the-right-thing/,tt0097216
+Love Exposure,2008,https://letterboxd.com/film/love-exposure/,tt1128075
+12th Fail,2023,https://letterboxd.com/film/12th-fail/,tt23849204
+Zootopia,2016,https://letterboxd.com/film/zootopia/,tt2948356
+Toy Story,1995,https://letterboxd.com/film/toy-story/,tt0114709
+Nights of Cabiria,1957,https://letterboxd.com/film/nights-of-cabiria/,tt0050783
+Paper Moon,1973,https://letterboxd.com/film/paper-moon/,tt0070510
+3 Idiots,2009,https://letterboxd.com/film/3-idiots/,tt1187043
+An Elephant Sitting Still,2018,https://letterboxd.com/film/an-elephant-sitting-still/,tt8020896
+Ennio,2022,https://letterboxd.com/film/ennio/,tt3031654
+The Godfather: Part III,1990,https://letterboxd.com/film/the-godfather-part-iii/,tt0099674
+Violet Evergarden: The Movie,2021,https://letterboxd.com/film/violet-evergarden-the-movie/,tt8652818
+Contratiempo,2016,,tt4857264
+Stalker,1979,https://letterboxd.com/film/stalker/,tt0079944
+Jak rozpętałem drugą wojnę światową,1969,https://letterboxd.com/film/how-i-unleashed-world-war-ii-part-i-the-escape/,tt0065908
+Z,1969,https://letterboxd.com/film/z/,tt0065234
+Dou kyu sei – Classmates,2016,https://letterboxd.com/film/dou-kyu-sei-classmates/,tt5526028
+Shingeki no Kyojin: The Last Attack,2024,https://letterboxd.com/film/attack-on-titan-the-last-attack/,tt33175825
+Night and Fog,1956,https://letterboxd.com/film/night-and-fog/,tt0048434
+Najlepszy,2017,https://letterboxd.com/film/breaking-the-limits/,tt6737766
+Shrek,2001,,tt2460164
+Toy Story 3,2010,https://letterboxd.com/film/toy-story-3/,tt0435761
+Les choristes,2004,https://letterboxd.com/film/the-chorus/,tt0372824
+Enemy at the Gates,2001,https://letterboxd.com/film/enemy-at-the-gates/,tt0215750
+La migliore offerta,2013,https://letterboxd.com/film/the-best-offer/,tt1924396
+The Quintessential Quintuplets Movie,2022,https://letterboxd.com/film/the-quintessential-quintuplets-movie/,tt15721650
+Where Is the Friend's House?,1987,https://letterboxd.com/film/where-is-the-friends-house/,tt0093342
+Life of Brian,1979,https://letterboxd.com/film/life-of-brian/,tt0079470
+Scenes from a Marriage,1974,https://letterboxd.com/film/scenes-from-a-marriage/,tt6725014
+Philadelphia,1993,https://letterboxd.com/film/philadelphia/,tt0107818
+Carlito's Way,1993,https://letterboxd.com/film/carlitos-way/,tt0106519
+Satantango,1994,https://letterboxd.com/film/satantango/,tt0111341
+"Girl, Interrupted",1999,https://letterboxd.com/film/girl-interrupted/,tt0172493
+I Want to Eat Your Pancreas,2018,https://letterboxd.com/film/i-want-to-eat-your-pancreas/,tt7236034
+Into the Wild,2007,https://letterboxd.com/film/into-the-wild/,tt0758758
+Sami swoi,1967,https://letterboxd.com/film/our-folks/,tt0062228
+Twin Peaks: Fire Walk with Me,1992,https://letterboxd.com/film/twin-peaks-fire-walk-with-me/,tt0105665
+Up,2009,https://letterboxd.com/film/up/,tt1049413
+"Paris, Texas",1984,https://letterboxd.com/film/paris-texas/,tt0087884
+Sleepers,1996,https://letterboxd.com/film/sleepers/,tt0117665
+Fiddler on the Roof,1971,https://letterboxd.com/film/fiddler-on-the-roof/,tt0067093
+It's Such a Beautiful Day,2012,https://letterboxd.com/film/its-such-a-beautiful-day/,tt2396224
+Dzień świra,2002,https://letterboxd.com/film/day-of-the-wacko/,tt0330243
+Taare Zameen Par,2007,https://letterboxd.com/film/like-stars-on-earth/,tt0986264
+Chłopaki nie płaczą,2000,https://letterboxd.com/film/boys-dont-cry-2000/,tt0238119
+Monster,2023,https://letterboxd.com/film/monster-2023/,tt23736044
+North by Northwest,1959,https://letterboxd.com/film/north-by-northwest/,tt0053125
+Hotarubi no Mori e,2011,https://letterboxd.com/film/hotarubi-no-mori-e/,tt2061702
+Man on Fire,2004,https://letterboxd.com/film/man-on-fire-2004/,tt0328107
+"Josee, the Tiger and the Fish",2020,https://letterboxd.com/film/josee-the-tiger-and-the-fish-2020/,tt12879624
+Raise the Red Lantern,1991,https://letterboxd.com/film/raise-the-red-lantern/,tt0101640
+Primal Fear,1996,https://letterboxd.com/film/primal-fear/,tt0117381
+Die Hard,1988,https://letterboxd.com/film/die-hard/,tt0095016
+To Live,1994,https://letterboxd.com/film/to-live/,tt0110081
+Army of Shadows,1969,https://letterboxd.com/film/army-of-shadows/,tt0064040
+Clouds,2020,https://letterboxd.com/film/clouds-2020-1/,tt6473066
+Indiana Jones and the Last Crusade,1989,https://letterboxd.com/film/indiana-jones-and-the-last-crusade/,tt0097576
+Bound by Honor,1993,https://letterboxd.com/film/bound-by-honor/,tt0106469
+The Game,1997,https://letterboxd.com/film/the-game/,tt0119174
+To Kill a Mockingbird,1962,https://letterboxd.com/film/to-kill-a-mockingbird/,tt0056592
+Eternity and a Day,1998,https://letterboxd.com/film/eternity-and-a-day/,tt0156794
+Law Abiding Citizen,2009,https://letterboxd.com/film/law-abiding-citizen/,tt1197624
+Le fabuleux destin d'Amélie Poulain,2001,https://letterboxd.com/film/amelie/,tt0211915
+All That Jazz,1979,https://letterboxd.com/film/all-that-jazz/,tt0078754
+Citizen Kane,1941,https://letterboxd.com/film/citizen-kane/,tt0033467
+A Man Escaped,1956,https://letterboxd.com/film/a-man-escaped/,tt0049902
+Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train,2022,https://letterboxd.com/film/demon-slayer-kimetsu-no-yaiba-the-movie-mugen-train/,tt11032374
+Still Walking,2008,https://letterboxd.com/film/still-walking/,tt1087578
+The Legend of 1900,1998,https://letterboxd.com/film/the-legend-of-1900/,tt0120731
+Puella Magi Madoka Magica the Movie Part III: Rebellion,2013,https://letterboxd.com/film/puella-magi-madoka-magica-the-movie-part-iii-rebellion/,tt2457282
+The Meaning of Life,1983,,tt0085959
+A Special Day,1977,https://letterboxd.com/film/a-special-day/,tt0076085
+Bohemian Rhapsody,2018,https://letterboxd.com/film/bohemian-rhapsody/,tt1727824
+1917,2019,https://letterboxd.com/film/1917/,tt8579674
+I'm Still Here,2024,https://letterboxd.com/film/im-still-here-2024/,tt14961016
+Rascal Does Not Dream of a Dreaming Girl,2019,https://letterboxd.com/film/rascal-does-not-dream-of-a-dreaming-girl/,tt9881586
+Seksmisja,1983,https://letterboxd.com/film/sexmission/,tt0088083
+Miś,1980,https://letterboxd.com/film/teddy-bear-1981/,tt0082755
+Black Hawk Down,2001,https://letterboxd.com/film/black-hawk-down/,tt0265086
+Innocent Voices,2005,https://letterboxd.com/film/innocent-voices/,tt0387914
+Three Colours: Red,1994,https://letterboxd.com/film/three-colours-red/,tt0111495
+Der Untergang,2004,https://letterboxd.com/film/downfall/,tt0363163
+Given,2020,https://letterboxd.com/film/given-2020/,tt11802992
+To Be or Not to Be,1942,https://letterboxd.com/film/to-be-or-not-to-be/,tt0035446
+L.A. Confidential,1997,https://letterboxd.com/film/la-confidential/,tt0119488
+Ordet,1955,https://letterboxd.com/film/ordet/,tt0048452
+Pink Floyd: The Wall,1982,https://letterboxd.com/film/pink-floyd-the-wall/,tt0084503
+For Sama,2019,https://letterboxd.com/film/for-sama/,tt9617456
+The Young Girls of Rochefort,1967,https://letterboxd.com/film/the-young-girls-of-rochefort/,tt0062873
+Dangal,2016,https://letterboxd.com/film/dangal/,tt5074352
+Life in a Year,2020,https://letterboxd.com/film/life-in-a-year/,tt6598238
+Puss in Boots: The Last Wish,2023,https://letterboxd.com/film/puss-in-boots-the-last-wish/,tt3915174
+Perfect Days,2023,https://letterboxd.com/film/perfect-days-2023/,tt27503384
+Przesłuchanie,1982,,tt0084548
+Jurassic Park,1993,https://letterboxd.com/film/jurassic-park/,tt0107290
+The Butterfly Effect,2004,https://letterboxd.com/film/the-butterfly-effect/,tt0289879
+Batman Begins,2005,https://letterboxd.com/film/batman-begins/,tt0372784
+The Celebration,1998,https://letterboxd.com/film/the-celebration/,tt0154420
+Wolf Children,2014,https://letterboxd.com/film/wolf-children/,tt2140203
+Late Spring,1949,https://letterboxd.com/film/late-spring/,tt0041154
+Love Meetings,1965,https://letterboxd.com/film/love-meetings/,tt0057960
+Pirates of the Caribbean: Dead Man's Chest,2006,https://letterboxd.com/film/pirates-of-the-caribbean-dead-mans-chest/,tt0383574
+Taste of Cherry,1997,https://letterboxd.com/film/taste-of-cherry/,tt0120265
+Rocco and His Brothers,1960,https://letterboxd.com/film/rocco-and-his-brothers/,tt0054248
+Five Feet Apart,2019,https://letterboxd.com/film/five-feet-apart/,tt6472976
+Katedra,2002,https://letterboxd.com/film/the-cathedral/,tt0351167
+Hamilton,2020,https://letterboxd.com/film/hamilton-2020/,tt8503618
+Pather Panchali,1955,https://letterboxd.com/film/pather-panchali/,tt0048473
+The Reader,2008,https://letterboxd.com/film/the-reader/,tt0976051
+Baraka,2005,https://letterboxd.com/film/baraka/,tt0103767
+Funeral Parade of Roses,1969,https://letterboxd.com/film/funeral-parade-of-roses/,tt0064068
+Tylko nie mów nikomu,2019,https://letterboxd.com/film/tell-no-one-2019/,tt10312668
+Brief Encounter,1945,https://letterboxd.com/film/brief-encounter/,tt0037558
+The King's Speech,2010,https://letterboxd.com/film/the-kings-speech/,tt1504320
+Shoplifters,2018,https://letterboxd.com/film/shoplifters/,tt8075192
+What's Eating Gilbert Grape,1993,https://letterboxd.com/film/whats-eating-gilbert-grape/,tt0108550
+Blow,2001,https://letterboxd.com/film/blow/,tt0221027
+Dallas Buyers Club,2013,https://letterboxd.com/film/dallas-buyers-club/,tt0790636
+Landscape in the Mist,1988,https://letterboxd.com/film/landscape-in-the-mist/,tt0096288
+Dog Day Afternoon,1975,https://letterboxd.com/film/dog-day-afternoon/,tt0072890
+Mandariinid,2013,https://letterboxd.com/film/tangerines/,tt2991224
+American Gangster,2007,https://letterboxd.com/film/american-gangster/,tt0765429
+Kiler,1997,https://letterboxd.com/film/killer-1997/,tt0127626
+The Illusionist,2006,https://letterboxd.com/film/the-illusionist/,tt0443543
+Kill Bill: Vol. 1,2003,https://letterboxd.com/film/kill-bill-vol-1/,tt0266697
+Mirror,1975,https://letterboxd.com/film/mirror/,tt0072443
+Ne Zha 2,2025,https://letterboxd.com/film/ne-zha-2/,tt34956443
+El laberinto del fauno,2006,https://letterboxd.com/film/pans-labyrinth/,tt0457430
+Gadające głowy,1980,https://letterboxd.com/film/talking-heads/,tt0080770
+The Mission,1986,https://letterboxd.com/film/the-mission/,tt0091530
+Wings of Desire,1987,https://letterboxd.com/film/wings-of-desire/,tt0093191
+Fail Safe,1964,https://letterboxd.com/film/fail-safe/,tt0058083
+Underground,1995,https://letterboxd.com/film/underground-1995/,tt0114787
+Róża,2011,https://letterboxd.com/film/rose-2011/,tt2043979
+Finding Nemo,2003,https://letterboxd.com/film/finding-nemo/,tt0266543
+The Boondock Saints,1999,https://letterboxd.com/film/the-boondock-saints/,tt0144117
+Sing Sing,2023,https://letterboxd.com/film/sing-sing-2023/,tt28479262
+Children of Men,2006,https://letterboxd.com/film/children-of-men/,tt0206634
+Investigation of a Citizen Above Suspicion,1970,https://letterboxd.com/film/investigation-of-a-citizen-above-suspicion/,tt0065889
+Sherlock Holmes,2009,https://letterboxd.com/film/sherlock-holmes-2009/,tt0988045
+The Great Escape,1963,https://letterboxd.com/film/the-great-escape/,tt0057115
+Malcolm X,1992,https://letterboxd.com/film/malcolm-x-1992/,tt0104797
+Fantastic Mr. Fox,2009,https://letterboxd.com/film/fantastic-mr-fox/,tt0432283
+Symetria,2003,https://letterboxd.com/film/symmetry/,tt0381637
+Dial M for Murder,1954,https://letterboxd.com/film/dial-m-for-murder/,tt0046912
+Edward Scissorhands,1990,https://letterboxd.com/film/edward-scissorhands/,tt0099487
+The Cremator,1969,https://letterboxd.com/film/the-cremator/,tt0063633
+Samsara,2011,https://letterboxd.com/film/samsara-2011/,tt0770802
+Changeling,2008,https://letterboxd.com/film/changeling/,tt0824747
+20th Century Girl,2022,https://letterboxd.com/film/20th-century-girl/,tt15340724
+A Bronx Tale,1993,https://letterboxd.com/film/a-bronx-tale/,tt0106489
+Tampopo,1985,https://letterboxd.com/film/tampopo/,tt0092048
+Dersu Uzala,1975,https://letterboxd.com/film/dersu-uzala/,tt0071411
+Krótki film o zabijaniu,1987,https://letterboxd.com/film/a-short-film-about-killing/,tt0095468
+V for Vendetta,2005,https://letterboxd.com/film/v-for-vendetta/,tt0434409
+"Life, and Nothing More…",1992,https://letterboxd.com/film/life-and-nothing-more/,tt0105888
+Samurai Rebellion,1967,https://letterboxd.com/film/samurai-rebellion/,tt0061847
+Werckmeister Harmonies,2000,https://letterboxd.com/film/werckmeister-harmonies/,tt0249241
+Wołyń,2016,https://letterboxd.com/film/hatred-2016/,tt6068960
+La meglio gioventù,2003,https://letterboxd.com/film/the-best-of-youth/,tt0346336
+The Graduate,1967,https://letterboxd.com/film/the-graduate/,tt0061722
+Pirates of the Caribbean: At World's End,2007,https://letterboxd.com/film/pirates-of-the-caribbean-at-worlds-end/,tt0449088
+The Fall,2006,https://letterboxd.com/film/the-fall/,tt0460791
+Loving Vincent,2017,https://letterboxd.com/film/loving-vincent/,tt3262342
+The 400 Blows,1959,https://letterboxd.com/film/the-400-blows/,tt0053198
+Rashômon,1950,https://letterboxd.com/film/rashomon/,tt0042876
+Silenced,2011,https://letterboxd.com/film/silenced/,tt2070649
+The Curious Case of Benjamin Button,2008,https://letterboxd.com/film/the-curious-case-of-benjamin-button/,tt0421715
+Ben-Hur,1959,https://letterboxd.com/film/ben-hur-1959/,tt0052618
+Secrets & Lies,1996,https://letterboxd.com/film/secrets-lies/,tt0117589
+Der Name der Rose,1986,https://letterboxd.com/film/the-name-of-the-rose/,tt0091605
+Dances with Wolves,1990,https://letterboxd.com/film/dances-with-wolves/,tt0099348
+Dług,1999,https://letterboxd.com/film/the-debt-1999/,tt0225535
+Ritual,2000,https://letterboxd.com/film/ritual-2000/,tt0269856
+Harry Potter and the Prisoner of Azkaban,2004,,tt0414084
+Ratatouille,2007,https://letterboxd.com/film/ratatouille/,tt0382932
+Interstella 5555: The 5tory of the 5ecret 5tar 5ystem,2003,https://letterboxd.com/film/interstella-5555-the-5tory-of-the-5ecret-5tar-5ystem/,tt0368667
+Mad Max: Fury Road,2015,https://letterboxd.com/film/mad-max-fury-road/,tt1392190
+Million Dollar Baby,2004,https://letterboxd.com/film/million-dollar-baby/,tt0405159
+Opening Night,1977,https://letterboxd.com/film/opening-night/,tt0079672
+Bacheha-ye aseman,1997,https://letterboxd.com/film/children-of-heaven/,tt0118849
+Mulan,1998,https://letterboxd.com/film/mulan/,tt0120762
+Cure,1997,https://letterboxd.com/film/cure/,tt0123948
+Donnie Brasco,1997,https://letterboxd.com/film/donnie-brasco/,tt0119008
+Fargo,1996,https://letterboxd.com/film/fargo/,tt0116282
+Breakfast at Tiffany's,1961,https://letterboxd.com/film/breakfast-at-tiffanys/,tt0054698
+Kizumonogatari Part 3: Reiketsu,2017,https://letterboxd.com/film/kizumonogatari-part-3-reiketsu/,tt5084198
+Children of Paradise,1945,https://letterboxd.com/film/children-of-paradise/,tt0037674
+I Am Sam,2001,https://letterboxd.com/film/i-am-sam/,tt0277027
+Maquia: When the Promised Flower Blooms,2018,https://letterboxd.com/film/maquia-when-the-promised-flower-blooms/,tt7339826
+Coach Carter,2005,https://letterboxd.com/film/coach-carter/,tt0393162
+The Man Who Shot Liberty Valance,1962,https://letterboxd.com/film/the-man-who-shot-liberty-valance/,tt0056217
+12 Years a Slave,2013,https://letterboxd.com/film/12-years-a-slave/,tt2024544
+Chłopi,2023,https://letterboxd.com/film/the-peasants-2023/,tt10651230
+The Art of Racing in the Rain,2019,https://letterboxd.com/film/the-art-of-racing-in-the-rain/,tt1478839
+The Devils,1971,https://letterboxd.com/film/the-devils/,tt0066993
+Ace in the Hole,1951,https://letterboxd.com/film/ace-in-the-hole/,tt0043338
+Raging Bull,1980,https://letterboxd.com/film/raging-bull/,tt0081398
+The Girl with the Dragon Tattoo,2011,https://letterboxd.com/film/the-girl-with-the-dragon-tattoo/,tt1132620
+Akira,1988,https://letterboxd.com/film/akira/,tt0094625
+Black Swan,2010,https://letterboxd.com/film/black-swan/,tt0947798
+Togo,2022,https://letterboxd.com/film/togo/,tt5116302
+"Monsters, Inc.",2001,https://letterboxd.com/film/monsters-inc/,tt0198781
+The Life of David Gale,2003,https://letterboxd.com/film/the-life-of-david-gale/,tt0289992
+The Sacrifice,1986,https://letterboxd.com/film/the-sacrifice/,tt0091670
+Thor: Ragnarok,2017,,tt3501632
+Donnie Darko,2001,,tt0246578
+Sorcerer,1977,https://letterboxd.com/film/sorcerer/,tt0076740
+Earthlings,2005,https://letterboxd.com/film/earthlings/,tt0358456
+Ziemia obiecana,1974,https://letterboxd.com/film/the-promised-land-1975/,tt0072446
+Jaws,1975,https://letterboxd.com/film/jaws/,tt0073195
+Who's Afraid of Virginia Woolf?,1966,https://letterboxd.com/film/whos-afraid-of-virginia-woolf/,tt0061184
+Captain Phillips,2013,https://letterboxd.com/film/captain-phillips/,tt1535109
+Chungking Express,1994,https://letterboxd.com/film/chungking-express/,tt0109424
+In the Name of the Father,1993,https://letterboxd.com/film/in-the-name-of-the-father-1993/,tt0107207
+Kamikaze Girls,2004,https://letterboxd.com/film/kamikaze-girls/,tt0416220
+My Hero Academia: Heroes Rising,2026,https://letterboxd.com/film/my-hero-academia-heroes-rising/,tt11107074
+Vabank,1981,https://letterboxd.com/film/vabank/,tt0083271
+Spider-Man: No Way Home,2021,https://letterboxd.com/film/spider-man-no-way-home/,tt10872600
+The Holdovers,2023,https://letterboxd.com/film/the-holdovers/,tt14849194
+A Matter of Life and Death,1946,https://letterboxd.com/film/a-matter-of-life-and-death/,tt0038733
+Kōkaku Kidōtai,1995,,tt0113568
+Interview with the Vampire: The Vampire Chronicles,1994,https://letterboxd.com/film/interview-with-the-vampire/,tt0110148
+Relatos salvajes,2014,https://letterboxd.com/film/wild-tales/,tt3011894
+How to Train Your Dragon 2,2014,,tt35068275
+The Gold Rush,1925,https://letterboxd.com/film/the-gold-rush/,tt0015864
+Tokyo Godfathers,2003,https://letterboxd.com/film/tokyo-godfathers/,tt0388473
+Przypadek,1981,,tt0084549
+Yip Man,2008,https://letterboxd.com/film/ip-man/,tt1220719
+Network,1976,https://letterboxd.com/film/network/,tt0074958
+The Blind Side,2009,https://letterboxd.com/film/the-blind-side/,tt0878804
+La Notte,1961,https://letterboxd.com/film/la-notte/,tt0054130
+Psy,1992,https://letterboxd.com/film/pigs-1992/,tt0105185
+Logan,2017,https://letterboxd.com/film/logan-2017/,tt3315342
+Rififi,1955,https://letterboxd.com/film/rififi/,tt0048021
+Aparajito,1956,https://letterboxd.com/film/aparajito/,tt0048956
+Knives Out,2019,https://letterboxd.com/film/knives-out-2019/,tt8946378
+The General,1926,https://letterboxd.com/film/the-general/,tt0017925
+Throne of Blood,1957,https://letterboxd.com/film/throne-of-blood/,tt0050613
+Mr. Smith Goes to Washington,1939,https://letterboxd.com/film/mr-smith-goes-to-washington/,tt0031679
+Palmer,2021,https://letterboxd.com/film/palmer/,tt6857376
+Pociąg,1959,https://letterboxd.com/film/night-train/,tt0053176
+"Jeanne Dielman, 23, quai du Commerce, 1080 Bruxelles",1975,https://letterboxd.com/film/jeanne-dielman-23-quai-du-commerce-1080-bruxelles/,tt0073198
+Maharaja,2024,https://letterboxd.com/film/maharaja-2024/,tt26548265
+The Last Samurai,2003,https://letterboxd.com/film/the-last-samurai/,tt0325710
+The Salt of the Earth,2014,https://letterboxd.com/film/the-salt-of-the-earth/,tt3674140
+Senna,2019,https://letterboxd.com/film/senna/,tt1424432
+A Perfect World,1993,https://letterboxd.com/film/a-perfect-world/,tt0107808
+Mulholland Drive,2001,https://letterboxd.com/film/mulholland-drive/,tt0166924
+End of Watch,2012,https://letterboxd.com/film/end-of-watch/,tt1855199
+Jai Bhim,2021,https://letterboxd.com/film/jai-bhim/,tt15097216
+Nostalgia,1983,https://letterboxd.com/film/nostalgia-1983/,tt0086022
+Empire of the Sun,1987,,tt0092965
+The First Slam Dunk,2022,https://letterboxd.com/film/the-first-slam-dunk/,tt15242330
+8½,1963,https://letterboxd.com/film/8-half/,tt0056801
+Spotlight,2015,https://letterboxd.com/film/spotlight/,tt1895587
+La Dolce Vita,1960,https://letterboxd.com/film/la-dolce-vita/,tt0053779
+The Terminator,1984,https://letterboxd.com/film/the-terminator/,tt0088247
+Violet Evergarden: Eternity and the Auto Memory Doll,2020,https://letterboxd.com/film/violet-evergarden-eternity-and-the-auto-memory-doll/,tt10477558
+"4 Months, 3 Weeks and 2 Days",2007,https://letterboxd.com/film/4-months-3-weeks-and-2-days/,tt1032846
+Jujutsu Kaisen 0,2022,https://letterboxd.com/film/jujutsu-kaisen-0/,tt14331144
+The Hateful Eight,2015,https://letterboxd.com/film/the-hateful-eight/,tt3460252
+The Night of the Hunter,1955,https://letterboxd.com/film/the-night-of-the-hunter/,tt0048424
+The Bourne Ultimatum,2007,https://letterboxd.com/film/the-bourne-ultimatum/,tt0440963
+The Third Man,1949,https://letterboxd.com/film/the-third-man/,tt0041959
+K-PAX,2001,https://letterboxd.com/film/k-pax/,tt0272152
+On the Waterfront,1954,https://letterboxd.com/film/on-the-waterfront/,tt0047296
+Wonder,2018,https://letterboxd.com/film/wonder-2017/,tt2543472
+A Moment of Innocence,1996,https://letterboxd.com/film/a-moment-of-innocence/,tt0117214
+Taken,2008,https://letterboxd.com/film/taken/,tt0936501
+The Incredibles,2004,https://letterboxd.com/film/the-incredibles/,tt0317705
+Big Hero 6,2014,https://letterboxd.com/film/big-hero-6/,tt2245084
+Meiyazhagan,2024,https://letterboxd.com/film/meiyazhagan/,tt26758372
+The Big Lebowski,1998,https://letterboxd.com/film/the-big-lebowski/,tt0118715
+The Hobbit: An Unexpected Journey,2012,https://letterboxd.com/film/the-hobbit-an-unexpected-journey/,tt0903624
+Ugetsu,1953,https://letterboxd.com/film/ugetsu/,tt0046478
+Mystic River,2003,https://letterboxd.com/film/mystic-river/,tt0327056
+The Exorcist,1973,https://letterboxd.com/film/the-exorcist/,tt0070047
+9 rota,2005,,tt0417397
+The Face of Another,1966,https://letterboxd.com/film/the-face-of-another/,tt0061065
+Roman Holiday,1953,https://letterboxd.com/film/roman-holiday/,tt0046250
+Hotel Rwanda,2004,https://letterboxd.com/film/hotel-rwanda/,tt0395169
+"Quo Vadis, Aida?",2020,https://letterboxd.com/film/quo-vadis-aida/,tt8633462
+The Untouchables,1987,https://letterboxd.com/film/the-untouchables/,tt0094226
+The Avengers,2012,https://letterboxd.com/film/the-avengers-2012/,tt0848228
+Anatomy of a Murder,1959,https://letterboxd.com/film/anatomy-of-a-murder/,tt0052561
+Meet Joe Black,1998,https://letterboxd.com/film/meet-joe-black/,tt0119643
+Marcel the Shell with Shoes On,2021,https://letterboxd.com/film/marcel-the-shell-with-shoes-on-2021/,tt15339456
+Black Clover: Sword of the Wizard King,2023,https://letterboxd.com/film/black-clover-sword-of-the-wizard-king/,tt22868844
+Boże Ciało,2019,https://letterboxd.com/film/corpus-christi-2019/,tt8649186
+Stand by Me,1986,https://letterboxd.com/film/stand-by-me/,tt0092005
+Big Deal on Madonna Street,1958,https://letterboxd.com/film/big-deal-on-madonna-street/,tt0052216
+Dreams,1990,https://letterboxd.com/film/dreams/,tt0100998
+The Wizard of Oz,1939,https://letterboxd.com/film/the-wizard-of-oz-1939/,tt0032138
+Znachor,1981,https://letterboxd.com/film/the-quack/,tt0084953
+Babam ve Oglum,2005,https://letterboxd.com/film/my-father-and-my-son/,tt0476735
+Vada Chennai,2018,https://letterboxd.com/film/vada-chennai/,tt5959980
+Drishyam,2015,https://letterboxd.com/film/drishyam-2015/,tt4430212
+Soul,2020,https://letterboxd.com/film/soul-2020/,tt2948372
+Gangs of Wasseypur,2012,https://letterboxd.com/film/gangs-of-wasseypur-part-1/,tt1954470
+Hannibal,2001,https://letterboxd.com/film/hannibal/,tt0212985
+Macario,1960,https://letterboxd.com/film/macario/,tt0054042

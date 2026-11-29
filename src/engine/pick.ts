@@ -14,7 +14,7 @@ import {
 } from './calendar';
 import { hasPrimaryReason, isKeptDate } from './judgment';
 import { dateVisibleInRegion, DEFAULT_HOME_REGION, type HomeRegion } from './region';
-import { scoreItem, STRONG_ROUNDS, totalScore } from './scoring';
+import { hasDayOccasion, scoreItem, STRONG_ROUNDS, totalScore } from './scoring';
 import type { PickResult, ScoredReason, TitleRecord } from './types';
 import { reasonText } from './wording';
 
@@ -114,6 +114,12 @@ export function collect(
   results.sort((a, b) => {
     if (a.has_exact !== b.has_exact) {
       return a.has_exact ? -1 : 1;
+    }
+    // A story, holiday or themed day outranks a round premiere or a birthday.
+    const aOccasion = hasDayOccasion(a.reasons);
+    const bOccasion = hasDayOccasion(b.reasons);
+    if (aOccasion !== bOccasion) {
+      return aOccasion ? -1 : 1;
     }
     if (b.score !== a.score) {
       return b.score - a.score;

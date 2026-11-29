@@ -2,10 +2,12 @@ import {
   addLocalDays,
   alsoButton,
   dateButton,
+  importSparseList,
   listButton,
   localIso,
   openCard,
   SAMPLE,
+  SPARSE,
   waitForCard,
 } from './app';
 import { expect, test } from './fixtures';
@@ -30,7 +32,9 @@ test.describe('Layout', () => {
     });
 
     test('X03 the closest-film unit keeps its comma', async ({ page }) => {
-      await openCard(page, `?date=${SAMPLE.emptyDate}`);
+      await openCard(page);
+      await importSparseList(page);
+      await openCard(page, `?date=${SPARSE.emptyDate}`);
       await expect(page.locator('.card-reason-unit')).toHaveText('One, the day before.');
     });
 
@@ -47,7 +51,7 @@ test.describe('Layout', () => {
       await expect(page.locator('.date-label-full')).toBeHidden();
       await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
 
-      await openCard(page, `?date=${SAMPLE.emptyDate}`);
+      await openCard(page, `?date=${SAMPLE.christmasEve}`);
       await expect(page.getByRole('button', { name: /Back to today/ })).toBeHidden();
       await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
     });
@@ -122,7 +126,7 @@ test.describe('Layout', () => {
   });
 
   test('X04 the home menu drops below the active day strip', async ({ page }) => {
-    await openCard(page, `?date=${SAMPLE.emptyDate}`);
+    await openCard(page, `?date=${SAMPLE.christmasEve}`);
     await expect(page.locator('.day-strip')).toHaveClass(/is-active/);
     await page.getByRole('button', { name: /^Home country/ }).click();
     const strip = await page.locator('.day-strip').boundingBox();

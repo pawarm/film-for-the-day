@@ -64,6 +64,9 @@ describe('bundled sample list', () => {
         )
       )
     ).toBe(true);
+    expect(['How the Grinch Stole Christmas', "It's a Wonderful Life", 'Elf']).toContain(
+      picks[0].film.title
+    );
   });
 
   it('puts Halloween films on 31 October 2026', () => {
@@ -72,16 +75,28 @@ describe('bundled sample list', () => {
     expect(names).toEqual(
       expect.arrayContaining(['The Batman', 'The Rocky Horror Picture Show', 'Frankenweenie'])
     );
+    expect(picks[0].film.title).toBe('The Batman');
+    expect(picks.slice(0, 3).map((p) => p.film.title)).toEqual(
+      expect.arrayContaining(['The Batman', 'The Rocky Horror Picture Show', 'Frankenweenie'])
+    );
   });
 
-  it('has days with no film of its own', () => {
+  it('leads Star Wars Day with a Star Wars film', () => {
+    const [lead] = collect(titles, { year: 2026, month: 5, day: 4 });
+    expect(lead.film.title).toMatch(/Star Wars|Empire Strikes Back|Return of the Jedi/i);
+    expect(lead.reasons.some((r) => r.delta === 0 && /Star Wars Day/i.test(r.description || ''))).toBe(
+      true
+    );
+  });
+
+  it('has a film of its own on every day of the year', () => {
     let quiet = 0;
     for (let i = 0; i < 365; i++) {
       const day = addDays({ year: 2026, month: 1, day: 1 }, i);
       if (collect(titles, day, 0).length > 0) continue;
       quiet++;
     }
-    expect(quiet).toBeGreaterThan(0);
+    expect(quiet).toBe(0);
   });
 
   it('has a strong reason on most days, and films for nearly every themed day', () => {
@@ -93,9 +108,14 @@ describe('bundled sample list', () => {
     }
   });
 
-  it('matches the Letterboxd sample CSV', () => {
+  it('keeps the ranking-union Letterboxd CSV importable, with an IMDb id on every row', () => {
     const parsed = parseContent(letterboxdCsv);
     expect(parsed.kind).toBe('letterboxd_csv');
-    expect(parsed.titles.map((t) => t.title)).toEqual(titles.map((t) => t.title));
+    expect(parsed.dropped).toEqual([]);
+    expect(parsed.titles).toHaveLength(553);
+    const ids = parsed.titles.map((t) => t.id);
+    expect(ids.every((id) => typeof id === 'string' && /^tt\d+$/.test(id))).toBe(true);
+    expect(new Set(ids).size).toBe(553);
+    expect(parsed.titles.every((t) => t.year && t.year >= 1900)).toBe(true);
   });
 });

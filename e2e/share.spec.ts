@@ -1,4 +1,4 @@
-import { openCard, SAMPLE } from './app';
+import { importSparseList, openCard, SAMPLE, SPARSE } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Share and URL', () => {
@@ -53,9 +53,11 @@ test.describe('Share and URL', () => {
   });
 
   test('U06 an empty day drops the film query', async ({ page }) => {
-    await openCard(page, `?date=${SAMPLE.emptyDate}`);
-    await expect(page).toHaveURL(/date=2026-12-02/);
-    await expect(page).toHaveURL(new RegExp(`v=${SAMPLE.fingerprint}`));
+    await openCard(page);
+    await importSparseList(page);
+    await openCard(page, `?date=${SPARSE.emptyDate}`);
+    await expect(page).toHaveURL(new RegExp(`date=${SPARSE.emptyDate}`));
+    await expect(page).toHaveURL(new RegExp(`v=${SPARSE.fingerprint}`));
     expect(new URL(page.url()).search).not.toMatch(/[?&]film=/);
   });
 });

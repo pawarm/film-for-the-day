@@ -11,7 +11,7 @@ import {
   nationalReleaseWeight,
   type HomeRegion,
 } from './region';
-import type { DateEntry, ScoredReason } from './types';
+import type { DateEntry, ScoredReason, ThemedMatchBy } from './types';
 
 export const STRONG_ROUNDS = new Set([5, 10, 25, 50, 75, 100]);
 
@@ -31,11 +31,40 @@ export const KIND_BASE: Record<string, number> = {
   // above an ordinary premiere anniversary (55), below a story date (58) or a
   // holiday the film is set on (60). Weaker ties carry medium confidence (42).
   thematic: 56,
-  // A film set on a holiday is the strongest reason to watch it that day: on the
-  // day itself it should beat any anniversary that isn't a round number (premiere
-  // 55, story 58), and still lose to round ones (a 25th premiere scores 95).
+  // A film set on a holiday is the strongest reason to watch it that day.
   holiday: 60,
 };
+
+/** Dates that mean the film belongs to the day, not that something else happened then. */
+export const OCCASION_KINDS = new Set(['story', 'event', 'thematic', 'holiday']);
+
+/** Calendar ties strong enough to outrank a round premiere: the day is in the title, listing, or story. */
+const STRONG_THEMATIC = new Set<ThemedMatchBy>(['listed', 'setting', 'about', 'title']);
+
+/**
+ * A reason that the film belongs on this day: a story, historical or holiday
+ * date, a high-confidence themed match, a calendar hit in the title or story,
+ * or a hand-written themed line. Genre and plot ties stay ordinary, so a
+ * loose "Christmas" in the synopsis does not bury a 50th premiere.
+ */
+export function isDayOccasion(r: {
+  kind: string;
+  delta?: number;
+  confidence?: string | null;
+  source?: string | null;
+  match?: { by?: string } | null;
+}): boolean {
+  if ((r.delta ?? 0) !== 0) return false;
+  if (r.kind === 'story' || r.kind === 'event' || r.kind === 'holiday') return true;
+  if (r.kind !== 'thematic') return false;
+  if ((r.confidence || 'high') === 'high') return true;
+  if (r.source === 'curated' || r.source === 'wikipedia') return true;
+  return !!r.match?.by && STRONG_THEMATIC.has(r.match.by as ThemedMatchBy);
+}
+
+export function hasDayOccasion(reasons: ScoredReason[]): boolean {
+  return reasons.some(isDayOccasion);
+}
 
 export const ROLE_BIRTH: Record<string, number> = {
   director: 48,

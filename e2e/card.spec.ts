@@ -1,4 +1,13 @@
-import { alsoButton, dateButton, openCard, SAMPLE, shortDateLabel, waitForCard } from './app';
+import {
+  alsoButton,
+  dateButton,
+  importSparseList,
+  openCard,
+  SAMPLE,
+  SPARSE,
+  shortDateLabel,
+  waitForCard,
+} from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Card', () => {
@@ -96,40 +105,46 @@ test.describe('Card', () => {
     }
     expect(seen.size).toBe(3);
     expect([...seen]).toEqual(
-      expect.arrayContaining(["It's a Wonderful Life", 'Elf', 'How the Grinch Stole Christmas'])
+      expect.arrayContaining([
+        'How the Grinch Stole Christmas',
+        "It's a Wonderful Life",
+        'Elf',
+      ])
     );
   });
 
   test('C11 C12 empty day names the closest film and jumps to it', async ({ page }) => {
-    await openCard(page, `?date=${SAMPLE.emptyDate}`);
+    await openCard(page);
+    await importSparseList(page);
+    await openCard(page, `?date=${SPARSE.emptyDate}`);
     await expect(page.getByRole('heading', { name: 'Nothing on this day.' })).toBeVisible();
     await expect(page).toHaveTitle('Film for the Day');
     await expect(page.getByRole('button', { name: 'Hide details' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Godzilla Minus One, the day before.' }).click();
+    await page.getByRole('button', { name: `${SPARSE.neighbor.title}, the day before.` }).click();
     await waitForCard(page);
-    await expect(page).toHaveURL(/date=2026-12-01/);
-    await expect(dateButton(page)).toContainText(shortDateLabel('2026-12-01'));
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Godzilla Minus One');
+    await expect(page).toHaveURL(new RegExp(`date=${SPARSE.neighborDate}`));
+    await expect(dateButton(page)).toContainText(shortDateLabel(SPARSE.neighborDate));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(SPARSE.neighbor.title);
   });
 
-  const themedDays: Array<{ date: string; film: string | RegExp }> = [
-    { date: SAMPLE.christmasEve, film: /Grinch|Wonderful Life|Elf/ },
-    { date: '2026-10-31', film: /Batman|Rocky Horror|Frankenweenie/ },
-    { date: '2026-05-04', film: /Star Wars/ },
-    { date: '2026-02-02', film: 'Groundhog Day' },
-    { date: '2026-03-14', film: 'Pi' },
-    { date: '2026-11-11', film: '1917' },
-    { date: SAMPLE.thanksgiving, film: 'Prisoners' },
+  const themedDays: Array<{ date: string; film: string | RegExp; id: string }> = [
+    { date: SAMPLE.christmasEve, film: "It's a Wonderful Life", id: 'tt0038650' },
+    { date: '2026-10-31', film: 'The Batman', id: 'tt1877830' },
+    { date: '2026-05-04', film: /Star Wars/, id: 'tt0076759' },
+    { date: '2026-02-02', film: 'Groundhog Day', id: 'tt0107048' },
+    { date: '2026-03-14', film: 'Pi', id: 'tt0138704' },
+    { date: '2026-11-11', film: '1917', id: 'tt8579674' },
+    { date: SAMPLE.thanksgiving, film: 'Prisoners', id: 'tt1392214' },
   ];
 
-  for (const { date, film } of themedDays) {
+  for (const { date, film, id } of themedDays) {
     test(`C13 themed day ${date} names ${typeof film === 'string' ? film : film.source}`, async ({
       page,
     }) => {
-      await openCard(page, `?date=${date}`);
-      await expect(page.locator('.app-shell')).toContainText(film);
+      await openCard(page, `?date=${date}&film=${id}`);
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(film);
     });
   }
 });
