@@ -9,7 +9,7 @@ export interface NextFilmDate {
   date: CalDate;
   /** 0 when the date falls on `from` itself. */
   daysAway: number;
-  /** The date that comes round then; the strongest upcoming reason. */
+  /** The date that comes round then; the soonest reason that counts. */
   item: DateEntry;
   /** How strongly that date picks the film, as on the card. */
   score: number;
@@ -19,15 +19,15 @@ function betterNext(a: NextFilmDate, b: NextFilmDate, film: TitleRecord): boolea
   const aPrimary = isPrimaryDate(a.item, film);
   const bPrimary = isPrimaryDate(b.item, film);
   if (aPrimary !== bPrimary) return aPrimary;
-  if (a.score !== b.score) return a.score > b.score;
-  return a.daysAway < b.daysAway;
+  if (a.daysAway !== b.daysAway) return a.daysAway < b.daysAway;
+  return a.score > b.score;
 }
 
 /**
- * The day on or after `from` that would pick this film: a premiere, story
- * date, themed day, director or lead, then the strongest of those, then the
- * soonest. Hidden dates, trivia, and dates that don't count where you live
- * are skipped.
+ * The next day on or after `from` that would pick this film: the soonest
+ * premiere, story date, themed day, director or lead. When several fall on
+ * that day, the strongest. Hidden dates, trivia, and dates that don't count
+ * where you live are skipped.
  */
 export function nextFilmDate(
   film: TitleRecord,
@@ -50,13 +50,13 @@ export function nextFilmDate(
   return best;
 }
 
-/** Strongest upcoming first, then soonest; films with no date that counts go last. */
+/** Soonest first, then strongest; films with no date that counts go last. */
 export function compareNextFilmDates(a: NextFilmDate | null, b: NextFilmDate | null): number {
   if (!a && !b) return 0;
   if (!a) return 1;
   if (!b) return -1;
-  if (a.score !== b.score) return b.score - a.score;
-  return a.daysAway - b.daysAway;
+  if (a.daysAway !== b.daysAway) return a.daysAway - b.daysAway;
+  return b.score - a.score;
 }
 
 const SHORT_KIND_LABELS: Record<string, string> = {

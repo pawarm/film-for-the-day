@@ -258,13 +258,13 @@ describe('Title card: display reasons, sentences, and next match', () => {
     expect(displayReasons(pick.reasons).map((r) => r.kind)).toEqual(['birth', 'premiere']);
   });
 
-  it('writes premieres as a sentence continuing from the title', () => {
+  it('writes premieres as a full sentence', () => {
     const [near] = collect([casablanca], { year: 2026, month: 11, day: 27 });
     // A nearby day isn't in the sentence; the card tags it ("Yesterday").
-    expect(reasonSentence(displayReasons(near.reasons)[0])).toBe('premiered 84 years ago.');
+    expect(reasonSentence(displayReasons(near.reasons)[0])).toBe('Premiered 84 years ago.');
     const [exact] = collect([casablanca], { year: 2026, month: 11, day: 26 });
     expect(reasonSentence(displayReasons(exact.reasons)[0])).toBe(
-      'premiered 84 years ago today.'
+      'Premiered 84 years ago today.'
     );
   });
 
@@ -298,7 +298,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
       'Lana Wachowski, who directed it, was born 61 years ago today.'
     );
     expect(sentenceOn(12, 24)).toBe(
-      'The story takes place on Christmas Eve 1945 in Bedford Falls. 81 years ago today.'
+      'The story takes place on Christmas Eve 1945 in Bedford Falls.'
     );
     expect(sentenceOn(12, 6)).toBe('Attack on Pearl Harbor. 85 years ago.');
   });
@@ -306,10 +306,10 @@ describe('Title card: display reasons, sentences, and next match', () => {
   it('says "on this day" for an exact fact when the day on screen is not today', () => {
     const [exact] = collect([casablanca], { year: 2026, month: 11, day: 26 });
     expect(reasonSentence(exact.reasons[0], { isToday: false })).toBe(
-      'premiered 84 years ago on this day.'
+      'Premiered 84 years ago on this day.'
     );
     const [dayAfter] = collect([casablanca], { year: 2026, month: 11, day: 27 });
-    expect(reasonSentence(dayAfter.reasons[0], { isToday: false })).toBe('premiered 84 years ago.');
+    expect(reasonSentence(dayAfter.reasons[0], { isToday: false })).toBe('Premiered 84 years ago.');
   });
 
   it('tags a nearby fact with its day: relative on today, its date otherwise', () => {
@@ -339,7 +339,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
       { date: '01-23', year: 1943, kind: 'release_us', country: 'US', release_stage: 'wide' },
     ]);
     const [pick] = collect([t], { year: 2026, month: 1, day: 23 }, 1, 'US');
-    expect(reasonSentence(pick.reasons[0])).toBe('opened across the US 83 years ago today.');
+    expect(reasonSentence(pick.reasons[0])).toBe('Opened across the US 83 years ago today.');
   });
 
   it('marks exactly the days that have a primary reason', () => {

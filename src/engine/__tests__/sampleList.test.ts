@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseContent } from '../adapters';
 import { addDays, thanksgivingDate } from '../calendar';
-import { nextFilmDate } from '../nextDate';
+import { compareNextFilmDates, nextFilmDate } from '../nextDate';
 import { collect } from '../pick';
 import type { DatesDataset } from '../types';
 import { listCoverage } from '../../../scripts/sample-coverage';
@@ -27,12 +27,13 @@ describe('bundled sample list', () => {
     expect(dataset.meta.coverage?.with_story_or_event).toBeGreaterThan(0);
   });
 
-  it('picks Cinderella for its premiere, not a voice actor birthday', () => {
+  it("names Cinderella's soonest kept date, not a supporting voice birthday", () => {
     const cinderella = titles.find((t) => t.id === 'tt0042332');
     expect(cinderella).toBeTruthy();
     const next = nextFilmDate(cinderella!, { year: 2026, month: 11, day: 29 }, 'PL');
-    expect(next?.item.kind).toBe('premiere');
-    expect(next?.date).toEqual({ year: 2027, month: 2, day: 15 });
+    expect(next?.item.person).not.toBe('Luis van Rooten');
+    expect(next?.item.person).toBe('Wilfred Jackson');
+    expect(next?.date).toEqual({ year: 2027, month: 1, day: 24 });
   });
 
   it('leads with a 50th premiere on 27 November 2026', () => {
@@ -67,6 +68,19 @@ describe('bundled sample list', () => {
     expect(['How the Grinch Stole Christmas', "It's a Wonderful Life", 'Elf']).toContain(
       picks[0].film.title
     );
+  });
+
+  it('sorts Next date by how soon, so Christmas Eve films come before a round premiere tomorrow', () => {
+    const from = { year: 2026, month: 12, day: 24 };
+    const ranked = titles
+      .map((film) => ({ film, next: nextFilmDate(film, from, 'US') }))
+      .filter((row) => row.next)
+      .sort((a, b) => compareNextFilmDates(a.next, b.next));
+    const grinch = ranked.findIndex((r) => r.film.title === 'How the Grinch Stole Christmas');
+    const general = ranked.findIndex((r) => r.film.title === 'The General');
+    expect(grinch).toBeGreaterThanOrEqual(0);
+    expect(general).toBeGreaterThan(grinch);
+    expect(ranked[0].next?.daysAway).toBe(0);
   });
 
   it('puts Halloween films on 31 October 2026', () => {

@@ -75,8 +75,8 @@ export const ListView: React.FC<ListViewProps> = ({
   const sortedTitles = useMemo(() => {
     if (sort === 'list') return titles;
     if (sort === 'title') return [...titles].sort(byTitle);
-    // Strongest upcoming reason first, then soonest; films with no date that
-    // counts go last, A–Z.
+    // Soonest next date first, then strongest; films with no date that counts
+    // go last, A–Z.
     return [...titles].sort((a, b) => {
       const byNext = compareNextFilmDates(nextDates.get(a.id) ?? null, nextDates.get(b.id) ?? null);
       return byNext !== 0 ? byNext : byTitle(a, b);

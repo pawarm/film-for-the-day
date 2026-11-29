@@ -11,17 +11,17 @@ describe('nextFilmDate', () => {
     expect(next?.date).toEqual({ year: 2027, month: 1, day: 1 });
   });
 
-  it('prefers a stronger reason later over a weaker one sooner', () => {
+  it('takes the soonest date that counts, not a stronger one later', () => {
     const next = nextFilmDate(
       film([
-        { date: '12-01', year: 1906, kind: 'birth', person: 'A', role: 'voice' },
+        { date: '12-01', year: 1906, kind: 'birth', person: 'A', role: 'director' },
         { date: '02-15', year: 1950, kind: 'premiere', description: 'World premiere 15 February 1950' },
       ]),
       on,
       'PL'
     );
-    expect(next?.item.kind).toBe('premiere');
-    expect(next?.date).toEqual({ year: 2027, month: 2, day: 15 });
+    expect(next?.item.kind).toBe('birth');
+    expect(next?.date).toEqual({ year: 2026, month: 12, day: 1 });
   });
 
   it('prefers a premiere over a round crew anniversary that scores higher', () => {
@@ -105,7 +105,7 @@ describe('shortFactLabel', () => {
 });
 
 describe('compareNextFilmDates', () => {
-  it('sorts by score, then by how soon, and puts missing dates last', () => {
+  it('sorts by how soon, then by score, and puts missing dates last', () => {
     const christmas = {
       date: { year: 2026, month: 12, day: 25 },
       daysAway: 25,
@@ -125,6 +125,6 @@ describe('compareNextFilmDates', () => {
       score: 22,
     };
     const ranked = [voice, premiere, christmas, null].sort(compareNextFilmDates);
-    expect(ranked.map((r) => r?.score ?? null)).toEqual([58, 55, 22, null]);
+    expect(ranked.map((r) => r?.daysAway ?? null)).toEqual([1, 2, 25, null]);
   });
 });
