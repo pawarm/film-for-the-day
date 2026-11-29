@@ -27,3 +27,13 @@ export function filmLinks(
   if (wiki) out.push({ label: 'Wikipedia', href: wiki });
   return out;
 }
+
+/** The links on the title card. TMDB and Wikipedia stay on the film's page. */
+export function cardLinks(
+  film: Pick<TitleRecord, 'id' | 'links'>,
+  homeRegion: HomeRegion
+): FilmLink[] {
+  return filmLinks(film, homeRegion).filter(
+    (link) => link.label === 'IMDb' || link.label === 'Letterboxd' || link.label === 'Filmweb'
+  );
+}

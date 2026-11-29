@@ -38,7 +38,11 @@ function pick(title: string): PickResult {
   };
 }
 
-function renderCard(picks: PickResult[], showExtras = true) {
+function renderCard(
+  picks: PickResult[],
+  showExtras = true,
+  homeRegion: 'WORLD' | 'PL' = 'WORLD'
+) {
   return render(
     <TitleCard
       picks={picks}
@@ -46,11 +50,10 @@ function renderCard(picks: PickResult[], showExtras = true) {
       selectedDate={{ year: 2026, month: 11, day: 28 }}
       isToday
       showExtras={showExtras}
-      homeRegion="WORLD"
-      shareUrl={() => 'https://example.test'}
+      homeRegion={homeRegion}
+      shareUrl="https://example.test"
       onShiftDay={() => {}}
       onJumpTo={() => {}}
-      onInspect={() => {}}
     />
   );
 }
@@ -73,10 +76,9 @@ function WiredCard({
         isToday
         showExtras
         homeRegion="WORLD"
-        shareUrl={() => 'https://example.test'}
+        shareUrl="https://example.test"
         onShiftDay={() => {}}
         onJumpTo={() => {}}
-        onInspect={() => {}}
       />
       <DayNav
         showExtras
@@ -98,7 +100,7 @@ describe('page title', () => {
   it('follows the film the user brings to the front', () => {
     window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     render(<WiredCard picks={[pick('Heat'), pick('Pulp Fiction')]} />);
-    fireEvent.click(screen.getByRole('button', { name: /Another one/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Also/ }));
     expect(document.title).toBe('Pulp Fiction — Film for the Day');
   });
 
@@ -107,13 +109,13 @@ describe('page title', () => {
     render(<WiredCard picks={[pick('Heat'), pick('Pulp Fiction'), pick('Fargo')]} />);
     expect(screen.queryByText('Or')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Pulp Fiction' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Another one, Pulp Fiction' })).toBeTruthy();
-    const another = screen.getByRole('button', { name: /Another one/ });
+    expect(screen.getByRole('button', { name: 'Also, Pulp Fiction' })).toBeTruthy();
+    const another = screen.getByRole('button', { name: /Also/ });
     fireEvent.click(another);
     expect(document.title).toBe('Pulp Fiction — Film for the Day');
-    fireEvent.click(screen.getByRole('button', { name: /Another one/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Also/ }));
     expect(document.title).toBe('Fargo — Film for the Day');
-    fireEvent.click(screen.getByRole('button', { name: /Another one/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Also/ }));
     expect(document.title).toBe('Heat — Film for the Day');
   });
 
@@ -122,12 +124,30 @@ describe('page title', () => {
     expect(document.title).toBe('Pulp Fiction — Film for the Day');
   });
 
-  it('shows All dates, IMDb, and Copy link with the details', () => {
-    renderCard([pick('Heat')]);
-    expect(screen.getByRole('button', { name: 'All dates' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: /IMDb/ })).toBeTruthy();
+  it('shows IMDb, Letterboxd and Copy link with the details', () => {
+    const heat = pick('Heat');
+    heat.film.id = 'tt0113277';
+    renderCard([heat]);
+    expect(screen.queryByRole('button', { name: 'All dates' })).toBeNull();
+    expect(screen.getByRole('link', { name: /IMDb/ }).getAttribute('href')).toBe(
+      'https://www.imdb.com/title/tt0113277/'
+    );
+    expect(screen.getByRole('link', { name: /Letterboxd/ }).getAttribute('href')).toBe(
+      'https://letterboxd.com/imdb/tt0113277/'
+    );
+    expect(screen.queryByRole('link', { name: /Filmweb/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
+  });
+
+  it('adds Filmweb for a Polish home when the film has a page', () => {
+    const heat = pick('Heat');
+    heat.film.id = 'tt0113277';
+    heat.film.links = { filmweb: 'https://www.filmweb.pl/film?Id=1064' };
+    renderCard([heat], true, 'PL');
+    expect(screen.getByRole('link', { name: /Filmweb/ }).getAttribute('href')).toBe(
+      'https://www.filmweb.pl/film?Id=1064'
+    );
   });
 
   it('names a director once', () => {
@@ -140,8 +160,9 @@ describe('page title', () => {
 
   it('hides those links when details are hidden, and keeps the year', () => {
     renderCard([pick('Heat')], false);
-    expect(screen.queryByRole('button', { name: 'All dates' })).toBeNull();
     expect(screen.queryByRole('link', { name: /IMDb/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Letterboxd/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Filmweb/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Heat' })).toBeTruthy();
     expect(screen.getByText('1995')).toBeTruthy();
@@ -154,6 +175,16 @@ describe('page title', () => {
 
   it('stays the site name when the day has no film', () => {
     renderCard([]);
+    expect(document.title).toBe('Film for the Day');
+  });
+
+  it('keeps the card shape while the film is still unknown', () => {
+    const view = render(<CardSkeleton />);
+    const card = view.container.querySelector('.card');
+    expect(card?.getAttribute('aria-busy')).toBe('true');
+    expect(card?.querySelector('.skeleton-title')).toBeTruthy();
+    expect(card?.querySelectorAll('.skeleton-reason').length).toBe(2);
+    expect(card?.querySelector('.skeleton-meta')).toBeTruthy();
     expect(document.title).toBe('Film for the Day');
   });
 
@@ -177,6 +208,7 @@ describe('Share', () => {
   };
 
   afterEach(() => {
+    vi.restoreAllMocks();
     for (const [key, descriptor] of Object.entries(originals)) {
       if (descriptor) Object.defineProperty(navigator, key, descriptor);
       else Reflect.deleteProperty(navigator, key);
@@ -254,6 +286,17 @@ describe('Share', () => {
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
   });
 
+  it('says so next to Copy link when the clipboard refuses', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn().mockRejectedValue(new DOMException('denied', 'NotAllowedError')) },
+    });
+    renderCard([pick('Heat')]);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+    expect((await screen.findByRole('status')).textContent).toBe("Couldn't copy");
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+  });
+
   it('copies the link when sharing fails', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
@@ -272,5 +315,28 @@ describe('Share', () => {
     renderCard([pick('Heat')], false);
     expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull();
+  });
+});
+
+describe('empty day', () => {
+  it('keeps the comma with the closest film', () => {
+    const near = pick('Godzilla Minus One');
+    near.has_exact = false;
+    near.reasons = [{ ...reason(), delta: -1 }];
+    render(
+      <TitleCard
+        picks={[near]}
+        next={null}
+        selectedDate={{ year: 2026, month: 12, day: 2 }}
+        isToday={false}
+        showExtras
+        homeRegion="WORLD"
+        shareUrl="https://example.test"
+        onShiftDay={() => {}}
+        onJumpTo={() => {}}
+      />
+    );
+    const jump = screen.getByRole('button', { name: 'Godzilla Minus One, the day before.' });
+    expect(jump.querySelector('.card-reason-unit')?.textContent).toBe('One, the day before.');
   });
 });

@@ -47,32 +47,29 @@ describe('share URL state', () => {
     });
   });
 
-  it('adds the fingerprint and film after the day and list', () => {
+  it('adds the fingerprint and film after the day, and leaves the list name out', () => {
     expect(
-      buildShareSearch({ year: 2026, month: 11, day: 28 }, 'watchlist', {
+      buildShareSearch({ year: 2026, month: 11, day: 28 }, {
         fingerprint: '3f9a',
         film: 'tt4686844',
       })
-    ).toBe('?date=2026-11-28&list=watchlist&v=3f9a&film=tt4686844');
-    expect(buildShareSearch({ year: 2026, month: 11, day: 28 }, 'watchlist', { film: null })).toBe(
-      '?date=2026-11-28&list=watchlist'
+    ).toBe('?date=2026-11-28&v=3f9a&film=tt4686844');
+    expect(buildShareSearch({ year: 2026, month: 11, day: 28 }, { film: null })).toBe(
+      '?date=2026-11-28'
     );
   });
 
   it('builds a stable query with date first', () => {
-    expect(buildShareSearch({ year: 2026, month: 3, day: 31 }, 'sample')).toBe(
-      '?date=2026-03-31&list=sample'
-    );
+    expect(buildShareSearch({ year: 2026, month: 3, day: 31 })).toBe('?date=2026-03-31');
   });
 
   it('builds an absolute permalink from the current location', () => {
     expect(
       shareHref(
         { origin: 'https://example.github.io', pathname: '/film-for-the-day/', hash: '' },
-        { year: 2026, month: 12, day: 25 },
-        'watchlist'
+        { year: 2026, month: 12, day: 25 }
       )
-    ).toBe('https://example.github.io/film-for-the-day/?date=2026-12-25&list=watchlist');
+    ).toBe('https://example.github.io/film-for-the-day/?date=2026-12-25');
   });
 
   it('replaces the query without dropping the path or hash', () => {
@@ -80,17 +77,17 @@ describe('share URL state', () => {
     replaceShareSearch(
       { pathname: '/film-for-the-day/', search: '', hash: '#card' },
       { replaceState: (_data, _unused, url) => urls.push(url) },
-      '?date=2026-11-27&list=sample'
+      '?date=2026-11-27&v=3f9a'
     );
-    expect(urls).toEqual(['/film-for-the-day/?date=2026-11-27&list=sample#card']);
+    expect(urls).toEqual(['/film-for-the-day/?date=2026-11-27&v=3f9a#card']);
   });
 
   it('does not replace when the query is already current', () => {
     const urls: string[] = [];
     replaceShareSearch(
-      { pathname: '/', search: '?date=2026-11-27&list=sample', hash: '' },
+      { pathname: '/', search: '?date=2026-11-27&v=3f9a', hash: '' },
       { replaceState: (_data, _unused, url) => urls.push(url) },
-      '?date=2026-11-27&list=sample'
+      '?date=2026-11-27&v=3f9a'
     );
     expect(urls).toEqual([]);
   });

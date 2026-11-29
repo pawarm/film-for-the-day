@@ -13,7 +13,7 @@ function mockScheme(light: boolean) {
   }));
 }
 
-const button = () => screen.getByRole('button') as HTMLButtonElement;
+const button = () => screen.getByRole('button', { name: /^Appearance/ });
 
 afterEach(() => {
   cleanup();
@@ -22,31 +22,67 @@ afterEach(() => {
 });
 
 describe('ThemeSwitch', () => {
-  it('names Auto for the device scheme and the setting a click will choose', () => {
+  it('names Auto for the device scheme, and lists Light, Dark, and Auto', () => {
     mockScheme(false);
     render(<ThemeSwitch />);
     expect(button().getAttribute('aria-label')).toBe(
-      'Auto, matching this device, which is dark. Switch to Light.'
+      'Appearance, Auto, matching this device, which is dark'
     );
+    expect(button().getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(button());
+    expect(button().getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('option', { name: 'Light' }).textContent).toBe('Light');
+    expect(screen.getByRole('option', { name: 'Dark' }).textContent).toBe('Dark');
+    const auto = screen.getByRole('option', { name: /Auto, matching this device, which is dark/ });
+    expect(auto.textContent).toBe('Auto');
+    expect(auto.getAttribute('aria-selected')).toBe('true');
   });
 
-  it('steps to the next appearance and can return to the device', () => {
+  it('applies the appearance that is chosen, and can return to the device', () => {
     mockScheme(true);
-    render(<ThemeSwitch />);
+    render(
+      <div>
+        <ThemeSwitch />
+        <button type="button">Outside</button>
+      </div>
+    );
     fireEvent.click(button());
+    fireEvent.click(screen.getByRole('option', { name: 'Light' }));
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(localStorage.getItem('fftd.theme')).toBe('light');
-    expect(button().getAttribute('aria-label')).toBe('Light. Switch to Dark.');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(button().getAttribute('aria-label')).toBe('Appearance, Light');
 
     fireEvent.click(button());
+    fireEvent.click(screen.getByRole('option', { name: 'Dark' }));
     expect(document.documentElement.dataset.theme).toBe('dark');
-    expect(button().getAttribute('aria-label')).toBe('Dark. Switch to Auto.');
+    expect(button().getAttribute('aria-label')).toBe('Appearance, Dark');
 
     fireEvent.click(button());
+    fireEvent.click(screen.getByRole('option', { name: /Auto/ }));
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
     expect(localStorage.getItem('fftd.theme')).toBeNull();
     expect(button().getAttribute('aria-label')).toBe(
-      'Auto, matching this device, which is light. Switch to Light.'
+      'Appearance, Auto, matching this device, which is light'
     );
+  });
+
+  it('closes on Escape and on a click outside, without choosing', () => {
+    mockScheme(false);
+    render(
+      <div>
+        <ThemeSwitch />
+        <button type="button">Outside</button>
+      </div>
+    );
+    fireEvent.click(button());
+    fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+
+    fireEvent.click(button());
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }));
+    expect(screen.queryByRole('listbox')).toBeNull();
   });
 });

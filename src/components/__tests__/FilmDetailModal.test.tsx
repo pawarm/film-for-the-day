@@ -96,6 +96,38 @@ describe('FilmDetailModal', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Hide' })[0]);
     expect(props.onHideDate).toHaveBeenCalledWith('tt23289160', godzilla.dates[2]);
   });
+
+  it('leaves a hidden date where it was', () => {
+    const film: TitleRecord = {
+      ...godzilla,
+      dates: godzilla.dates.map((d) => (d.kind === 'release_pl' ? { ...d, hidden: true } : d)),
+    };
+    renderSheet('PL', { film });
+    expect(rowTexts()[0]).toBe('1 Dec Polish premiere');
+    expect(document.querySelector('.fact-row')?.classList.contains('is-hidden')).toBe(true);
+    expect(document.querySelector('.fact-row .fact-detail')?.textContent).toContain('hidden');
+    expect(screen.getByRole('button', { name: 'Show' })).toBeTruthy();
+  });
+
+  it('says when a hidden date takes the film off the day', () => {
+    const film: TitleRecord = {
+      ...godzilla,
+      dates: godzilla.dates.map((d) => (d.date === '12-01' ? { ...d, hidden: true } : d)),
+    };
+    renderSheet('PL', { film, defaultIso: '2027-12-01' });
+    expect(screen.getByRole('status').textContent).toBe(
+      'This film is off 1 December 2027 because a date is hidden.'
+    );
+  });
+
+  it('stays quiet when another date still puts the film on the day', () => {
+    const film: TitleRecord = {
+      ...godzilla,
+      dates: godzilla.dates.map((d) => (d.kind === 'release_pl' ? { ...d, hidden: true } : d)),
+    };
+    renderSheet('PL', { film, defaultIso: '2027-12-01' });
+    expect(screen.queryByRole('status')).toBeNull();
+  });
 });
 
 describe('factLine', () => {

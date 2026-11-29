@@ -140,8 +140,8 @@ function calendarDayFor(item: DateEntry): ThemedDay | undefined {
 }
 
 /**
- * Region tags for a baked calendar date, or `null` if the date is not
- * calendar-gated (premieres, people, curated story dates).
+ * Region tags for a baked calendar date, or `null` when the date is not from
+ * the calendar. Hand-written lines carry their own.
  */
 export function calendarRegionsFor(item: DateEntry): string[] | null {
   if (item.source !== 'calendar') return null;

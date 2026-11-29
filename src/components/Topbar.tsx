@@ -26,6 +26,8 @@ interface TopbarProps {
   homeRegion: HomeRegion;
   onHomeRegionChange: (region: HomeRegion) => void;
   onPickDate: (date: CalDate) => void;
+  /** Days with a film, drawn on the month calendar. */
+  hasMatch?: (date: CalDate) => boolean;
   /** Shown beside the date when the day is not today; a click returns to today. */
   onBackToToday: () => void;
   onToggleView: () => void;
@@ -41,18 +43,24 @@ export const Topbar: React.FC<TopbarProps> = ({
   homeRegion,
   onHomeRegionChange,
   onPickDate,
+  hasMatch,
   onBackToToday,
   onToggleView,
   onShowCard,
 }) => {
+  const addYours = ' · add yours';
+  const hasHint = listLabel.endsWith(addYours);
+  const listName = hasHint ? listLabel.slice(0, -addYours.length) : listLabel;
+
   return (
     <header className="topbar">
       {view === 'card' ? (
         <div className="topbar-date">
-          <DateSwitch selectedDate={selectedDate} onPickDate={onPickDate} />
+          <DateSwitch selectedDate={selectedDate} onPickDate={onPickDate} hasMatch={hasMatch} />
           {daysFromToday !== 0 && (
-            <button type="button" className="date-relative" aria-label="Back to today" onClick={onBackToToday}>
+            <button type="button" className="date-relative" onClick={onBackToToday}>
               <span className="date-relative-when">{relativeDay(daysFromToday)}</span>
+              {' · '}
               <span className="date-relative-back">Back to today</span>
             </button>
           )}
@@ -66,9 +74,15 @@ export const Topbar: React.FC<TopbarProps> = ({
         <button
           className={`text-btn ${view === 'list' ? 'is-active' : ''}`}
           onClick={onToggleView}
+          aria-label={listLabel || 'Films, your list and settings'}
           title="Films, your list and settings"
         >
-          {listLabel}
+          {listName ? (
+            listName
+          ) : (
+            <span className="skeleton skeleton-list" aria-hidden="true" />
+          )}
+          {hasHint && <span className="topbar-hint">{addYours}</span>}
         </button>
         <HomeSwitch homeRegion={homeRegion} onChange={onHomeRegionChange} />
         <ThemeSwitch />

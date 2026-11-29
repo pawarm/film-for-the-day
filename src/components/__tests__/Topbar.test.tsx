@@ -1,0 +1,31 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { Topbar } from '../Topbar';
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  document.documentElement.removeAttribute('data-theme');
+});
+
+describe('Topbar', () => {
+  it('keeps how far away the day is, and Back to today, without a pointer', () => {
+    const onBackToToday = vi.fn();
+    render(
+      <Topbar
+        view="card"
+        selectedDate={{ year: 2026, month: 12, day: 5 }}
+        daysFromToday={6}
+        listLabel="Sample list · add yours"
+        homeRegion="WORLD"
+        onHomeRegionChange={() => {}}
+        onPickDate={() => {}}
+        onBackToToday={onBackToToday}
+        onToggleView={() => {}}
+        onShowCard={() => {}}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'in 6 days · Back to today' })).toBeTruthy();
+  });
+});

@@ -10,7 +10,8 @@ import {
 } from '../engine/dateLabels';
 import { uniqueNames } from '../engine/credits';
 import { filmLinks } from '../engine/links';
-import { type CalDate, diffDays, parseIsoDateString } from '../engine/calendar';
+import { type CalDate, diffDays, parseIsoDateString, todayCalDate } from '../engine/calendar';
+import { collect } from '../engine/pick';
 import {
   dateVisibleInRegion,
   isReleaseKind,
@@ -94,6 +95,30 @@ function useDialogFocus(open: boolean, onClose: () => void) {
   return dialogRef;
 }
 
+/** The same film with every hidden date counted again. */
+function withHiddenShown(film: TitleRecord): TitleRecord {
+  return {
+    ...film,
+    dates: (film.dates || []).map((d) => {
+      if (!d.hidden) return d;
+      const { hidden: _hidden, ...rest } = d;
+      return rest;
+    }),
+  };
+}
+
+/** Whether this film would be on the card for `on`. */
+function matchesDay(film: TitleRecord, on: CalDate, region: HomeRegion): boolean {
+  return collect([film], on, undefined, region).length > 0;
+}
+
+/** "today", or "1 December", with the year when it isn't this one. */
+function dayPhrase(on: CalDate): string {
+  const today = todayCalDate();
+  if (diffDays(on, today) === 0) return 'today';
+  return on.year === today.year ? longDate(on).replace(/ \d{4}$/, '') : longDate(on);
+}
+
 /** "World premiere (Tokyo International Film Festival) 1 November 2023" → without the date. */
 function withoutTrailingDate(text: string): string {
   return text.replace(/\s+\d{1,2} [A-Z][a-z]+ \d{4}\.?$/, '').trim();
@@ -166,23 +191,23 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   const onScreen = parseIsoDateString(defaultIso);
 
   // Dates that can't pick the film where you live (another country's premiere or
-  // holiday) are left out; dates you hid stay, at the end, so you can bring them back.
+  // holiday) are left out. Dates you hid stay where they were, marked hidden.
   const rows = (film.dates || [])
     .filter((d) => dateVisibleInRegion(d, homeRegion))
     .map((d) => {
       const next = nextOccurrence(d, onScreen);
       return { d, next, daysAway: next ? diffDays(next, onScreen) : Infinity };
     })
-    .sort((a, b) => {
-      if (!!a.d.hidden !== !!b.d.hidden) return a.d.hidden ? 1 : -1;
-      return a.daysAway - b.daysAway;
-    });
+    .sort((a, b) => a.daysAway - b.daysAway);
+  // Hidden dates are why this film left the day on screen.
+  const offBecauseHidden =
+    !matchesDay(film, onScreen, homeRegion) &&
+    matchesDay(withHiddenShown(film), onScreen, homeRegion);
   // Rows run soonest first, so the year changes at most once: a divider marks it
-  // instead of a year on every row. The hidden dates at the end start over.
+  // instead of a year on every row.
   const yearDividers: Array<number | null> = [];
   let runningYear = onScreen.year;
-  rows.forEach(({ d, next }, idx) => {
-    if (idx > 0 && !!rows[idx - 1].d.hidden !== !!d.hidden) runningYear = onScreen.year;
+  rows.forEach(({ next }) => {
     if (next && next.year !== runningYear) {
       runningYear = next.year;
       yearDividers.push(next.year);
@@ -258,6 +283,12 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
             </span>
           </h3>
 
+          {offBecauseHidden && (
+            <p className="section-lede" role="status">
+              This film is off {dayPhrase(onScreen)} because a date is hidden.
+            </p>
+          )}
+
           {rows.length === 0 ? (
             <p className="section-lede">No dates for this film yet.</p>
           ) : (
@@ -289,8 +320,10 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
                       )}
                       <div className="fact-body">
                         <span className="fact-main">{main}</span>
-                        {detail.length > 0 && (
-                          <span className="fact-detail">{detail.join(' · ')}</span>
+                        {(detail.length > 0 || d.hidden) && (
+                          <span className="fact-detail">
+                            {[...detail, d.hidden ? 'hidden' : null].filter(Boolean).join(' · ')}
+                          </span>
                         )}
                       </div>
                       {d.hidden ? (

@@ -62,7 +62,7 @@ export interface DateEntry {
   country?: string | null;
   /** A later US date after the premiere: the film opened across the country. */
   release_stage?: 'wide' | null;
-  /** Calendar tags such as `*` or `PL`. Only on `source: 'calendar'` dates. */
+  /** Homes this date is for, such as `*` or `PL`. Absent means every home. */
   regions?: string[] | null;
   /** Why a calendar date matched the film; `description` then holds the day's name. */
   match?: ThemedMatch | null;

@@ -2,10 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { addDays, type CalDate, fmtDmy, weekdayMon0, WEEKDAYS } from '../engine/calendar';
 import type { NextMatch } from '../engine/pick';
 import { creditByline } from '../engine/credits';
-import { displayReasons, nearDayTag, reasonSentence, typeLabel } from '../engine/wording';
+import { cardLinks } from '../engine/links';
+import { nearDayTag, reasonSentence, typeLabel } from '../engine/wording';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { PickResult, ScoredReason } from '../engine/types';
-import { closestPick, dayFilms, MAX_FACTS, MAX_FILMS } from '../cardContent';
+import { cardFacts, closestPick, leadOf } from '../cardContent';
 import { withViewTransition } from '../viewTransition';
 
 interface TitleCardProps {
@@ -21,11 +22,10 @@ interface TitleCardProps {
   homeRegion: HomeRegion;
   /** Parts of a shared film still loading: drawn as placeholder lines. */
   pending?: { credits: boolean; facts: boolean };
-  /** Permalink for this day and list, naming the film the card leads with. */
-  shareUrl: (filmId: string | null) => string;
+  /** Permalink for this day and list, naming the film the card leads with. Same URL as the address bar. */
+  shareUrl: string;
   onShiftDay: (delta: number) => void;
   onJumpTo: (date: CalDate) => void;
-  onInspect: (id: string) => void;
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -69,6 +69,7 @@ function shareDismissed(err: unknown): boolean {
 /** Copy link, and Share on browsers that open the system share sheet. */
 function ShareLinks({ url, title }: { url: string; title: string }) {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const copiedTimer = useRef<number | null>(null);
   const canShare = canNativeShare({ title, url });
 
@@ -80,6 +81,7 @@ function ShareLinks({ url, title }: { url: string; title: string }) {
   );
 
   const markCopied = () => {
+    setCopyFailed(false);
     setCopied(true);
     if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
     copiedTimer.current = window.setTimeout(() => {
@@ -88,8 +90,18 @@ function ShareLinks({ url, title }: { url: string; title: string }) {
     }, 2000);
   };
 
+  const markFailed = () => {
+    if (copiedTimer.current !== null) {
+      window.clearTimeout(copiedTimer.current);
+      copiedTimer.current = null;
+    }
+    setCopied(false);
+    setCopyFailed(true);
+  };
+
   const copy = async () => {
     if (await copyText(url)) markCopied();
+    else markFailed();
   };
 
   const share = async () => {
@@ -115,6 +127,11 @@ function ShareLinks({ url, title }: { url: string; title: string }) {
       <button type="button" className="card-link" onClick={() => void copy()} aria-live="polite">
         {copied ? 'Copied' : 'Copy link'}
       </button>
+      {copyFailed && (
+        <span className="card-copy-note" role="status">
+          Couldn't copy
+        </span>
+      )}
     </>
   );
 }
@@ -204,6 +221,34 @@ function nextDayWord(delta: number, isToday: boolean): string {
   return delta < 0 ? 'the day before' : 'the day after';
 }
 
+/**
+ * The film title, with `tail` glued to its last word. The pair is one unit, so
+ * a wrap breaks before that word instead of leaving the comma at the start of
+ * the next line.
+ */
+function TitleWithTail({ title, tail, onClick }: { title: string; tail: string; onClick: () => void }) {
+  const trimmed = title.trim();
+  const split = trimmed.lastIndexOf(' ');
+  const head = split === -1 ? '' : trimmed.slice(0, split);
+  const last = split === -1 ? trimmed : trimmed.slice(split + 1);
+  return (
+    <button type="button" className="card-link is-accent" onClick={onClick}>
+      {head ? (
+        <>
+          <span className="card-link-label">{head}</span>{' '}
+        </>
+      ) : null}
+      <span className="card-reason-unit">
+        <span className="card-link-label">
+          {last}
+          {tail.startsWith(',') ? ',' : ''}
+        </span>
+        <span className="card-reason-aside">{tail.startsWith(',') ? tail.slice(1) : tail}</span>
+      </span>
+    </button>
+  );
+}
+
 export const TitleCard: React.FC<TitleCardProps> = ({
   picks,
   next,
@@ -215,7 +260,6 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   shareUrl,
   onShiftDay,
   onJumpTo,
-  onInspect,
 }) => {
   // Per film, fact keys in display order once the user has swapped; the first leads.
   const [factOrders, setFactOrders] = useState<Record<string, string[]>>({});
@@ -223,14 +267,13 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   const [outgoingFact, setOutgoingFact] = useState<string | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
-  const films = useMemo(() => dayFilms(picks).slice(0, MAX_FILMS), [picks]);
-  const lead = films[0] || null;
+  const lead = useMemo(() => leadOf(picks), [picks]);
   usePageTitle(lead?.film.title);
 
   const allFacts = useMemo(
     () =>
       lead
-        ? inOrder(displayReasons(lead.reasons).slice(0, MAX_FACTS), factKey, factOrders[lead.film.id])
+        ? inOrder(cardFacts(lead.reasons), factKey, factOrders[lead.film.id])
         : [],
     [lead, factOrders]
   );
@@ -277,18 +320,16 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         {closest ? (
           <p className="card-reason">
             Closest:{' '}
-            <button
-              className="card-link is-accent"
+            <TitleWithTail
+              title={closest.pick.film.title}
+              tail={`, ${nextDayWord(closest.delta, isToday)}.`}
               onClick={() => onJumpTo(addDays(selectedDate, closest.delta))}
-            >
-              {closest.pick.film.title}
-            </button>
-            , {nextDayWord(closest.delta, isToday)}.
+            />
           </p>
         ) : next ? (
           <p className="card-reason">
             Next:{' '}
-            <button className="card-link is-accent" onClick={() => onJumpTo(next.date)}>
+            <button type="button" className="card-link is-accent" onClick={() => onJumpTo(next.date)}>
               {next.pick.film.title}
             </button>{' '}
             on {longDate(next.date, next.date.year !== selectedDate.year)},{' '}
@@ -297,9 +338,9 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         ) : (
           <p className="card-reason">This list has no dates in the coming year.</p>
         )}
-        <p className="card-meta">
-          <ShareLinks url={shareUrl(null)} title={pageTitle(null)} />
-        </p>
+        <div className="card-links">
+          <ShareLinks url={shareUrl} title={pageTitle(null)} />
+        </div>
       </main>
     );
   }
@@ -348,27 +389,27 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           <span className="skeleton skeleton-fact" aria-hidden="true" />
         )}
 
-        {(meta.length > 0 || pending?.credits || showExtras) && (
+        {(meta.length > 0 || pending?.credits) && (
           <p className="card-meta">
             {meta.length > 0 && <span>{meta.join(' · ')}</span>}
             {pending?.credits && <span className="skeleton skeleton-meta" aria-hidden="true" />}
-            {showExtras && (
-              <>
-                <button className="card-link" type="button" onClick={() => onInspect(lead.film.id)}>
-                  All dates
-                </button>
-                <a
-                  className="card-link"
-                  href={`https://www.imdb.com/title/${lead.film.id}/`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  IMDb ↗
-                </a>
-                <ShareLinks url={shareUrl(lead.film.id)} title={pageTitle(lead.film.title)} />
-              </>
-            )}
           </p>
+        )}
+        {showExtras && (
+          <div className="card-links">
+            {cardLinks(lead.film, homeRegion).map((link) => (
+              <a
+                key={link.label}
+                className="card-link"
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {link.label} ↗
+              </a>
+            ))}
+            <ShareLinks url={shareUrl} title={pageTitle(lead.film.title)} />
+          </div>
         )}
       </div>
     </main>
@@ -376,8 +417,9 @@ export const TitleCard: React.FC<TitleCardProps> = ({
 };
 
 /**
- * A shared film's card before it has anything for the day: its title once
- * known, and placeholder lines where the reason and credits will go.
+ * The card's shape while its film is still unknown: a title line, a reason
+ * line, and the credits line. A shared film fills the title and year in as
+ * they arrive.
  */
 export const CardSkeleton: React.FC<{ title?: string | null; year?: number | null }> = ({
   title,

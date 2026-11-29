@@ -23,6 +23,34 @@ export function loadStoryOverrides(): Record<string, DateEntry[]> {
   return out;
 }
 
+function storyKey(item: Pick<DateEntry, 'date' | 'holiday_name' | 'description'>): string {
+  return `${item.date ?? ''}|${item.holiday_name ?? ''}|${item.description ?? ''}`;
+}
+
+/** Lines that name a home, keyed so a list built before that still hides them. */
+let regionIndex: Map<string, string[]> | null = null;
+
+function storyRegionIndex(): Map<string, string[]> {
+  if (regionIndex) return regionIndex;
+  regionIndex = new Map();
+  for (const dates of Object.values(loadStoryOverrides())) {
+    for (const item of dates) {
+      if (item.regions?.length) regionIndex.set(storyKey(item), [...item.regions]);
+    }
+  }
+  return regionIndex;
+}
+
+/**
+ * Homes a hand-written line is for, or null when it is for everyone. A list
+ * built before the line named them still finds the same line in the file.
+ */
+export function storyRegionsFor(item: DateEntry): string[] | null {
+  if (item.source === 'calendar') return null;
+  if (item.regions?.length) return item.regions;
+  return storyRegionIndex().get(storyKey(item)) ?? null;
+}
+
 function isGenericSubject(label?: string | null): boolean {
   const lab = (label || '').trim();
   if (!lab) return true;

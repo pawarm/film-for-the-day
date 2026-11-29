@@ -88,6 +88,7 @@ export function buildOneRecord(
       source: s.source || 'curated',
     };
     if (s.holiday_name) item.holiday_name = s.holiday_name;
+    if (s.regions?.length) item.regions = [...s.regions];
     addDate(dates, item);
   }
 

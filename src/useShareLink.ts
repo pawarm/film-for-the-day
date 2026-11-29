@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { type CalDate, formatIsoDate } from './engine/calendar';
 import type { HomeRegion } from './engine/region';
-import { listDisplayName, type StoredList } from './engine/storage';
-import { cardNotice } from './cardNotice';
+import type { StoredList } from './engine/storage';
 import { listFingerprint, missingLinkedList } from './linkedList';
 import { sharedFilmPicks } from './sharedFilm';
 import { buildShareSearch, replaceShareSearch, shareHref, type ShareState } from './urlState';
@@ -22,17 +21,30 @@ interface ShareLinkInput {
   loaded: boolean;
   selectedDate: CalDate;
   homeRegion: HomeRegion;
+  /** The film the card leads with. Null on a day with none. Written into the address bar. */
+  leadFilm: string | null;
 }
 
 /**
  * Links in and out: reads the link the page opened with once the list has
  * loaded (a film from another list is fetched on its own), keeps the address
- * bar on the day and list, and makes the link "Copy link" copies.
+ * bar on the day and lead film, and makes the link "Copy link" copies.
  */
-export function useShareLink({ boot, bootIso, list, loaded, selectedDate, homeRegion }: ShareLinkInput) {
+export function useShareLink({
+  boot,
+  bootIso,
+  list,
+  loaded,
+  selectedDate,
+  homeRegion,
+  leadFilm,
+}: ShareLinkInput) {
   const iso = formatIsoDate(selectedDate);
   const { sharedHere, openSharedFilm, clearShared } = useSharedFilm(iso);
-  /** The opening link has been checked against your list; until then, show no card. */
+  /**
+   * The opening link has been checked against your list. Until then the card
+   * keeps its shape and names no film.
+   */
   const [ready, setReady] = useState(false);
   const fingerprint = useMemo(() => fingerprintOf(list), [list]);
 
@@ -42,20 +54,21 @@ export function useShareLink({ boot, bootIso, list, loaded, selectedDate, homeRe
   useEffect(() => {
     if (!loaded || ready) return;
     const missing = missingLinkedList(boot, { name: list.name, fingerprint });
-    if (missing && boot.film) openSharedFilm(boot.film, bootIso, missing);
+    if (missing && boot.film) openSharedFilm(boot.film, bootIso);
     setReady(true);
   }, [loaded, ready, boot, bootIso, list.name, fingerprint, openSharedFilm]);
 
-  // The address bar follows the day and list. While a shared film shows, it
-  // keeps the link as it came, so a reload opens it again.
+  // The address bar follows the day and the film on the card, and which films
+  // the list held. While a shared film shows, it keeps the link as it came, so
+  // a reload opens it again.
   useEffect(() => {
     if (!ready || sharedHere) return;
     replaceShareSearch(
       window.location,
       window.history,
-      buildShareSearch(selectedDate, list.name, { fingerprint })
+      buildShareSearch(selectedDate, { fingerprint, film: leadFilm })
     );
-  }, [ready, sharedHere, selectedDate, list.name, fingerprint]);
+  }, [ready, sharedHere, selectedDate, fingerprint, leadFilm]);
 
   const sharedPicks = useMemo(
     () => (sharedHere?.film ? sharedFilmPicks(sharedHere.film, selectedDate, homeRegion) : []),
@@ -64,19 +77,18 @@ export function useShareLink({ boot, bootIso, list, loaded, selectedDate, homeRe
   /** The shared film has something on this day (so far): it takes the card. */
   const showingShared = sharedPicks.length > 0;
 
-  const notice = cardNotice({
-    shared: sharedHere
-      ? { status: sharedHere.status, from: sharedHere.from, hasFilm: Boolean(sharedHere.film) }
-      : null,
-    showingShared,
-    yourList: list.isBuiltin ? 'the sample list' : `your “${listDisplayName(list)}”`,
-  });
+  // Nothing for this day, or the fetch found no film: the card is yours again.
+  useEffect(() => {
+    if (sharedHere?.status === 'ready' && sharedPicks.length === 0) clearShared();
+  }, [sharedHere, sharedPicks, clearShared]);
 
-  /** Copy link: this day, list and lead film; a shared film passes on its own link as it came. */
-  const shareUrlFor = (filmId: string | null) =>
-    sharedHere
-      ? window.location.href
-      : shareHref(window.location, selectedDate, list.name, { fingerprint, film: filmId });
+  /**
+   * Copy link. The same URL the address bar shows: this day and lead film.
+   * A shared film passes on its own link as it came.
+   */
+  const shareUrl = sharedHere
+    ? window.location.href
+    : shareHref(window.location, selectedDate, { fingerprint, film: leadFilm });
 
-  return { ready, sharedHere, sharedPicks, showingShared, notice, clearShared, shareUrlFor };
+  return { ready, sharedHere, sharedPicks, showingShared, clearShared, shareUrl };
 }
