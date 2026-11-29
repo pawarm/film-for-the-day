@@ -7,11 +7,20 @@ import type { DatesDataset } from '../types';
 import { listCoverage } from '../../../scripts/sample-coverage';
 import sampleDates from '../../../lists/sample/dates.json';
 import letterboxdCsv from '../../../samples/letterboxd_sample.csv?raw';
+import { loadBuiltinSampleList } from '../storage';
 
 const dataset = sampleDates as unknown as DatesDataset;
 const titles = dataset.titles;
 
 describe('bundled sample list', () => {
+  it('loads on demand, so the first JS chunk does not carry the JSON', async () => {
+    const list = await loadBuiltinSampleList();
+    expect(list.isBuiltin).toBe(true);
+    expect(list.name).toBe('sample');
+    expect(list.dataset?.meta.title_count).toBe(dataset.meta.title_count);
+    expect(list.titles).toHaveLength(dataset.meta.title_count);
+  });
+
   it('is large enough to feel like a list, with story and holiday dates', () => {
     expect(dataset.meta.title_count).toBeGreaterThanOrEqual(20);
     expect(titles).toHaveLength(dataset.meta.title_count);

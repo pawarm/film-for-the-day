@@ -1,7 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { DayNav } from './components/DayNav';
 import { DayStrip } from './components/DayStrip';
-import { FilmDetailModal } from './components/FilmDetailModal';
 import { CardSkeleton, TitleCard } from './components/TitleCard';
 import { Topbar } from './components/Topbar';
 import { addDays, type CalDate, diffDays, formatIsoDate, todayCalDate } from './engine/calendar';
@@ -25,6 +24,9 @@ import { useFilmOrder } from './useFilmOrder';
 // only when someone opens it, so the title card starts quicker.
 const ListView = lazy(() =>
   import('./components/ListView').then((m) => ({ default: m.ListView }))
+);
+const FilmDetailModal = lazy(() =>
+  import('./components/FilmDetailModal').then((m) => ({ default: m.FilmDetailModal }))
 );
 
 type View = 'card' | 'list';
@@ -255,15 +257,19 @@ export const App: React.FC = () => {
         </Suspense>
       )}
 
-      <FilmDetailModal
-        film={inspectedFilm}
-        homeRegion={homeRegion}
-        defaultIso={iso}
-        onClose={() => setInspectedFilm(null)}
-        onJumpTo={handleJumpTo}
-        onHideDate={dateEdits.hide}
-        onShowDate={dateEdits.show}
-      />
+      {inspectedFilm && (
+        <Suspense fallback={null}>
+          <FilmDetailModal
+            film={inspectedFilm}
+            homeRegion={homeRegion}
+            defaultIso={iso}
+            onClose={() => setInspectedFilm(null)}
+            onJumpTo={handleJumpTo}
+            onHideDate={dateEdits.hide}
+            onShowDate={dateEdits.show}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

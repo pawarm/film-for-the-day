@@ -1,5 +1,3 @@
-import sampleDatesJson from '../../lists/sample/dates.json';
-import sampleTitlesJson from '../../lists/sample/titles.json';
 import type { ListDateEdits } from './dateEdits';
 import { LABELS_VERSION } from './labelsVersion';
 import type {
@@ -200,8 +198,26 @@ export function withListTitle(list: StoredList, typed: string): StoredList {
   return next;
 }
 
-export function getBuiltinSampleList(): StoredList {
-  const dataset = sampleDatesJson as unknown as DatesDataset;
+/** The bundled list's key; a list of yours never uses it. */
+export const SAMPLE_LIST_NAME = 'sample';
+
+/** On screen until IndexedDB (and the sample JSON, if needed) have loaded. */
+export function emptyBuiltinSample(): StoredList {
+  return {
+    name: SAMPLE_LIST_NAME,
+    titles: [],
+    dataset: null,
+    source: { kind: 'letterboxd_csv', file: 'samples/letterboxd_sample.csv' },
+    updatedAt: '',
+    isBuiltin: true,
+  };
+}
+
+function builtinSampleFrom(
+  sampleDatesJson: unknown,
+  sampleTitlesJson: unknown
+): StoredList {
+  const dataset = sampleDatesJson as DatesDataset;
   const rawTitles = (sampleTitlesJson as { titles?: ImportedTitle[] }).titles || [];
   return {
     name: SAMPLE_LIST_NAME,
@@ -213,8 +229,24 @@ export function getBuiltinSampleList(): StoredList {
   };
 }
 
-/** The bundled list's key; a list of yours never uses it. */
-export const SAMPLE_LIST_NAME = 'sample';
+let builtinSample: StoredList | null = null;
+let builtinSampleLoading: Promise<StoredList> | null = null;
+
+/**
+ * The bundled sample list. Loaded on demand so its JSON stays out of the
+ * first JS chunk — the card already waits for IndexedDB before naming a film.
+ */
+export async function loadBuiltinSampleList(): Promise<StoredList> {
+  if (builtinSample) return builtinSample;
+  builtinSampleLoading ??= Promise.all([
+    import('../../lists/sample/dates.json'),
+    import('../../lists/sample/titles.json'),
+  ]).then(([dates, titles]) => {
+    builtinSample = builtinSampleFrom(dates.default, titles.default);
+    return builtinSample;
+  });
+  return builtinSampleLoading;
+}
 
 /** The latest-built of the stored lists, preferring `remembered` (from before one list per browser). */
 export function pickYourList(stored: StoredList[], remembered: string | null): StoredList | null {
