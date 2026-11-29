@@ -23,7 +23,7 @@ function inOrder<T>(items: T[], keyOf: (item: T) => string, order: string[]): T[
 }
 
 /**
- * Which film leads the card. A link's film starts in front. Another one rotates
+ * Which film leads the card. A link's film starts in front. Also rotates
  * to the next film, and the order resets when the day or list changes.
  */
 export function useFilmOrder(picks: PickResult[], leadFilm: string | null, resetKey: string) {

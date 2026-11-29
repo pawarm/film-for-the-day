@@ -58,8 +58,9 @@ export const Topbar: React.FC<TopbarProps> = ({
         <div className="topbar-date">
           <DateSwitch selectedDate={selectedDate} onPickDate={onPickDate} hasMatch={hasMatch} />
           {daysFromToday !== 0 && (
-            <button type="button" className="date-relative" aria-label="Back to today" onClick={onBackToToday}>
+            <button type="button" className="date-relative" onClick={onBackToToday}>
               <span className="date-relative-when">{relativeDay(daysFromToday)}</span>
+              {' · '}
               <span className="date-relative-back">Back to today</span>
             </button>
           )}
@@ -76,7 +77,11 @@ export const Topbar: React.FC<TopbarProps> = ({
           aria-label={listLabel || 'Films, your list and settings'}
           title="Films, your list and settings"
         >
-          {listName}
+          {listName ? (
+            listName
+          ) : (
+            <span className="skeleton skeleton-list" aria-hidden="true" />
+          )}
           {hasHint && <span className="topbar-hint">{addYours}</span>}
         </button>
         <HomeSwitch homeRegion={homeRegion} onChange={onHomeRegionChange} />

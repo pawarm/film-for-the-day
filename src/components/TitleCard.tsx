@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { addDays, type CalDate, fmtDmy, weekdayMon0, WEEKDAYS } from '../engine/calendar';
 import type { NextMatch } from '../engine/pick';
 import { creditByline } from '../engine/credits';
+import { cardLinks } from '../engine/links';
 import { nearDayTag, reasonSentence, typeLabel } from '../engine/wording';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { PickResult, ScoredReason } from '../engine/types';
@@ -396,14 +397,17 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         )}
         {showExtras && (
           <div className="card-links">
-            <a
-              className="card-link"
-              href={`https://www.imdb.com/title/${lead.film.id}/`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              IMDb ↗
-            </a>
+            {cardLinks(lead.film, homeRegion).map((link) => (
+              <a
+                key={link.label}
+                className="card-link"
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {link.label} ↗
+              </a>
+            ))}
             <ShareLinks url={shareUrl} title={pageTitle(lead.film.title)} />
           </div>
         )}
@@ -413,8 +417,9 @@ export const TitleCard: React.FC<TitleCardProps> = ({
 };
 
 /**
- * A shared film's card before it has anything for the day: its title once
- * known, and placeholder lines where the reason and credits will go.
+ * The card's shape while its film is still unknown: a title line, a reason
+ * line, and the credits line. A shared film fills the title and year in as
+ * they arrive.
  */
 export const CardSkeleton: React.FC<{ title?: string | null; year?: number | null }> = ({
   title,

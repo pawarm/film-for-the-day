@@ -1,5 +1,5 @@
 {
-  "_comment": "Hand-checked story, historical, and themed dates. They take priority over automatic dates from Wikidata. date = MM-DD.",
+  "_comment": "Hand-checked story, historical, and themed dates. They take priority over automatic dates from Wikidata. date = MM-DD. regions works as in the calendar: PL, US, GB, or * for every home. A line without regions shows everywhere.",
   "titles": {
     "tt0038650": {
       "title": "It's a Wonderful Life",
@@ -589,6 +589,7 @@
           "date": "07-04",
           "kind": "thematic",
           "confidence": "high",
+          "regions": ["US"],
           "description": "A musical about one of the founding fathers of the United States — a natural choice for Independence Day.",
           "source": "curated"
         },
@@ -1010,6 +1011,7 @@
           "date": "06-01",
           "kind": "thematic",
           "confidence": "high",
+          "regions": ["PL"],
           "description": "A puppet who wants to be a real boy: a film for Children's Day.",
           "source": "curated"
         }
@@ -1036,6 +1038,7 @@
           "date": "08-15",
           "kind": "thematic",
           "confidence": "high",
+          "regions": ["PL"],
           "description": "Poland marks the 1920 Battle of Warsaw, the “Miracle on the Vistula” this film is about, as Armed Forces Day.",
           "source": "curated"
         }
@@ -1069,6 +1072,7 @@
           "date": "11-29",
           "kind": "thematic",
           "confidence": "high",
+          "regions": ["PL"],
           "description": "A wish made to Zoltar, a fortune-telling machine, starts it all: a film for St. Andrew's Eve, the night Poles tell fortunes.",
           "source": "curated"
         }
@@ -1082,6 +1086,7 @@
           "date": "11-30",
           "kind": "thematic",
           "confidence": "high",
+          "regions": ["PL"],
           "description": "St. Andrew is Scotland's patron saint, and this is the story of William Wallace, who fought for Scotland's freedom.",
           "source": "curated"
         }

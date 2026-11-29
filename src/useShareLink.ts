@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { type CalDate, formatIsoDate } from './engine/calendar';
 import type { HomeRegion } from './engine/region';
-import { listDisplayName, type StoredList } from './engine/storage';
-import { cardNotice } from './cardNotice';
+import type { StoredList } from './engine/storage';
 import { listFingerprint, missingLinkedList } from './linkedList';
 import { sharedFilmPicks } from './sharedFilm';
 import { buildShareSearch, replaceShareSearch, shareHref, type ShareState } from './urlState';
@@ -42,7 +41,10 @@ export function useShareLink({
 }: ShareLinkInput) {
   const iso = formatIsoDate(selectedDate);
   const { sharedHere, openSharedFilm, clearShared } = useSharedFilm(iso);
-  /** The opening link has been checked against your list; until then, show no card. */
+  /**
+   * The opening link has been checked against your list. Until then the card
+   * keeps its shape and names no film.
+   */
   const [ready, setReady] = useState(false);
   const fingerprint = useMemo(() => fingerprintOf(list), [list]);
 
@@ -52,7 +54,7 @@ export function useShareLink({
   useEffect(() => {
     if (!loaded || ready) return;
     const missing = missingLinkedList(boot, { name: list.name, fingerprint });
-    if (missing && boot.film) openSharedFilm(boot.film, bootIso, missing.name);
+    if (missing && boot.film) openSharedFilm(boot.film, bootIso);
     setReady(true);
   }, [loaded, ready, boot, bootIso, list.name, fingerprint, openSharedFilm]);
 
@@ -75,13 +77,10 @@ export function useShareLink({
   /** The shared film has something on this day (so far): it takes the card. */
   const showingShared = sharedPicks.length > 0;
 
-  const notice = cardNotice({
-    shared: sharedHere
-      ? { status: sharedHere.status, from: sharedHere.from, hasFilm: Boolean(sharedHere.film) }
-      : null,
-    showingShared,
-    yourList: list.isBuiltin ? 'the sample list' : `your “${listDisplayName(list)}”`,
-  });
+  // Nothing for this day, or the fetch found no film: the card is yours again.
+  useEffect(() => {
+    if (sharedHere?.status === 'ready' && sharedPicks.length === 0) clearShared();
+  }, [sharedHere, sharedPicks, clearShared]);
 
   /**
    * Copy link. The same URL the address bar shows: this day and lead film.
@@ -91,5 +90,5 @@ export function useShareLink({
     ? window.location.href
     : shareHref(window.location, selectedDate, { fingerprint, film: leadFilm });
 
-  return { ready, sharedHere, sharedPicks, showingShared, notice, clearShared, shareUrl };
+  return { ready, sharedHere, sharedPicks, showingShared, clearShared, shareUrl };
 }

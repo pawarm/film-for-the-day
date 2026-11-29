@@ -23,13 +23,8 @@ export const DayNav: React.FC<DayNavProps> = ({
   <nav className="day-nav" aria-label="Day">
     <div className="day-nav-arrows">
       {others.length > 0 && (
-        <button
-          type="button"
-          className="text-btn day-nav-another"
-          aria-label={`Another one, ${others[0].title}`}
-          onClick={onAnother}
-        >
-          <span className="day-nav-another-label">Another one</span>
+        <button type="button" className="text-btn day-nav-another" onClick={onAnother}>
+          <span className="day-nav-another-label">Also, </span>
           <span className="day-nav-another-title">{others[0].title}</span>
         </button>
       )}

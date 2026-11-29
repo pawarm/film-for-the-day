@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { buildOneRecord } from '../build';
 import { thanksgivingDate } from '../calendar';
 import { collect, exactMatchIndex } from '../pick';
 import { scoreItem } from '../scoring';
@@ -163,6 +164,62 @@ describe('calendar region tags', () => {
     expect(dateVisibleInRegion(calendarChristmas, 'PL')).toBe(true);
     expect(dateVisibleInRegion(calendarChristmas, 'US')).toBe(true);
     expect(dateVisibleInRegion(calendarChristmas, 'WORLD')).toBe(true);
+  });
+
+  it('limits a hand-written line to the homes it names, even on a list built before that', () => {
+    const big: DateEntry = {
+      date: '11-29',
+      kind: 'thematic',
+      source: 'curated',
+      description:
+        "A wish made to Zoltar, a fortune-telling machine, starts it all: a film for St. Andrew's Eve, the night Poles tell fortunes.",
+    };
+    const braveheart: DateEntry = {
+      date: '11-30',
+      kind: 'thematic',
+      source: 'curated',
+      description:
+        "St. Andrew is Scotland's patron saint, and this is the story of William Wallace, who fought for Scotland's freedom.",
+    };
+    const hamilton: DateEntry = {
+      date: '07-04',
+      kind: 'thematic',
+      source: 'curated',
+      description:
+        'A musical about one of the founding fathers of the United States — a natural choice for Independence Day.',
+    };
+    for (const line of [big, braveheart]) {
+      expect(dateVisibleInRegion(line, 'PL')).toBe(true);
+      expect(dateVisibleInRegion(line, 'US')).toBe(false);
+      expect(dateVisibleInRegion(line, 'GB')).toBe(false);
+      expect(dateVisibleInRegion(line, 'WORLD')).toBe(false);
+    }
+    expect(dateVisibleInRegion(hamilton, 'US')).toBe(true);
+    expect(dateVisibleInRegion(hamilton, 'PL')).toBe(false);
+  });
+
+  it('keeps the homes on a line when the list is built', () => {
+    const rec = buildOneRecord(
+      { id: 'tt1', title: 'Big', year: 1988 },
+      { id: 'tt1', releases: [], directors: [], writers: [], composers: [], cast: [], subjects: [] },
+      {},
+      new Set(),
+      new Set(),
+      {
+        tt1: [
+          {
+            date: '11-29',
+            kind: 'thematic',
+            description: 'fortunes',
+            regions: ['PL'],
+            source: 'curated',
+          },
+        ],
+      },
+      {},
+      []
+    );
+    expect(rec.dates.find((d) => d.description === 'fortunes')?.regions).toEqual(['PL']);
   });
 
   it('always shows curated and wikipedia dates, including Thanksgiving in Prisoners', () => {

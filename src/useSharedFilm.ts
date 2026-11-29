@@ -7,8 +7,6 @@ export interface SharedFilm {
   status: 'loading' | 'ready';
   /** The day the link opened on; leaving it leaves the shared film. */
   iso: string;
-  /** The list the link came from, for the notice. Null when the link named none. */
-  from: string | null;
   /** What's known so far; while loading it fills in part by part. */
   film: TitleRecord | null;
   /** Parts still on their way, drawn as placeholder lines. */
@@ -25,17 +23,16 @@ export function useSharedFilm(iso: string) {
   const [shared, setShared] = useState<SharedFilm | null>(null);
   const sharedAbort = useRef<AbortController | null>(null);
 
-  const openSharedFilm = useCallback((id: string, openedIso: string, from: string | null) => {
+  const openSharedFilm = useCallback((id: string, openedIso: string) => {
     const controller = new AbortController();
     sharedAbort.current = controller;
     setShared({
       status: 'loading',
       iso: openedIso,
-      from,
       film: null,
       pending: { credits: true, facts: true },
     });
-    // Moved on while it loaded (another day, your own list): leave it.
+    // Moved on while it loaded (another day): leave it.
     const stillHere = (current: SharedFilm | null): current is SharedFilm =>
       current !== null && current.iso === openedIso && current.status === 'loading';
     loadSharedFilm(

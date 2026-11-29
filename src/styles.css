@@ -140,11 +140,6 @@ textarea {
   padding-bottom: 0;
 }
 
-/* A link notice adds a row between the day strip and the card. */
-.app-shell.is-card.has-notice {
-  grid-template-rows: auto auto auto 1fr auto;
-}
-
 /* Top bar */
 .topbar {
   display: flex;
@@ -169,7 +164,8 @@ textarea {
   }
 
   .topbar > :first-child {
-    flex-shrink: 0;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .topbar-side {
@@ -354,21 +350,17 @@ textarea {
 }
 
 .date-relative-back {
-  display: none;
-}
-
-.date-relative:hover .date-relative-when,
-.date-relative:focus-visible .date-relative-when {
-  display: none;
-}
-
-.date-relative:hover .date-relative-back,
-.date-relative:focus-visible .date-relative-back {
   display: inline;
 }
 
 /* A quiet icon at the right edge. The button is the tap target; the glyph stays small. */
 .theme-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.theme-switch-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -456,12 +448,13 @@ textarea {
   background: var(--accent-soft);
 }
 
-.theme-switch:hover,
-.theme-switch:focus-visible {
+.theme-switch-btn:hover,
+.theme-switch-btn:focus-visible,
+.theme-switch-btn.is-active {
   color: var(--accent);
 }
 
-.theme-switch svg {
+.theme-switch-btn svg {
   display: block;
 }
 
@@ -715,7 +708,7 @@ textarea {
   color: var(--text-muted);
 }
 
-/* IMDb, share and copy sit on their own row, under the credits. */
+/* IMDb, Letterboxd, Filmweb, share and copy sit on their own row, under the credits. */
 .card-links {
   display: flex;
   flex-wrap: wrap;
@@ -893,28 +886,14 @@ textarea {
   margin-right: 1.25rem;
 }
 
-/* At rest it says what the button does. A pointer that can hover names the film
-   it will bring forward. Touch leaves :hover on after a tap, which would stick
-   the next title in place of the label. */
+/* The next film sits in the control, the same way the accessible name says it. */
 .day-nav-another-title {
-  display: none;
-  max-width: 18rem;
+  display: inline-block;
+  max-width: min(18rem, 42vw);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   vertical-align: bottom;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .day-nav-another:hover .day-nav-another-label,
-  .day-nav-another:focus-visible .day-nav-another-label {
-    display: none;
-  }
-
-  .day-nav-another:hover .day-nav-another-title,
-  .day-nav-another:focus-visible .day-nav-another-title {
-    display: inline-block;
-  }
 }
 
 .day-arrow {
@@ -1746,21 +1725,6 @@ textarea {
   color: var(--text-dim);
 }
 
-/* A link whose list isn't in this browser: one quiet line above the card */
-.link-notice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem 1rem;
-  margin: 1.25rem 0 0;
-  padding: 0.6rem 0.9rem;
-  border-left: 2px solid var(--accent);
-  background: var(--bg-subtle);
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  max-width: 48rem;
-}
-
 /* Placeholders for a shared film's parts still loading */
 .skeleton {
   display: block;
@@ -1816,4 +1780,12 @@ textarea {
   display: inline-block;
   height: 0.8rem;
   width: 8rem;
+}
+
+/* The list's name, before IndexedDB has it. */
+.skeleton-list {
+  display: inline-block;
+  width: 6.5rem;
+  height: 0.65rem;
+  vertical-align: middle;
 }

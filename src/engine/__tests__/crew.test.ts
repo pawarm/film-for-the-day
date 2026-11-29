@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildOneRecord } from '../build';
-import { filmLinks } from '../links';
+import { cardLinks, filmLinks } from '../links';
 import { collect } from '../pick';
 import { displayReasons, reasonSentence } from '../wording';
 import type { FilmCacheRecord, ImportedTitle, PersonCacheRecord } from '../types';
@@ -159,6 +159,18 @@ describe('Links to other services', () => {
       'Wikipedia',
     ]);
     expect(filmLinks({ id: 'tt0133093', links }, 'GB').at(-1)?.href).toBe(links.wikipedia_en);
+  });
+
+  it('keeps the card to IMDb, Letterboxd, and Filmweb for a Polish home', () => {
+    expect(cardLinks({ id: 'tt0133093', links }, 'PL').map((l) => l.label)).toEqual([
+      'IMDb',
+      'Letterboxd',
+      'Filmweb',
+    ]);
+    expect(cardLinks({ id: 'tt0133093', links }, 'US').map((l) => l.label)).toEqual([
+      'IMDb',
+      'Letterboxd',
+    ]);
   });
 
   it('falls back to English Wikipedia, and to just IMDb and Letterboxd', () => {

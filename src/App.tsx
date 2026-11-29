@@ -79,7 +79,7 @@ export const App: React.FC = () => {
     iso === bootIso ? bootShare.film : null,
     `${activeList.name}|${iso}|${homeRegion}`
   );
-  const { ready, sharedHere, sharedPicks, showingShared, notice, clearShared, shareUrl } =
+  const { ready, sharedHere, sharedPicks, showingShared, clearShared, shareUrl } =
     useShareLink({
       boot: bootShare,
       bootIso,
@@ -97,7 +97,8 @@ export const App: React.FC = () => {
     clearShared();
   }, [refreshList, clearShared]);
 
-  // Lists live in IndexedDB; until they load (and the link is read), show no card.
+  // Lists live in IndexedDB. Until they load (and the link is read), the card
+  // keeps its shape and the list name stays a placeholder.
   const waitingForList = !ready;
 
   const hasMatch = useMemo(() => exactMatchIndex(titles, homeRegion), [titles, homeRegion]);
@@ -163,11 +164,7 @@ export const App: React.FC = () => {
     : listDisplayName(activeList);
 
   return (
-    <div
-      className={`app-shell ${view === 'card' ? 'is-card' : ''} ${
-        view === 'card' && notice && !waitingForList ? 'has-notice' : ''
-      }`}
-    >
+    <div className={`app-shell ${view === 'card' ? 'is-card' : ''}`}>
       <Topbar
         view={view}
         selectedDate={selectedDate}
@@ -182,24 +179,18 @@ export const App: React.FC = () => {
         onShowCard={() => setView('card')}
       />
 
-      {view === 'card' && !waitingForList && (
+      {view === 'card' && (
         <>
           <DayStrip
             selectedDate={selectedDate}
             today={today}
-            active={!isToday}
-            hasMatch={hasMatch}
+            active={!isToday && !waitingForList}
+            hasMatch={waitingForList ? () => false : hasMatch}
             onSelect={setSelectedDate}
           />
-          {notice && (
-            <p className="link-notice" role="status">
-              <span>{notice.text}</span>
-              <button className="text-btn" onClick={clearShared}>
-                {notice.action}
-              </button>
-            </p>
-          )}
-          {sharedLoading && !showingShared ? (
+          {waitingForList ? (
+            <CardSkeleton />
+          ) : sharedLoading && !showingShared ? (
             // Nothing for the day yet: the title once known, placeholders for the rest.
             <CardSkeleton title={sharedHere?.film?.title} year={sharedHere?.film?.year} />
           ) : (
@@ -218,10 +209,10 @@ export const App: React.FC = () => {
             />
           )}
           <DayNav
-            showExtras={hasExtras(cardPicks) ? showExtras : null}
+            showExtras={!waitingForList && hasExtras(cardPicks) ? showExtras : null}
             onToggleExtras={toggleExtras}
             onShiftDay={shiftDay}
-            others={sharedLoading && !showingShared ? [] : ordered.others}
+            others={waitingForList || (sharedLoading && !showingShared) ? [] : ordered.others}
             onAnother={ordered.nextFilm}
           />
         </>

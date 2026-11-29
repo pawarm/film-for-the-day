@@ -1,15 +1,16 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import type { CalDate } from './engine/calendar';
 import type { StoredList } from './engine/storage';
 import { listFingerprint } from './linkedList';
+import * as sharedFilm from './sharedFilm';
 import { useShareLink } from './useShareLink';
 
 // A link to someone else's list must not reach Wikidata in these tests.
 vi.mock('./sharedFilm', () => ({
-  loadSharedFilm: () => new Promise(() => {}),
-  sharedFilmPicks: () => [],
+  loadSharedFilm: vi.fn(() => new Promise(() => {})),
+  sharedFilmPicks: vi.fn(() => []),
 }));
 
 const DAY: CalDate = { year: 2026, month: 11, day: 28 };
@@ -74,6 +75,15 @@ describe('the film in the address bar', () => {
     );
     expect(window.location.search).toBe('?date=2026-11-28&list=theirs&v=abc&film=tt0468569');
     expect(screen.getByRole('link', { name: 'Copy link' }).getAttribute('href')).toBe(window.location.href);
+  });
+
+  it('writes your list back when the shared film never takes the card', async () => {
+    vi.mocked(sharedFilm.loadSharedFilm).mockResolvedValueOnce(null);
+    window.history.replaceState(null, '', '/?date=2026-11-28&list=theirs&v=abc&film=tt0468569');
+    render(<SharedHarness />);
+    await waitFor(() => {
+      expect(window.location.search).toBe(`?date=2026-11-28&v=${FINGERPRINT}&film=tt0113277`);
+    });
   });
 });
 

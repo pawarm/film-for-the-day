@@ -1,4 +1,5 @@
 import type { DateEntry } from './types';
+import { storyRegionsFor } from './stories';
 import { calendarRegionsFor } from './themed';
 import { cleanFilmLabel } from './titleLabels';
 import { readPref, writePref } from '../prefs';
@@ -117,12 +118,12 @@ export function nationalReleaseInRegion(item: DateEntry, region: HomeRegion): bo
 }
 
 /**
- * Calendar-tagged dates follow the home region, as do national premieres;
- * curated story dates always show.
+ * Calendar days and hand-written lines follow the homes they name, as do
+ * national premieres. A line that names no home shows everywhere.
  */
 export function dateVisibleInRegion(item: DateEntry, region: HomeRegion): boolean {
   if (!nationalReleaseInRegion(item, region)) return false;
-  const tags = calendarRegionsFor(item);
+  const tags = calendarRegionsFor(item) ?? storyRegionsFor(item);
   if (tags === null) return true;
   return regionIncludes(region, tags);
 }
