@@ -31,11 +31,11 @@ The sample's films are listed in `scripts/sample-films.ts`. To change them, run 
 
 The app opens on a single title card: one film for the day and the reason in one sentence. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top; a dot marks days that have a film. Click the date to jump to any day.
 
-The card leads with one film and up to three facts. Click another fact to make it the main one. Another one, beside the arrows, switches to the next film for the day, and around again; hovering it shows that film's title. "Hide details" leaves the film, its main fact, and the year and director, for a clean screenshot, and hides further facts, All dates, IMDb, and Copy link. The choice is remembered. A day with no film says so and names the closest film from the day before or after.
+The card leads with one film and up to three facts. Click another fact to make it the main one. Another one, beside the arrows, switches to the next film for the day, and around again; hovering it shows that film's title. "Hide details" leaves the film, its main fact, and the year and director, for a clean screenshot, and hides further facts, IMDb, and Copy link. The choice is remembered. A day with no film says so and names the closest film from the day before or after.
 
-"All dates" opens a film's credits, every date it has (next first) and links to IMDb, Letterboxd, TMDB, Filmweb (for a Polish home) and Wikipedia. You can hide a date that's wrong; hidden dates are kept with your list and left out of its backup.
+The films list opens a film's credits, every date it has (next first) and links to IMDb, Letterboxd, TMDB, Filmweb (for a Polish home) and Wikipedia. You can hide a date that's wrong; it stays on that row, marked hidden. If hiding it takes the film off the day on screen, the sheet says so. Hidden dates are kept with your list and left out of its backup.
 
-"Copy link" copies a link to the day, with your list's name, a short fingerprint of its films, and the film on screen. Someone who opens it with a different list sees that film anyway (fetched from Wikidata), with a note that it came from your list.
+"Copy link" copies a link to the day, with a short fingerprint of your list's films and the film on screen. Someone who opens it with different films sees that film anyway (fetched from Wikidata), with a note that the link isn't for their list.
 
 Below the list: your home country (Poland, United States, United Kingdom or World) and light or dark (follows the device unless you pick one).
 

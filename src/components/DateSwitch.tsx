@@ -38,13 +38,15 @@ function monthCells(cursor: CalDate): CalDate[] {
 interface DateSwitchProps {
   selectedDate: CalDate;
   onPickDate: (date: CalDate) => void;
+  /** Days that have a film, marked the same way as the day strip. */
+  hasMatch?: (date: CalDate) => boolean;
 }
 
 /**
  * The day in the top bar. Opening it shows a month in the page's own type,
  * rather than the browser's calendar.
  */
-export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate }) => {
+export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate, hasMatch }) => {
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(selectedDate);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -153,6 +155,7 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate
                   const focused = sameDay(day, cursor);
                   const isToday = sameDay(day, today);
                   const outside = day.month !== cursor.month;
+                  const film = hasMatch?.(day) ?? false;
                   return (
                     <button
                       key={formatIsoDate(day)}
@@ -161,11 +164,12 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate
                       data-iso={formatIsoDate(day)}
                       tabIndex={focused ? 0 : -1}
                       aria-selected={selected}
-                      aria-label={`${WEEKDAYS[weekdayMon0(day)]} ${fmtDmy(day.day, day.month, day.year)}${isToday ? ', today' : ''}`}
+                      aria-label={`${WEEKDAYS[weekdayMon0(day)]} ${fmtDmy(day.day, day.month, day.year)}${isToday ? ', today' : ''}${film ? ', has a film' : ''}`}
                       className={`date-day ${outside ? 'is-outside' : ''} ${isToday ? 'is-today' : ''} ${selected ? 'is-selected' : ''}`}
                       onClick={() => choose(day)}
                     >
-                      {day.day}
+                      <span className="date-day-num">{day.day}</span>
+                      <span className={`date-dot ${film ? 'is-on' : ''}`} aria-hidden="true" />
                     </button>
                   );
                 })}

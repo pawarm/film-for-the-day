@@ -37,6 +37,21 @@ describe('cardNotice', () => {
     });
   });
 
+  it('leaves the list unnamed when the link carried only its films', () => {
+    expect(
+      cardNotice({
+        ...none,
+        shared: { status: 'ready', from: null, hasFilm: true },
+        showingShared: true,
+      })?.text
+    ).toBe("Shared with you from someone else's list.");
+    expect(
+      cardNotice({ ...none, shared: { status: 'ready', from: null, hasFilm: true } })?.text
+    ).toBe(
+      "This link is for someone else's list, which lives in their browser. Showing the sample list instead."
+    );
+  });
+
   it('names the sample plainly, since it is in every browser', () => {
     expect(
       cardNotice({

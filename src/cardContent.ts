@@ -1,9 +1,19 @@
 import { displayReasons } from './engine/wording';
-import type { PickResult } from './engine/types';
+import type { PickResult, ScoredReason } from './engine/types';
 
 /** At most this many films per day, and this many facts per film, the first one leading. */
 export const MAX_FILMS = 3;
 export const MAX_FACTS = 3;
+
+/**
+ * Facts for the card. Once the day itself has a fact, facts from the day
+ * before or after stay off it: the line is about this day.
+ */
+export function cardFacts(reasons: ScoredReason[]): ScoredReason[] {
+  const shown = displayReasons(reasons);
+  const exact = shown.filter((r) => r.delta === 0);
+  return (exact.length > 0 ? exact : shown).slice(0, MAX_FACTS);
+}
 
 /**
  * The films the card shows for its day. A day with no film of its own shows none,
@@ -11,6 +21,11 @@ export const MAX_FACTS = 3;
  */
 export function dayFilms(picks: PickResult[]): PickResult[] {
   return picks.some((p) => p.has_exact) ? picks : [];
+}
+
+/** The film the card leads with, or null when the day has none of its own. */
+export function leadOf(picks: PickResult[]): PickResult | null {
+  return dayFilms(picks).slice(0, MAX_FILMS)[0] ?? null;
 }
 
 /** On a day with no film of its own, the best film from a day next to it, and how far away. */

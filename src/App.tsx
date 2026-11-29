@@ -11,7 +11,7 @@ import { withCurrentCalendarNames } from './engine/themed';
 import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/region';
 import { listDisplayName } from './engine/storage';
 import type { TitleRecord } from './engine/types';
-import { hasExtras } from './cardContent';
+import { hasExtras, leadOf } from './cardContent';
 import { withoutSeries } from './engine/titleTypes';
 import { parseShareSearch } from './urlState';
 import { withViewTransition } from './viewTransition';
@@ -47,8 +47,6 @@ export const App: React.FC = () => {
   const [homeRegion, setHomeRegion] = useState<HomeRegion>(() => readHomeRegion());
 
   const { list: activeList, loaded, refresh: refreshList } = useYourList();
-  const { ready, sharedHere, sharedPicks, showingShared, notice, clearShared, shareUrlFor } =
-    useShareLink({ boot: bootShare, bootIso, list: activeList, loaded, selectedDate, homeRegion });
   const iso = formatIsoDate(selectedDate);
   const dateEdits = useDateEdits(activeList.name);
 
@@ -56,15 +54,6 @@ export const App: React.FC = () => {
     writeHomeRegion(region);
     setHomeRegion(region);
   }, []);
-
-  /** A new list replaced the old one: show it from the card, without a shared film. */
-  const showNewList = useCallback(async () => {
-    await refreshList();
-    clearShared();
-  }, [refreshList, clearShared]);
-
-  // Lists live in IndexedDB; until they load (and the link is read), show no card.
-  const waitingForList = !ready;
 
   // Films only: lists built before series were left out may still hold some.
   const titles = useMemo(
@@ -83,6 +72,34 @@ export const App: React.FC = () => {
     [titles, selectedDate, homeRegion]
   );
 
+  // Your list's order, ahead of a shared film. The address bar names this lead.
+  // A shared film keeps the link it arrived with, so its order stays its own.
+  const ownOrdered = useFilmOrder(
+    picks,
+    iso === bootIso ? bootShare.film : null,
+    `${activeList.name}|${iso}|${homeRegion}`
+  );
+  const { ready, sharedHere, sharedPicks, showingShared, notice, clearShared, shareUrl } =
+    useShareLink({
+      boot: bootShare,
+      bootIso,
+      list: activeList,
+      loaded,
+      selectedDate,
+      homeRegion,
+      leadFilm: leadOf(ownOrdered.picks)?.film.id ?? null,
+    });
+  const sharedOrdered = useFilmOrder(sharedPicks, null, `shared|${iso}|${homeRegion}`);
+
+  /** A new list replaced the old one: show it from the card, without a shared film. */
+  const showNewList = useCallback(async () => {
+    await refreshList();
+    clearShared();
+  }, [refreshList, clearShared]);
+
+  // Lists live in IndexedDB; until they load (and the link is read), show no card.
+  const waitingForList = !ready;
+
   const hasMatch = useMemo(() => exactMatchIndex(titles, homeRegion), [titles, homeRegion]);
 
   const nextMatch = useMemo(
@@ -93,7 +110,7 @@ export const App: React.FC = () => {
   const sharedLoading = sharedHere?.status === 'loading';
   const cardPicks = showingShared ? sharedPicks : picks;
   const cardKey = `${showingShared ? 'shared' : activeList.name}|${iso}|${homeRegion}`;
-  const ordered = useFilmOrder(cardPicks, iso === bootIso ? bootShare.film : null, cardKey);
+  const ordered = showingShared ? sharedOrdered : ownOrdered;
 
   const shiftDay = useCallback((delta: number) => {
     setSelectedDate((d) => addDays(d, delta));
@@ -159,6 +176,7 @@ export const App: React.FC = () => {
         homeRegion={homeRegion}
         onHomeRegionChange={selectHomeRegion}
         onPickDate={setSelectedDate}
+        hasMatch={hasMatch}
         onBackToToday={() => setSelectedDate(todayCalDate())}
         onToggleView={() => setView(view === 'list' ? 'card' : 'list')}
         onShowCard={() => setView('card')}
@@ -194,16 +212,9 @@ export const App: React.FC = () => {
               showExtras={showExtras}
               homeRegion={homeRegion}
               pending={showingShared ? sharedHere?.pending : undefined}
-              shareUrl={shareUrlFor}
+              shareUrl={shareUrl}
               onShiftDay={shiftDay}
               onJumpTo={setSelectedDate}
-              onInspect={(id) =>
-                setInspectedFilm(
-                  showingShared && sharedHere?.film?.id === id
-                    ? sharedHere.film
-                    : (titleById.get(id) ?? null)
-                )
-              }
             />
           )}
           <DayNav

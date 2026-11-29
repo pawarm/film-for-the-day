@@ -47,10 +47,9 @@ function renderCard(picks: PickResult[], showExtras = true) {
       isToday
       showExtras={showExtras}
       homeRegion="WORLD"
-      shareUrl={() => 'https://example.test'}
+      shareUrl="https://example.test"
       onShiftDay={() => {}}
       onJumpTo={() => {}}
-      onInspect={() => {}}
     />
   );
 }
@@ -73,10 +72,9 @@ function WiredCard({
         isToday
         showExtras
         homeRegion="WORLD"
-        shareUrl={() => 'https://example.test'}
+        shareUrl="https://example.test"
         onShiftDay={() => {}}
         onJumpTo={() => {}}
-        onInspect={() => {}}
       />
       <DayNav
         showExtras
@@ -122,9 +120,9 @@ describe('page title', () => {
     expect(document.title).toBe('Pulp Fiction — Film for the Day');
   });
 
-  it('shows All dates, IMDb, and Copy link with the details', () => {
+  it('shows IMDb and Copy link with the details', () => {
     renderCard([pick('Heat')]);
-    expect(screen.getByRole('button', { name: 'All dates' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'All dates' })).toBeNull();
     expect(screen.getByRole('link', { name: /IMDb/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
@@ -140,7 +138,6 @@ describe('page title', () => {
 
   it('hides those links when details are hidden, and keeps the year', () => {
     renderCard([pick('Heat')], false);
-    expect(screen.queryByRole('button', { name: 'All dates' })).toBeNull();
     expect(screen.queryByRole('link', { name: /IMDb/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Heat' })).toBeTruthy();
@@ -177,6 +174,7 @@ describe('Share', () => {
   };
 
   afterEach(() => {
+    vi.restoreAllMocks();
     for (const [key, descriptor] of Object.entries(originals)) {
       if (descriptor) Object.defineProperty(navigator, key, descriptor);
       else Reflect.deleteProperty(navigator, key);
@@ -254,6 +252,17 @@ describe('Share', () => {
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
   });
 
+  it('says so next to Copy link when the clipboard refuses', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn().mockRejectedValue(new DOMException('denied', 'NotAllowedError')) },
+    });
+    renderCard([pick('Heat')]);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+    expect((await screen.findByRole('status')).textContent).toBe("Couldn't copy");
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+  });
+
   it('copies the link when sharing fails', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
@@ -272,5 +281,28 @@ describe('Share', () => {
     renderCard([pick('Heat')], false);
     expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull();
+  });
+});
+
+describe('empty day', () => {
+  it('keeps the comma with the closest film', () => {
+    const near = pick('Godzilla Minus One');
+    near.has_exact = false;
+    near.reasons = [{ ...reason(), delta: -1 }];
+    render(
+      <TitleCard
+        picks={[near]}
+        next={null}
+        selectedDate={{ year: 2026, month: 12, day: 2 }}
+        isToday={false}
+        showExtras
+        homeRegion="WORLD"
+        shareUrl="https://example.test"
+        onShiftDay={() => {}}
+        onJumpTo={() => {}}
+      />
+    );
+    const jump = screen.getByRole('button', { name: 'Godzilla Minus One, the day before.' });
+    expect(jump.querySelector('.card-reason-unit')?.textContent).toBe('One, the day before.');
   });
 });

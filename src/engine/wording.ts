@@ -95,6 +95,11 @@ function releaseVerbs(r: ScoredReason): [string, string] | undefined {
   return RELEASE_VERBS[r.kind];
 }
 
+/** A person's name for comparison: case and spacing aside. */
+function personKey(name: string): string {
+  return name.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
 /**
  * Groups reasons that state the same fact: the premieres of one day (world, US,
  * Polish), or the story and holiday entries of one day. Each person's birth or
@@ -103,20 +108,40 @@ function releaseVerbs(r: ScoredReason): [string, string] | undefined {
 function factKey(r: ScoredReason): string {
   if (RELEASE_VERBS[r.kind] !== undefined) return `${dayKey(r)}|release`;
   if (r.kind === 'birth' || r.kind === 'death') {
-    return `${dayKey(r)}|${r.kind}|${r.person ?? ''}`;
+    return `${dayKey(r)}|${r.kind}|${r.person ? personKey(r.person) : ''}`;
   }
   return `${dayKey(r)}|occasion`;
 }
 
+/** A story about someone, and that person's own birth or death, are one fact. */
+function coveredByTheirStory(reasons: ScoredReason[], r: ScoredReason): boolean {
+  if ((r.kind !== 'birth' && r.kind !== 'death') || !r.person) return false;
+  const who = personKey(r.person);
+  const day = dayKey(r);
+  return reasons.some(
+    (other) =>
+      other !== r &&
+      other.person &&
+      other.kind !== 'birth' &&
+      other.kind !== 'death' &&
+      dayKey(other) === day &&
+      personKey(other.person) === who
+  );
+}
+
 /**
  * Reasons to show for a pick: each distinct fact once, the selected day first.
+ * A person's birth or death is left out when the day already tells their story.
  */
 export function displayReasons(reasons: ScoredReason[]): ScoredReason[] {
-  return strongestBy(reasons, factKey).sort((a, b) => {
-    const aNear = a.delta === 0 ? 0 : 1;
-    const bNear = b.delta === 0 ? 0 : 1;
-    return aNear - bNear || b.score - a.score;
-  });
+  const distinct = strongestBy(reasons, factKey);
+  return distinct
+    .filter((r) => !coveredByTheirStory(distinct, r))
+    .sort((a, b) => {
+      const aNear = a.delta === 0 ? 0 : 1;
+      const bNear = b.delta === 0 ? 0 : 1;
+      return aNear - bNear || b.score - a.score;
+    });
 }
 
 const ROLE_CLAUSE: Record<string, string> = {

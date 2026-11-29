@@ -62,6 +62,18 @@ describe('DateSwitch', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('marks a day that has a film', () => {
+    render(
+      <DateSwitch selectedDate={november} onPickDate={() => {}} hasMatch={(d) => d.day === 15} />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Choose a date/ }));
+    const withFilm = screen.getByRole('gridcell', { name: /15 November 2026, has a film$/ });
+    expect(withFilm.querySelector('.date-dot.is-on')).toBeTruthy();
+    const without = screen.getByRole('gridcell', { name: /^Saturday 28 November 2026/ });
+    expect(without.getAttribute('aria-label')).not.toMatch(/has a film/);
+    expect(without.querySelector('.date-dot.is-on')).toBeNull();
+  });
+
   it('jumps back to today', () => {
     const { onPickDate, button } = renderSwitch();
     fireEvent.click(button);

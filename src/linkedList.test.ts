@@ -28,14 +28,23 @@ describe('missingLinkedList', () => {
   });
 
   it('names the linked list when it is another one', () => {
-    expect(missingLinkedList({ list: 'sample', fingerprint: 's1' }, onHand)).toBe('sample');
+    expect(missingLinkedList({ list: 'sample', fingerprint: 's1' }, onHand)).toEqual({
+      name: 'sample',
+    });
   });
 
   it('treats a same-named list with other films as another one', () => {
-    expect(missingLinkedList({ list: 'watchlist', fingerprint: 'theirs' }, onHand)).toBe('watchlist');
+    expect(missingLinkedList({ list: 'watchlist', fingerprint: 'theirs' }, onHand)).toEqual({
+      name: 'watchlist',
+    });
   });
 
-  it('is null when the link names no list', () => {
+  it('is null when the link says nothing to compare', () => {
     expect(missingLinkedList({ list: null, fingerprint: null }, onHand)).toBeNull();
+  });
+
+  it('uses the films alone when a link names no list', () => {
+    expect(missingLinkedList({ list: null, fingerprint: 'w1' }, onHand)).toBeNull();
+    expect(missingLinkedList({ list: null, fingerprint: 'theirs' }, onHand)).toEqual({ name: null });
   });
 });

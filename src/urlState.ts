@@ -6,23 +6,25 @@ const FILM_ID_RE = /^tt\d{7,}$/;
 
 export interface ShareState {
   date: CalDate | null;
+  /** `list`: only on links made when a browser could hold several. */
   list: string | null;
-  /** `v`: which films the list held, so a same-named list elsewhere isn't taken for it. */
+  /** `v`: which films the list held, so another browser's list isn't taken for it. */
   fingerprint: string | null;
   /** `film`: the film the card led with when the link was copied. */
   film: string | null;
 }
 
-/** What a link adds to the day and list. */
+/** What a link adds to the day. */
 export interface ShareExtras {
   fingerprint?: string | null;
   film?: string | null;
 }
 
 /**
- * Reads `date`, `list`, `v` (list fingerprint) and `film` from a query string
- * (`?date=…&list=…` or without `?`). Anything malformed reads as null, so a
- * bad date simply opens on today.
+ * Reads `date`, `v` (which films the list held), `film`, and `list` from a
+ * query string (`?date=…` or without `?`). `list` is only on links made when
+ * a browser could hold several. Anything malformed reads as null, so a bad
+ * date simply opens on today.
  */
 export function parseShareSearch(search: string): ShareState {
   const q = search.startsWith('?') ? search.slice(1) : search;
@@ -47,11 +49,10 @@ export function parseShareSearch(search: string): ShareState {
   return { date, list, fingerprint, film };
 }
 
-/** Canonical query for a day and list, always including both, then `v` and `film` when given. */
-export function buildShareSearch(date: CalDate, list: string, extras: ShareExtras = {}): string {
+/** Canonical query for a day: the date, then `v` and `film` when given. */
+export function buildShareSearch(date: CalDate, extras: ShareExtras = {}): string {
   const params = new URLSearchParams();
   params.set('date', formatIsoDate(date));
-  params.set('list', list);
   if (extras.fingerprint) params.set('v', extras.fingerprint);
   if (extras.film) params.set('film', extras.film);
   return `?${params.toString()}`;
@@ -60,10 +61,9 @@ export function buildShareSearch(date: CalDate, list: string, extras: ShareExtra
 export function shareHref(
   location: { origin: string; pathname: string; hash: string },
   date: CalDate,
-  list: string,
   extras: ShareExtras = {}
 ): string {
-  return `${location.origin}${location.pathname}${buildShareSearch(date, list, extras)}${location.hash}`;
+  return `${location.origin}${location.pathname}${buildShareSearch(date, extras)}${location.hash}`;
 }
 
 /** Keeps the address bar in sync without adding a history entry per day. */

@@ -218,6 +218,32 @@ describe('Title card: display reasons, sentences, and next match', () => {
     expect(on(28).length).toBe(0);
   });
 
+  it('leaves out a birth or death already told by that person\'s story', () => {
+    const t = makeTitle('tt0086879', 'Amadeus', [
+      {
+        date: '12-05',
+        year: 1791,
+        kind: 'event',
+        description: 'Mozart died on 5 December 1791.',
+        person: 'Wolfgang Amadeus Mozart',
+      },
+      {
+        date: '12-05',
+        year: 1791,
+        kind: 'death',
+        person: 'Wolfgang Amadeus Mozart',
+        role: 'composer',
+      },
+      { date: '12-06', year: 1953, kind: 'birth', person: 'Tom Hulce', role: 'cast' },
+    ]);
+    const [pick] = collect([t], { year: 2026, month: 12, day: 5 });
+    expect(displayReasons(pick.reasons).map((r) => r.person ?? r.kind)).toEqual([
+      'Wolfgang Amadeus Mozart',
+      'Tom Hulce',
+    ]);
+    expect(displayReasons(pick.reasons)[0].kind).toBe('event');
+  });
+
   it('puts the selected day before a stronger nearby day', () => {
     const t = makeTitle('t', 'T', [
       { date: '06-21', year: 1976, kind: 'premiere', description: 'World premiere' },
