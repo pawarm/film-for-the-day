@@ -1725,6 +1725,31 @@ textarea {
   color: var(--text-dim);
 }
 
+.fact-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 1.75rem 0 0;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.fact-row.is-quiet .fact-day,
+.fact-row.is-quiet .fact-body {
+  opacity: 0.55;
+}
+
+.fact-row.is-quiet.is-on-day .fact-day,
+.fact-row.is-quiet.is-on-day .fact-main {
+  opacity: 1;
+}
+
 /* Placeholders for a shared film's parts still loading */
 .skeleton {
   display: block;

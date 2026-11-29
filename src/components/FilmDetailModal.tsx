@@ -1,23 +1,18 @@
 import React, { useEffect, useRef } from 'react';
-import { visibleDates } from '../engine/dateEdits';
+import { dateFingerprint } from '../engine/dateEdits';
 import {
   holidayLabel,
   kindLabel,
   longDate,
-  nextOccurrence,
   premierePhrase,
   shortDayMonth,
 } from '../engine/dateLabels';
+import { dateSheetRows, type DateSheetRow } from '../engine/dateSheet';
 import { uniqueNames } from '../engine/credits';
 import { filmLinks } from '../engine/links';
 import { type CalDate, diffDays, parseIsoDateString, todayCalDate } from '../engine/calendar';
 import { collect } from '../engine/pick';
-import {
-  dateVisibleInRegion,
-  isReleaseKind,
-  localTitle,
-  type HomeRegion,
-} from '../engine/region';
+import { isReleaseKind, localTitle, type HomeRegion } from '../engine/region';
 import type { DateEntry, TitleRecord } from '../engine/types';
 
 interface FilmDetailModalProps {
@@ -27,8 +22,8 @@ interface FilmDetailModalProps {
   onClose: () => void;
   /** Show this day on the card. */
   onJumpTo: (date: CalDate) => void;
-  onHideDate: (titleId: string, item: DateEntry) => void;
-  onShowDate: (titleId: string, item: DateEntry) => void;
+  onHideDate: (titleId: string, item: DateEntry | DateEntry[]) => void;
+  onShowDate: (titleId: string, item: DateEntry | DateEntry[]) => void;
 }
 
 const ROLE_LABELS: Record<string, string> = {
@@ -112,6 +107,24 @@ function matchesDay(film: TitleRecord, on: CalDate, region: HomeRegion): boolean
   return collect([film], on, undefined, region).length > 0;
 }
 
+function yearMarks(rows: DateSheetRow[], onScreen: CalDate): Array<number | null> {
+  const marks: Array<number | null> = [];
+  let runningYear = onScreen.year;
+  for (const { next } of rows) {
+    if (next && next.year !== runningYear) {
+      runningYear = next.year;
+      marks.push(next.year);
+    } else {
+      marks.push(null);
+    }
+  }
+  return marks;
+}
+
+function hideTarget(items: DateEntry[]): DateEntry | DateEntry[] {
+  return items.length === 1 ? items[0] : items;
+}
+
 /** "today", or "1 December", with the year when it isn't this one. */
 function dayPhrase(on: CalDate): string {
   const today = todayCalDate();
@@ -175,6 +188,84 @@ const EyeIcon: React.FC<{ off?: boolean }> = ({ off = false }) => (
   </svg>
 );
 
+const FactRows: React.FC<{
+  rows: DateSheetRow[];
+  onScreen: CalDate;
+  quiet?: boolean;
+  filmId: string;
+  onJumpTo: (date: CalDate) => void;
+  onClose: () => void;
+  onHideDate: (titleId: string, item: DateEntry | DateEntry[]) => void;
+  onShowDate: (titleId: string, item: DateEntry | DateEntry[]) => void;
+}> = ({ rows, onScreen, quiet = false, filmId, onJumpTo, onClose, onHideDate, onShowDate }) => {
+  const yearDividers = yearMarks(rows, onScreen);
+  return (
+    <ul className="fact-rows">
+      {rows.map((row, idx) => {
+        const { main, detail } = factLine(row.item);
+        const onDay = row.daysAway === 0;
+        const newYear = yearDividers[idx];
+        const key = row.items.map((d) => dateFingerprint(d)).join('/');
+        return (
+          <React.Fragment key={key || idx}>
+            {newYear !== null && <li className="fact-year">{newYear}</li>}
+            <li
+              className={`fact-row ${row.hidden ? 'is-hidden' : ''} ${onDay ? 'is-on-day' : ''} ${
+                quiet ? 'is-quiet' : ''
+              }`}
+            >
+              {row.next ? (
+                <button
+                  className="fact-day"
+                  onClick={() => {
+                    onJumpTo(row.next!);
+                    onClose();
+                  }}
+                  title={`Show ${longDate(row.next)}`}
+                  aria-label={`Show ${longDate(row.next)}`}
+                >
+                  {shortDayMonth(row.next)}
+                </button>
+              ) : (
+                <span className="fact-day">—</span>
+              )}
+              <div className="fact-body">
+                <span className="fact-main">{main}</span>
+                {(detail.length > 0 || row.hidden) && (
+                  <span className="fact-detail">
+                    {[...detail, row.hidden ? 'hidden' : null].filter(Boolean).join(' · ')}
+                  </span>
+                )}
+              </div>
+              {row.hidden ? (
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Show"
+                  title="Show this date again"
+                  onClick={() => onShowDate(filmId, hideTarget(row.items))}
+                >
+                  <EyeIcon off />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Hide"
+                  title="Leave this date out of daily picks"
+                  onClick={() => onHideDate(filmId, hideTarget(row.items))}
+                >
+                  <EyeIcon />
+                </button>
+              )}
+            </li>
+          </React.Fragment>
+        );
+      })}
+    </ul>
+  );
+};
+
 export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   film,
   homeRegion,
@@ -191,32 +282,19 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   const onScreen = parseIsoDateString(defaultIso);
 
   // Dates that can't pick the film where you live (another country's premiere or
-  // holiday) are left out. Dates you hid stay where they were, marked hidden.
-  const rows = (film.dates || [])
-    .filter((d) => dateVisibleInRegion(d, homeRegion))
-    .map((d) => {
-      const next = nextOccurrence(d, onScreen);
-      return { d, next, daysAway: next ? diffDays(next, onScreen) : Infinity };
-    })
-    .sort((a, b) => a.daysAway - b.daysAway);
+  // holiday) are left out. Duplicate premieres of the same day fold into one
+  // row. Dates you hid stay where they were, marked hidden.
+  const rows = dateSheetRows(film, onScreen, homeRegion);
+  const primaryRows = rows.filter((r) => r.primary);
+  const crewRows = rows.filter((r) => !r.primary);
+  const mainRows = primaryRows.length > 0 ? primaryRows : rows;
+  const extraRows = primaryRows.length > 0 ? crewRows : [];
   // Hidden dates are why this film left the day on screen.
   const offBecauseHidden =
     !matchesDay(film, onScreen, homeRegion) &&
     matchesDay(withHiddenShown(film), onScreen, homeRegion);
-  // Rows run soonest first, so the year changes at most once: a divider marks it
-  // instead of a year on every row.
-  const yearDividers: Array<number | null> = [];
-  let runningYear = onScreen.year;
-  rows.forEach(({ next }) => {
-    if (next && next.year !== runningYear) {
-      runningYear = next.year;
-      yearDividers.push(next.year);
-    } else {
-      yearDividers.push(null);
-    }
-  });
-  const shownCount = visibleDates(rows.map((r) => r.d)).length;
-  const hiddenCount = rows.length - shownCount;
+  const shownCount = rows.filter((r) => !r.hidden).length;
+  const hiddenCount = rows.filter((r) => r.hidden).length;
 
   const directors = uniqueNames(film.directors);
   const writers = uniqueNames(film.writers);
@@ -292,66 +370,36 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
           {rows.length === 0 ? (
             <p className="section-lede">No dates for this film yet.</p>
           ) : (
-            <ul className="fact-rows">
-              {rows.map(({ d, next, daysAway }, idx) => {
-                const { main, detail } = factLine(d);
-                const onDay = daysAway === 0;
-                const newYear = yearDividers[idx];
-                return (
-                  <React.Fragment key={`${d.id || d.date}-${d.kind}-${d.person}-${idx}`}>
-                    {newYear !== null && <li className="fact-year">{newYear}</li>}
-                    <li
-                      className={`fact-row ${d.hidden ? 'is-hidden' : ''} ${onDay ? 'is-on-day' : ''}`}
-                    >
-                      {next ? (
-                        <button
-                          className="fact-day"
-                          onClick={() => {
-                            onJumpTo(next);
-                            onClose();
-                          }}
-                          title={`Show ${longDate(next)}`}
-                          aria-label={`Show ${longDate(next)}`}
-                        >
-                          {shortDayMonth(next)}
-                        </button>
-                      ) : (
-                        <span className="fact-day">—</span>
-                      )}
-                      <div className="fact-body">
-                        <span className="fact-main">{main}</span>
-                        {(detail.length > 0 || d.hidden) && (
-                          <span className="fact-detail">
-                            {[...detail, d.hidden ? 'hidden' : null].filter(Boolean).join(' · ')}
-                          </span>
-                        )}
-                      </div>
-                      {d.hidden ? (
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          aria-label="Show"
-                          title="Show this date again"
-                          onClick={() => onShowDate(film.id, d)}
-                        >
-                          <EyeIcon off />
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          aria-label="Hide"
-                          title="Leave this date out of daily picks"
-                          onClick={() => onHideDate(film.id, d)}
-                        >
-                          <EyeIcon />
-                        </button>
-                      )}
-                    </li>
-                  </React.Fragment>
-                );
-              })}
-            </ul>
+            <>
+              <FactRows
+                rows={mainRows}
+                onScreen={onScreen}
+                quiet={primaryRows.length === 0}
+                filmId={film.id}
+                onJumpTo={onJumpTo}
+                onClose={onClose}
+                onHideDate={onHideDate}
+                onShowDate={onShowDate}
+              />
+              {extraRows.length > 0 && (
+                <>
+                  <h4 className="fact-group">
+                    In the credits
+                    <span className="section-title-note">{extraRows.length}</span>
+                  </h4>
+                  <FactRows
+                    rows={extraRows}
+                    onScreen={onScreen}
+                    quiet
+                    filmId={film.id}
+                    onJumpTo={onJumpTo}
+                    onClose={onClose}
+                    onHideDate={onHideDate}
+                    onShowDate={onShowDate}
+                  />
+                </>
+              )}
+            </>
           )}
 
         </section>

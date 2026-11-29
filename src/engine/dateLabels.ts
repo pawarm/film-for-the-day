@@ -7,6 +7,7 @@ import {
   nextFriday13th,
   parseMmdd,
 } from './calendar';
+import { countryFromRelease, isReleaseKind } from './region';
 import type { DateEntry } from './types';
 
 const KIND_LABELS: Record<string, string> = {
@@ -48,6 +49,38 @@ export function premierePhrase(text: string): string {
     return `World premiere at ${article}${place}`;
   }
   return `World premiere in ${THE_PLACES.test(place) ? 'the ' : ''}${place}`;
+}
+
+/** Country codes named in a premiere line, so a world premiere in the US is the US one. */
+const MARKET_IN_TEXT: Array<[RegExp, string]> = [
+  [/united states|\bUSA\b|\bU\.S\.A\.?\b|\bU\.S\.?\b|new york|los angeles|hollywood|beverly hills/i, 'US'],
+  [/united kingdom|\bUK\b|great britain|england|scotland|wales|\blondon\b/i, 'GB'],
+  [/poland|polska|warsaw|warszawa/i, 'PL'],
+];
+
+/**
+ * The market a premiere belongs to: its country code, or a key of its own when
+ * it is a festival or an unnamed world premiere. Same-day duplicates share a key.
+ */
+export function premiereMarket(item: DateEntry): string {
+  const country = countryFromRelease(item);
+  if (country) return country;
+  const desc = (item.description || '').trim();
+  const place = /^World premiere \((.+?)\)/.exec(desc)?.[1]?.trim() ?? desc;
+  if (place && VENUE.test(place)) return `venue:${place.toLowerCase()}`;
+  for (const [re, code] of MARKET_IN_TEXT) {
+    if (re.test(desc)) return code;
+  }
+  return item.kind === 'premiere' ? `premiere:${desc.toLowerCase()}` : `other:${item.kind}`;
+}
+
+/**
+ * Same-day premieres that describe the same market: "World premiere in the
+ * United States" and "US premiere" on 15 February. Festival dates stay their own.
+ */
+export function premiereDupKey(item: DateEntry): string | null {
+  if (!isReleaseKind(item.kind)) return null;
+  return `${item.date ?? ''}|${item.year ?? ''}|${premiereMarket(item)}`;
 }
 
 const HOLIDAY_LABELS: Record<string, string> = {

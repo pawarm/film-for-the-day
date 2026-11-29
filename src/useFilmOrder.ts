@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { dayFilms, MAX_FILMS } from './cardContent';
+import { dayFilms, MAX_FILMS, rotationFilms } from './cardContent';
 import type { PickResult } from './engine/types';
 import { withViewTransition } from './viewTransition';
 
@@ -37,7 +37,13 @@ export function useFilmOrder(picks: PickResult[], leadFilm: string | null, reset
     activeOrder = undefined;
   }
 
-  const top = dayFilms(picks).slice(0, MAX_FILMS);
+  let top = rotationFilms(picks);
+  if (leadFilm) {
+    const named = dayFilms(picks).find((p) => p.film.id === leadFilm);
+    if (named && !top.some((p) => p.film.id === leadFilm)) {
+      top = [named, ...top].slice(0, MAX_FILMS);
+    }
+  }
   let films = activeOrder ? inOrder(top, (p) => p.film.id, activeOrder) : top;
   if (!activeOrder && leadFilm) {
     const index = films.findIndex((p) => p.film.id === leadFilm);

@@ -59,6 +59,92 @@ describe('FilmDetailModal', () => {
     expect(screen.getByText('Michael Blake')).toBeTruthy();
   });
 
+  it('folds a world premiere in the US with the US premiere, and groups crew', () => {
+    const film: TitleRecord = {
+      id: 'tt0042332',
+      title: 'Cinderella',
+      year: 1950,
+      directors: ['Wilfred Jackson'],
+      cast: ['Ilene Woods', 'Eleanor Audley', 'Luis van Rooten', 'Don Barclay'],
+      dates: [
+        {
+          date: '02-15',
+          year: 1950,
+          kind: 'premiere',
+          description: 'World premiere (United States) 15 February 1950',
+        },
+        {
+          date: '02-15',
+          year: 1950,
+          kind: 'release_us',
+          country: 'US',
+          description: 'US premiere 15 February 1950',
+        },
+        {
+          date: '11-29',
+          year: 1906,
+          kind: 'birth',
+          person: 'Luis van Rooten',
+          role: 'voice',
+        },
+        {
+          date: '12-26',
+          year: 1892,
+          kind: 'birth',
+          person: 'Don Barclay',
+          role: 'voice',
+        },
+        {
+          date: '01-24',
+          year: 1906,
+          kind: 'birth',
+          person: 'Wilfred Jackson',
+          role: 'director',
+        },
+      ],
+    };
+    renderSheet('PL', { film });
+    const texts = rowTexts();
+    expect(texts.filter((t) => t.includes('February') || t.includes('premiere'))).toHaveLength(1);
+    expect(texts.some((t) => t.includes('World premiere in the United States'))).toBe(true);
+    expect(texts.some((t) => t === '15 Feb US premiere')).toBe(false);
+    expect(screen.getByText('In the credits')).toBeTruthy();
+    const quiet = Array.from(document.querySelectorAll('.fact-row.is-quiet')).map(
+      (row) => row.querySelector('.fact-main')?.textContent
+    );
+    expect(quiet).toEqual(['Don Barclay', 'Luis van Rooten']);
+  });
+
+  it('hides both dates of a collapsed premiere', () => {
+    const film: TitleRecord = {
+      ...godzilla,
+      dates: [
+        {
+          date: '02-15',
+          year: 1950,
+          kind: 'premiere',
+          description: 'World premiere (United States) 15 February 1950',
+        },
+        {
+          date: '02-15',
+          year: 1950,
+          kind: 'release_us',
+          country: 'US',
+          description: 'US premiere 15 February 1950',
+        },
+      ],
+    };
+    const props = renderSheet('PL', { film, defaultIso: '2026-02-15' });
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+    expect(props.onHideDate).toHaveBeenCalledWith(
+      'tt23289160',
+      expect.arrayContaining([
+        expect.objectContaining({ kind: 'premiere' }),
+        expect.objectContaining({ kind: 'release_us' }),
+      ])
+    );
+  });
+
   it('lists dates soonest first from the day on screen', () => {
     renderSheet('PL');
     expect(rowTexts()).toEqual([

@@ -15,7 +15,7 @@ function reason(): ScoredReason {
   return {
     score: 10,
     delta: 0,
-    kind: 'release',
+    kind: 'premiere',
     role: null,
     person: null,
     confidence: 'high',
@@ -117,6 +117,26 @@ describe('page title', () => {
     expect(document.title).toBe('Fargo — Film for the Day');
     fireEvent.click(screen.getByRole('button', { name: /Also/ }));
     expect(document.title).toBe('Heat — Film for the Day');
+  });
+
+  it('does not offer Also a film whose only reason is a voice actor', () => {
+    window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
+    const cinderella: PickResult = {
+      film: {
+        id: 'tt0042332',
+        title: 'Cinderella',
+        year: 1950,
+        type: 'movie',
+        imdb_rating: 7,
+        dates: [],
+        cast: ['Ilene Woods', 'Eleanor Audley', 'Luis van Rooten'],
+      },
+      score: 22,
+      reasons: [{ ...reason(), kind: 'birth', role: 'voice', person: 'Luis van Rooten', score: 22 }],
+      has_exact: true,
+    };
+    render(<WiredCard picks={[pick('Heat'), cinderella]} />);
+    expect(screen.queryByRole('button', { name: /Also/ })).toBeNull();
   });
 
   it('starts from the film a link named', () => {

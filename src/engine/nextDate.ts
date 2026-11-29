@@ -1,5 +1,6 @@
 import { holidayLabel, kindLabel, nextOccurrence } from './dateLabels';
 import { type CalDate, diffDays, formatIsoDate } from './calendar';
+import { isPrimaryDate } from './judgment';
 import { scoreItem } from './scoring';
 import { dateVisibleInRegion, isReleaseKind, type HomeRegion } from './region';
 import type { DateEntry, TitleRecord } from './types';
@@ -8,16 +9,25 @@ export interface NextFilmDate {
   date: CalDate;
   /** 0 when the date falls on `from` itself. */
   daysAway: number;
-  /** The date that comes round then; the strongest one when several share the day. */
+  /** The date that comes round then; the strongest upcoming reason. */
   item: DateEntry;
-  /** How strongly that date picks the film, as on the card: ties on a day sort by it. */
+  /** How strongly that date picks the film, as on the card. */
   score: number;
 }
 
+function betterNext(a: NextFilmDate, b: NextFilmDate, film: TitleRecord): boolean {
+  const aPrimary = isPrimaryDate(a.item, film);
+  const bPrimary = isPrimaryDate(b.item, film);
+  if (aPrimary !== bPrimary) return aPrimary;
+  if (a.score !== b.score) return a.score > b.score;
+  return a.daysAway < b.daysAway;
+}
+
 /**
- * The first day on or after `from` that can pick this film: its hidden dates and
- * dates that don't count where you live are skipped, as on the card. Null when
- * the film has no such date.
+ * The day on or after `from` that would pick this film: a premiere, story
+ * date, themed day, director or lead first, then the strongest of those, then
+ * the soonest. Crew dates only win when the film has nothing stronger.
+ * Hidden dates and dates that don't count where you live are skipped.
  */
 export function nextFilmDate(
   film: TitleRecord,
@@ -30,15 +40,22 @@ export function nextFilmDate(
     const date = nextOccurrence(item, from);
     if (!date) continue;
     const daysAway = diffDays(date, from);
-    if (best && daysAway > best.daysAway) continue;
     // A movable holiday has no fixed date of its own; score it on the day it falls.
     const placed = item.holiday_name ? { ...item, date: formatIsoDate(date).slice(5) } : item;
     const score = scoreItem(placed, date, 0, region);
-    if (!best || daysAway < best.daysAway || score > best.score) {
-      best = { date, daysAway, item, score };
-    }
+    const next = { date, daysAway, item, score };
+    if (!best || betterNext(next, best, film)) best = next;
   }
   return best;
+}
+
+/** Strongest upcoming first, then soonest; films with no date that counts go last. */
+export function compareNextFilmDates(a: NextFilmDate | null, b: NextFilmDate | null): number {
+  if (!a && !b) return 0;
+  if (!a) return 1;
+  if (!b) return -1;
+  if (a.score !== b.score) return b.score - a.score;
+  return a.daysAway - b.daysAway;
 }
 
 const SHORT_KIND_LABELS: Record<string, string> = {
