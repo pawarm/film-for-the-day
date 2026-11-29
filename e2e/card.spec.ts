@@ -83,13 +83,16 @@ test.describe('Card', () => {
 
   test('C10 Also rotates the top three Christmas Eve films', async ({ page }) => {
     await openCard(page, `?date=${SAMPLE.christmasEve}`);
+    const heading = page.getByRole('heading', { level: 1 });
     const seen = new Set<string>();
-    seen.add(((await page.getByRole('heading', { level: 1 }).textContent()) ?? '').trim());
+    seen.add(((await heading.textContent()) ?? '').trim());
     for (let i = 0; i < 4; i++) {
       const also = alsoButton(page);
       if (!(await also.isVisible())) break;
+      const nextTitle = (await also.locator('.day-nav-another-title').textContent())?.trim();
       await also.click();
-      seen.add(((await page.getByRole('heading', { level: 1 }).textContent()) ?? '').trim());
+      await expect(heading).toHaveText(nextTitle!);
+      seen.add(nextTitle!);
     }
     expect(seen.size).toBe(3);
     expect([...seen]).toEqual(

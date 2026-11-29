@@ -104,6 +104,13 @@ describe('page title', () => {
     expect(document.title).toBe('Pulp Fiction — Film for the Day');
   });
 
+  it('names Hide details on the day bar', () => {
+    window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
+    render(<WiredCard picks={[pick('Heat')]} />);
+    const toggle = screen.getByRole('button', { name: 'Hide details' });
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('rotates through the other films and keeps them off the card', () => {
     window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     render(<WiredCard picks={[pick('Heat'), pick('Pulp Fiction'), pick('Fargo')]} />);
@@ -117,6 +124,29 @@ describe('page title', () => {
     expect(document.title).toBe('Fargo — Film for the Day');
     fireEvent.click(screen.getByRole('button', { name: /Also/ }));
     expect(document.title).toBe('Heat — Film for the Day');
+  });
+
+  it('rotates back through the other films', () => {
+    function Probe() {
+      const ordered = useFilmOrder(
+        [pick('Heat'), pick('Pulp Fiction'), pick('Fargo')],
+        null,
+        'day'
+      );
+      return (
+        <>
+          <h1>{ordered.picks[0].film.title}</h1>
+          <button type="button" onClick={ordered.prevFilm}>
+            Previous film
+          </button>
+        </>
+      );
+    }
+    render(<Probe />);
+    fireEvent.click(screen.getByRole('button', { name: 'Previous film' }));
+    expect(screen.getByRole('heading').textContent).toBe('Fargo');
+    fireEvent.click(screen.getByRole('button', { name: 'Previous film' }));
+    expect(screen.getByRole('heading').textContent).toBe('Pulp Fiction');
   });
 
   it('does not offer Also a film whose only reason is a voice actor', () => {

@@ -61,5 +61,12 @@ export function useFilmOrder(picks: PickResult[], leadFilm: string | null, reset
     withViewTransition('film', () => setOrder([...ids.slice(1), ids[0]]));
   };
 
-  return { picks: orderedPicks, others, nextFilm };
+  /** The last film takes the headline; the rest shift back. */
+  const prevFilm = () => {
+    if (films.length < 2) return;
+    const ids = films.map((p) => p.film.id);
+    withViewTransition('film', () => setOrder([ids[ids.length - 1], ...ids.slice(0, -1)]));
+  };
+
+  return { picks: orderedPicks, others, nextFilm, prevFilm };
 }

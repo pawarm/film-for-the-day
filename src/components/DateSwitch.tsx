@@ -10,6 +10,7 @@ import {
   WEEKDAYS,
   todayCalDate,
 } from '../engine/calendar';
+import { shortDayMonth } from '../engine/dateLabels';
 
 function shortDate(d: CalDate): string {
   const weekday = WEEKDAYS[weekdayMon0(d)].slice(0, 3);
@@ -115,7 +116,10 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate
         aria-label={`Choose a date, currently ${shortDate(selectedDate)}`}
         onClick={() => (open ? setOpen(false) : openMenu())}
       >
-        {shortDate(selectedDate)}
+        <span className="date-label-full">{shortDate(selectedDate)}</span>
+        <span className="date-label-compact">
+          {WEEKDAYS[weekdayMon0(selectedDate)].slice(0, 3)} {shortDayMonth(selectedDate, today)}
+        </span>
       </button>
       {open && (
         <div id={dialogId} className="date-menu" role="dialog" aria-label="Choose a date">

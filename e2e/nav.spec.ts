@@ -1,5 +1,6 @@
 import {
   addLocalDays,
+  alsoButton,
   dateButton,
   openCard,
   openFilms,
@@ -62,6 +63,28 @@ test.describe('Navigation', () => {
 
       await swipeCard(page, -70, 80);
       await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
+    });
+
+    test('N13 a vertical flick does not hide details', async ({ page }) => {
+      await openCard(page);
+      await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
+      await swipeCard(page, 0, 90);
+      await expect(page.getByRole('button', { name: 'Hide details' })).toBeVisible();
+      await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
+    });
+
+    test('N14 a vertical flick cycles Also films', async ({ page }) => {
+      await openCard(page, `?date=${SAMPLE.christmasEve}`);
+      const heading = page.getByRole('heading', { level: 1 });
+      const first = ((await heading.textContent()) ?? '').trim();
+      const nextTitle = (await alsoButton(page).locator('.day-nav-another-title').textContent())?.trim();
+      expect(nextTitle).toBeTruthy();
+      await swipeCard(page, 0, 90);
+      await expect(heading).toHaveText(nextTitle!);
+      await expect(page).toHaveURL(/date=2026-12-24/);
+      await swipeCard(page, 0, -90);
+      await expect(heading).toHaveText(first);
     });
   });
 
@@ -161,5 +184,34 @@ test.describe('Navigation', () => {
     await expect(page.getByRole('listbox', { name: 'Appearance' })).toBeVisible();
     await page.keyboard.press('ArrowRight');
     await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
+  });
+
+  test('N15 ArrowDown and ArrowUp cycle Also films', async ({ page }) => {
+    await openCard(page, `?date=${SAMPLE.christmasEve}`);
+    await page.locator('main.card').click();
+    const heading = page.getByRole('heading', { level: 1 });
+    const first = ((await heading.textContent()) ?? '').trim();
+    const nextTitle = (await alsoButton(page).locator('.day-nav-another-title').textContent())?.trim();
+    expect(nextTitle).toBeTruthy();
+    await page.keyboard.press('ArrowDown');
+    await expect(heading).toHaveText(nextTitle!);
+    await expect(page).toHaveURL(/date=2026-12-24/);
+    await expect(page.getByRole('button', { name: 'Hide details' })).toBeVisible();
+    await page.keyboard.press('ArrowUp');
+    await expect(heading).toHaveText(first);
+  });
+
+  test('N16 ArrowDown and ArrowUp do not hide details when the day has one film', async ({
+    page,
+  }) => {
+    await openCard(page);
+    await page.locator('main.card').click();
+    await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('button', { name: 'Hide details' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
+    await page.keyboard.press('ArrowUp');
+    await expect(page.getByRole('button', { name: 'Hide details' })).toBeVisible();
   });
 });

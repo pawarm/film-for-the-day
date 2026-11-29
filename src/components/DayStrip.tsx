@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   addDays,
   type CalDate,
@@ -12,7 +12,7 @@ import {
 interface DayStripProps {
   selectedDate: CalDate;
   today: CalDate;
-  /** Shown only while the selected day is not today. */
+  /** Shown while the selected day is not today. A phone hides it so the top bar stays one line. */
   active: boolean;
   hasMatch: (d: CalDate) => boolean;
   onSelect: (d: CalDate) => void;
@@ -22,6 +22,27 @@ interface DayStripProps {
 const SPAN = 10;
 const SLIDE_MS = 320;
 const SLIDE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const NARROW_QUERY = '(max-width: 30rem)';
+
+/** A phone hides the strip; the compact date in the top bar names the day. */
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => {
+    try {
+      return window.matchMedia(NARROW_QUERY).matches;
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(NARROW_QUERY);
+    const onChange = () => setNarrow(mq.matches);
+    if (typeof mq.addEventListener !== 'function') return;
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return narrow;
+}
 
 export const DayStrip: React.FC<DayStripProps> = ({
   selectedDate,
@@ -32,6 +53,8 @@ export const DayStrip: React.FC<DayStripProps> = ({
 }) => {
   const rowRef = useRef<HTMLDivElement>(null);
   const previousDate = useRef(selectedDate);
+  const narrow = useNarrow();
+  const shown = active && !narrow;
 
   // The selected day always sits in the centre, so the row slides under it.
   useLayoutEffect(() => {
@@ -55,7 +78,7 @@ export const DayStrip: React.FC<DayStripProps> = ({
   }
 
   return (
-    <div className={`day-strip ${active ? 'is-active' : ''}`} inert={!active}>
+    <div className={`day-strip ${shown ? 'is-active' : ''}`} inert={!shown}>
       <div className="day-strip-track">
         <div className="day-strip-row" ref={rowRef}>
           {days.map((d, i) => {

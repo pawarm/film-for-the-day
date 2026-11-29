@@ -1,4 +1,13 @@
-import { dateButton, listButton, openCard, SAMPLE } from './app';
+import {
+  addLocalDays,
+  alsoButton,
+  dateButton,
+  listButton,
+  localIso,
+  openCard,
+  SAMPLE,
+  waitForCard,
+} from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Layout', () => {
@@ -8,6 +17,8 @@ test.describe('Layout', () => {
     test('X02 phone width keeps one top-bar line', async ({ page }) => {
       await openCard(page);
       await expect(page.locator('.topbar-hint')).toBeHidden();
+      await expect(page.locator('.topbar-list-name')).toBeHidden();
+      await expect(page.locator('.topbar-list-icon')).toBeVisible();
       await expect(listButton(page)).toBeVisible();
       await expect(dateButton(page)).toBeVisible();
 
@@ -22,6 +33,83 @@ test.describe('Layout', () => {
       await openCard(page, `?date=${SAMPLE.emptyDate}`);
       await expect(page.locator('.card-reason-unit')).toHaveText('One, the day before.');
     });
+
+    test('X05 the date is weekday, day and month, and the week strip stays off', async ({ page }) => {
+      await page.goto('/');
+      await waitForCard(page);
+      const [year, month, day] = localIso().split('-').map(Number);
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const weekday = weekdays[new Date(year, month - 1, day).getDay()];
+      await expect(page.locator('.date-label-compact')).toHaveText(
+        `${weekday} ${day} ${months[month - 1]}`
+      );
+      await expect(page.locator('.date-label-full')).toBeHidden();
+      await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
+
+      await openCard(page, `?date=${SAMPLE.emptyDate}`);
+      await expect(page.getByRole('button', { name: /Back to today/ })).toBeHidden();
+      await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
+    });
+
+    test('X06 day arrows sit at the page edges, details is an icon', async ({ page }) => {
+      await openCard(page);
+      const nav = page.locator('.day-nav');
+      const prev = page.getByRole('button', { name: 'Previous day' });
+      const next = page.getByRole('button', { name: 'Next day' });
+      const details = page.getByRole('button', { name: 'Hide details' });
+      const navBox = await nav.boundingBox();
+      const prevBox = await prev.boundingBox();
+      const nextBox = await next.boundingBox();
+      expect(navBox).toBeTruthy();
+      expect(prevBox).toBeTruthy();
+      expect(nextBox).toBeTruthy();
+      expect(prevBox!.x).toBeLessThan(navBox!.x + 16);
+      expect(nextBox!.x + nextBox!.width).toBeGreaterThan(navBox!.x + navBox!.width - 16);
+      await expect(page.locator('.day-nav-toggle-label')).toBeHidden();
+      await expect(page.locator('.day-nav-toggle-icon')).toBeVisible();
+      expect((await details.boundingBox())!.width).toBeLessThan(60);
+    });
+
+    test('X07 Also stacks the label above the next title', async ({ page }) => {
+      await openCard(page, `?date=${SAMPLE.christmasEve}`);
+      const also = alsoButton(page);
+      await expect(also).toBeVisible();
+      const label = also.locator('.day-nav-another-label');
+      const title = also.locator('.day-nav-another-title');
+      const labelBox = await label.boundingBox();
+      const titleBox = await title.boundingBox();
+      expect(labelBox).toBeTruthy();
+      expect(titleBox).toBeTruthy();
+      expect(titleBox!.y).toBeGreaterThan(labelBox!.y + 4);
+    });
+  });
+
+  test.describe('narrow window', () => {
+    test.use({ viewport: { width: 640, height: 800 } });
+
+    test('X09 a mid width keeps one top-bar line', async ({ page }) => {
+      await openCard(page, `?date=${addLocalDays(-1)}`);
+      await expect(page.getByRole('button', { name: /Back to today/ })).toBeHidden();
+      await expect(page.locator('.topbar-hint')).toBeHidden();
+      await expect(page.locator('.topbar-list-name')).toBeVisible();
+      await expect(page.locator('.date-label-full')).toBeVisible();
+
+      const date = await dateButton(page).boundingBox();
+      const appearance = await page.getByRole('button', { name: /^Appearance/ }).boundingBox();
+      expect(date).toBeTruthy();
+      expect(appearance).toBeTruthy();
+      expect(Math.abs(date!.y - appearance!.y)).toBeLessThan(10);
+      await expect(page.locator('.day-strip')).toHaveClass(/is-active/);
+    });
+  });
+
+  test('X08 details is an icon next to Also, not a second label', async ({ page }) => {
+    await openCard(page, `?date=${SAMPLE.christmasEve}`);
+    await expect(alsoButton(page)).toBeVisible();
+    await expect(page.locator('.day-nav-toggle-label')).toBeHidden();
+    await expect(page.locator('.day-nav-toggle-icon')).toBeVisible();
+    await expect(page.locator('.day-nav-another-title')).not.toHaveCSS('text-transform', 'uppercase');
   });
 
   test('X01 credits sit above the links', async ({ page }) => {
