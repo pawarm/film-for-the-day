@@ -8,6 +8,7 @@ import type {
   PersonCredit,
 } from './types';
 import { LABELS_VERSION } from './labelsVersion';
+import { cleanCharacterLabel } from './titleLabels';
 
 export { LABELS_VERSION };
 
@@ -387,7 +388,7 @@ export async function fetchFilmCredits(
   { signal, quick = false }: FetchOptions = {}
 ): Promise<void> {
   const q2 = `
-SELECT ?imdb ?rel ?person ?personLabel ?nimdb ?ord ?links
+SELECT ?imdb ?rel ?person ?personLabel ?nimdb ?ord ?links ?characterLabel
 WHERE {
   VALUES ?imdb { ${quoted(ttids)} }
   ?item wdt:P345 ?imdb .
@@ -403,9 +404,11 @@ WHERE {
   } UNION {
     ?item p:P161 ?st . BIND("cast" AS ?rel) .
     ?st ps:P161 ?person . OPTIONAL { ?st pq:P1545 ?ord }
+    OPTIONAL { ?st pq:P453 ?character }
   } UNION {
     ?item p:P725 ?st . BIND("voice" AS ?rel) .
     ?st ps:P725 ?person . OPTIONAL { ?st pq:P1545 ?ord }
+    OPTIONAL { ?st pq:P453 ?character }
   } UNION {
     ?item p:P162 ?st . BIND("producer" AS ?rel) .
     ?st ps:P162 ?person . OPTIONAL { ?st pq:P1545 ?ord }
@@ -456,11 +459,14 @@ WHERE {
     const qid = qidFromUri(val(row, 'person'));
     const links = Number(val(row, 'links'));
     if (qid && Number.isFinite(links)) prominence.set(qid, links);
+    const character =
+      rel === 'cast' || rel === 'voice' ? cleanCharacterLabel(labelVal(row, 'characterLabel')) : null;
     const credit: PersonCredit = {
       qid,
       name: labelVal(row, 'personLabel'),
       nconst: val(row, 'nimdb'),
       order,
+      ...(character ? { character } : {}),
     };
     if (key === 'voice') {
       (voices[imdb] ??= []).push({ ...credit, voice: true });
@@ -479,14 +485,18 @@ WHERE {
               ...byCreditOrder(voices[rec.id] || [], prominence),
             ]
           : byCreditOrder(rec[field] || [], prominence);
-      const seenP = new Set<string>();
-      const uniq: PersonCredit[] = [];
+      const byKey = new Map<string, PersonCredit>();
       for (const d of items) {
         const k = d.qid || d.nconst || d.name || '';
-        if (!k || seenP.has(k)) continue;
-        seenP.add(k);
-        uniq.push(d);
+        if (!k) continue;
+        const kept = byKey.get(k);
+        if (kept) {
+          if (!kept.character && d.character) kept.character = d.character;
+          continue;
+        }
+        byKey.set(k, d);
       }
+      const uniq = Array.from(byKey.values());
       const cap = CREDIT_CAPS[field];
       rec[field] = cap ? uniq.slice(0, cap) : uniq;
     }

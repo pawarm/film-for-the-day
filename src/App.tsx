@@ -10,7 +10,7 @@ import { withCurrentCalendarNames } from './engine/themed';
 import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/region';
 import { listDisplayName } from './engine/storage';
 import type { TitleRecord } from './engine/types';
-import { hasExtras, leadOf } from './cardContent';
+import { closestPick, dayFilms, hasExtras, leadOf } from './cardContent';
 import { withoutSeries } from './engine/titleTypes';
 import { parseShareSearch } from './urlState';
 import { withViewTransition } from './viewTransition';
@@ -109,10 +109,10 @@ export const App: React.FC = () => {
 
   const hasMatch = useMemo(() => exactMatchIndex(titles, homeRegion), [titles, homeRegion]);
 
-  const nextMatch = useMemo(
-    () => (picks.length === 0 ? findNextMatch(titles, selectedDate, 366, homeRegion) : null),
-    [picks, titles, selectedDate, homeRegion]
-  );
+  const nextMatch = useMemo(() => {
+    if (dayFilms(picks).length > 0 || closestPick(picks)) return null;
+    return findNextMatch(titles, selectedDate, 366, homeRegion);
+  }, [picks, titles, selectedDate, homeRegion]);
 
   const sharedLoading = sharedHere?.status === 'loading';
   const cardPicks = showingShared ? sharedPicks : picks;

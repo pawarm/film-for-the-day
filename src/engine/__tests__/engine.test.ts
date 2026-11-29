@@ -8,6 +8,7 @@ import {
   midsummerEveSweden,
   thanksgivingDate,
 } from '../calendar';
+import { hasPrimaryReason } from '../judgment';
 import { collect, exactMatchIndex, findNextMatch } from '../pick';
 import { scoreItem } from '../scoring';
 import { displayReasons, nearDayTag, reasonSentence } from '../wording';
@@ -198,11 +199,12 @@ describe('Title card: display reasons, sentences, and next match', () => {
       { date: '12-25', kind: 'story', description: 'The film ends on Christmas Day.' },
       { date: '12-25', kind: 'holiday', description: 'Christmas', confidence: 'medium' },
     ]);
+    t.directors = ['Michael Curtiz'];
+    t.cast = ['Humphrey Bogart', 'Ingrid Bergman', 'Paul Henreid', 'Curt Bois'];
     const [pick] = collect([t], { year: 2026, month: 12, day: 25 });
     expect(displayReasons(pick.reasons).map((r) => r.person ?? r.kind)).toEqual([
       'story',
       'Michael Curtiz',
-      'Curt Bois',
       'Humphrey Bogart',
     ]);
     // Scoring still counts the whole day once, by its strongest reason.
@@ -236,6 +238,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
       },
       { date: '12-06', year: 1953, kind: 'birth', person: 'Tom Hulce', role: 'cast' },
     ]);
+    t.cast = ['Tom Hulce'];
     const [pick] = collect([t], { year: 2026, month: 12, day: 5 });
     expect(displayReasons(pick.reasons).map((r) => r.person ?? r.kind)).toEqual([
       'Wolfgang Amadeus Mozart',
@@ -249,6 +252,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
       { date: '06-21', year: 1976, kind: 'premiere', description: 'World premiere' },
       { date: '06-20', year: 1960, kind: 'birth', person: 'A. Actor', role: 'cast' },
     ]);
+    t.cast = ['A. Actor'];
     const [pick] = collect([t], { year: 2026, month: 6, day: 20 });
     expect(pick.reasons[0].kind).toBe('premiere');
     expect(displayReasons(pick.reasons).map((r) => r.kind)).toEqual(['birth', 'premiere']);
@@ -338,10 +342,12 @@ describe('Title card: display reasons, sentences, and next match', () => {
     expect(reasonSentence(pick.reasons[0])).toBe('opened across the US 83 years ago today.');
   });
 
-  it('marks exactly the days that have an exact match', () => {
+  it('marks exactly the days that have a primary reason', () => {
     const titles = [
       casablanca,
-      makeTitle('leap', 'Leap', [{ date: '02-29', year: 1980, kind: 'birth', person: 'L' }]),
+      makeTitle('leap', 'Leap', [
+        { date: '02-29', year: 1980, kind: 'birth', person: 'L', role: 'director' },
+      ]),
       makeTitle('turkey', 'Turkey', [
         { kind: 'holiday', holiday_name: 'thanksgiving', description: 'Thanksgiving' },
       ]),
@@ -353,7 +359,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
     // 2026 and 2027 are ordinary years, 2028 is a leap year.
     for (let i = 0; i < 366 + 365 + 365; i++) {
       const day = addDays({ year: 2026, month: 1, day: 1 }, i);
-      const expected = collect(titles, day, 0).length > 0;
+      const expected = collect(titles, day, 0).some(hasPrimaryReason);
       if (expected) matchDays++;
       if (hasMatch(day) !== expected) mismatches.push(formatIsoDate(day));
     }
@@ -395,7 +401,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
     expect(collect([casablanca, loose], day)[0].film.id).toBe(casablanca.id);
   });
 
-  it('finds the next day with an exact match', () => {
+  it('finds the next day with a primary reason', () => {
     const matrix = makeTitle('tt0133093', 'The Matrix', [
       { date: '03-31', year: 1999, kind: 'premiere', description: 'World premiere' },
     ]);
@@ -404,6 +410,19 @@ describe('Title card: display reasons, sentences, and next match', () => {
     expect(next?.daysAhead).toBe(124);
     expect(next?.pick.film.title).toBe('The Matrix');
     expect(findNextMatch([], { year: 2026, month: 11, day: 27 })).toBeNull();
+  });
+
+  it('skips a supporting voice birthday when looking for the next match', () => {
+    const trivia = makeTitle('c', 'Cinderella', [
+      { date: '11-28', year: 1906, kind: 'birth', person: 'Luis van Rooten', role: 'voice' },
+    ]);
+    trivia.cast = ['Ilene Woods', 'Luis van Rooten'];
+    const matrix = makeTitle('tt0133093', 'The Matrix', [
+      { date: '03-31', year: 1999, kind: 'premiere', description: 'World premiere' },
+    ]);
+    const next = findNextMatch([trivia, matrix], { year: 2026, month: 11, day: 27 });
+    expect(next?.pick.film.title).toBe('The Matrix');
+    expect(exactMatchIndex([trivia])({ year: 2026, month: 11, day: 28 })).toBe(false);
   });
 });
 

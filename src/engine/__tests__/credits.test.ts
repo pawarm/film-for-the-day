@@ -1,17 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { buildOneRecord } from '../build';
 import { creditByline, mergePeople } from '../credits';
+import { collect } from '../pick';
 import type { ImportedTitle, PersonCacheRecord } from '../types';
 import { emptyFilmRecord } from '../wikidata';
+import { reasonSentence } from '../wording';
 
 describe('mergePeople', () => {
   it('treats a bare name and an identified credit as one person, and keeps the ids', () => {
     const merged = mergePeople([
       [{ name: 'Kevin Costner' }],
-      [{ qid: 'Q11930', nconst: 'nm0000126', name: 'Kevin Costner' }],
+      [{ qid: 'Q11930', nconst: 'nm0000126', name: 'Kevin Costner', character: 'John Dunbar' }],
     ]);
     expect(merged).toEqual([
-      { name: 'Kevin Costner', qid: 'Q11930', nconst: 'nm0000126' },
+      { name: 'Kevin Costner', qid: 'Q11930', nconst: 'nm0000126', character: 'John Dunbar' },
     ]);
   });
 
@@ -71,5 +73,34 @@ describe('a film built from a list and from Wikidata', () => {
     expect(rec.directors).toEqual(['Kevin Costner']);
     expect(rec.writers).toEqual(['Michael Blake']);
     expect(rec.dates.filter((d) => d.kind === 'birth').map((d) => d.person)).toEqual(['Kevin Costner']);
+  });
+
+  it('keeps the character a lead plays on their birthday', () => {
+    const title: ImportedTitle & { id: string } = {
+      id: 'tt0081505',
+      title: 'The Shining',
+      year: 1980,
+    };
+    const film = {
+      ...emptyFilmRecord('tt0081505'),
+      cast: [{ qid: 'Q39792', name: 'Jack Nicholson', character: 'Jack Torrance' }],
+    };
+    const nicholson: PersonCacheRecord = {
+      qid: 'Q39792',
+      name: 'Jack Nicholson',
+      birth: { year: 1937, month: 4, day: 22, iso: '1937-04-22' },
+      birth_precision: 11,
+      death: null,
+    };
+    const rec = buildOneRecord(title, film, { Q39792: nicholson }, new Set(), new Set(), {}, {}, []);
+    expect(rec.dates.find((d) => d.kind === 'birth')).toMatchObject({
+      person: 'Jack Nicholson',
+      role: 'cast',
+      character: 'Jack Torrance',
+    });
+    const [pick] = collect([rec], { year: 2026, month: 4, day: 22 });
+    expect(reasonSentence(pick.reasons[0])).toBe(
+      'Jack Nicholson, who plays Jack Torrance, was born 89 years ago today.'
+    );
   });
 });

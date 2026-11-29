@@ -67,6 +67,7 @@ export function emitPerson(
   // Without a name the sentence would read "null was born…"; skip the person.
   if (!name) return;
   const role = roleKey === 'cast' && p.voice ? 'voice' : roleKey;
+  const character = p.character?.trim() || undefined;
 
   if (isDay(birth, bp) && !(birth.month === 1 && birth.day === 1)) {
     addDate(dates, {
@@ -76,6 +77,7 @@ export function emitPerson(
       description: `${name} was born ${fmtDmy(birth.day, birth.month, birth.year)}`,
       person: name,
       role,
+      ...(character ? { character } : {}),
       confidence: 'high',
       source: 'wikidata',
     });
@@ -89,6 +91,7 @@ export function emitPerson(
       description: `${name} died ${fmtDmy(death.day, death.month, death.year)}`,
       person: name,
       role,
+      ...(character ? { character } : {}),
       confidence: 'high',
       source: 'wikidata',
     });
@@ -124,6 +127,7 @@ function absorb(kept: PersonCredit, incoming: PersonCredit): void {
     kept.order = incoming.order;
   }
   if (incoming.voice) kept.voice = true;
+  if (!kept.character && incoming.character) kept.character = incoming.character;
   if (!kept.birth && incoming.birth) {
     kept.birth = incoming.birth;
     kept.birth_precision = incoming.birth_precision;

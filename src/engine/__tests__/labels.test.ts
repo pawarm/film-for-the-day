@@ -91,7 +91,14 @@ describe('Voice casts', () => {
         // Animated: voices only.
         // Better-known people (more Wikipedia articles) go first.
         { imdb: lit('tt0245429'), rel: lit('voice'), person: uri('Q2'), personLabel: lit('Miyu Irino'), links: lit('12') },
-        { imdb: lit('tt0245429'), rel: lit('voice'), person: uri('Q1'), personLabel: lit('Rumi Hiiragi'), links: lit('20') },
+        {
+          imdb: lit('tt0245429'),
+          rel: lit('voice'),
+          person: uri('Q1'),
+          personLabel: lit('Rumi Hiiragi'),
+          links: lit('20'),
+          characterLabel: lit('Chihiro (fictional character)'),
+        },
         // Live action with a voice role: the on-screen cast leads.
         { imdb: lit('tt0133093'), rel: lit('voice'), person: uri('Q3'), personLabel: lit('A Voice') },
         { imdb: lit('tt0133093'), rel: lit('cast'), person: uri('Q4'), personLabel: lit('Keanu Reeves') },
@@ -100,8 +107,10 @@ describe('Voice casts', () => {
     ]);
     const films = await fetchFilmData(['tt0245429', 'tt0133093']);
     expect(films.tt0245429.cast.map((c) => c.name)).toEqual(['Rumi Hiiragi', 'Miyu Irino']);
+    expect(films.tt0245429.cast[0].character).toBe('Chihiro');
     expect(films.tt0133093.cast.map((c) => c.name)).toEqual(['Keanu Reeves', 'A Voice']);
     expect(queries[1]).toContain('P725');
+    expect(queries[1]).toContain('P453');
   });
 });
 

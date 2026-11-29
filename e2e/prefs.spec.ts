@@ -49,7 +49,9 @@ test.describe('Home and theme', () => {
 
     await page.getByRole('button', { name: /^Home country/ }).click();
     await page.getByRole('option', { name: 'United States' }).click();
-    await expect(page.getByRole('heading', { name: 'Cinderella' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Nothing (today|on this day)\./ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Death of Stalin/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cinderella' })).toHaveCount(0);
   });
 
   test('H03 Escape and a click outside close the home menu', async ({ page }) => {

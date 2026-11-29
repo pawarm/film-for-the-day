@@ -1,4 +1,5 @@
 import { creditName, emitPerson, mergePeople, uniqueNames } from './credits';
+import { isPrimaryDate } from './judgment';
 import { addDate } from './dateEntry';
 import {
   applyReleaseOverrides,
@@ -58,23 +59,25 @@ export function buildOneRecord(
     listCast.length > 0
       ? mergePeople([listCast, wdCast], 5)
       : mergePeople([wdCast], 5);
+  const names = (list: PersonCredit[]) =>
+    uniqueNames(list.map((p) => creditName(p, peopleMap)));
+  const filmNames = { directors: names(directors), cast: names(cast) };
 
   for (const d of directors) emitPerson(dates, d, 'director', peopleMap, looked, matched);
-  for (const w of writers) emitPerson(dates, w, 'writer', peopleMap, looked, matched);
-  for (const c of composers) emitPerson(dates, c, 'composer', peopleMap, looked, matched);
-  for (const c of cast) emitPerson(dates, c, 'cast', peopleMap, looked, matched);
-  // Crew after the main credits: someone who both directed and produced a film
-  // is named once, as its director (dates of one person on one day count once).
+  for (const c of cast) {
+    const person = creditName(c, peopleMap);
+    const role = c.voice ? 'voice' : 'cast';
+    if (person && isPrimaryDate({ kind: 'birth', person, role }, filmNames)) {
+      emitPerson(dates, c, 'cast', peopleMap, looked, matched);
+    }
+  }
+  // Crew names still belong on the film; their birthdays do not pick a day.
   const crew = {
     authors: mergePeople([film.authors]),
     cinematographers: mergePeople([film.cinematographers]),
     editors: mergePeople([film.editors]),
     producers: mergePeople([film.producers]),
   };
-  for (const p of crew.authors) emitPerson(dates, p, 'author', peopleMap, looked, matched);
-  for (const p of crew.cinematographers) emitPerson(dates, p, 'cinematographer', peopleMap, looked, matched);
-  for (const p of crew.editors) emitPerson(dates, p, 'editor', peopleMap, looked, matched);
-  for (const p of crew.producers) emitPerson(dates, p, 'producer', peopleMap, looked, matched);
 
   const curated = storyOv[t.id] || [];
   for (const s of curated) {
@@ -105,8 +108,6 @@ export function buildOneRecord(
   const resolvedTitle = hasPlaceholderTitle ? labelEn || labelPl || t.title || t.id : t.title;
   const titlePl = labelPl || resolvedTitle;
   const genres = mergeGenres(t.genres, film.genres);
-  const names = (list: PersonCredit[]) =>
-    uniqueNames(list.map((p) => creditName(p, peopleMap)));
   const resolvedYear = t.year ?? earliestAnyReleaseYear(releases);
 
   for (const item of themedDatesFor(

@@ -80,6 +80,13 @@ describe('nextFilmDate', () => {
   it('is null for a film with no date that counts', () => {
     expect(nextFilmDate(film([]), on, 'PL')).toBeNull();
     expect(nextFilmDate(film([{ date: '12-01', kind: 'story', hidden: true }]), on, 'PL')).toBeNull();
+    expect(
+      nextFilmDate(
+        film([{ date: '12-01', year: 1906, kind: 'birth', person: 'A', role: 'writer' }]),
+        on,
+        'PL'
+      )
+    ).toBeNull();
   });
 });
 

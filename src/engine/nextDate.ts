@@ -1,6 +1,6 @@
 import { holidayLabel, kindLabel, nextOccurrence } from './dateLabels';
 import { type CalDate, diffDays, formatIsoDate } from './calendar';
-import { isPrimaryDate } from './judgment';
+import { isKeptDate, isPrimaryDate } from './judgment';
 import { scoreItem } from './scoring';
 import { dateVisibleInRegion, isReleaseKind, type HomeRegion } from './region';
 import type { DateEntry, TitleRecord } from './types';
@@ -25,9 +25,9 @@ function betterNext(a: NextFilmDate, b: NextFilmDate, film: TitleRecord): boolea
 
 /**
  * The day on or after `from` that would pick this film: a premiere, story
- * date, themed day, director or lead first, then the strongest of those, then
- * the soonest. Crew dates only win when the film has nothing stronger.
- * Hidden dates and dates that don't count where you live are skipped.
+ * date, themed day, director or lead, then the strongest of those, then the
+ * soonest. Hidden dates, trivia, and dates that don't count where you live
+ * are skipped.
  */
 export function nextFilmDate(
   film: TitleRecord,
@@ -37,6 +37,7 @@ export function nextFilmDate(
   let best: NextFilmDate | null = null;
   for (const item of film.dates || []) {
     if (item.hidden || !dateVisibleInRegion(item, region)) continue;
+    if (!isKeptDate(item, film)) continue;
     const date = nextOccurrence(item, from);
     if (!date) continue;
     const daysAway = diffDays(date, from);

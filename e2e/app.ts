@@ -9,8 +9,8 @@ export const SAMPLE = {
   stAndrew: '2026-11-29',
   /** Grinch, Wonderful Life, and Elf all have a primary Christmas reason. */
   christmasEve: '2026-12-24',
-  /** Premiere plus a cast birthday: two facts on the card. */
-  extrasDate: '2026-05-23',
+  /** Two director dates on the same day: two primary facts on the card. */
+  extrasDate: '2026-11-04',
   thanksgiving: '2026-11-26',
   network: { id: 'tt0074958', title: 'Network' },
 } as const;

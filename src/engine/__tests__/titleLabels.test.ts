@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { reasonSentence } from '../wording';
 import { localTitle } from '../region';
-import { cleanFilmLabel } from '../titleLabels';
+import { cleanCharacterLabel, cleanFilmLabel } from '../titleLabels';
 
 describe('cleanFilmLabel', () => {
   it('drops Wikipedia-style disambiguation', () => {
@@ -39,5 +39,64 @@ describe('voice roles', () => {
         age: 12,
       })
     ).toBe('Bunta Sugawara, who voices a character in it, died 12 years ago today.');
+  });
+
+  it('names the character when it is known', () => {
+    expect(
+      reasonSentence({
+        score: 36,
+        delta: 0,
+        kind: 'birth',
+        role: 'cast',
+        person: 'Jack Nicholson',
+        character: 'Jack Torrance',
+        confidence: 'high',
+        text: '',
+        date: '04-22',
+        year: 1937,
+        age: 89,
+      })
+    ).toBe('Jack Nicholson, who plays Jack Torrance, was born 89 years ago today.');
+    expect(
+      reasonSentence({
+        score: 36,
+        delta: 0,
+        kind: 'birth',
+        role: 'voice',
+        person: 'Ilene Woods',
+        character: 'Cinderella',
+        confidence: 'high',
+        text: '',
+        date: '05-05',
+        year: 1929,
+        age: 97,
+      })
+    ).toBe('Ilene Woods, who voices Cinderella, was born 97 years ago today.');
+  });
+
+  it('says how a source author is connected, if that date is kept', () => {
+    expect(
+      reasonSentence({
+        score: 36,
+        delta: 0,
+        kind: 'birth',
+        role: 'author',
+        person: 'Stephen King',
+        confidence: 'high',
+        text: '',
+        date: '09-21',
+        year: 1947,
+        age: 79,
+      })
+    ).toBe('Stephen King, whose work it is based on, was born 79 years ago today.');
+  });
+});
+
+describe('cleanCharacterLabel', () => {
+  it('drops a trailing character disambiguation', () => {
+    expect(cleanCharacterLabel('Cinderella (Disney character)')).toBe('Cinderella');
+    expect(cleanCharacterLabel('Chihiro (fictional character)')).toBe('Chihiro');
+    expect(cleanCharacterLabel('Jack Torrance')).toBe('Jack Torrance');
+    expect(cleanCharacterLabel(null)).toBeNull();
   });
 });

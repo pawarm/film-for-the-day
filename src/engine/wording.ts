@@ -156,6 +156,17 @@ const ROLE_CLAUSE: Record<string, string> = {
   producer: 'who produced it',
 };
 
+/** How this person is tied to the film; names the character when we have it. */
+function roleClause(r: ScoredReason): string | undefined {
+  if (!r.role) return undefined;
+  const character = r.character?.trim();
+  if (character) {
+    if (r.role === 'cast') return `who plays ${character}`;
+    if (r.role === 'voice') return `who voices ${character}`;
+  }
+  return ROLE_CLAUSE[r.role];
+}
+
 const NEAR_SUFFIX_RE = / \((?:yesterday|tomorrow|\d+ days ago|in \d+ days)\)$/;
 
 const WIKIDATA_SUBJECT_RE = /^Wikidata subject \/ event:\s*(.+?)\s*\([^()]*\)\.?$/;
@@ -270,7 +281,7 @@ export function reasonSentence(
   const isPerson = r.kind === 'birth' || r.kind === 'death';
 
   if (isPerson && r.person && age !== null) {
-    const clause = r.role ? ROLE_CLAUSE[r.role] : undefined;
+    const clause = roleClause(r);
     const who = clause ? `${r.person}, ${clause},` : r.person;
     const verb = r.kind === 'birth' ? 'was born' : 'died';
     const ago = agoPhrase(age, r.delta, isToday);

@@ -35,10 +35,10 @@ test.describe('Share and URL', () => {
   test('U04 a link to another film of the day leads with it', async ({ page }) => {
     await openCard(
       page,
-      `?date=${SAMPLE.networkDate}&v=${SAMPLE.fingerprint}&film=tt0081505`
+      `?date=${SAMPLE.christmasEve}&v=${SAMPLE.fingerprint}&film=tt0319343`
     );
-    await expect(page.getByRole('heading', { name: 'The Shining' })).toBeVisible();
-    await expect(page).toHaveURL(/film=tt0081505/);
+    await expect(page.getByRole('heading', { name: 'Elf' })).toBeVisible();
+    await expect(page).toHaveURL(/film=tt0319343/);
   });
 
   test('U05 changing day replaces history instead of pushing', async ({ page }) => {

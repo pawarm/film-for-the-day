@@ -106,7 +106,7 @@ test.describe('Navigation', () => {
     ).toHaveClass(/is-on/);
     await expect(
       page.getByRole('button', { name: 'Thursday 3 December 2026' }).locator('.strip-dot')
-    ).toHaveClass(/is-on/);
+    ).not.toHaveClass(/is-on/);
   });
 
   test('N07 Back to today', async ({ page }) => {

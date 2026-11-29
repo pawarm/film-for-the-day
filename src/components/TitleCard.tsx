@@ -277,7 +277,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   const allFacts = useMemo(
     () =>
       lead
-        ? inOrder(cardFacts(lead.reasons), factKey, factOrders[lead.film.id])
+        ? inOrder(cardFacts(lead.reasons, lead.film), factKey, factOrders[lead.film.id])
         : [],
     [lead, factOrders]
   );

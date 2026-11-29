@@ -106,16 +106,6 @@
           "source": "wikidata"
         },
         {
-          "date": "02-04",
-          "year": 1957,
-          "kind": "birth",
-          "description": "Don Davis was born 4 February 1957",
-          "person": "Don Davis",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "09-02",
           "year": 1964,
           "kind": "birth",
@@ -142,46 +132,6 @@
           "description": "Laurence Fishburne was born 30 July 1961",
           "person": "Laurence Fishburne",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-04",
-          "year": 1960,
-          "kind": "birth",
-          "description": "Hugo Weaving was born 4 April 1960",
-          "person": "Hugo Weaving",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-12",
-          "year": 1951,
-          "kind": "birth",
-          "description": "Joe Pantoliano was born 12 September 1951",
-          "person": "Joe Pantoliano",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-19",
-          "year": 1952,
-          "kind": "birth",
-          "description": "Bill Pope was born 19 June 1952",
-          "person": "Bill Pope",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-14",
-          "year": 1952,
-          "kind": "birth",
-          "description": "Joel Silver was born 14 July 1952",
-          "person": "Joel Silver",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -291,116 +241,6 @@
           "source": "wikidata"
         },
         {
-          "date": "08-22",
-          "year": 1909,
-          "kind": "birth",
-          "description": "Julius J. Epstein was born 22 August 1909",
-          "person": "Julius J. Epstein",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-30",
-          "year": 2000,
-          "kind": "death",
-          "description": "Julius J. Epstein died 30 December 2000",
-          "person": "Julius J. Epstein",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-22",
-          "year": 1909,
-          "kind": "birth",
-          "description": "Philip G. Epstein was born 22 August 1909",
-          "person": "Philip G. Epstein",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-07",
-          "year": 1952,
-          "kind": "death",
-          "description": "Philip G. Epstein died 7 February 1952",
-          "person": "Philip G. Epstein",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-17",
-          "year": 1903,
-          "kind": "birth",
-          "description": "Casey Robinson was born 17 October 1903",
-          "person": "Casey Robinson",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-06",
-          "year": 1979,
-          "kind": "death",
-          "description": "Casey Robinson died 6 December 1979",
-          "person": "Casey Robinson",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-17",
-          "year": 1995,
-          "kind": "death",
-          "description": "Howard Koch died 17 August 1995",
-          "person": "Howard Koch",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-11",
-          "year": 1916,
-          "kind": "birth",
-          "description": "Howard W. Koch was born 11 April 1916",
-          "person": "Howard W. Koch",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-16",
-          "year": 2001,
-          "kind": "death",
-          "description": "Howard W. Koch died 16 February 2001",
-          "person": "Howard W. Koch",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-10",
-          "year": 1888,
-          "kind": "birth",
-          "description": "Max Steiner was born 10 May 1888",
-          "person": "Max Steiner",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-28",
-          "year": 1971,
-          "kind": "death",
-          "description": "Max Steiner died 28 December 1971",
-          "person": "Max Steiner",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "08-29",
           "year": 1915,
           "kind": "birth",
@@ -457,126 +297,6 @@
           "description": "Peter Lorre died 23 March 1964",
           "person": "Peter Lorre",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-10",
-          "year": 1889,
-          "kind": "birth",
-          "description": "Claude Rains was born 10 November 1889",
-          "person": "Claude Rains",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-30",
-          "year": 1967,
-          "kind": "death",
-          "description": "Claude Rains died 30 May 1967",
-          "person": "Claude Rains",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-22",
-          "year": 1893,
-          "kind": "birth",
-          "description": "Conrad Veidt was born 22 January 1893",
-          "person": "Conrad Veidt",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-03",
-          "year": 1943,
-          "kind": "death",
-          "description": "Conrad Veidt died 3 April 1943",
-          "person": "Conrad Veidt",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-28",
-          "year": 1910,
-          "kind": "birth",
-          "description": "Murray Burnett was born 28 December 1910",
-          "person": "Murray Burnett",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-23",
-          "year": 1997,
-          "kind": "death",
-          "description": "Murray Burnett died 23 September 1997",
-          "person": "Murray Burnett",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-24",
-          "year": 1891,
-          "kind": "birth",
-          "description": "Arthur Edeson was born 24 October 1891",
-          "person": "Arthur Edeson",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-14",
-          "year": 1970,
-          "kind": "death",
-          "description": "Arthur Edeson died 14 February 1970",
-          "person": "Arthur Edeson",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-08",
-          "year": 1899,
-          "kind": "birth",
-          "description": "Owen Marks was born 8 August 1899",
-          "person": "Owen Marks",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-18",
-          "year": 1960,
-          "kind": "death",
-          "description": "Owen Marks died 18 September 1960",
-          "person": "Owen Marks",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-14",
-          "year": 1899,
-          "kind": "birth",
-          "description": "Hal B. Wallis was born 14 September 1899",
-          "person": "Hal B. Wallis",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-05",
-          "year": 1986,
-          "kind": "death",
-          "description": "Hal B. Wallis died 5 October 1986",
-          "person": "Hal B. Wallis",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -669,16 +389,6 @@
           "source": "wikidata"
         },
         {
-          "date": "05-07",
-          "year": 1982,
-          "kind": "birth",
-          "description": "Jung Jae-il was born 7 May 1982",
-          "person": "Jung Jae-il",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "12-16",
           "year": 1988,
           "kind": "birth",
@@ -715,46 +425,6 @@
           "description": "Lee Sun-kyun died 27 December 2023",
           "person": "Lee Sun-kyun",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-08",
-          "year": 1991,
-          "kind": "birth",
-          "description": "Park So-dam was born 8 September 1991",
-          "person": "Park So-dam",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-10",
-          "year": 1981,
-          "kind": "birth",
-          "description": "Cho Yeo-jeong was born 10 February 1981",
-          "person": "Cho Yeo-jeong",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-11",
-          "year": 1962,
-          "kind": "birth",
-          "description": "Hong Kyung-pyo was born 11 August 1962",
-          "person": "Hong Kyung-pyo",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-23",
-          "year": 1968,
-          "kind": "birth",
-          "description": "Kwak Sin-ae was born 23 October 1968",
-          "person": "Kwak Sin-ae",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -858,36 +528,6 @@
           "source": "wikidata"
         },
         {
-          "date": "12-16",
-          "year": 1943,
-          "kind": "birth",
-          "description": "Claudie Ossard was born 16 December 1943",
-          "person": "Claudie Ossard",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-22",
-          "year": 1961,
-          "kind": "birth",
-          "description": "Guillaume Laurant was born 22 November 1961",
-          "person": "Guillaume Laurant",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-23",
-          "year": 1970,
-          "kind": "birth",
-          "description": "Yann Tiersen was born 23 June 1970",
-          "person": "Yann Tiersen",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "08-09",
           "year": 1976,
           "kind": "birth",
@@ -914,46 +554,6 @@
           "description": "Jamel Debbouze was born 18 June 1975",
           "person": "Jamel Debbouze",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-24",
-          "year": 1928,
-          "kind": "birth",
-          "description": "Michel Serrault was born 24 January 1928",
-          "person": "Michel Serrault",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-29",
-          "year": 2007,
-          "kind": "death",
-          "description": "Michel Serrault died 29 July 2007",
-          "person": "Michel Serrault",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-27",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Yolande Moreau was born 27 February 1953",
-          "person": "Yolande Moreau",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-11",
-          "year": 1956,
-          "kind": "birth",
-          "description": "Hervé Schneid was born 11 May 1956",
-          "person": "Hervé Schneid",
-          "role": "editor",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -1038,82 +638,12 @@
           "source": "wikidata"
         },
         {
-          "date": "12-06",
-          "year": 1950,
-          "kind": "birth",
-          "description": "Joe Hisaishi was born 6 December 1950",
-          "person": "Joe Hisaishi",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "02-19",
           "year": 1988,
           "kind": "birth",
           "description": "Miyu Irino was born 19 February 1988",
           "person": "Miyu Irino",
           "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-19",
-          "year": 1993,
-          "kind": "birth",
-          "description": "Ryūnosuke Kamiki was born 19 May 1993",
-          "person": "Ryūnosuke Kamiki",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-02",
-          "year": 1952,
-          "kind": "birth",
-          "description": "Mari Natsuki was born 2 May 1952",
-          "person": "Mari Natsuki",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-16",
-          "year": 1933,
-          "kind": "birth",
-          "description": "Bunta Sugawara was born 16 August 1933",
-          "person": "Bunta Sugawara",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-28",
-          "year": 2014,
-          "kind": "death",
-          "description": "Bunta Sugawara died 28 November 2014",
-          "person": "Bunta Sugawara",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-01",
-          "year": 1987,
-          "kind": "birth",
-          "description": "Rumi Hiiragi was born 1 August 1987",
-          "person": "Rumi Hiiragi",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-19",
-          "year": 1948,
-          "kind": "birth",
-          "description": "Toshio Suzuki was born 19 August 1948",
-          "person": "Toshio Suzuki",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -1228,126 +758,6 @@
           "source": "wikidata"
         },
         {
-          "date": "02-16",
-          "year": 1900,
-          "kind": "birth",
-          "description": "Albert Hackett was born 16 February 1900",
-          "person": "Albert Hackett",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-16",
-          "year": 1995,
-          "kind": "death",
-          "description": "Albert Hackett died 16 March 1995",
-          "person": "Albert Hackett",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-21",
-          "year": 1890,
-          "kind": "birth",
-          "description": "Frances Goodrich was born 21 December 1890",
-          "person": "Frances Goodrich",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-29",
-          "year": 1984,
-          "kind": "death",
-          "description": "Frances Goodrich died 29 January 1984",
-          "person": "Frances Goodrich",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-01",
-          "year": 1914,
-          "kind": "birth",
-          "description": "Michael Wilson was born 1 July 1914",
-          "person": "Michael Wilson",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-09",
-          "year": 1978,
-          "kind": "death",
-          "description": "Michael Wilson died 9 April 1978",
-          "person": "Michael Wilson",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-08",
-          "year": 1897,
-          "kind": "birth",
-          "description": "Jo Swerling was born 8 April 1897",
-          "person": "Jo Swerling",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-23",
-          "year": 1964,
-          "kind": "death",
-          "description": "Jo Swerling died 23 October 1964",
-          "person": "Jo Swerling",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-10",
-          "year": 1900,
-          "kind": "birth",
-          "description": "Philip Van Doren Stern was born 10 September 1900",
-          "person": "Philip Van Doren Stern",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-31",
-          "year": 1984,
-          "kind": "death",
-          "description": "Philip Van Doren Stern died 31 July 1984",
-          "person": "Philip Van Doren Stern",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-22",
-          "year": 1894,
-          "kind": "birth",
-          "description": "Dimitri Tiomkin was born 22 May 1894",
-          "person": "Dimitri Tiomkin",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-11",
-          "year": 1979,
-          "kind": "death",
-          "description": "Dimitri Tiomkin died 11 November 1979",
-          "person": "Dimitri Tiomkin",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "05-20",
           "year": 1908,
           "kind": "birth",
@@ -1404,126 +814,6 @@
           "description": "Lionel Barrymore died 15 November 1954",
           "person": "Lionel Barrymore",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-28",
-          "year": 1923,
-          "kind": "birth",
-          "description": "Gloria Grahame was born 28 November 1923",
-          "person": "Gloria Grahame",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-05",
-          "year": 1981,
-          "kind": "death",
-          "description": "Gloria Grahame died 5 October 1981",
-          "person": "Gloria Grahame",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-11",
-          "year": 1892,
-          "kind": "birth",
-          "description": "Thomas Mitchell was born 11 July 1892",
-          "person": "Thomas Mitchell",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-17",
-          "year": 1962,
-          "kind": "death",
-          "description": "Thomas Mitchell died 17 December 1962",
-          "person": "Thomas Mitchell",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-15",
-          "year": 1893,
-          "kind": "birth",
-          "description": "Victor Milner was born 15 December 1893",
-          "person": "Victor Milner",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-29",
-          "year": 1972,
-          "kind": "death",
-          "description": "Victor Milner died 29 October 1972",
-          "person": "Victor Milner",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-12",
-          "year": 1903,
-          "kind": "birth",
-          "description": "Joseph F. Biroc was born 12 February 1903",
-          "person": "Joseph F. Biroc",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-07",
-          "year": 1996,
-          "kind": "death",
-          "description": "Joseph F. Biroc died 7 September 1996",
-          "person": "Joseph F. Biroc",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-22",
-          "year": 1892,
-          "kind": "birth",
-          "description": "Joseph Walker was born 22 August 1892",
-          "person": "Joseph Walker",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-01",
-          "year": 1985,
-          "kind": "death",
-          "description": "Joseph Walker died 1 August 1985",
-          "person": "Joseph Walker",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-23",
-          "year": 1901,
-          "kind": "birth",
-          "description": "William Hornbeck was born 23 August 1901",
-          "person": "William Hornbeck",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-11",
-          "year": 1983,
-          "kind": "death",
-          "description": "William Hornbeck died 11 October 1983",
-          "person": "William Hornbeck",
-          "role": "editor",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -1654,26 +944,6 @@
           "source": "wikidata"
         },
         {
-          "date": "08-07",
-          "year": 1970,
-          "kind": "birth",
-          "description": "David Berenbaum was born 7 August 1970",
-          "person": "David Berenbaum",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-18",
-          "year": 1956,
-          "kind": "birth",
-          "description": "John Debney was born 18 August 1956",
-          "person": "John Debney",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "06-11",
           "year": 1969,
           "kind": "birth",
@@ -1710,66 +980,6 @@
           "description": "Will Ferrell was born 16 July 1967",
           "person": "Will Ferrell",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-17",
-          "year": 1980,
-          "kind": "birth",
-          "description": "Zooey Deschanel was born 17 January 1980",
-          "person": "Zooey Deschanel",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-26",
-          "year": 1940,
-          "kind": "birth",
-          "description": "James Caan was born 26 March 1940",
-          "person": "James Caan",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-06",
-          "year": 2022,
-          "kind": "death",
-          "description": "James Caan died 6 July 2022",
-          "person": "James Caan",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-16",
-          "year": 1960,
-          "kind": "birth",
-          "description": "Greg Gardiner was born 16 September 1960",
-          "person": "Greg Gardiner",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-06",
-          "year": 1970,
-          "kind": "birth",
-          "description": "Dan Lebental was born 6 August 1970",
-          "person": "Dan Lebental",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-18",
-          "year": 1974,
-          "kind": "birth",
-          "description": "Shauna Robertson was born 18 December 1974",
-          "person": "Shauna Robertson",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -1917,46 +1127,6 @@
           "source": "wikidata"
         },
         {
-          "date": "12-18",
-          "year": 1949,
-          "kind": "birth",
-          "description": "Jeffrey Price was born 18 December 1949",
-          "person": "Jeffrey Price",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-26",
-          "year": 1951,
-          "kind": "birth",
-          "description": "Peter S. Seaman was born 26 October 1951",
-          "person": "Peter S. Seaman",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-14",
-          "year": 1953,
-          "kind": "birth",
-          "description": "James Horner was born 14 August 1953",
-          "person": "James Horner",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-22",
-          "year": 2015,
-          "kind": "death",
-          "description": "James Horner died 22 June 2015",
-          "person": "James Horner",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "01-17",
           "year": 1962,
           "kind": "birth",
@@ -1983,66 +1153,6 @@
           "description": "Taylor Momsen was born 26 July 1993",
           "person": "Taylor Momsen",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-02",
-          "year": 1981,
-          "kind": "birth",
-          "description": "Bryce Dallas Howard was born 2 March 1981",
-          "person": "Bryce Dallas Howard",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-02",
-          "year": 1904,
-          "kind": "birth",
-          "description": "Dr. Seuss was born 2 March 1904",
-          "person": "Dr. Seuss",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-24",
-          "year": 1991,
-          "kind": "death",
-          "description": "Dr. Seuss died 24 September 1991",
-          "person": "Dr. Seuss",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-03",
-          "year": 1932,
-          "kind": "birth",
-          "description": "Donald Peterman was born 3 January 1932",
-          "person": "Donald Peterman",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-05",
-          "year": 2011,
-          "kind": "death",
-          "description": "Donald Peterman died 5 February 2011",
-          "person": "Donald Peterman",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-12",
-          "year": 1951,
-          "kind": "birth",
-          "description": "Brian Grazer was born 12 July 1951",
-          "person": "Brian Grazer",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -2186,16 +1296,6 @@
           "source": "wikidata"
         },
         {
-          "date": "11-10",
-          "year": 1969,
-          "kind": "birth",
-          "description": "Peter Craig was born 10 November 1969",
-          "person": "Peter Craig",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "05-13",
           "year": 1986,
           "kind": "birth",
@@ -2222,36 +1322,6 @@
           "description": "Colin Farrell was born 31 May 1976",
           "person": "Colin Farrell",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-28",
-          "year": 1957,
-          "kind": "birth",
-          "description": "John Turturro was born 28 February 1957",
-          "person": "John Turturro",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-01",
-          "year": 1988,
-          "kind": "birth",
-          "description": "Zoë Kravitz was born 1 December 1988",
-          "person": "Zoë Kravitz",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-03",
-          "year": 1975,
-          "kind": "birth",
-          "description": "Greig Fraser was born 3 October 1975",
-          "person": "Greig Fraser",
-          "role": "cinematographer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -2354,16 +1424,6 @@
           "source": "wikidata"
         },
         {
-          "date": "03-25",
-          "year": 1942,
-          "kind": "birth",
-          "description": "Richard O'Brien was born 25 March 1942",
-          "person": "Richard O'Brien",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "10-04",
           "year": 1946,
           "kind": "birth",
@@ -2410,66 +1470,6 @@
           "description": "Meat Loaf died 20 January 2022",
           "person": "Meat Loaf",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-24",
-          "year": 1946,
-          "kind": "birth",
-          "description": "Barry Bostwick was born 24 February 1946",
-          "person": "Barry Bostwick",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-29",
-          "year": 1928,
-          "kind": "birth",
-          "description": "Charles Gray was born 29 August 1928",
-          "person": "Charles Gray",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-07",
-          "year": 2000,
-          "kind": "death",
-          "description": "Charles Gray died 7 March 2000",
-          "person": "Charles Gray",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-25",
-          "year": 1941,
-          "kind": "birth",
-          "description": "Peter Suschitzky was born 25 July 1941",
-          "person": "Peter Suschitzky",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-16",
-          "year": 1936,
-          "kind": "birth",
-          "description": "Michael White was born 16 January 1936",
-          "person": "Michael White",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-07",
-          "year": 2016,
-          "kind": "death",
-          "description": "Michael White died 7 March 2016",
-          "person": "Michael White",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -2560,26 +1560,6 @@
           "source": "wikidata"
         },
         {
-          "date": "08-04",
-          "year": 1970,
-          "kind": "birth",
-          "description": "John August was born 4 August 1970",
-          "person": "John August",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-29",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Danny Elfman was born 29 May 1953",
-          "person": "Danny Elfman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "05-27",
           "year": 1922,
           "kind": "birth",
@@ -2596,76 +1576,6 @@
           "description": "Christopher Lee died 7 June 2015",
           "person": "Christopher Lee",
           "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-29",
-          "year": 1971,
-          "kind": "birth",
-          "description": "Winona Ryder was born 29 October 1971",
-          "person": "Winona Ryder",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-20",
-          "year": 1928,
-          "kind": "birth",
-          "description": "Martin Landau was born 20 June 1928",
-          "person": "Martin Landau",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-15",
-          "year": 2017,
-          "kind": "death",
-          "description": "Martin Landau died 15 July 2017",
-          "person": "Martin Landau",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-04",
-          "year": 1954,
-          "kind": "birth",
-          "description": "Catherine O'Hara was born 4 March 1954",
-          "person": "Catherine O'Hara",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-30",
-          "year": 2026,
-          "kind": "death",
-          "description": "Catherine O'Hara died 30 January 2026",
-          "person": "Catherine O'Hara",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-09",
-          "year": 1998,
-          "kind": "birth",
-          "description": "Elle Fanning was born 9 April 1998",
-          "person": "Elle Fanning",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-29",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Chris Lebenzon was born 29 October 1953",
-          "person": "Chris Lebenzon",
-          "role": "editor",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -2793,46 +1703,6 @@
           "source": "wikidata"
         },
         {
-          "date": "01-29",
-          "year": 1923,
-          "kind": "birth",
-          "description": "Paddy Chayefsky was born 29 January 1923",
-          "person": "Paddy Chayefsky",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-01",
-          "year": 1981,
-          "kind": "death",
-          "description": "Paddy Chayefsky died 1 August 1981",
-          "person": "Paddy Chayefsky",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-14",
-          "year": 1925,
-          "kind": "birth",
-          "description": "Elliot Lawrence was born 14 February 1925",
-          "person": "Elliot Lawrence",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-02",
-          "year": 2021,
-          "kind": "death",
-          "description": "Elliot Lawrence died 2 July 2021",
-          "person": "Elliot Lawrence",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "07-14",
           "year": 1913,
           "kind": "birth",
@@ -2879,66 +1749,6 @@
           "description": "Faye Dunaway was born 14 January 1941",
           "person": "Faye Dunaway",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-17",
-          "year": 1918,
-          "kind": "birth",
-          "description": "William Holden was born 17 April 1918",
-          "person": "William Holden",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-12",
-          "year": 1981,
-          "kind": "death",
-          "description": "William Holden died 12 November 1981",
-          "person": "William Holden",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-16",
-          "year": 1948,
-          "kind": "birth",
-          "description": "John Carpenter was born 16 January 1948",
-          "person": "John Carpenter",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-22",
-          "year": 1936,
-          "kind": "birth",
-          "description": "Owen Roizman was born 22 September 1936",
-          "person": "Owen Roizman",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-06",
-          "year": 2023,
-          "kind": "death",
-          "description": "Owen Roizman died 6 January 2023",
-          "person": "Owen Roizman",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-21",
-          "year": 1936,
-          "kind": "birth",
-          "description": "Alan Heim was born 21 May 1936",
-          "person": "Alan Heim",
-          "role": "editor",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -3030,26 +1840,6 @@
           "source": "wikidata"
         },
         {
-          "date": "07-06",
-          "year": 1946,
-          "kind": "birth",
-          "description": "Sylvester Stallone was born 6 July 1946",
-          "person": "Sylvester Stallone",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-13",
-          "year": 1942,
-          "kind": "birth",
-          "description": "Bill Conti was born 13 April 1942",
-          "person": "Bill Conti",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "01-12",
           "year": 1944,
           "kind": "birth",
@@ -3086,86 +1876,6 @@
           "description": "Burgess Meredith died 9 September 1997",
           "person": "Burgess Meredith",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-25",
-          "year": 1946,
-          "kind": "birth",
-          "description": "Talia Shire was born 25 April 1946",
-          "person": "Talia Shire",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-14",
-          "year": 1948,
-          "kind": "birth",
-          "description": "Carl Weathers was born 14 January 1948",
-          "person": "Carl Weathers",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-02",
-          "year": 2024,
-          "kind": "death",
-          "description": "Carl Weathers died 2 February 2024",
-          "person": "Carl Weathers",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-19",
-          "year": 1931,
-          "kind": "birth",
-          "description": "James Crabe was born 19 August 1931",
-          "person": "James Crabe",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-02",
-          "year": 1989,
-          "kind": "death",
-          "description": "James Crabe died 2 May 1989",
-          "person": "James Crabe",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-25",
-          "year": 1931,
-          "kind": "birth",
-          "description": "Irwin Winkler was born 25 May 1931",
-          "person": "Irwin Winkler",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-26",
-          "year": 1933,
-          "kind": "birth",
-          "description": "Robert Chartoff was born 26 August 1933",
-          "person": "Robert Chartoff",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-10",
-          "year": 2015,
-          "kind": "death",
-          "description": "Robert Chartoff died 10 June 2015",
-          "person": "Robert Chartoff",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -3267,26 +1977,6 @@
           "source": "wikidata"
         },
         {
-          "date": "09-19",
-          "year": 1969,
-          "kind": "birth",
-          "description": "Jóhann Jóhannsson was born 19 September 1969",
-          "person": "Jóhann Jóhannsson",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-09",
-          "year": 2018,
-          "kind": "death",
-          "description": "Jóhann Jóhannsson died 9 February 2018",
-          "person": "Jóhann Jóhannsson",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "10-12",
           "year": 1968,
           "kind": "birth",
@@ -3313,56 +2003,6 @@
           "description": "Viola Davis was born 11 August 1965",
           "person": "Viola Davis",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-14",
-          "year": 1960,
-          "kind": "birth",
-          "description": "Melissa Leo was born 14 September 1960",
-          "person": "Melissa Leo",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-29",
-          "year": 1996,
-          "kind": "birth",
-          "description": "Dylan Minnette was born 29 December 1996",
-          "person": "Dylan Minnette",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-24",
-          "year": 1949,
-          "kind": "birth",
-          "description": "Roger Deakins was born 24 May 1949",
-          "person": "Roger Deakins",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-02",
-          "year": 1942,
-          "kind": "birth",
-          "description": "Joel Cox was born 2 April 1942",
-          "person": "Joel Cox",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-05",
-          "year": 1964,
-          "kind": "birth",
-          "description": "Gary D. Roach was born 5 February 1964",
-          "person": "Gary D. Roach",
-          "role": "editor",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -3492,36 +2132,6 @@
           "source": "wikidata"
         },
         {
-          "date": "01-23",
-          "year": 1992,
-          "kind": "birth",
-          "description": "Jack Reynor was born 23 January 1992",
-          "person": "Jack Reynor",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-08",
-          "year": 1980,
-          "kind": "birth",
-          "description": "William Jackson Harper was born 8 February 1980",
-          "person": "William Jackson Harper",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-18",
-          "year": 1971,
-          "kind": "birth",
-          "description": "Patrik Andersson was born 18 August 1971",
-          "person": "Patrik Andersson",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "kind": "holiday",
           "description": "The story takes place during the Swedish midsummer festival (Midsommar).",
           "person": null,
@@ -3599,26 +2209,6 @@
           "source": "wikidata"
         },
         {
-          "date": "06-04",
-          "year": 1968,
-          "kind": "birth",
-          "description": "Sean Gullette was born 4 June 1968",
-          "person": "Sean Gullette",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-07",
-          "year": 1963,
-          "kind": "birth",
-          "description": "Clint Mansell was born 7 January 1963",
-          "person": "Clint Mansell",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "11-26",
           "year": 1939,
           "kind": "birth",
@@ -3645,26 +2235,6 @@
           "description": "Ben Shenkman was born 26 September 1968",
           "person": "Ben Shenkman",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-12",
-          "year": 1972,
-          "kind": "birth",
-          "description": "Ajay Naidu was born 12 February 1972",
-          "person": "Ajay Naidu",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-19",
-          "year": 1968,
-          "kind": "birth",
-          "description": "Matthew Libatique was born 19 July 1968",
-          "person": "Matthew Libatique",
-          "role": "cinematographer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -3781,26 +2351,6 @@
           "source": "wikidata"
         },
         {
-          "date": "02-20",
-          "year": 1980,
-          "kind": "birth",
-          "description": "Rodo Sayagues was born 20 February 1980",
-          "person": "Rodo Sayagues",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-07",
-          "year": 1979,
-          "kind": "birth",
-          "description": "Benjamin Wallfisch was born 7 August 1979",
-          "person": "Benjamin Wallfisch",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "07-10",
           "year": 2001,
           "kind": "birth",
@@ -3817,16 +2367,6 @@
           "description": "Cailee Spaeny was born 24 July 1998",
           "person": "Cailee Spaeny",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-26",
-          "year": 1977,
-          "kind": "birth",
-          "description": "Jake Roberts was born 26 June 1977",
-          "person": "Jake Roberts",
-          "role": "editor",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -3942,16 +2482,6 @@
           "source": "wikidata"
         },
         {
-          "date": "05-02",
-          "year": 1970,
-          "kind": "birth",
-          "description": "Naoki Satō was born 2 May 1970",
-          "person": "Naoki Satō",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "02-18",
           "year": 1986,
           "kind": "birth",
@@ -3978,46 +2508,6 @@
           "description": "Ryūnosuke Kamiki was born 19 May 1993",
           "person": "Ryūnosuke Kamiki",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-18",
-          "year": 1990,
-          "kind": "birth",
-          "description": "Yuki Yamada was born 18 September 1990",
-          "person": "Yuki Yamada",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-14",
-          "year": 1980,
-          "kind": "birth",
-          "description": "Munetaka Aoki was born 14 March 1980",
-          "person": "Munetaka Aoki",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-30",
-          "year": 1958,
-          "kind": "birth",
-          "description": "Kōzō Shibazaki was born 30 January 1958",
-          "person": "Kōzō Shibazaki",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-13",
-          "year": 1967,
-          "kind": "birth",
-          "description": "Ryūji Miyajima was born 13 July 1967",
-          "person": "Ryūji Miyajima",
-          "role": "editor",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -4113,26 +2603,6 @@
           "source": "wikidata"
         },
         {
-          "date": "08-14",
-          "year": 1953,
-          "kind": "birth",
-          "description": "James Horner was born 14 August 1953",
-          "person": "James Horner",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-22",
-          "year": 2015,
-          "kind": "death",
-          "description": "James Horner died 22 June 2015",
-          "person": "James Horner",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "11-11",
           "year": 1974,
           "kind": "birth",
@@ -4149,76 +2619,6 @@
           "description": "Kate Winslet was born 5 October 1975",
           "person": "Kate Winslet",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-28",
-          "year": 1948,
-          "kind": "birth",
-          "description": "Kathy Bates was born 28 June 1948",
-          "person": "Kathy Bates",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-17",
-          "year": 1955,
-          "kind": "birth",
-          "description": "Bill Paxton was born 17 May 1955",
-          "person": "Bill Paxton",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-25",
-          "year": 2017,
-          "kind": "death",
-          "description": "Bill Paxton died 25 February 2017",
-          "person": "Bill Paxton",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-09",
-          "year": 1950,
-          "kind": "birth",
-          "description": "Russell Carpenter was born 9 December 1950",
-          "person": "Russell Carpenter",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-08",
-          "year": 1948,
-          "kind": "birth",
-          "description": "Conrad Buff IV was born 8 July 1948",
-          "person": "Conrad Buff IV",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-23",
-          "year": 1960,
-          "kind": "birth",
-          "description": "Jon Landau was born 23 July 1960",
-          "person": "Jon Landau",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-05",
-          "year": 2024,
-          "kind": "death",
-          "description": "Jon Landau died 5 July 2024",
-          "person": "Jon Landau",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -4318,16 +2718,6 @@
           "source": "wikidata"
         },
         {
-          "date": "02-08",
-          "year": 1932,
-          "kind": "birth",
-          "description": "John Williams was born 8 February 1932",
-          "person": "John Williams",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "07-09",
           "year": 1956,
           "kind": "birth",
@@ -4354,56 +2744,6 @@
           "description": "Vin Diesel was born 18 July 1967",
           "person": "Vin Diesel",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-20",
-          "year": 1948,
-          "kind": "birth",
-          "description": "John de Lancie was born 20 March 1948",
-          "person": "John de Lancie",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-07",
-          "year": 1956,
-          "kind": "birth",
-          "description": "Bryan Cranston was born 7 March 1956",
-          "person": "Bryan Cranston",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-27",
-          "year": 1959,
-          "kind": "birth",
-          "description": "Janusz Kamiński was born 27 June 1959",
-          "person": "Janusz Kamiński",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-08",
-          "year": 1930,
-          "kind": "birth",
-          "description": "Michael Kahn was born 8 December 1930",
-          "person": "Michael Kahn",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-10",
-          "year": 1956,
-          "kind": "birth",
-          "description": "Mark Gordon was born 10 October 1956",
-          "person": "Mark Gordon",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -4514,16 +2854,6 @@
           "source": "wikidata"
         },
         {
-          "date": "09-12",
-          "year": 1957,
-          "kind": "birth",
-          "description": "Hans Zimmer was born 12 September 1957",
-          "person": "Hans Zimmer",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "03-14",
           "year": 1933,
           "kind": "birth",
@@ -4550,56 +2880,6 @@
           "description": "Tom Hardy was born 15 September 1977",
           "person": "Tom Hardy",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-01",
-          "year": 1994,
-          "kind": "birth",
-          "description": "Harry Styles was born 1 February 1994",
-          "person": "Harry Styles",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-10",
-          "year": 1984,
-          "kind": "birth",
-          "description": "Olivia Wilde was born 10 March 1984",
-          "person": "Olivia Wilde",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-04",
-          "year": 1971,
-          "kind": "birth",
-          "description": "Hoyte van Hoytema was born 4 October 1971",
-          "person": "Hoyte van Hoytema",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-10",
-          "year": 1960,
-          "kind": "birth",
-          "description": "Lee Smith was born 10 June 1960",
-          "person": "Lee Smith",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-09",
-          "year": 1971,
-          "kind": "birth",
-          "description": "Emma Thomas was born 9 December 1971",
-          "person": "Emma Thomas",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -4695,26 +2975,6 @@
           "source": "wikidata"
         },
         {
-          "date": "11-01",
-          "year": 1961,
-          "kind": "birth",
-          "description": "Kim Krizan was born 1 November 1961",
-          "person": "Kim Krizan",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-17",
-          "year": 1949,
-          "kind": "birth",
-          "description": "Fred Frith was born 17 February 1949",
-          "person": "Fred Frith",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "11-06",
           "year": 1970,
           "kind": "birth",
@@ -4741,46 +3001,6 @@
           "description": "Adam Goldberg was born 25 October 1970",
           "person": "Adam Goldberg",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-26",
-          "year": 1927,
-          "kind": "birth",
-          "description": "Erni Mangold was born 26 January 1927",
-          "person": "Erni Mangold",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-05",
-          "year": 2026,
-          "kind": "death",
-          "description": "Erni Mangold died 5 September 2026",
-          "person": "Erni Mangold",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-02",
-          "year": 1949,
-          "kind": "birth",
-          "description": "Hanno Pöschl was born 2 July 1949",
-          "person": "Hanno Pöschl",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-23",
-          "year": 1962,
-          "kind": "birth",
-          "description": "Lee Daniel was born 23 January 1962",
-          "person": "Lee Daniel",
-          "role": "cinematographer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -4892,26 +3112,6 @@
           "source": "wikidata"
         },
         {
-          "date": "05-26",
-          "year": 1987,
-          "kind": "birth",
-          "description": "Krysty Wilson-Cairns was born 26 May 1987",
-          "person": "Krysty Wilson-Cairns",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-20",
-          "year": 1955,
-          "kind": "birth",
-          "description": "Thomas Newman was born 20 October 1955",
-          "person": "Thomas Newman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "07-19",
           "year": 1976,
           "kind": "birth",
@@ -4938,56 +3138,6 @@
           "description": "Mark Strong was born 5 August 1963",
           "person": "Mark Strong",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-18",
-          "year": 1986,
-          "kind": "birth",
-          "description": "Richard Madden was born 18 June 1986",
-          "person": "Richard Madden",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-21",
-          "year": 1976,
-          "kind": "birth",
-          "description": "Andrew Scott was born 21 October 1976",
-          "person": "Andrew Scott",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-24",
-          "year": 1949,
-          "kind": "birth",
-          "description": "Roger Deakins was born 24 May 1949",
-          "person": "Roger Deakins",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-10",
-          "year": 1960,
-          "kind": "birth",
-          "description": "Lee Smith was born 10 June 1960",
-          "person": "Lee Smith",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-27",
-          "year": 1967,
-          "kind": "birth",
-          "description": "Pippa Harris was born 27 March 1967",
-          "person": "Pippa Harris",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -5127,26 +3277,6 @@
           "source": "wikidata"
         },
         {
-          "date": "04-28",
-          "year": 1934,
-          "kind": "birth",
-          "description": "Diane Johnson was born 28 April 1934",
-          "person": "Diane Johnson",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-14",
-          "year": 1939,
-          "kind": "birth",
-          "description": "Wendy Carlos was born 14 November 1939",
-          "person": "Wendy Carlos",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "04-22",
           "year": 1937,
           "kind": "birth",
@@ -5173,96 +3303,6 @@
           "description": "Barry Nelson died 7 April 2007",
           "person": "Barry Nelson",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-23",
-          "year": 1910,
-          "kind": "birth",
-          "description": "Scatman Crothers was born 23 May 1910",
-          "person": "Scatman Crothers",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-22",
-          "year": 1986,
-          "kind": "death",
-          "description": "Scatman Crothers died 22 November 1986",
-          "person": "Scatman Crothers",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-15",
-          "year": 1927,
-          "kind": "birth",
-          "description": "Joe Turkel was born 15 July 1927",
-          "person": "Joe Turkel",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-27",
-          "year": 2022,
-          "kind": "death",
-          "description": "Joe Turkel died 27 June 2022",
-          "person": "Joe Turkel",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-21",
-          "year": 1947,
-          "kind": "birth",
-          "description": "Stephen King was born 21 September 1947",
-          "person": "Stephen King",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-27",
-          "year": 1930,
-          "kind": "birth",
-          "description": "John Alcott was born 27 November 1930",
-          "person": "John Alcott",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-28",
-          "year": 1986,
-          "kind": "death",
-          "description": "John Alcott died 28 July 1986",
-          "person": "John Alcott",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-18",
-          "year": 1939,
-          "kind": "birth",
-          "description": "Ray Lovejoy was born 18 February 1939",
-          "person": "Ray Lovejoy",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-18",
-          "year": 2001,
-          "kind": "death",
-          "description": "Ray Lovejoy died 18 October 2001",
-          "person": "Ray Lovejoy",
-          "role": "editor",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -5370,46 +3410,6 @@
           "source": "wikidata"
         },
         {
-          "date": "10-15",
-          "year": 1920,
-          "kind": "birth",
-          "description": "Mario Puzo was born 15 October 1920",
-          "person": "Mario Puzo",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-02",
-          "year": 1999,
-          "kind": "death",
-          "description": "Mario Puzo died 2 July 1999",
-          "person": "Mario Puzo",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-03",
-          "year": 1911,
-          "kind": "birth",
-          "description": "Nino Rota was born 3 December 1911",
-          "person": "Nino Rota",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-10",
-          "year": 1979,
-          "kind": "death",
-          "description": "Nino Rota died 10 April 1979",
-          "person": "Nino Rota",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "08-17",
           "year": 1943,
           "kind": "birth",
@@ -5446,146 +3446,6 @@
           "description": "Diane Keaton died 11 October 2025",
           "person": "Diane Keaton",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-05",
-          "year": 1931,
-          "kind": "birth",
-          "description": "Robert Duvall was born 5 January 1931",
-          "person": "Robert Duvall",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-15",
-          "year": 2026,
-          "kind": "death",
-          "description": "Robert Duvall died 15 February 2026",
-          "person": "Robert Duvall",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-26",
-          "year": 1940,
-          "kind": "birth",
-          "description": "James Caan was born 26 March 1940",
-          "person": "James Caan",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-06",
-          "year": 2022,
-          "kind": "death",
-          "description": "James Caan died 6 July 2022",
-          "person": "James Caan",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-28",
-          "year": 1931,
-          "kind": "birth",
-          "description": "Gordon Willis was born 28 May 1931",
-          "person": "Gordon Willis",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-18",
-          "year": 2014,
-          "kind": "death",
-          "description": "Gordon Willis died 18 May 2014",
-          "person": "Gordon Willis",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-24",
-          "year": 1919,
-          "kind": "birth",
-          "description": "Peter Zinner was born 24 July 1919",
-          "person": "Peter Zinner",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-13",
-          "year": 2007,
-          "kind": "death",
-          "description": "Peter Zinner died 13 November 2007",
-          "person": "Peter Zinner",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-10",
-          "year": 1943,
-          "kind": "birth",
-          "description": "Richard Marks was born 10 November 1943",
-          "person": "Richard Marks",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-31",
-          "year": 2018,
-          "kind": "death",
-          "description": "Richard Marks died 31 December 2018",
-          "person": "Richard Marks",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-26",
-          "year": 1938,
-          "kind": "birth",
-          "description": "Barry Malkin was born 26 October 1938",
-          "person": "Barry Malkin",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-04",
-          "year": 2019,
-          "kind": "death",
-          "description": "Barry Malkin died 4 April 2019",
-          "person": "Barry Malkin",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-22",
-          "year": 1934,
-          "kind": "birth",
-          "description": "Fred Roos was born 22 May 1934",
-          "person": "Fred Roos",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-18",
-          "year": 2024,
-          "kind": "death",
-          "description": "Fred Roos died 18 May 2024",
-          "person": "Fred Roos",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -5701,26 +3561,6 @@
           "source": "wikidata"
         },
         {
-          "date": "05-22",
-          "year": 1963,
-          "kind": "birth",
-          "description": "David Schneider was born 22 May 1963",
-          "person": "David Schneider",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-27",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Ian Martin was born 27 April 1953",
-          "person": "Ian Martin",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "12-13",
           "year": 1957,
           "kind": "birth",
@@ -5747,86 +3587,6 @@
           "description": "Michael Palin was born 5 May 1943",
           "person": "Michael Palin",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-06",
-          "year": 1963,
-          "kind": "birth",
-          "description": "Jason Isaacs was born 6 June 1963",
-          "person": "Jason Isaacs",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-20",
-          "year": 1981,
-          "kind": "birth",
-          "description": "Andrea Riseborough was born 20 November 1981",
-          "person": "Andrea Riseborough",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-31",
-          "year": 1976,
-          "kind": "birth",
-          "description": "Fabien Nury was born 31 May 1976",
-          "person": "Fabien Nury",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-30",
-          "year": 1958,
-          "kind": "birth",
-          "description": "Thierry Robin was born 30 September 1958",
-          "person": "Thierry Robin",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-07",
-          "year": 1971,
-          "kind": "birth",
-          "description": "Zac Nicholson was born 7 March 1971",
-          "person": "Zac Nicholson",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-28",
-          "year": 1967,
-          "kind": "birth",
-          "description": "Sidonie Dumas was born 28 April 1967",
-          "person": "Sidonie Dumas",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-16",
-          "year": 1973,
-          "kind": "birth",
-          "description": "Laurent Zeitoun was born 16 June 1973",
-          "person": "Laurent Zeitoun",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-26",
-          "year": 1958,
-          "kind": "birth",
-          "description": "Nicolas Duval Adassovsky was born 26 January 1958",
-          "person": "Nicolas Duval Adassovsky",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -5915,26 +3675,6 @@
           "source": "wikidata"
         },
         {
-          "date": "07-14",
-          "year": 1965,
-          "kind": "birth",
-          "description": "Katherine Fugate was born 14 July 1965",
-          "person": "Katherine Fugate",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-18",
-          "year": 1956,
-          "kind": "birth",
-          "description": "John Debney was born 18 August 1956",
-          "person": "John Debney",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "08-17",
           "year": 1943,
           "kind": "birth",
@@ -5961,46 +3701,6 @@
           "description": "Josh Duhamel was born 14 November 1972",
           "person": "Josh Duhamel",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-29",
-          "year": 1958,
-          "kind": "birth",
-          "description": "Michelle Pfeiffer was born 29 April 1958",
-          "person": "Michelle Pfeiffer",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-18",
-          "year": 1987,
-          "kind": "birth",
-          "description": "Zac Efron was born 18 October 1987",
-          "person": "Zac Efron",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-02",
-          "year": 1949,
-          "kind": "birth",
-          "description": "Michael Tronick was born 2 March 1949",
-          "person": "Michael Tronick",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-08",
-          "year": 1963,
-          "kind": "birth",
-          "description": "Toby Emmerich was born 8 February 1963",
-          "person": "Toby Emmerich",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -6168,26 +3868,6 @@
           "source": "wikidata"
         },
         {
-          "date": "10-19",
-          "year": 1949,
-          "kind": "birth",
-          "description": "George Fenton was born 19 October 1949",
-          "person": "George Fenton",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-05",
-          "year": 2026,
-          "kind": "death",
-          "description": "George Fenton died 5 October 2026",
-          "person": "George Fenton",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "09-21",
           "year": 1950,
           "kind": "birth",
@@ -6204,66 +3884,6 @@
           "description": "Andie MacDowell was born 21 April 1958",
           "person": "Andie MacDowell",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-07",
-          "year": 1974,
-          "kind": "birth",
-          "description": "Michael Shannon was born 7 August 1974",
-          "person": "Michael Shannon",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-30",
-          "year": 1951,
-          "kind": "birth",
-          "description": "Stephen Tobolowsky was born 30 May 1951",
-          "person": "Stephen Tobolowsky",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-10",
-          "year": 1942,
-          "kind": "birth",
-          "description": "John Bailey was born 10 August 1942",
-          "person": "John Bailey",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-10",
-          "year": 2023,
-          "kind": "death",
-          "description": "John Bailey died 10 November 2023",
-          "person": "John Bailey",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-15",
-          "year": 1930,
-          "kind": "birth",
-          "description": "Pembroke J. Herring was born 15 April 1930",
-          "person": "Pembroke J. Herring",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-19",
-          "year": 2020,
-          "kind": "death",
-          "description": "Pembroke J. Herring died 19 May 2020",
-          "person": "Pembroke J. Herring",
-          "role": "editor",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -6368,36 +3988,6 @@
           "source": "wikidata"
         },
         {
-          "date": "07-14",
-          "year": 1965,
-          "kind": "birth",
-          "description": "Katherine Fugate was born 14 July 1965",
-          "person": "Katherine Fugate",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-01",
-          "year": 1971,
-          "kind": "birth",
-          "description": "Marc Silverstein was born 1 July 1971",
-          "person": "Marc Silverstein",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-18",
-          "year": 1956,
-          "kind": "birth",
-          "description": "John Debney was born 18 August 1956",
-          "person": "John Debney",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "12-13",
           "year": 1989,
           "kind": "birth",
@@ -6423,26 +4013,6 @@
           "kind": "birth",
           "description": "Julia Roberts was born 28 October 1967",
           "person": "Julia Roberts",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-12",
-          "year": 1982,
-          "kind": "birth",
-          "description": "Anne Hathaway was born 12 November 1982",
-          "person": "Anne Hathaway",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-28",
-          "year": 1981,
-          "kind": "birth",
-          "description": "Jessica Alba was born 28 April 1981",
-          "person": "Jessica Alba",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -6546,16 +4116,6 @@
           "source": "wikidata"
         },
         {
-          "date": "02-08",
-          "year": 1932,
-          "kind": "birth",
-          "description": "John Williams was born 8 February 1932",
-          "person": "John Williams",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "07-13",
           "year": 1942,
           "kind": "birth",
@@ -6602,126 +4162,6 @@
           "description": "Alec Guinness died 5 August 2000",
           "person": "Alec Guinness",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-25",
-          "year": 1951,
-          "kind": "birth",
-          "description": "Mark Hamill was born 25 September 1951",
-          "person": "Mark Hamill",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-17",
-          "year": 1931,
-          "kind": "birth",
-          "description": "James Earl Jones was born 17 January 1931",
-          "person": "James Earl Jones",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-09",
-          "year": 2024,
-          "kind": "death",
-          "description": "James Earl Jones died 9 September 2024",
-          "person": "James Earl Jones",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-21",
-          "year": 1914,
-          "kind": "birth",
-          "description": "Gilbert Taylor was born 21 April 1914",
-          "person": "Gilbert Taylor",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-23",
-          "year": 2013,
-          "kind": "death",
-          "description": "Gilbert Taylor died 23 August 2013",
-          "person": "Gilbert Taylor",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-04",
-          "year": 1945,
-          "kind": "birth",
-          "description": "Marcia Lucas was born 4 October 1945",
-          "person": "Marcia Lucas",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-27",
-          "year": 2026,
-          "kind": "death",
-          "description": "Marcia Lucas died 27 May 2026",
-          "person": "Marcia Lucas",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-14",
-          "year": 1945,
-          "kind": "birth",
-          "description": "Paul Hirsch was born 14 November 1945",
-          "person": "Paul Hirsch",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-28",
-          "year": 1940,
-          "kind": "birth",
-          "description": "Richard Chew was born 28 June 1940",
-          "person": "Richard Chew",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-27",
-          "year": 1940,
-          "kind": "birth",
-          "description": "Gary Kurtz was born 27 July 1940",
-          "person": "Gary Kurtz",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-23",
-          "year": 2018,
-          "kind": "death",
-          "description": "Gary Kurtz died 23 September 2018",
-          "person": "Gary Kurtz",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-22",
-          "year": 1954,
-          "kind": "birth",
-          "description": "Rick McCallum was born 22 August 1954",
-          "person": "Rick McCallum",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -6797,26 +4237,6 @@
           "source": "wikidata"
         },
         {
-          "date": "12-20",
-          "year": 1962,
-          "kind": "birth",
-          "description": "Doug Wright was born 20 December 1962",
-          "person": "Doug Wright",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-03",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Stephen Warbeck was born 3 May 1953",
-          "person": "Stephen Warbeck",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "10-05",
           "year": 1975,
           "kind": "birth",
@@ -6843,46 +4263,6 @@
           "description": "Joaquin Phoenix was born 28 October 1974",
           "person": "Joaquin Phoenix",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-06",
-          "year": 1951,
-          "kind": "birth",
-          "description": "Geoffrey Rush was born 6 July 1951",
-          "person": "Geoffrey Rush",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-11",
-          "year": 1969,
-          "kind": "birth",
-          "description": "Stephen Moyer was born 11 October 1969",
-          "person": "Stephen Moyer",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-09",
-          "year": 1961,
-          "kind": "birth",
-          "description": "Rogier Stoffers was born 9 November 1961",
-          "person": "Rogier Stoffers",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-27",
-          "year": 1946,
-          "kind": "birth",
-          "description": "Peter Boyle was born 27 May 1946",
-          "person": "Peter Boyle",
-          "role": "editor",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -6983,36 +4363,6 @@
           "source": "wikidata"
         },
         {
-          "date": "05-14",
-          "year": 1940,
-          "kind": "birth",
-          "description": "Victor Miller was born 14 May 1940",
-          "person": "Victor Miller",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-31",
-          "year": 2026,
-          "kind": "death",
-          "description": "Victor Miller died 31 August 2026",
-          "person": "Victor Miller",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-25",
-          "year": 1943,
-          "kind": "birth",
-          "description": "Harry Manfredini was born 25 August 1943",
-          "person": "Harry Manfredini",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "07-08",
           "year": 1958,
           "kind": "birth",
@@ -7048,36 +4398,6 @@
           "kind": "birth",
           "description": "Adrienne King was born 21 July 1960",
           "person": "Adrienne King",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-16",
-          "year": 1958,
-          "kind": "birth",
-          "description": "Laurie Bartram was born 16 May 1958",
-          "person": "Laurie Bartram",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-25",
-          "year": 2007,
-          "kind": "death",
-          "description": "Laurie Bartram died 25 May 2007",
-          "person": "Laurie Bartram",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-08",
-          "year": 1958,
-          "kind": "birth",
-          "description": "Harry Crosby was born 8 August 1958",
-          "person": "Harry Crosby",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -7190,26 +4510,6 @@
           "source": "wikidata"
         },
         {
-          "date": "05-25",
-          "year": 1951,
-          "kind": "birth",
-          "description": "Bob Gale was born 25 May 1951",
-          "person": "Bob Gale",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-26",
-          "year": 1950,
-          "kind": "birth",
-          "description": "Alan Silvestri was born 26 March 1950",
-          "person": "Alan Silvestri",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "06-09",
           "year": 1961,
           "kind": "birth",
@@ -7236,66 +4536,6 @@
           "description": "Billy Zane was born 24 February 1966",
           "person": "Billy Zane",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-20",
-          "year": 1964,
-          "kind": "birth",
-          "description": "Crispin Glover was born 20 April 1964",
-          "person": "Crispin Glover",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-31",
-          "year": 1961,
-          "kind": "birth",
-          "description": "Lea Thompson was born 31 May 1961",
-          "person": "Lea Thompson",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-12",
-          "year": 1946,
-          "kind": "birth",
-          "description": "Dean Cundey was born 12 March 1946",
-          "person": "Dean Cundey",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-17",
-          "year": 1937,
-          "kind": "birth",
-          "description": "Arthur Schmidt was born 17 June 1937",
-          "person": "Arthur Schmidt",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-05",
-          "year": 2023,
-          "kind": "death",
-          "description": "Arthur Schmidt died 5 August 2023",
-          "person": "Arthur Schmidt",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-30",
-          "year": 1948,
-          "kind": "birth",
-          "description": "Neil Canton was born 30 May 1948",
-          "person": "Neil Canton",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -7413,86 +4653,6 @@
           "source": "wikidata"
         },
         {
-          "date": "07-11",
-          "year": 1899,
-          "kind": "birth",
-          "description": "E. B. White was born 11 July 1899",
-          "person": "E. B. White",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-01",
-          "year": 1985,
-          "kind": "death",
-          "description": "E. B. White died 1 October 1985",
-          "person": "E. B. White",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-10",
-          "year": 1923,
-          "kind": "birth",
-          "description": "Earl Hamner, Jr. was born 10 July 1923",
-          "person": "Earl Hamner, Jr.",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-24",
-          "year": 2016,
-          "kind": "death",
-          "description": "Earl Hamner, Jr. died 24 March 2016",
-          "person": "Earl Hamner, Jr.",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-12",
-          "year": 1928,
-          "kind": "birth",
-          "description": "Richard M. Sherman was born 12 June 1928",
-          "person": "Richard M. Sherman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-25",
-          "year": 2024,
-          "kind": "death",
-          "description": "Richard M. Sherman died 25 May 2024",
-          "person": "Richard M. Sherman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-19",
-          "year": 1925,
-          "kind": "birth",
-          "description": "Robert B. Sherman was born 19 December 1925",
-          "person": "Robert B. Sherman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-05",
-          "year": 2012,
-          "kind": "death",
-          "description": "Robert B. Sherman died 5 March 2012",
-          "person": "Robert B. Sherman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "04-01",
           "year": 1932,
           "kind": "birth",
@@ -7509,146 +4669,6 @@
           "description": "Debbie Reynolds died 28 December 2016",
           "person": "Debbie Reynolds",
           "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-06",
-          "year": 1900,
-          "kind": "birth",
-          "description": "Agnes Moorehead was born 6 December 1900",
-          "person": "Agnes Moorehead",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-30",
-          "year": 1974,
-          "kind": "death",
-          "description": "Agnes Moorehead died 30 April 1974",
-          "person": "Agnes Moorehead",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-22",
-          "year": 1914,
-          "kind": "birth",
-          "description": "Martha Scott was born 22 September 1914",
-          "person": "Martha Scott",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-28",
-          "year": 2003,
-          "kind": "death",
-          "description": "Martha Scott died 28 May 2003",
-          "person": "Martha Scott",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-21",
-          "year": 1935,
-          "kind": "birth",
-          "description": "Henry Gibson was born 21 September 1935",
-          "person": "Henry Gibson",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-14",
-          "year": 2009,
-          "kind": "death",
-          "description": "Henry Gibson died 14 September 2009",
-          "person": "Henry Gibson",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-07",
-          "year": 1926,
-          "kind": "birth",
-          "description": "Don Messick was born 7 September 1926",
-          "person": "Don Messick",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-24",
-          "year": 1997,
-          "kind": "death",
-          "description": "Don Messick died 24 October 1997",
-          "person": "Don Messick",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-04",
-          "year": 1924,
-          "kind": "birth",
-          "description": "Dennis Weaver was born 4 June 1924",
-          "person": "Dennis Weaver",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-24",
-          "year": 2006,
-          "kind": "death",
-          "description": "Dennis Weaver died 24 February 2006",
-          "person": "Dennis Weaver",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-14",
-          "year": 1910,
-          "kind": "birth",
-          "description": "William Hanna was born 14 July 1910",
-          "person": "William Hanna",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-22",
-          "year": 2001,
-          "kind": "death",
-          "description": "William Hanna died 22 March 2001",
-          "person": "William Hanna",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-24",
-          "year": 1911,
-          "kind": "birth",
-          "description": "Joseph Barbera was born 24 March 1911",
-          "person": "Joseph Barbera",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-18",
-          "year": 2006,
-          "kind": "death",
-          "description": "Joseph Barbera died 18 December 2006",
-          "person": "Joseph Barbera",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -7745,56 +4765,6 @@
           "source": "wikidata"
         },
         {
-          "date": "06-27",
-          "year": 1920,
-          "kind": "birth",
-          "description": "I. A. L. Diamond was born 27 June 1920",
-          "person": "I. A. L. Diamond",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-21",
-          "year": 1988,
-          "kind": "death",
-          "description": "I. A. L. Diamond died 21 April 1988",
-          "person": "I. A. L. Diamond",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-21",
-          "year": 1903,
-          "kind": "birth",
-          "description": "Robert Thoeren was born 21 April 1903",
-          "person": "Robert Thoeren",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-13",
-          "year": 1957,
-          "kind": "death",
-          "description": "Robert Thoeren died 13 July 1957",
-          "person": "Robert Thoeren",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-20",
-          "year": 1897,
-          "kind": "birth",
-          "description": "Adolph Deutsch was born 20 October 1897",
-          "person": "Adolph Deutsch",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "06-01",
           "year": 1926,
           "kind": "birth",
@@ -7851,66 +4821,6 @@
           "description": "Jack Lemmon died 27 June 2001",
           "person": "Jack Lemmon",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-26",
-          "year": 1901,
-          "kind": "birth",
-          "description": "George Raft was born 26 September 1901",
-          "person": "George Raft",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-24",
-          "year": 1980,
-          "kind": "death",
-          "description": "George Raft died 24 November 1980",
-          "person": "George Raft",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-22",
-          "year": 1997,
-          "kind": "birth",
-          "description": "Harry Wilson was born 22 March 1997",
-          "person": "Harry Wilson",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-27",
-          "year": 1902,
-          "kind": "birth",
-          "description": "Charles Lang was born 27 March 1902",
-          "person": "Charles Lang",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-21",
-          "year": 1912,
-          "kind": "birth",
-          "description": "Arthur P. Schmidt was born 21 August 1912",
-          "person": "Arthur P. Schmidt",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-22",
-          "year": 1965,
-          "kind": "death",
-          "description": "Arthur P. Schmidt died 22 July 1965",
-          "person": "Arthur P. Schmidt",
-          "role": "editor",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -8123,156 +5033,6 @@
           "source": "wikidata"
         },
         {
-          "date": "03-13",
-          "year": 1900,
-          "kind": "birth",
-          "description": "Ted Sears was born 13 March 1900",
-          "person": "Ted Sears",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-22",
-          "year": 1958,
-          "kind": "death",
-          "description": "Ted Sears died 22 August 1958",
-          "person": "Ted Sears",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-17",
-          "year": 1906,
-          "kind": "birth",
-          "description": "Otto Englander was born 17 February 1906",
-          "person": "Otto Englander",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-13",
-          "year": 1969,
-          "kind": "death",
-          "description": "Otto Englander died 13 October 1969",
-          "person": "Otto Englander",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-18",
-          "year": 1895,
-          "kind": "birth",
-          "description": "Webb Smith was born 18 January 1895",
-          "person": "Webb Smith",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-19",
-          "year": 1906,
-          "kind": "birth",
-          "description": "William Cottrell was born 19 November 1906",
-          "person": "William Cottrell",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-22",
-          "year": 1995,
-          "kind": "death",
-          "description": "William Cottrell died 22 December 1995",
-          "person": "William Cottrell",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-17",
-          "year": 1905,
-          "kind": "birth",
-          "description": "Erdman Penner was born 17 January 1905",
-          "person": "Erdman Penner",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-10",
-          "year": 1956,
-          "kind": "death",
-          "description": "Erdman Penner died 10 November 1956",
-          "person": "Erdman Penner",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-16",
-          "year": 1910,
-          "kind": "birth",
-          "description": "Aurelius Battaglia was born 16 January 1910",
-          "person": "Aurelius Battaglia",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-29",
-          "year": 1984,
-          "kind": "death",
-          "description": "Aurelius Battaglia died 29 May 1984",
-          "person": "Aurelius Battaglia",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-26",
-          "year": 1907,
-          "kind": "birth",
-          "description": "Leigh Harline was born 26 March 1907",
-          "person": "Leigh Harline",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-10",
-          "year": 1969,
-          "kind": "death",
-          "description": "Leigh Harline died 10 December 1969",
-          "person": "Leigh Harline",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-30",
-          "year": 1906,
-          "kind": "birth",
-          "description": "Paul Smith was born 30 October 1906",
-          "person": "Paul Smith",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-25",
-          "year": 1985,
-          "kind": "death",
-          "description": "Paul Smith died 25 January 1985",
-          "person": "Paul Smith",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "05-30",
           "year": 1908,
           "kind": "birth",
@@ -8289,106 +5049,6 @@
           "description": "Mel Blanc died 10 July 1989",
           "person": "Mel Blanc",
           "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-25",
-          "year": 1927,
-          "kind": "birth",
-          "description": "Dick Jones was born 25 February 1927",
-          "person": "Dick Jones",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-07",
-          "year": 2014,
-          "kind": "death",
-          "description": "Dick Jones died 7 July 2014",
-          "person": "Dick Jones",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-14",
-          "year": 1895,
-          "kind": "birth",
-          "description": "Cliff Edwards was born 14 June 1895",
-          "person": "Cliff Edwards",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-17",
-          "year": 1971,
-          "kind": "death",
-          "description": "Cliff Edwards died 17 July 1971",
-          "person": "Cliff Edwards",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-04",
-          "year": 1889,
-          "kind": "birth",
-          "description": "Walter Catlett was born 4 February 1889",
-          "person": "Walter Catlett",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-14",
-          "year": 1960,
-          "kind": "death",
-          "description": "Walter Catlett died 14 October 1960",
-          "person": "Walter Catlett",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-18",
-          "year": 1913,
-          "kind": "birth",
-          "description": "Evelyn Venable was born 18 October 1913",
-          "person": "Evelyn Venable",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-15",
-          "year": 1993,
-          "kind": "death",
-          "description": "Evelyn Venable died 15 November 1993",
-          "person": "Evelyn Venable",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-05",
-          "year": 1901,
-          "kind": "birth",
-          "description": "Walt Disney was born 5 December 1901",
-          "person": "Walt Disney",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-15",
-          "year": 1966,
-          "kind": "death",
-          "description": "Walt Disney died 15 December 1966",
-          "person": "Walt Disney",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -8506,132 +5166,12 @@
           "source": "wikidata"
         },
         {
-          "date": "03-12",
-          "year": 1962,
-          "kind": "birth",
-          "description": "Chris Sanders was born 12 March 1962",
-          "person": "Chris Sanders",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-21",
-          "year": 1948,
-          "kind": "birth",
-          "description": "Raymond Singer was born 21 December 1948",
-          "person": "Raymond Singer",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-10",
-          "year": 1946,
-          "kind": "birth",
-          "description": "Robert D. San Souci was born 10 October 1946",
-          "person": "Robert D. San Souci",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-19",
-          "year": 2014,
-          "kind": "death",
-          "description": "Robert D. San Souci died 19 December 2014",
-          "person": "Robert D. San Souci",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-10",
-          "year": 1929,
-          "kind": "birth",
-          "description": "Jerry Goldsmith was born 10 February 1929",
-          "person": "Jerry Goldsmith",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-21",
-          "year": 2004,
-          "kind": "death",
-          "description": "Jerry Goldsmith died 21 July 2004",
-          "person": "Jerry Goldsmith",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-24",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Matthew Wilder was born 24 January 1953",
-          "person": "Matthew Wilder",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "11-20",
           "year": 1963,
           "kind": "birth",
           "description": "Ming-Na Wen was born 20 November 1963",
           "person": "Ming-Na Wen",
           "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-22",
-          "year": 1971,
-          "kind": "birth",
-          "description": "Lea Salonga was born 22 February 1971",
-          "person": "Lea Salonga",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-29",
-          "year": 1932,
-          "kind": "birth",
-          "description": "Soon-Tek Oh was born 29 June 1932",
-          "person": "Soon-Tek Oh",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-04",
-          "year": 2018,
-          "kind": "death",
-          "description": "Soon-Tek Oh died 4 April 2018",
-          "person": "Soon-Tek Oh",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-09",
-          "year": 1957,
-          "kind": "birth",
-          "description": "Donny Osmond was born 9 December 1957",
-          "person": "Donny Osmond",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-06",
-          "year": 1957,
-          "kind": "birth",
-          "description": "Pam Coats was born 6 July 1957",
-          "person": "Pam Coats",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -8786,266 +5326,6 @@
           "source": "wikidata"
         },
         {
-          "date": "01-29",
-          "year": 1915,
-          "kind": "birth",
-          "description": "Bill Peet was born 29 January 1915",
-          "person": "Bill Peet",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-11",
-          "year": 2002,
-          "kind": "death",
-          "description": "Bill Peet died 11 May 2002",
-          "person": "Bill Peet",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-17",
-          "year": 1905,
-          "kind": "birth",
-          "description": "Erdman Penner was born 17 January 1905",
-          "person": "Erdman Penner",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-10",
-          "year": 1956,
-          "kind": "death",
-          "description": "Erdman Penner died 10 November 1956",
-          "person": "Erdman Penner",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-13",
-          "year": 1900,
-          "kind": "birth",
-          "description": "Ted Sears was born 13 March 1900",
-          "person": "Ted Sears",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-22",
-          "year": 1958,
-          "kind": "death",
-          "description": "Ted Sears died 22 August 1958",
-          "person": "Ted Sears",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-08",
-          "year": 1910,
-          "kind": "birth",
-          "description": "Winston Hibler was born 8 October 1910",
-          "person": "Winston Hibler",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-08",
-          "year": 1976,
-          "kind": "death",
-          "description": "Winston Hibler died 8 August 1976",
-          "person": "Winston Hibler",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-01",
-          "year": 1901,
-          "kind": "birth",
-          "description": "Homer Brightman was born 1 October 1901",
-          "person": "Homer Brightman",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-30",
-          "year": 1988,
-          "kind": "death",
-          "description": "Homer Brightman died 30 January 1988",
-          "person": "Homer Brightman",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-09",
-          "year": 1906,
-          "kind": "birth",
-          "description": "Harry Reeves was born 9 February 1906",
-          "person": "Harry Reeves",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-13",
-          "year": 1971,
-          "kind": "death",
-          "description": "Harry Reeves died 13 February 1971",
-          "person": "Harry Reeves",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-17",
-          "year": 1909,
-          "kind": "birth",
-          "description": "Ken Anderson was born 17 March 1909",
-          "person": "Ken Anderson",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-13",
-          "year": 1993,
-          "kind": "death",
-          "description": "Ken Anderson died 13 December 1993",
-          "person": "Ken Anderson",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-01",
-          "year": 1914,
-          "kind": "birth",
-          "description": "Joe Rinaldi was born 1 August 1914",
-          "person": "Joe Rinaldi",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-25",
-          "year": 1974,
-          "kind": "death",
-          "description": "Joe Rinaldi died 25 November 1974",
-          "person": "Joe Rinaldi",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-05",
-          "year": 1912,
-          "kind": "birth",
-          "description": "Mack David was born 5 July 1912",
-          "person": "Mack David",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-30",
-          "year": 1993,
-          "kind": "death",
-          "description": "Mack David died 30 December 1993",
-          "person": "Mack David",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-30",
-          "year": 1906,
-          "kind": "birth",
-          "description": "Paul Smith was born 30 October 1906",
-          "person": "Paul Smith",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-25",
-          "year": 1985,
-          "kind": "death",
-          "description": "Paul Smith died 25 January 1985",
-          "person": "Paul Smith",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-25",
-          "year": 1909,
-          "kind": "birth",
-          "description": "Jerry Livingston was born 25 March 1909",
-          "person": "Jerry Livingston",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-01",
-          "year": 1987,
-          "kind": "death",
-          "description": "Jerry Livingston died 1 July 1987",
-          "person": "Jerry Livingston",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-06",
-          "year": 1887,
-          "kind": "birth",
-          "description": "Oliver Wallace was born 6 August 1887",
-          "person": "Oliver Wallace",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-15",
-          "year": 1963,
-          "kind": "death",
-          "description": "Oliver Wallace died 15 September 1963",
-          "person": "Oliver Wallace",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-25",
-          "year": 1902,
-          "kind": "birth",
-          "description": "Al Hoffman was born 25 September 1902",
-          "person": "Al Hoffman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-21",
-          "year": 1960,
-          "kind": "death",
-          "description": "Al Hoffman died 21 July 1960",
-          "person": "Al Hoffman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "05-05",
           "year": 1929,
           "kind": "birth",
@@ -9062,126 +5342,6 @@
           "description": "Ilene Woods died 1 July 2010",
           "person": "Ilene Woods",
           "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-19",
-          "year": 1905,
-          "kind": "birth",
-          "description": "Eleanor Audley was born 19 November 1905",
-          "person": "Eleanor Audley",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-25",
-          "year": 1991,
-          "kind": "death",
-          "description": "Eleanor Audley died 25 November 1991",
-          "person": "Eleanor Audley",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-29",
-          "year": 1906,
-          "kind": "birth",
-          "description": "Luis van Rooten was born 29 November 1906",
-          "person": "Luis van Rooten",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-17",
-          "year": 1973,
-          "kind": "death",
-          "description": "Luis van Rooten died 17 June 1973",
-          "person": "Luis van Rooten",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-20",
-          "year": 1890,
-          "kind": "birth",
-          "description": "Verna Felton was born 20 July 1890",
-          "person": "Verna Felton",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-14",
-          "year": 1966,
-          "kind": "death",
-          "description": "Verna Felton died 14 December 1966",
-          "person": "Verna Felton",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-26",
-          "year": 1892,
-          "kind": "birth",
-          "description": "Don Barclay was born 26 December 1892",
-          "person": "Don Barclay",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-16",
-          "year": 1975,
-          "kind": "death",
-          "description": "Don Barclay died 16 October 1975",
-          "person": "Don Barclay",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-12",
-          "year": 1628,
-          "kind": "birth",
-          "description": "Charles Perrault was born 12 January 1628",
-          "person": "Charles Perrault",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-16",
-          "year": 1703,
-          "kind": "death",
-          "description": "Charles Perrault died 16 May 1703",
-          "person": "Charles Perrault",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-05",
-          "year": 1901,
-          "kind": "birth",
-          "description": "Walt Disney was born 5 December 1901",
-          "person": "Walt Disney",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-15",
-          "year": 1966,
-          "kind": "death",
-          "description": "Walt Disney died 15 December 1966",
-          "person": "Walt Disney",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -9279,186 +5439,6 @@
           "source": "wikidata"
         },
         {
-          "date": "11-25",
-          "year": 1906,
-          "kind": "birth",
-          "description": "Larry Clemmons was born 25 November 1906",
-          "person": "Larry Clemmons",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-22",
-          "year": 1981,
-          "kind": "death",
-          "description": "Larry Clemmons died 22 July 1981",
-          "person": "Larry Clemmons",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-17",
-          "year": 1908,
-          "kind": "birth",
-          "description": "Ralph Wright was born 17 May 1908",
-          "person": "Ralph Wright",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-31",
-          "year": 1983,
-          "kind": "death",
-          "description": "Ralph Wright died 31 December 1983",
-          "person": "Ralph Wright",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-17",
-          "year": 1909,
-          "kind": "birth",
-          "description": "Ken Anderson was born 17 March 1909",
-          "person": "Ken Anderson",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-13",
-          "year": 1993,
-          "kind": "death",
-          "description": "Ken Anderson died 13 December 1993",
-          "person": "Ken Anderson",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-21",
-          "year": 1929,
-          "kind": "birth",
-          "description": "Vance Gerry was born 21 August 1929",
-          "person": "Vance Gerry",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-05",
-          "year": 2005,
-          "kind": "death",
-          "description": "Vance Gerry died 5 March 2005",
-          "person": "Vance Gerry",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-29",
-          "year": 1915,
-          "kind": "birth",
-          "description": "Bill Peet was born 29 January 1915",
-          "person": "Bill Peet",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-11",
-          "year": 2002,
-          "kind": "death",
-          "description": "Bill Peet died 11 May 2002",
-          "person": "Bill Peet",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-19",
-          "year": 1925,
-          "kind": "birth",
-          "description": "Robert B. Sherman was born 19 December 1925",
-          "person": "Robert B. Sherman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-05",
-          "year": 2012,
-          "kind": "death",
-          "description": "Robert B. Sherman died 5 March 2012",
-          "person": "Robert B. Sherman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-12",
-          "year": 1928,
-          "kind": "birth",
-          "description": "Richard M. Sherman was born 12 June 1928",
-          "person": "Richard M. Sherman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-25",
-          "year": 2024,
-          "kind": "death",
-          "description": "Richard M. Sherman died 25 May 2024",
-          "person": "Richard M. Sherman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-17",
-          "year": 1916,
-          "kind": "birth",
-          "description": "Terry Gilkyson was born 17 June 1916",
-          "person": "Terry Gilkyson",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-15",
-          "year": 1999,
-          "kind": "death",
-          "description": "Terry Gilkyson died 15 October 1999",
-          "person": "Terry Gilkyson",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-03",
-          "year": 1914,
-          "kind": "birth",
-          "description": "George Bruns was born 3 July 1914",
-          "person": "George Bruns",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-23",
-          "year": 1983,
-          "kind": "death",
-          "description": "George Bruns died 23 May 1983",
-          "person": "George Bruns",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "06-24",
           "year": 1904,
           "kind": "birth",
@@ -9475,126 +5455,6 @@
           "description": "Phil Harris died 11 August 1995",
           "person": "Phil Harris",
           "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-06",
-          "year": 1918,
-          "kind": "birth",
-          "description": "Sebastian Cabot was born 6 July 1918",
-          "person": "Sebastian Cabot",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-22",
-          "year": 1977,
-          "kind": "death",
-          "description": "Sebastian Cabot died 22 August 1977",
-          "person": "Sebastian Cabot",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-07",
-          "year": 1910,
-          "kind": "birth",
-          "description": "Louis Prima was born 7 December 1910",
-          "person": "Louis Prima",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-24",
-          "year": 1978,
-          "kind": "death",
-          "description": "Louis Prima died 24 August 1978",
-          "person": "Louis Prima",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-03",
-          "year": 1906,
-          "kind": "birth",
-          "description": "George Sanders was born 3 July 1906",
-          "person": "George Sanders",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-25",
-          "year": 1972,
-          "kind": "death",
-          "description": "George Sanders died 25 April 1972",
-          "person": "George Sanders",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-14",
-          "year": 1905,
-          "kind": "birth",
-          "description": "Sterling Holloway was born 14 January 1905",
-          "person": "Sterling Holloway",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-22",
-          "year": 1992,
-          "kind": "death",
-          "description": "Sterling Holloway died 22 November 1992",
-          "person": "Sterling Holloway",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-30",
-          "year": 1865,
-          "kind": "birth",
-          "description": "Rudyard Kipling was born 30 December 1865",
-          "person": "Rudyard Kipling",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-18",
-          "year": 1936,
-          "kind": "death",
-          "description": "Rudyard Kipling died 18 January 1936",
-          "person": "Rudyard Kipling",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-05",
-          "year": 1901,
-          "kind": "birth",
-          "description": "Walt Disney was born 5 December 1901",
-          "person": "Walt Disney",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-15",
-          "year": 1966,
-          "kind": "death",
-          "description": "Walt Disney died 15 December 1966",
-          "person": "Walt Disney",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -9702,152 +5562,12 @@
           "source": "wikidata"
         },
         {
-          "date": "12-03",
-          "year": 1965,
-          "kind": "birth",
-          "description": "Andrew Stanton was born 3 December 1965",
-          "person": "Andrew Stanton",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-25",
-          "year": 1957,
-          "kind": "birth",
-          "description": "Chris Webb was born 25 September 1957",
-          "person": "Chris Webb",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-05",
-          "year": 1962,
-          "kind": "birth",
-          "description": "Doug Chamberlin was born 5 October 1962",
-          "person": "Doug Chamberlin",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-28",
-          "year": 1943,
-          "kind": "birth",
-          "description": "Randy Newman was born 28 November 1943",
-          "person": "Randy Newman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "07-09",
           "year": 1956,
           "kind": "birth",
           "description": "Tom Hanks was born 9 July 1956",
           "person": "Tom Hanks",
           "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-08",
-          "year": 1926,
-          "kind": "birth",
-          "description": "Don Rickles was born 8 May 1926",
-          "person": "Don Rickles",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-06",
-          "year": 2017,
-          "kind": "death",
-          "description": "Don Rickles died 6 April 2017",
-          "person": "Don Rickles",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-15",
-          "year": 1949,
-          "kind": "birth",
-          "description": "Jim Varney was born 15 June 1949",
-          "person": "Jim Varney",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-10",
-          "year": 2000,
-          "kind": "death",
-          "description": "Jim Varney died 10 February 2000",
-          "person": "Jim Varney",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-13",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Tim Allen was born 13 June 1953",
-          "person": "Tim Allen",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-21",
-          "year": 1955,
-          "kind": "birth",
-          "description": "Kelsey Grammer was born 21 February 1955",
-          "person": "Kelsey Grammer",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-25",
-          "year": 1975,
-          "kind": "birth",
-          "description": "Sharon Calahan was born 25 March 1975",
-          "person": "Sharon Calahan",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-18",
-          "year": 1966,
-          "kind": "birth",
-          "description": "David Ian Salter was born 18 July 1966",
-          "person": "David Ian Salter",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-05",
-          "year": 1971,
-          "kind": "birth",
-          "description": "Helene Plotkin was born 5 March 1971",
-          "person": "Helene Plotkin",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-02",
-          "year": 1971,
-          "kind": "birth",
-          "description": "Karen Robert Jackson was born 2 March 1971",
-          "person": "Karen Robert Jackson",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -9943,66 +5663,6 @@
           "source": "wikidata"
         },
         {
-          "date": "09-29",
-          "year": 1902,
-          "kind": "birth",
-          "description": "John Houseman was born 29 September 1902",
-          "person": "John Houseman",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-31",
-          "year": 1988,
-          "kind": "death",
-          "description": "John Houseman died 31 October 1988",
-          "person": "John Houseman",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-07",
-          "year": 1897,
-          "kind": "birth",
-          "description": "Herman J. Mankiewicz was born 7 November 1897",
-          "person": "Herman J. Mankiewicz",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-05",
-          "year": 1953,
-          "kind": "death",
-          "description": "Herman J. Mankiewicz died 5 March 1953",
-          "person": "Herman J. Mankiewicz",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-29",
-          "year": 1911,
-          "kind": "birth",
-          "description": "Bernard Herrmann was born 29 June 1911",
-          "person": "Bernard Herrmann",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-24",
-          "year": 1975,
-          "kind": "death",
-          "description": "Bernard Herrmann died 24 December 1975",
-          "person": "Bernard Herrmann",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "05-15",
           "year": 1905,
           "kind": "birth",
@@ -10039,86 +5699,6 @@
           "description": "Agnes Moorehead died 30 April 1974",
           "person": "Agnes Moorehead",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-03",
-          "year": 1913,
-          "kind": "birth",
-          "description": "Alan Ladd was born 3 September 1913",
-          "person": "Alan Ladd",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-29",
-          "year": 1964,
-          "kind": "death",
-          "description": "Alan Ladd died 29 January 1964",
-          "person": "Alan Ladd",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-29",
-          "year": 1904,
-          "kind": "birth",
-          "description": "Gregg Toland was born 29 May 1904",
-          "person": "Gregg Toland",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-28",
-          "year": 1948,
-          "kind": "death",
-          "description": "Gregg Toland died 28 September 1948",
-          "person": "Gregg Toland",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-10",
-          "year": 1914,
-          "kind": "birth",
-          "description": "Robert Wise was born 10 September 1914",
-          "person": "Robert Wise",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-14",
-          "year": 2005,
-          "kind": "death",
-          "description": "Robert Wise died 14 September 2005",
-          "person": "Robert Wise",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-05",
-          "year": 1888,
-          "kind": "birth",
-          "description": "George Schaefer was born 5 November 1888",
-          "person": "George Schaefer",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-08",
-          "year": 1981,
-          "kind": "death",
-          "description": "George Schaefer died 8 August 1981",
-          "person": "George Schaefer",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -10203,72 +5783,12 @@
           "source": "wikidata"
         },
         {
-          "date": "05-08",
-          "year": 1972,
-          "kind": "birth",
-          "description": "Brian Tyler was born 8 May 1972",
-          "person": "Brian Tyler",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "12-21",
           "year": 1948,
           "kind": "birth",
           "description": "Samuel L. Jackson was born 21 December 1948",
           "person": "Samuel L. Jackson",
           "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-20",
-          "year": 1958,
-          "kind": "birth",
-          "description": "Holly Hunter was born 20 March 1958",
-          "person": "Holly Hunter",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-12",
-          "year": 1943,
-          "kind": "birth",
-          "description": "Wallace Shawn was born 12 November 1943",
-          "person": "Wallace Shawn",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-25",
-          "year": 1970,
-          "kind": "birth",
-          "description": "Jason Lee was born 25 April 1970",
-          "person": "Jason Lee",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-12",
-          "year": 1957,
-          "kind": "birth",
-          "description": "John Lasseter was born 12 January 1957",
-          "person": "John Lasseter",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-21",
-          "year": 1956,
-          "kind": "birth",
-          "description": "John Walker was born 21 April 1956",
-          "person": "John Walker",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -10423,426 +5943,6 @@
           "source": "wikidata"
         },
         {
-          "date": "10-08",
-          "year": 1910,
-          "kind": "birth",
-          "description": "Winston Hibler was born 8 October 1910",
-          "person": "Winston Hibler",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-08",
-          "year": 1976,
-          "kind": "death",
-          "description": "Winston Hibler died 8 August 1976",
-          "person": "Winston Hibler",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-13",
-          "year": 1900,
-          "kind": "birth",
-          "description": "Ted Sears was born 13 March 1900",
-          "person": "Ted Sears",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-22",
-          "year": 1958,
-          "kind": "death",
-          "description": "Ted Sears died 22 August 1958",
-          "person": "Ted Sears",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-29",
-          "year": 1915,
-          "kind": "birth",
-          "description": "Bill Peet was born 29 January 1915",
-          "person": "Bill Peet",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-11",
-          "year": 2002,
-          "kind": "death",
-          "description": "Bill Peet died 11 May 2002",
-          "person": "Bill Peet",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-17",
-          "year": 1905,
-          "kind": "birth",
-          "description": "Erdman Penner was born 17 January 1905",
-          "person": "Erdman Penner",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-10",
-          "year": 1956,
-          "kind": "death",
-          "description": "Erdman Penner died 10 November 1956",
-          "person": "Erdman Penner",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-01",
-          "year": 1914,
-          "kind": "birth",
-          "description": "Joe Rinaldi was born 1 August 1914",
-          "person": "Joe Rinaldi",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-25",
-          "year": 1974,
-          "kind": "death",
-          "description": "Joe Rinaldi died 25 November 1974",
-          "person": "Joe Rinaldi",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-01",
-          "year": 1922,
-          "kind": "birth",
-          "description": "Milt Banta was born 1 November 1922",
-          "person": "Milt Banta",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-04",
-          "year": 1959,
-          "kind": "death",
-          "description": "Milt Banta died 4 October 1959",
-          "person": "Milt Banta",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-19",
-          "year": 1906,
-          "kind": "birth",
-          "description": "William Cottrell was born 19 November 1906",
-          "person": "William Cottrell",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-22",
-          "year": 1995,
-          "kind": "death",
-          "description": "William Cottrell died 22 December 1995",
-          "person": "William Cottrell",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-15",
-          "year": 1908,
-          "kind": "birth",
-          "description": "Joe Grant was born 15 May 1908",
-          "person": "Joe Grant",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-06",
-          "year": 2005,
-          "kind": "death",
-          "description": "Joe Grant died 6 May 2005",
-          "person": "Joe Grant",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-02",
-          "year": 1898,
-          "kind": "birth",
-          "description": "Dick Huemer was born 2 January 1898",
-          "person": "Dick Huemer",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-30",
-          "year": 1979,
-          "kind": "death",
-          "description": "Dick Huemer died 30 November 1979",
-          "person": "Dick Huemer",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-07",
-          "year": 1918,
-          "kind": "birth",
-          "description": "Del Connell was born 7 June 1918",
-          "person": "Del Connell",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-12",
-          "year": 2011,
-          "kind": "death",
-          "description": "Del Connell died 12 August 2011",
-          "person": "Del Connell",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-30",
-          "year": 1913,
-          "kind": "birth",
-          "description": "Tom Oreb was born 30 October 1913",
-          "person": "Tom Oreb",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-10",
-          "year": 1987,
-          "kind": "death",
-          "description": "Tom Oreb died 10 May 1987",
-          "person": "Tom Oreb",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-10",
-          "year": 1900,
-          "kind": "birth",
-          "description": "John Walbridge was born 10 December 1900",
-          "person": "John Walbridge",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-01",
-          "year": 1964,
-          "kind": "death",
-          "description": "John Walbridge died 1 April 1964",
-          "person": "John Walbridge",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-26",
-          "year": 1894,
-          "kind": "birth",
-          "description": "Aldous Huxley was born 26 July 1894",
-          "person": "Aldous Huxley",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-22",
-          "year": 1963,
-          "kind": "death",
-          "description": "Aldous Huxley died 22 November 1963",
-          "person": "Aldous Huxley",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-28",
-          "year": 1918,
-          "kind": "birth",
-          "description": "Bob Hilliard was born 28 January 1918",
-          "person": "Bob Hilliard",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-01",
-          "year": 1971,
-          "kind": "death",
-          "description": "Bob Hilliard died 1 February 1971",
-          "person": "Bob Hilliard",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-17",
-          "year": 1902,
-          "kind": "birth",
-          "description": "Sammy Fain was born 17 June 1902",
-          "person": "Sammy Fain",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-06",
-          "year": 1989,
-          "kind": "death",
-          "description": "Sammy Fain died 6 December 1989",
-          "person": "Sammy Fain",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-16",
-          "year": 1909,
-          "kind": "birth",
-          "description": "Don Raye was born 16 March 1909",
-          "person": "Don Raye",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-29",
-          "year": 1985,
-          "kind": "death",
-          "description": "Don Raye died 29 January 1985",
-          "person": "Don Raye",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-17",
-          "year": 1919,
-          "kind": "birth",
-          "description": "Gene de Paul was born 17 June 1919",
-          "person": "Gene de Paul",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-27",
-          "year": 1988,
-          "kind": "death",
-          "description": "Gene de Paul died 27 February 1988",
-          "person": "Gene de Paul",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-05",
-          "year": 1912,
-          "kind": "birth",
-          "description": "Mack David was born 5 July 1912",
-          "person": "Mack David",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-30",
-          "year": 1993,
-          "kind": "death",
-          "description": "Mack David died 30 December 1993",
-          "person": "Mack David",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-25",
-          "year": 1909,
-          "kind": "birth",
-          "description": "Jerry Livingston was born 25 March 1909",
-          "person": "Jerry Livingston",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-01",
-          "year": 1987,
-          "kind": "death",
-          "description": "Jerry Livingston died 1 July 1987",
-          "person": "Jerry Livingston",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-25",
-          "year": 1902,
-          "kind": "birth",
-          "description": "Al Hoffman was born 25 September 1902",
-          "person": "Al Hoffman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-21",
-          "year": 1960,
-          "kind": "death",
-          "description": "Al Hoffman died 21 July 1960",
-          "person": "Al Hoffman",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-06",
-          "year": 1887,
-          "kind": "birth",
-          "description": "Oliver Wallace was born 6 August 1887",
-          "person": "Oliver Wallace",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-15",
-          "year": 1963,
-          "kind": "death",
-          "description": "Oliver Wallace died 15 September 1963",
-          "person": "Oliver Wallace",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "11-09",
           "year": 1886,
           "kind": "birth",
@@ -10859,136 +5959,6 @@
           "description": "Ed Wynn died 19 June 1966",
           "person": "Ed Wynn",
           "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-10",
-          "year": 1905,
-          "kind": "birth",
-          "description": "Richard Haydn was born 10 March 1905",
-          "person": "Richard Haydn",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-25",
-          "year": 1985,
-          "kind": "death",
-          "description": "Richard Haydn died 25 April 1985",
-          "person": "Richard Haydn",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-14",
-          "year": 1905,
-          "kind": "birth",
-          "description": "Sterling Holloway was born 14 January 1905",
-          "person": "Sterling Holloway",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-22",
-          "year": 1992,
-          "kind": "death",
-          "description": "Sterling Holloway died 22 November 1992",
-          "person": "Sterling Holloway",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-17",
-          "year": 1904,
-          "kind": "birth",
-          "description": "Jerry Colonna was born 17 September 1904",
-          "person": "Jerry Colonna",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-21",
-          "year": 1986,
-          "kind": "death",
-          "description": "Jerry Colonna died 21 November 1986",
-          "person": "Jerry Colonna",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-20",
-          "year": 1890,
-          "kind": "birth",
-          "description": "Verna Felton was born 20 July 1890",
-          "person": "Verna Felton",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-14",
-          "year": 1966,
-          "kind": "death",
-          "description": "Verna Felton died 14 December 1966",
-          "person": "Verna Felton",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-14",
-          "year": 1898,
-          "kind": "death",
-          "description": "Lewis Carroll died 14 January 1898",
-          "person": "Lewis Carroll",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-21",
-          "year": 1915,
-          "kind": "birth",
-          "description": "Lloyd Richardson was born 21 April 1915",
-          "person": "Lloyd Richardson",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-19",
-          "year": 2002,
-          "kind": "death",
-          "description": "Lloyd Richardson died 19 February 2002",
-          "person": "Lloyd Richardson",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-05",
-          "year": 1901,
-          "kind": "birth",
-          "description": "Walt Disney was born 5 December 1901",
-          "person": "Walt Disney",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-15",
-          "year": 1966,
-          "kind": "death",
-          "description": "Walt Disney died 15 December 1966",
-          "person": "Walt Disney",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -11094,106 +6064,6 @@
           "source": "wikidata"
         },
         {
-          "date": "02-20",
-          "year": 1912,
-          "kind": "birth",
-          "description": "Pierre Boulle was born 20 February 1912",
-          "person": "Pierre Boulle",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-30",
-          "year": 1994,
-          "kind": "death",
-          "description": "Pierre Boulle died 30 January 1994",
-          "person": "Pierre Boulle",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-23",
-          "year": 1914,
-          "kind": "birth",
-          "description": "Carl Foreman was born 23 July 1914",
-          "person": "Carl Foreman",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-26",
-          "year": 1984,
-          "kind": "death",
-          "description": "Carl Foreman died 26 June 1984",
-          "person": "Carl Foreman",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-01",
-          "year": 1914,
-          "kind": "birth",
-          "description": "Michael Wilson was born 1 July 1914",
-          "person": "Michael Wilson",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-09",
-          "year": 1978,
-          "kind": "death",
-          "description": "Michael Wilson died 9 April 1978",
-          "person": "Michael Wilson",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-23",
-          "year": 1922,
-          "kind": "birth",
-          "description": "Calder Willingham was born 23 December 1922",
-          "person": "Calder Willingham",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-19",
-          "year": 1995,
-          "kind": "death",
-          "description": "Calder Willingham died 19 February 1995",
-          "person": "Calder Willingham",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-21",
-          "year": 1921,
-          "kind": "birth",
-          "description": "Malcolm Arnold was born 21 October 1921",
-          "person": "Malcolm Arnold",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-23",
-          "year": 2006,
-          "kind": "death",
-          "description": "Malcolm Arnold died 23 August 2006",
-          "person": "Malcolm Arnold",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "04-02",
           "year": 1914,
           "kind": "birth",
@@ -11250,96 +6120,6 @@
           "description": "Sessue Hayakawa died 23 November 1973",
           "person": "Sessue Hayakawa",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-14",
-          "year": 1910,
-          "kind": "birth",
-          "description": "Jack Hawkins was born 14 September 1910",
-          "person": "Jack Hawkins",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-18",
-          "year": 1973,
-          "kind": "death",
-          "description": "Jack Hawkins died 18 July 1973",
-          "person": "Jack Hawkins",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-20",
-          "year": 1909,
-          "kind": "birth",
-          "description": "André Morell was born 20 August 1909",
-          "person": "André Morell",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-28",
-          "year": 1978,
-          "kind": "death",
-          "description": "André Morell died 28 November 1978",
-          "person": "André Morell",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-17",
-          "year": 1908,
-          "kind": "birth",
-          "description": "Jack Hildyard was born 17 March 1908",
-          "person": "Jack Hildyard",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-28",
-          "year": 1922,
-          "kind": "birth",
-          "description": "Peter Taylor was born 28 February 1922",
-          "person": "Peter Taylor",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-17",
-          "year": 1997,
-          "kind": "death",
-          "description": "Peter Taylor died 17 December 1997",
-          "person": "Peter Taylor",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-11",
-          "year": 1901,
-          "kind": "birth",
-          "description": "Sam Spiegel was born 11 November 1901",
-          "person": "Sam Spiegel",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-31",
-          "year": 1985,
-          "kind": "death",
-          "description": "Sam Spiegel died 31 December 1985",
-          "person": "Sam Spiegel",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -11407,16 +6187,6 @@
           "source": "wikidata"
         },
         {
-          "date": "01-18",
-          "year": 1948,
-          "kind": "birth",
-          "description": "Shaun Davey was born 18 January 1948",
-          "person": "Shaun Davey",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "12-31",
           "year": 1943,
           "kind": "birth",
@@ -11443,96 +6213,6 @@
           "description": "Imelda Staunton was born 9 January 1956",
           "person": "Imelda Staunton",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-05",
-          "year": 1957,
-          "kind": "birth",
-          "description": "Richard E. Grant was born 5 May 1957",
-          "person": "Richard E. Grant",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-05",
-          "year": 1929,
-          "kind": "birth",
-          "description": "Nigel Hawthorne was born 5 April 1929",
-          "person": "Nigel Hawthorne",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-26",
-          "year": 2001,
-          "kind": "death",
-          "description": "Nigel Hawthorne died 26 December 2001",
-          "person": "Nigel Hawthorne",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-01",
-          "year": 1564,
-          "kind": "birth",
-          "description": "William Shakespeare was born 1 April 1564",
-          "person": "William Shakespeare",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-03",
-          "year": 1616,
-          "kind": "death",
-          "description": "William Shakespeare died 3 May 1616",
-          "person": "William Shakespeare",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-18",
-          "year": 1935,
-          "kind": "birth",
-          "description": "Peter Boyle was born 18 October 1935",
-          "person": "Peter Boyle",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-12",
-          "year": 2006,
-          "kind": "death",
-          "description": "Peter Boyle died 12 December 2006",
-          "person": "Peter Boyle",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-11",
-          "year": 1960,
-          "kind": "birth",
-          "description": "Simon Curtis was born 11 March 1960",
-          "person": "Simon Curtis",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-08",
-          "year": 1958,
-          "kind": "birth",
-          "description": "David Parfitt was born 8 July 1958",
-          "person": "David Parfitt",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -11645,46 +6325,6 @@
           "source": "wikidata"
         },
         {
-          "date": "01-23",
-          "year": 1992,
-          "kind": "birth",
-          "description": "Jack Reynor was born 23 January 1992",
-          "person": "Jack Reynor",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-15",
-          "year": 1983,
-          "kind": "birth",
-          "description": "Sophia Di Martino was born 15 November 1983",
-          "person": "Sophia Di Martino",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-24",
-          "year": 1965,
-          "kind": "birth",
-          "description": "Christophe Beaucarne was born 24 September 1965",
-          "person": "Christophe Beaucarne",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-22",
-          "year": 1947,
-          "kind": "birth",
-          "description": "Douglas Rae was born 22 June 1947",
-          "person": "Douglas Rae",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "05-08",
           "year": 1945,
           "kind": "holiday",
@@ -11758,46 +6398,6 @@
           "source": "wikidata"
         },
         {
-          "date": "02-27",
-          "year": 1936,
-          "kind": "birth",
-          "description": "Fred Haines was born 27 February 1936",
-          "person": "Fred Haines",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-04",
-          "year": 2008,
-          "kind": "death",
-          "description": "Fred Haines died 4 May 2008",
-          "person": "Fred Haines",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-06",
-          "year": 1930,
-          "kind": "birth",
-          "description": "Stanley Myers was born 6 October 1930",
-          "person": "Stanley Myers",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-09",
-          "year": 1993,
-          "kind": "death",
-          "description": "Stanley Myers died 9 November 1993",
-          "person": "Stanley Myers",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "12-10",
           "year": 1941,
           "kind": "birth",
@@ -11834,76 +6434,6 @@
           "description": "David Kelly died 12 February 2012",
           "person": "David Kelly",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-02",
-          "year": 1926,
-          "kind": "birth",
-          "description": "Milo O'Shea was born 2 June 1926",
-          "person": "Milo O'Shea",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-02",
-          "year": 2013,
-          "kind": "death",
-          "description": "Milo O'Shea died 2 April 2013",
-          "person": "Milo O'Shea",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-26",
-          "year": 1930,
-          "kind": "birth",
-          "description": "Barbara Jefford was born 26 July 1930",
-          "person": "Barbara Jefford",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-12",
-          "year": 2020,
-          "kind": "death",
-          "description": "Barbara Jefford died 12 September 2020",
-          "person": "Barbara Jefford",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-02",
-          "year": 1882,
-          "kind": "birth",
-          "description": "James Joyce was born 2 February 1882",
-          "person": "James Joyce",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-13",
-          "year": 1941,
-          "kind": "death",
-          "description": "James Joyce died 13 January 1941",
-          "person": "James Joyce",
-          "role": "author",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-15",
-          "year": 1912,
-          "kind": "birth",
-          "description": "Reginald Mills was born 15 July 1912",
-          "person": "Reginald Mills",
-          "role": "editor",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -11983,16 +6513,6 @@
           "source": "wikidata"
         },
         {
-          "date": "10-26",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Krzesimir Dębski was born 26 October 1953",
-          "person": "Krzesimir Dębski",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "02-27",
           "year": 1945,
           "kind": "birth",
@@ -12019,56 +6539,6 @@
           "description": "Grażyna Szapołowska was born 19 September 1953",
           "person": "Grażyna Szapołowska",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-12",
-          "year": 1963,
-          "kind": "birth",
-          "description": "Aleksandr Domogarov was born 12 July 1963",
-          "person": "Aleksandr Domogarov",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-17",
-          "year": 1972,
-          "kind": "birth",
-          "description": "Michał Żebrowski was born 17 June 1972",
-          "person": "Michał Żebrowski",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-25",
-          "year": 1945,
-          "kind": "birth",
-          "description": "Sławomir Idziak was born 25 January 1945",
-          "person": "Sławomir Idziak",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-13",
-          "year": 1970,
-          "kind": "birth",
-          "description": "Marcin Bastkowski was born 13 June 1970",
-          "person": "Marcin Bastkowski",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-15",
-          "year": 1948,
-          "kind": "birth",
-          "description": "Jerzy Michaluk was born 15 December 1948",
-          "person": "Jerzy Michaluk",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -12191,56 +6661,6 @@
           "source": "wikidata"
         },
         {
-          "date": "02-24",
-          "year": 1947,
-          "kind": "birth",
-          "description": "Edward James Olmos was born 24 February 1947",
-          "person": "Edward James Olmos",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-16",
-          "year": 1963,
-          "kind": "birth",
-          "description": "Benjamin Bratt was born 16 December 1963",
-          "person": "Benjamin Bratt",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-13",
-          "year": 1946,
-          "kind": "birth",
-          "description": "Cheech Marin was born 13 July 1946",
-          "person": "Cheech Marin",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-15",
-          "year": 1976,
-          "kind": "birth",
-          "description": "Gabriel Iglesias was born 15 July 1976",
-          "person": "Gabriel Iglesias",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-22",
-          "year": 1968,
-          "kind": "birth",
-          "description": "Darla K. Anderson was born 22 October 1968",
-          "person": "Darla K. Anderson",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "11-01",
           "kind": "thematic",
           "description": "All Saints' Day opens Día de Muertos, the festival of remembering the dead that the film is set during.",
@@ -12347,26 +6767,6 @@
           "source": "wikidata"
         },
         {
-          "date": "11-03",
-          "year": 1956,
-          "kind": "birth",
-          "description": "Gary Ross was born 3 November 1956",
-          "person": "Gary Ross",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-18",
-          "year": 1946,
-          "kind": "birth",
-          "description": "Howard Shore was born 18 October 1946",
-          "person": "Howard Shore",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "07-09",
           "year": 1956,
           "kind": "birth",
@@ -12393,96 +6793,6 @@
           "description": "Jon Lovitz was born 21 July 1957",
           "person": "Jon Lovitz",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-03",
-          "year": 1930,
-          "kind": "birth",
-          "description": "Robert Loggia was born 3 January 1930",
-          "person": "Robert Loggia",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-04",
-          "year": 2015,
-          "kind": "death",
-          "description": "Robert Loggia died 4 December 2015",
-          "person": "Robert Loggia",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-07",
-          "year": 1946,
-          "kind": "birth",
-          "description": "John Heard was born 7 March 1946",
-          "person": "John Heard",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-21",
-          "year": 2017,
-          "kind": "death",
-          "description": "John Heard died 21 July 2017",
-          "person": "John Heard",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-01",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Barry Sonnenfeld was born 1 April 1953",
-          "person": "Barry Sonnenfeld",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-26",
-          "year": 1938,
-          "kind": "birth",
-          "description": "Barry Malkin was born 26 October 1938",
-          "person": "Barry Malkin",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-04",
-          "year": 2019,
-          "kind": "death",
-          "description": "Barry Malkin died 4 April 2019",
-          "person": "Barry Malkin",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-09",
-          "year": 1940,
-          "kind": "birth",
-          "description": "James L. Brooks was born 9 May 1940",
-          "person": "James L. Brooks",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-18",
-          "year": 1942,
-          "kind": "birth",
-          "description": "Robert Greenhut was born 18 December 1942",
-          "person": "Robert Greenhut",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -12574,36 +6884,6 @@
           "source": "wikidata"
         },
         {
-          "date": "07-28",
-          "year": 1949,
-          "kind": "birth",
-          "description": "Randall Wallace was born 28 July 1949",
-          "person": "Randall Wallace",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-14",
-          "year": 1953,
-          "kind": "birth",
-          "description": "James Horner was born 14 August 1953",
-          "person": "James Horner",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-22",
-          "year": 2015,
-          "kind": "death",
-          "description": "James Horner died 22 June 2015",
-          "person": "James Horner",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "11-17",
           "year": 1966,
           "kind": "birth",
@@ -12620,66 +6900,6 @@
           "description": "Brendan Gleeson was born 29 March 1955",
           "person": "Brendan Gleeson",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-01",
-          "year": 1946,
-          "kind": "birth",
-          "description": "Brian Cox was born 1 June 1946",
-          "person": "Brian Cox",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-19",
-          "year": 1928,
-          "kind": "birth",
-          "description": "Patrick McGoohan was born 19 March 1928",
-          "person": "Patrick McGoohan",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-13",
-          "year": 2009,
-          "kind": "death",
-          "description": "Patrick McGoohan died 13 January 2009",
-          "person": "Patrick McGoohan",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-15",
-          "year": 1952,
-          "kind": "birth",
-          "description": "John Toll was born 15 June 1952",
-          "person": "John Toll",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-22",
-          "year": 1937,
-          "kind": "birth",
-          "description": "Alan Ladd Jr. was born 22 October 1937",
-          "person": "Alan Ladd Jr.",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-02",
-          "year": 2022,
-          "kind": "death",
-          "description": "Alan Ladd Jr. died 2 March 2022",
-          "person": "Alan Ladd Jr.",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
@@ -12759,86 +6979,6 @@
           "source": "wikidata"
         },
         {
-          "date": "02-11",
-          "year": 1917,
-          "kind": "birth",
-          "description": "Sidney Sheldon was born 11 February 1917",
-          "person": "Sidney Sheldon",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-30",
-          "year": 2007,
-          "kind": "death",
-          "description": "Sidney Sheldon died 30 January 2007",
-          "person": "Sidney Sheldon",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-16",
-          "year": 1900,
-          "kind": "birth",
-          "description": "Albert Hackett was born 16 February 1900",
-          "person": "Albert Hackett",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-16",
-          "year": 1995,
-          "kind": "death",
-          "description": "Albert Hackett died 16 March 1995",
-          "person": "Albert Hackett",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-21",
-          "year": 1890,
-          "kind": "birth",
-          "description": "Frances Goodrich was born 21 December 1890",
-          "person": "Frances Goodrich",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-29",
-          "year": 1984,
-          "kind": "death",
-          "description": "Frances Goodrich died 29 January 1984",
-          "person": "Frances Goodrich",
-          "role": "writer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-11",
-          "year": 1888,
-          "kind": "birth",
-          "description": "Irving Berlin was born 11 May 1888",
-          "person": "Irving Berlin",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-22",
-          "year": 1989,
-          "kind": "death",
-          "description": "Irving Berlin died 22 September 1989",
-          "person": "Irving Berlin",
-          "role": "composer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
           "date": "06-10",
           "year": 1922,
           "kind": "birth",
@@ -12895,106 +7035,6 @@
           "description": "Peter Lawford died 24 December 1984",
           "person": "Peter Lawford",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-12",
-          "year": 1923,
-          "kind": "birth",
-          "description": "Ann Miller was born 12 April 1923",
-          "person": "Ann Miller",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-22",
-          "year": 2004,
-          "kind": "death",
-          "description": "Ann Miller died 22 January 2004",
-          "person": "Ann Miller",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-18",
-          "year": 1928,
-          "kind": "birth",
-          "description": "Sara Shane was born 18 May 1928",
-          "person": "Sara Shane",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-31",
-          "year": 2022,
-          "kind": "death",
-          "description": "Sara Shane died 31 July 2022",
-          "person": "Sara Shane",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-01",
-          "year": 1901,
-          "kind": "birth",
-          "description": "Harry Stradling was born 1 September 1901",
-          "person": "Harry Stradling",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-14",
-          "year": 1970,
-          "kind": "death",
-          "description": "Harry Stradling died 14 February 1970",
-          "person": "Harry Stradling",
-          "role": "cinematographer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-31",
-          "year": 1899,
-          "kind": "birth",
-          "description": "Albert Akst was born 31 August 1899",
-          "person": "Albert Akst",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-19",
-          "year": 1958,
-          "kind": "death",
-          "description": "Albert Akst died 19 April 1958",
-          "person": "Albert Akst",
-          "role": "editor",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-09",
-          "year": 1894,
-          "kind": "birth",
-          "description": "Arthur Freed was born 9 September 1894",
-          "person": "Arthur Freed",
-          "role": "producer",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-12",
-          "year": 1973,
-          "kind": "death",
-          "description": "Arthur Freed died 12 April 1973",
-          "person": "Arthur Freed",
-          "role": "producer",
           "confidence": "high",
           "source": "wikidata"
         },
