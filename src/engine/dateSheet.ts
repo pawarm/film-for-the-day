@@ -1,10 +1,10 @@
 /**
- * All dates for a film: next first, duplicate premieres collapsed, crew dates
- * marked so they can sit apart from the reason to watch.
+ * Dates for a film: next first, duplicate premieres collapsed. Trivia from the
+ * credits is left out.
  */
 import { type CalDate, diffDays } from './calendar';
 import { nextOccurrence, premiereDupKey } from './dateLabels';
-import { isPrimaryDate, representativeDate } from './judgment';
+import { isKeptDate, representativeDate } from './judgment';
 import { dateVisibleInRegion, type HomeRegion } from './region';
 import type { DateEntry, TitleRecord } from './types';
 
@@ -46,7 +46,9 @@ export function dateSheetRows(
   from: CalDate,
   region: HomeRegion
 ): DateSheetRow[] {
-  const visible = (film.dates || []).filter((d) => dateVisibleInRegion(d, region));
+  const visible = (film.dates || []).filter(
+    (d) => dateVisibleInRegion(d, region) && isKeptDate(d, film)
+  );
   return collapseDates(visible)
     .map((items) => {
       const item = representativeDate(items);
@@ -56,7 +58,7 @@ export function dateSheetRows(
         item,
         next,
         daysAway: next ? diffDays(next, from) : Infinity,
-        primary: items.some((d) => isPrimaryDate(d, film)),
+        primary: true,
         hidden: items.every((d) => d.hidden),
       };
     })

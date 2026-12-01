@@ -1,0 +1,25 @@
+{
+  "name": "Film for the Day",
+  "short_name": "Film for the Day",
+  "description": "Pick a film from your watchlist for any calendar day based on premiere anniversaries, cast & crew birthdays, historical events, and holidays.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#f7f5f0",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

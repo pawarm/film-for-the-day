@@ -8,6 +8,7 @@ import {
   midsummerEveSweden,
   thanksgivingDate,
 } from '../calendar';
+import { hasPrimaryReason } from '../judgment';
 import { collect, exactMatchIndex, findNextMatch } from '../pick';
 import { scoreItem } from '../scoring';
 import { displayReasons, nearDayTag, reasonSentence } from '../wording';
@@ -198,11 +199,12 @@ describe('Title card: display reasons, sentences, and next match', () => {
       { date: '12-25', kind: 'story', description: 'The film ends on Christmas Day.' },
       { date: '12-25', kind: 'holiday', description: 'Christmas', confidence: 'medium' },
     ]);
+    t.directors = ['Michael Curtiz'];
+    t.cast = ['Humphrey Bogart', 'Ingrid Bergman', 'Paul Henreid', 'Curt Bois'];
     const [pick] = collect([t], { year: 2026, month: 12, day: 25 });
     expect(displayReasons(pick.reasons).map((r) => r.person ?? r.kind)).toEqual([
       'story',
       'Michael Curtiz',
-      'Curt Bois',
       'Humphrey Bogart',
     ]);
     // Scoring still counts the whole day once, by its strongest reason.
@@ -236,6 +238,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
       },
       { date: '12-06', year: 1953, kind: 'birth', person: 'Tom Hulce', role: 'cast' },
     ]);
+    t.cast = ['Tom Hulce'];
     const [pick] = collect([t], { year: 2026, month: 12, day: 5 });
     expect(displayReasons(pick.reasons).map((r) => r.person ?? r.kind)).toEqual([
       'Wolfgang Amadeus Mozart',
@@ -249,18 +252,19 @@ describe('Title card: display reasons, sentences, and next match', () => {
       { date: '06-21', year: 1976, kind: 'premiere', description: 'World premiere' },
       { date: '06-20', year: 1960, kind: 'birth', person: 'A. Actor', role: 'cast' },
     ]);
+    t.cast = ['A. Actor'];
     const [pick] = collect([t], { year: 2026, month: 6, day: 20 });
     expect(pick.reasons[0].kind).toBe('premiere');
     expect(displayReasons(pick.reasons).map((r) => r.kind)).toEqual(['birth', 'premiere']);
   });
 
-  it('writes premieres as a sentence continuing from the title', () => {
+  it('writes premieres as a full sentence', () => {
     const [near] = collect([casablanca], { year: 2026, month: 11, day: 27 });
     // A nearby day isn't in the sentence; the card tags it ("Yesterday").
-    expect(reasonSentence(displayReasons(near.reasons)[0])).toBe('premiered 84 years ago.');
+    expect(reasonSentence(displayReasons(near.reasons)[0])).toBe('Premiered 84 years ago.');
     const [exact] = collect([casablanca], { year: 2026, month: 11, day: 26 });
     expect(reasonSentence(displayReasons(exact.reasons)[0])).toBe(
-      'premiered 84 years ago today.'
+      'Premiered 84 years ago today.'
     );
   });
 
@@ -294,7 +298,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
       'Lana Wachowski, who directed it, was born 61 years ago today.'
     );
     expect(sentenceOn(12, 24)).toBe(
-      'The story takes place on Christmas Eve 1945 in Bedford Falls. 81 years ago today.'
+      'The story takes place on Christmas Eve 1945 in Bedford Falls.'
     );
     expect(sentenceOn(12, 6)).toBe('Attack on Pearl Harbor. 85 years ago.');
   });
@@ -302,10 +306,10 @@ describe('Title card: display reasons, sentences, and next match', () => {
   it('says "on this day" for an exact fact when the day on screen is not today', () => {
     const [exact] = collect([casablanca], { year: 2026, month: 11, day: 26 });
     expect(reasonSentence(exact.reasons[0], { isToday: false })).toBe(
-      'premiered 84 years ago on this day.'
+      'Premiered 84 years ago on this day.'
     );
     const [dayAfter] = collect([casablanca], { year: 2026, month: 11, day: 27 });
-    expect(reasonSentence(dayAfter.reasons[0], { isToday: false })).toBe('premiered 84 years ago.');
+    expect(reasonSentence(dayAfter.reasons[0], { isToday: false })).toBe('Premiered 84 years ago.');
   });
 
   it('tags a nearby fact with its day: relative on today, its date otherwise', () => {
@@ -335,13 +339,15 @@ describe('Title card: display reasons, sentences, and next match', () => {
       { date: '01-23', year: 1943, kind: 'release_us', country: 'US', release_stage: 'wide' },
     ]);
     const [pick] = collect([t], { year: 2026, month: 1, day: 23 }, 1, 'US');
-    expect(reasonSentence(pick.reasons[0])).toBe('opened across the US 83 years ago today.');
+    expect(reasonSentence(pick.reasons[0])).toBe('Opened across the US 83 years ago today.');
   });
 
-  it('marks exactly the days that have an exact match', () => {
+  it('marks exactly the days that have a primary reason', () => {
     const titles = [
       casablanca,
-      makeTitle('leap', 'Leap', [{ date: '02-29', year: 1980, kind: 'birth', person: 'L' }]),
+      makeTitle('leap', 'Leap', [
+        { date: '02-29', year: 1980, kind: 'birth', person: 'L', role: 'director' },
+      ]),
       makeTitle('turkey', 'Turkey', [
         { kind: 'holiday', holiday_name: 'thanksgiving', description: 'Thanksgiving' },
       ]),
@@ -353,7 +359,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
     // 2026 and 2027 are ordinary years, 2028 is a leap year.
     for (let i = 0; i < 366 + 365 + 365; i++) {
       const day = addDays({ year: 2026, month: 1, day: 1 }, i);
-      const expected = collect(titles, day, 0).length > 0;
+      const expected = collect(titles, day, 0).some(hasPrimaryReason);
       if (expected) matchDays++;
       if (hasMatch(day) !== expected) mismatches.push(formatIsoDate(day));
     }
@@ -374,11 +380,35 @@ describe('Title card: display reasons, sentences, and next match', () => {
       casablanca.id,
     ]);
 
-    // A round anniversary still wins: 26 November 1951 would be the 75th.
+    // A round premiere anniversary still loses: the day belongs to the holiday film.
     const roundPremiere = makeTitle('round', 'Round', [
       { date: '11-26', year: 1951, kind: 'premiere', description: 'World premiere' },
     ]);
-    expect(collect([roundPremiere, turkey], thanksgiving)[0].film.id).toBe('round');
+    expect(collect([roundPremiere, turkey], thanksgiving)[0].film.id).toBe('turkey');
+  });
+
+  it('ranks a story date above a fifth premiere and a director death', () => {
+    const story = makeTitle('story', 'Story', [
+      { date: '12-24', kind: 'story', description: 'The story is set on Christmas Eve.' },
+    ]);
+    const fifth = makeTitle('fifth', 'Fifth', [
+      { date: '12-24', year: 2021, kind: 'premiere', description: 'World premiere' },
+    ]);
+    const death = makeTitle('death', 'Death', [
+      {
+        date: '12-24',
+        year: 1996,
+        kind: 'death',
+        person: 'A Director',
+        role: 'director',
+      },
+    ]);
+    const day = { year: 2026, month: 12, day: 24 };
+    expect(collect([fifth, death, story], day).map((p) => p.film.id)).toEqual([
+      'story',
+      'fifth',
+      'death',
+    ]);
   });
 
   it('ranks a film that belongs to the day above an ordinary premiere anniversary', () => {
@@ -388,14 +418,38 @@ describe('Title card: display reasons, sentences, and next match', () => {
     const day = { year: 2026, month: 11, day: 26 };
     expect(collect([casablanca, classic], day)[0].film.id).toBe('classic');
 
-    // A loose tie (medium confidence) does not.
+    // The day in the title counts even at calendar (medium) confidence.
+    const named = makeTitle('named', 'Named', [
+      {
+        date: '11-26',
+        kind: 'thematic',
+        description: 'Star Wars Day',
+        confidence: 'medium',
+        match: { by: 'title' },
+      },
+    ]);
+    expect(collect([casablanca, named], day)[0].film.id).toBe('named');
+
+    // A hand-written themed line does too.
+    const midnight = makeTitle('midnight', 'Midnight', [
+      {
+        date: '11-26',
+        kind: 'thematic',
+        description: 'Often screened at midnight.',
+        confidence: 'medium',
+        source: 'curated',
+      },
+    ]);
+    expect(collect([casablanca, midnight], day)[0].film.id).toBe('midnight');
+
+    // A loose genre or plot tie does not.
     const loose = makeTitle('loose', 'Loose', [
       { date: '11-26', kind: 'thematic', description: 'Loosely tied.', confidence: 'medium' },
     ]);
     expect(collect([casablanca, loose], day)[0].film.id).toBe(casablanca.id);
   });
 
-  it('finds the next day with an exact match', () => {
+  it('finds the next day with a primary reason', () => {
     const matrix = makeTitle('tt0133093', 'The Matrix', [
       { date: '03-31', year: 1999, kind: 'premiere', description: 'World premiere' },
     ]);
@@ -404,6 +458,19 @@ describe('Title card: display reasons, sentences, and next match', () => {
     expect(next?.daysAhead).toBe(124);
     expect(next?.pick.film.title).toBe('The Matrix');
     expect(findNextMatch([], { year: 2026, month: 11, day: 27 })).toBeNull();
+  });
+
+  it('skips a supporting voice birthday when looking for the next match', () => {
+    const trivia = makeTitle('c', 'Cinderella', [
+      { date: '11-28', year: 1906, kind: 'birth', person: 'Luis van Rooten', role: 'voice' },
+    ]);
+    trivia.cast = ['Ilene Woods', 'Luis van Rooten'];
+    const matrix = makeTitle('tt0133093', 'The Matrix', [
+      { date: '03-31', year: 1999, kind: 'premiere', description: 'World premiere' },
+    ]);
+    const next = findNextMatch([trivia, matrix], { year: 2026, month: 11, day: 27 });
+    expect(next?.pick.film.title).toBe('The Matrix');
+    expect(exactMatchIndex([trivia])({ year: 2026, month: 11, day: 28 })).toBe(false);
   });
 });
 

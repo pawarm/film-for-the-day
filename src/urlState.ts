@@ -1,4 +1,4 @@
-import { type CalDate, formatIsoDate, parseIsoDateString } from './engine/calendar';
+import { type CalDate, diffDays, formatIsoDate, parseIsoDateString } from './engine/calendar';
 
 const LIST_NAME_RE = /^[a-z0-9][a-z0-9_-]*$/i;
 const FINGERPRINT_RE = /^[a-z0-9]{1,12}$/;
@@ -49,6 +49,43 @@ export function parseShareSearch(search: string): ShareState {
   return { date, list, fingerprint, film };
 }
 
+/**
+ * True when this page is the installed home-screen app, not a browser tab.
+ * iOS sets `navigator.standalone`; others match `display-mode`.
+ */
+export function isHomeScreenApp(
+  env: { standalone?: boolean; displayStandalone?: boolean } = homeScreenEnv()
+): boolean {
+  return Boolean(env.standalone || env.displayStandalone);
+}
+
+function homeScreenEnv(): { standalone?: boolean; displayStandalone?: boolean } {
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  return {
+    standalone: nav.standalone,
+    displayStandalone:
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches,
+  };
+}
+
+/**
+ * The day and film the page should open on. A home-screen icon keeps the URL
+ * that was showing when it was saved, so that date is ignored and the card
+ * starts on today. A film without a day is not a link to a day, so it is
+ * ignored too.
+ */
+export function parseBootSearch(search: string, homeScreen = false): ShareState {
+  const share = parseShareSearch(search);
+  if (homeScreen) {
+    return { date: null, list: null, fingerprint: null, film: null };
+  }
+  if (!share.date) {
+    return { ...share, film: null };
+  }
+  return share;
+}
+
 /** Canonical query for a day: the date, then `v` and `film` when given. */
 export function buildShareSearch(date: CalDate, extras: ShareExtras = {}): string {
   const params = new URLSearchParams();
@@ -64,6 +101,16 @@ export function shareHref(
   extras: ShareExtras = {}
 ): string {
   return `${location.origin}${location.pathname}${buildShareSearch(date, extras)}${location.hash}`;
+}
+
+/**
+ * What the address bar shows while you look at a day. Today has no `date`, so
+ * saving the page to the home screen is not stuck on it. Copy link still uses
+ * `buildShareSearch`, which always names the day.
+ */
+export function liveShareSearch(date: CalDate, today: CalDate, extras: ShareExtras = {}): string {
+  if (diffDays(date, today) === 0) return '';
+  return buildShareSearch(date, extras);
 }
 
 /** Keeps the address bar in sync without adding a history entry per day. */

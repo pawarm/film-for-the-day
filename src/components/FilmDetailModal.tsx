@@ -105,7 +105,7 @@ function withHiddenShown(film: TitleRecord): TitleRecord {
 
 /** Whether this film would be on the card for `on`. */
 function matchesDay(film: TitleRecord, on: CalDate, region: HomeRegion): boolean {
-  return collect([film], on, undefined, region).length > 0;
+  return collect([film], on, 0, region).length > 0;
 }
 
 function yearMarks(rows: DateSheetRow[], onScreen: CalDate): Array<number | null> {
@@ -286,10 +286,6 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   // holiday) are left out. Duplicate premieres of the same day fold into one
   // row. Dates you hid stay where they were, marked hidden.
   const rows = dateSheetRows(film, onScreen, homeRegion);
-  const primaryRows = rows.filter((r) => r.primary);
-  const crewRows = rows.filter((r) => !r.primary);
-  const mainRows = primaryRows.length > 0 ? primaryRows : rows;
-  const extraRows = primaryRows.length > 0 ? crewRows : [];
   // Hidden dates are why this film left the day on screen.
   const offBecauseHidden =
     !matchesDay(film, onScreen, homeRegion) &&
@@ -371,36 +367,15 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
           {rows.length === 0 ? (
             <p className="section-lede">No dates for this film yet.</p>
           ) : (
-            <>
-              <FactRows
-                rows={mainRows}
-                onScreen={onScreen}
-                quiet={primaryRows.length === 0}
-                filmId={film.id}
-                onJumpTo={onJumpTo}
-                onClose={onClose}
-                onHideDate={onHideDate}
-                onShowDate={onShowDate}
-              />
-              {extraRows.length > 0 && (
-                <>
-                  <h4 className="fact-group">
-                    In the credits
-                    <span className="section-title-note">{extraRows.length}</span>
-                  </h4>
-                  <FactRows
-                    rows={extraRows}
-                    onScreen={onScreen}
-                    quiet
-                    filmId={film.id}
-                    onJumpTo={onJumpTo}
-                    onClose={onClose}
-                    onHideDate={onHideDate}
-                    onShowDate={onShowDate}
-                  />
-                </>
-              )}
-            </>
+            <FactRows
+              rows={rows}
+              onScreen={onScreen}
+              filmId={film.id}
+              onJumpTo={onJumpTo}
+              onClose={onClose}
+              onHideDate={onHideDate}
+              onShowDate={onShowDate}
+            />
           )}
 
         </section>

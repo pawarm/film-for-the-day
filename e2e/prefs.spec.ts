@@ -44,12 +44,13 @@ test.describe('Home and theme', () => {
 
   test('H02 home country can change the lead film', async ({ page }) => {
     await openCard(page, `?date=${SAMPLE.stAndrew}`);
-    await expect(page.getByRole('heading', { name: 'Big' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Big', exact: true })).toBeVisible();
     await expect(page.locator('.card-reason')).toContainText(/St\. Andrew/);
 
     await page.getByRole('button', { name: /^Home country/ }).click();
     await page.getByRole('option', { name: 'United States' }).click();
-    await expect(page.getByRole('heading', { name: 'Cinderella' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Big', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Big Deal on Madonna Street');
   });
 
   test('H03 Escape and a click outside close the home menu', async ({ page }) => {

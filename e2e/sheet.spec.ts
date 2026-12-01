@@ -82,12 +82,11 @@ test.describe('Film sheet', () => {
     const onDayHide = page
       .locator('.fact-row.is-on-day')
       .getByRole('button', { name: 'Hide', exact: true });
-    while ((await onDayHide.count()) > 0) {
+    const status = page.getByRole('status');
+    while ((await onDayHide.count()) > 0 && !(await status.isVisible())) {
       await onDayHide.first().click();
     }
-    await expect(page.getByRole('status')).toContainText(
-      /This film is off .+ because a date is hidden/
-    );
+    await expect(status).toContainText(/This film is off .+ because a date is hidden/);
   });
 
   test('S07 focus stays in the sheet and Escape restores it', async ({ page }) => {

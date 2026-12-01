@@ -1,0 +1,305 @@
+{
+  "meta": {
+    "list": "sparse",
+    "title_count": 2
+  },
+  "titles": [
+    {
+      "title": "Network",
+      "title_pl": "Sieć",
+      "original_title": "Network",
+      "year": 1976,
+      "id": "tt0074958",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Black comedy",
+        "Comedy",
+        "Comedy drama",
+        "Drama",
+        "Romantic comedy",
+        "Satirical"
+      ],
+      "directors": [
+        "Sidney Lumet"
+      ],
+      "writers": [
+        "Paddy Chayefsky"
+      ],
+      "composers": [
+        "Elliot Lawrence"
+      ],
+      "cast": [
+        "Gerald Ford",
+        "Robert Duvall",
+        "Faye Dunaway",
+        "William Holden",
+        "John Carpenter"
+      ],
+      "cinematographers": [
+        "Owen Roizman"
+      ],
+      "editors": [
+        "Alan Heim"
+      ],
+      "producers": [
+        "Fred C. Caruso"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/10774",
+        "filmweb": "https://www.filmweb.pl/film?Id=35352",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Network_(1976_film)",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Sie%C4%87_(film)"
+      },
+      "dates": [
+        {
+          "date": "11-14",
+          "year": 1976,
+          "kind": "premiere",
+          "description": "World premiere (Sutton Theatre, New York) 14 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "11-19",
+          "year": 1976,
+          "kind": "release_us",
+          "description": "Los Angeles premiere (Regent, Westwood) 19 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "wikipedia"
+        },
+        {
+          "date": "11-27",
+          "year": 1976,
+          "kind": "release_us",
+          "description": "US nationwide premiere 27 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "tmdb"
+        },
+        {
+          "date": "11-27",
+          "year": 1976,
+          "kind": "release_imdb",
+          "description": "Nationwide premiere date according to IMDb 27 November 1976",
+          "person": null,
+          "confidence": "high",
+          "source": "imdb"
+        },
+        {
+          "date": "06-25",
+          "year": 1924,
+          "kind": "birth",
+          "description": "Sidney Lumet was born 25 June 1924",
+          "person": "Sidney Lumet",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-09",
+          "year": 2011,
+          "kind": "death",
+          "description": "Sidney Lumet died 9 April 2011",
+          "person": "Sidney Lumet",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-14",
+          "year": 1913,
+          "kind": "birth",
+          "description": "Gerald Ford was born 14 July 1913",
+          "person": "Gerald Ford",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-26",
+          "year": 2006,
+          "kind": "death",
+          "description": "Gerald Ford died 26 December 2006",
+          "person": "Gerald Ford",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-05",
+          "year": 1931,
+          "kind": "birth",
+          "description": "Robert Duvall was born 5 January 1931",
+          "person": "Robert Duvall",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-15",
+          "year": 2026,
+          "kind": "death",
+          "description": "Robert Duvall died 15 February 2026",
+          "person": "Robert Duvall",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-14",
+          "year": 1941,
+          "kind": "birth",
+          "description": "Faye Dunaway was born 14 January 1941",
+          "person": "Faye Dunaway",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        }
+      ]
+    },
+    {
+      "title": "Godzilla Minus One",
+      "title_pl": "Godzilla Minus One",
+      "original_title": "Godzilla Minus One",
+      "year": 2023,
+      "id": "tt23289160",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Disaster",
+        "Drama",
+        "Horror",
+        "Japanese mythology",
+        "Kaiju",
+        "Monster",
+        "Science fiction",
+        "Thriller"
+      ],
+      "directors": [
+        "Takashi Yamazaki"
+      ],
+      "writers": [
+        "Takashi Yamazaki"
+      ],
+      "composers": [
+        "Naoki Satō"
+      ],
+      "cast": [
+        "Sakura Andō",
+        "Minami Hamabe",
+        "Ryūnosuke Kamiki",
+        "Yuki Yamada",
+        "Munetaka Aoki"
+      ],
+      "cinematographers": [
+        "Kōzō Shibazaki"
+      ],
+      "editors": [
+        "Ryūji Miyajima"
+      ],
+      "producers": [
+        "Minami Ichikawa"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/940721",
+        "filmweb": "https://www.filmweb.pl/film?Id=10038861",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Godzilla_Minus_One",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Godzilla_Minus_One"
+      },
+      "dates": [
+        {
+          "date": "11-01",
+          "year": 2023,
+          "kind": "premiere",
+          "description": "World premiere (Tokyo International Film Festival) 1 November 2023",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-15",
+          "year": 2023,
+          "kind": "release_gb",
+          "description": "UK premiere 15 December 2023",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "GB"
+        },
+        {
+          "date": "12-01",
+          "year": 2023,
+          "kind": "release_pl",
+          "description": "Polish premiere 1 December 2023",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "PL"
+        },
+        {
+          "date": "12-01",
+          "year": 2023,
+          "kind": "release_us",
+          "description": "US premiere 1 December 2023",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
+        },
+        {
+          "date": "06-12",
+          "year": 1964,
+          "kind": "birth",
+          "description": "Takashi Yamazaki was born 12 June 1964",
+          "person": "Takashi Yamazaki",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-18",
+          "year": 1986,
+          "kind": "birth",
+          "description": "Sakura Andō was born 18 February 1986",
+          "person": "Sakura Andō",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-29",
+          "year": 2000,
+          "kind": "birth",
+          "description": "Minami Hamabe was born 29 August 2000",
+          "person": "Minami Hamabe",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "05-19",
+          "year": 1993,
+          "kind": "birth",
+          "description": "Ryūnosuke Kamiki was born 19 May 1993",
+          "person": "Ryūnosuke Kamiki",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-03",
+          "kind": "thematic",
+          "description": "Godzilla Day (3 November) — the anniversary of the Japanese premiere of the original 1954 Godzilla.",
+          "person": null,
+          "confidence": "high",
+          "source": "curated"
+        }
+      ]
+    }
+  ]
+}

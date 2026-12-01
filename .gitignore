@@ -11,6 +11,9 @@ dist/
 # Local cache (if any)
 data/cache/
 
+# Ranking snapshots (IMDb / TMDB / Letterboxd / Filmweb top lists)
+data/rankings/
+
 # Personal lists (keep the public sample)
 lists/*
 !lists/sample/

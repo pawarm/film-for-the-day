@@ -1,7 +1,6 @@
 /**
  * Which dates earn a sentence: a premiere, a story or themed day, a director,
- * or a lead. A writer's or voice actor's birthday can stay in the data; it
- * should not rank with those.
+ * or a lead. Supporting voices, writers, and the rest of the crew are left out.
  */
 import { isReleaseKind } from './region';
 import type { DateEntry, PickResult, TitleRecord } from './types';
@@ -26,6 +25,7 @@ export interface PersonDate {
   kind: string;
   role?: string | null;
   person?: string | null;
+  source?: string | null;
 }
 
 /**
@@ -48,9 +48,20 @@ export function isPrimaryDate(
   return false;
 }
 
-/** Whether this pick has a primary reason on the day itself. */
+/**
+ * A date the product keeps: a primary reason, or one someone added by hand.
+ * Trivia from the build (supporting voices, writers, composers, …) is dropped.
+ */
+export function isKeptDate(
+  item: PersonDate,
+  film: Pick<TitleRecord, 'directors' | 'cast'>
+): boolean {
+  return item.source === 'user' || isPrimaryDate(item, film);
+}
+
+/** Whether this pick has a kept reason on the day itself. */
 export function hasPrimaryReason(pick: PickResult): boolean {
-  return pick.reasons.some((r) => r.delta === 0 && isPrimaryDate(r, pick.film));
+  return pick.reasons.some((r) => r.delta === 0 && isKeptDate(r, pick.film));
 }
 
 /** The date shown for a collapsed premiere group: the strongest wording. */

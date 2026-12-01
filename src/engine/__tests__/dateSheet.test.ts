@@ -64,15 +64,12 @@ describe('dateSheetRows', () => {
     expect(premieres[0].primary).toBe(true);
   });
 
-  it('keeps crew dates, marked as not primary', () => {
+  it('keeps a director and the star, and leaves supporting voices off', () => {
     const rows = dateSheetRows(cinderella, on, 'PL');
-    const luis = rows.find((r) => r.item.person === 'Luis van Rooten');
-    const don = rows.find((r) => r.item.person === 'Don Barclay');
-    const director = rows.find((r) => r.item.person === 'Wilfred Jackson');
-    const star = rows.find((r) => r.item.person === 'Ilene Woods');
-    expect(luis?.primary).toBe(false);
-    expect(don?.primary).toBe(false);
-    expect(director?.primary).toBe(true);
-    expect(star?.primary).toBe(true);
+    const people = rows.map((r) => r.item.person);
+    expect(people).toContain('Wilfred Jackson');
+    expect(people).toContain('Ilene Woods');
+    expect(people).not.toContain('Luis van Rooten');
+    expect(people).not.toContain('Don Barclay');
   });
 });

@@ -59,7 +59,7 @@ describe('FilmDetailModal', () => {
     expect(screen.getByText('Michael Blake')).toBeTruthy();
   });
 
-  it('folds a world premiere in the US with the US premiere, and groups crew', () => {
+  it('folds a world premiere in the US with the US premiere, and leaves supporting voices off', () => {
     const film: TitleRecord = {
       id: 'tt0042332',
       title: 'Cinderella',
@@ -108,11 +108,10 @@ describe('FilmDetailModal', () => {
     expect(texts.filter((t) => t.includes('February') || t.includes('premiere'))).toHaveLength(1);
     expect(texts.some((t) => t.includes('World premiere in the United States'))).toBe(true);
     expect(texts.some((t) => t === '15 Feb US premiere')).toBe(false);
-    expect(screen.getByText('In the credits')).toBeTruthy();
-    const quiet = Array.from(document.querySelectorAll('.fact-row.is-quiet')).map(
-      (row) => row.querySelector('.fact-main')?.textContent
-    );
-    expect(quiet).toEqual(['Don Barclay', 'Luis van Rooten']);
+    expect(screen.queryByText('In the credits')).toBeNull();
+    expect(rowTexts().some((t) => t.includes('Luis van Rooten'))).toBe(false);
+    expect(rowTexts().some((t) => t.includes('Don Barclay'))).toBe(false);
+    expect(rowTexts().some((t) => t.includes('Wilfred Jackson'))).toBe(true);
   });
 
   it('hides both dates of a collapsed premiere', () => {

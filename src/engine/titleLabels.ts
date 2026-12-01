@@ -12,3 +12,13 @@ export function cleanFilmLabel(label: string | null | undefined): string | null 
   const cleaned = label.replace(DISAMBIGUATION_RE, '').trim();
   return cleaned || label;
 }
+
+/** Wikidata character items often keep a " (Disney character)" suffix. */
+const CHARACTER_DISAMBIGUATION_RE = /\s*\([^)]*\bcharacter\b[^)]*\)\s*$/i;
+
+export function cleanCharacterLabel(label: string | null | undefined): string | null {
+  const t = (label || '').trim();
+  if (!t) return null;
+  const cleaned = t.replace(CHARACTER_DISAMBIGUATION_RE, '').trim();
+  return cleaned || t;
+}

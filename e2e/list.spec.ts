@@ -23,7 +23,7 @@ test.describe('Films list', () => {
   test('L02 films tab lists the sample', async ({ page }) => {
     await openCard(page);
     await openFilms(page);
-    await expect(page.getByRole('tab', { name: 'Films (52)' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: `Films (${SAMPLE.filmCount})` })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('button', { name: 'Next date' })).toHaveAttribute('aria-pressed', 'true');
     await expect(filmRow(page, 'Network')).toBeVisible();
   });
@@ -68,13 +68,13 @@ test.describe('Films list', () => {
     const az = await page.locator('.title-row-name').evaluateAll((els) =>
       els.map((el) => (el.childNodes[0].textContent ?? '').trim())
     );
-    expect(az.length).toBe(52);
+    expect(az.length).toBe(SAMPLE.filmCount);
     expect(az).toEqual(
       [...az].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true }))
     );
 
     await page.getByRole('button', { name: 'List order' }).click();
-    await expect(page.locator('.title-row-name').first()).toContainText('The Matrix');
+    await expect(page.locator('.title-row-name').first()).toContainText(SAMPLE.firstTitle);
 
     await page.getByRole('button', { name: 'A–Z' }).click();
     await page.reload();
@@ -90,7 +90,7 @@ test.describe('Films list', () => {
     await page.getByRole('button', { name: /^Show / }).click();
     await waitForCard(page);
     await expect(page).toHaveURL(/date=2026-12-2[45]/);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Grinch|Wonderful Life|Elf/);
+    await expect(page.locator('.app-shell')).toContainText(/Grinch/);
   });
 
   test('L07 a film row opens the sheet', async ({ page }) => {
@@ -106,7 +106,7 @@ test.describe('Films list', () => {
     await openCard(page);
     await importSampleList(page, 'Friday night');
     await listButton(page).click();
-    await expect(page.getByRole('tab', { name: 'Films (52)' })).toHaveAttribute(
+    await expect(page.getByRole('tab', { name: `Films (${SAMPLE.filmCount})` })).toHaveAttribute(
       'aria-selected',
       'true'
     );

@@ -67,8 +67,10 @@ export function reasonText(item: DateEntry, on: CalDate, delta: number): string 
     return `${label} ${when}${near}`;
   }
 
+  // A story year is when the film is set, not an anniversary of the film.
+  // A historical event still gets "Nth anniversary" in the long reason text.
   let extra = '';
-  if (age && age > 0 && year !== null && year !== undefined) {
+  if (kind === 'event' && age && age > 0 && year !== null && year !== undefined) {
     extra = ` – ${ordinal(age)} anniversary`;
   }
   let text = desc ? desc : when || '';
@@ -78,7 +80,7 @@ export function reasonText(item: DateEntry, on: CalDate, delta: number): string 
   return text + near;
 }
 
-/** Past and present forms; the film title is the implied subject. */
+/** Past and present forms for a premiere sentence. */
 const RELEASE_VERBS: Record<string, [string, string]> = {
   premiere: ['premiered', 'premieres'],
   release_pl: ['premiered in Poland', 'premieres in Poland'],
@@ -155,6 +157,17 @@ const ROLE_CLAUSE: Record<string, string> = {
   editor: 'who edited it',
   producer: 'who produced it',
 };
+
+/** How this person is tied to the film; names the character when we have it. */
+function roleClause(r: ScoredReason): string | undefined {
+  if (!r.role) return undefined;
+  const character = r.character?.trim();
+  if (character) {
+    if (r.role === 'cast') return `who plays ${character}`;
+    if (r.role === 'voice') return `who voices ${character}`;
+  }
+  return ROLE_CLAUSE[r.role];
+}
 
 const NEAR_SUFFIX_RE = / \((?:yesterday|tomorrow|\d+ days ago|in \d+ days)\)$/;
 
@@ -255,11 +268,16 @@ function withPeriod(s: string): string {
   return /[.!?…]$/.test(t) ? t : `${t}.`;
 }
 
+function sentenceCase(s: string): string {
+  const t = s.trim();
+  if (!t) return t;
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 /**
- * The reason as one plain sentence, e.g. "premiered 84 years ago today."
- * Premiere sentences start lowercase because they continue from the film title.
+ * The reason as one plain sentence, e.g. "Premiered 84 years ago today."
  * Pass `isToday: false` when the day on screen is not today. A fact from a
- * nearby day leaves its day out ("premiered 84 years ago."): show `nearDayTag`
+ * nearby day leaves its day out ("Premiered 84 years ago."): show `nearDayTag`
  * with it.
  */
 export function reasonSentence(
@@ -270,7 +288,7 @@ export function reasonSentence(
   const isPerson = r.kind === 'birth' || r.kind === 'death';
 
   if (isPerson && r.person && age !== null) {
-    const clause = r.role ? ROLE_CLAUSE[r.role] : undefined;
+    const clause = roleClause(r);
     const who = clause ? `${r.person}, ${clause},` : r.person;
     const verb = r.kind === 'birth' ? 'was born' : 'died';
     const ago = agoPhrase(age, r.delta, isToday);
@@ -281,9 +299,10 @@ export function reasonSentence(
   if (verbs && age !== null) {
     if (age === 0) {
       const verb = r.delta < 0 ? verbs[0] : verbs[1];
-      return r.delta === 0 ? `${verb} ${dayWord(isToday)}.` : `${verb}.`;
+      const body = r.delta === 0 ? `${verb} ${dayWord(isToday)}.` : `${verb}.`;
+      return sentenceCase(body);
     }
-    return `${verbs[0]} ${agoPhrase(age, r.delta, isToday)}.`;
+    return sentenceCase(`${verbs[0]} ${agoPhrase(age, r.delta, isToday)}.`);
   }
 
   const desc = (r.description || '').trim();
@@ -292,6 +311,8 @@ export function reasonSentence(
   if (desc && !verbs && !isPerson) {
     const subject = WIKIDATA_SUBJECT_RE.exec(desc);
     const base = withPeriod(subject ? subject[1] : desc);
+    // Story and holiday years are when the film is set, not an anniversary.
+    if (r.kind === 'story' || r.kind === 'holiday' || r.kind === 'thematic') return base;
     const tail = age !== null && age > 0 ? agoPhrase(age, r.delta, isToday) : '';
     return tail ? `${base} ${tail[0].toUpperCase()}${tail.slice(1)}.` : base;
   }

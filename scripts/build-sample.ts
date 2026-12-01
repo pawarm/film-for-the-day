@@ -1,6 +1,9 @@
 /**
  * Rebuild lists/sample from the local Wikidata cache (data/cache/) plus curated
  * overrides. Run: npx vite-node scripts/build-sample.ts
+ *
+ * Does not rewrite samples/letterboxd_sample.csv — that file is the ranking
+ * union (IMDb, TMDB, Letterboxd, Filmweb), used as an import pool.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -64,7 +67,14 @@ async function main(): Promise<void> {
 
   const looked = new Set<string>();
   const matched = new Set<string>();
-  const records = imported.map((t) =>
+  const series = imported.filter((t) => cache.films[t.id!]?.is_series);
+  if (series.length > 0) {
+    console.log(
+      `Leaving out ${series.length} TV series: ${series.map((t) => `${t.title} (${t.id})`).join(', ')}`
+    );
+  }
+  const filmsOnly = imported.filter((t) => !cache.films[t.id!]?.is_series);
+  const records = filmsOnly.map((t) =>
     buildOneRecord(t as ImportedTitle & { id: string }, cache.films[t.id!], cache.people, looked, matched)
   );
 
@@ -86,24 +96,17 @@ async function main(): Promise<void> {
   const titlesOut = {
     meta: {
       list: 'sample',
-      title_count: imported.length,
+      title_count: filmsOnly.length,
       imported_at: builtAt,
       source: {
         kind: 'letterboxd_csv',
         file: 'samples/letterboxd_sample.csv',
-        resolved: imported.length,
+        resolved: filmsOnly.length,
         unresolved: 0,
       },
     },
-    titles: imported,
+    titles: filmsOnly,
   };
-
-  const csvLines = ['Name,Year,Letterboxd URI'];
-  for (const t of SAMPLE) {
-    const uri = lbUri(t.letterboxd) || '';
-    const name = t.title.includes(',') ? `"${t.title}"` : t.title;
-    csvLines.push(`${name},${t.year},${uri}`);
-  }
 
   writeFileSync(join(root, 'lists/sample/dates.json'), JSON.stringify(dataset, null, 2) + '\n');
   writeFileSync(join(root, 'lists/sample/titles.json'), JSON.stringify(titlesOut, null, 2) + '\n');
@@ -113,14 +116,13 @@ async function main(): Promise<void> {
       {
         kind: 'letterboxd_csv',
         file: 'samples/letterboxd_sample.csv',
-        resolved: SAMPLE.length,
+        resolved: filmsOnly.length,
         unresolved: 0,
       },
       null,
       2
     ) + '\n'
   );
-  writeFileSync(join(root, 'samples/letterboxd_sample.csv'), csvLines.join('\n') + '\n');
 
   const year = 2026;
   const hasExact = exactMatchIndex(records);

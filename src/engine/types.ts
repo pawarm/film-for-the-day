@@ -54,6 +54,8 @@ export interface DateEntry {
   description?: string | null;
   person?: string | null;
   role?: PersonRole | string | null;
+  /** The character this person plays or voices, when Wikidata names it. */
+  character?: string | null;
   confidence?: ConfidenceLevel | string | null;
   source?: string | null;
   holiday_name?: string | null;
@@ -79,6 +81,8 @@ export interface PersonCredit {
   order?: number | null;
   /** A voice role (Wikidata P725) rather than an on-screen one. */
   voice?: boolean;
+  /** The character they play or voice (Wikidata P453), when known. */
+  character?: string | null;
   birth?: ParsedIsoDate | null;
   death?: ParsedIsoDate | null;
   birth_precision?: number | null;
@@ -170,6 +174,9 @@ export interface ScoredReason {
   kind: string;
   role?: string | null;
   person?: string | null;
+  /** The character this person plays or voices, when known. */
+  character?: string | null;
+  source?: string | null;
   confidence: string;
   text: string;
   description?: string | null;

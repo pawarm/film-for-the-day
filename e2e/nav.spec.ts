@@ -2,9 +2,11 @@ import {
   addLocalDays,
   alsoButton,
   dateButton,
+  importSparseList,
   openCard,
   openFilms,
   SAMPLE,
+  SPARSE,
   shortDateLabel,
   swipeCard,
   waitForCard,
@@ -93,20 +95,22 @@ test.describe('Navigation', () => {
     await waitForCard(page);
     await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
 
-    await openCard(page, `?date=${SAMPLE.emptyDate}`);
+    await openCard(page, `?date=${SAMPLE.christmasEve}`);
     await expect(page.locator('.day-strip')).toHaveClass(/is-active/);
     await expect(page.locator('.strip-day.is-selected')).toHaveAttribute('aria-current', 'date');
   });
 
   test('N06 strip dots mark days that have a film', async ({ page }) => {
-    await openCard(page, `?date=${SAMPLE.emptyDate}`);
+    await openCard(page);
+    await importSparseList(page);
+    await openCard(page, `?date=${SPARSE.emptyDate}`);
     await expect(page.locator('.strip-day.is-selected .strip-dot')).not.toHaveClass(/is-on/);
     await expect(
       page.getByRole('button', { name: 'Tuesday 1 December 2026' }).locator('.strip-dot')
     ).toHaveClass(/is-on/);
     await expect(
       page.getByRole('button', { name: 'Thursday 3 December 2026' }).locator('.strip-dot')
-    ).toHaveClass(/is-on/);
+    ).not.toHaveClass(/is-on/);
   });
 
   test('N07 Back to today', async ({ page }) => {
@@ -155,7 +159,7 @@ test.describe('Navigation', () => {
     await page.keyboard.press('Escape');
     await expect(cal).toHaveCount(0);
 
-    await openCard(page, `?date=${SAMPLE.emptyDate}`);
+    await openCard(page, `?date=${SAMPLE.christmasEve}`);
     await dateButton(page).click();
     await cal.getByRole('button', { name: 'Today', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Choose a date' })).toHaveCount(0);
@@ -204,6 +208,8 @@ test.describe('Navigation', () => {
   test('N16 ArrowDown and ArrowUp do not hide details when the day has one film', async ({
     page,
   }) => {
+    await openCard(page);
+    await importSparseList(page);
     await openCard(page);
     await page.locator('main.card').click();
     await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();

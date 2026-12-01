@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildOneRecord } from '../build';
 import { cardLinks, filmLinks } from '../links';
-import { collect } from '../pick';
-import { displayReasons, reasonSentence } from '../wording';
 import type { FilmCacheRecord, ImportedTitle, PersonCacheRecord } from '../types';
 import { emptyFilmRecord, fetchFilmCredits, fetchFilmDetails } from '../wikidata';
 
@@ -75,28 +73,14 @@ describe('Crew and source authors', () => {
     expect(rec.producers?.map((p) => p.name)).toEqual(['Stanley Kubrick', 'Producer One', 'Producer Two']);
   });
 
-  it('adds their birthdays, naming each person once in their main role', () => {
+  it('adds the director\'s birthday, not the rest of the crew\'s', () => {
     const rec = buildOneRecord(shining, shiningFilm(), people);
     const births = rec.dates.filter((d) => d.kind === 'birth').map((d) => [d.person, d.role]);
-    expect(births).toEqual([
-      ['Stanley Kubrick', 'director'],
-      ['Stephen King', 'author'],
-      ['John Alcott', 'cinematographer'],
-      ['Ray Lovejoy', 'editor'],
-    ]);
+    expect(births).toEqual([['Stanley Kubrick', 'director']]);
     expect(rec.authors).toEqual(['Stephen King']);
     expect(rec.cinematographers).toEqual(['John Alcott']);
     expect(rec.editors).toEqual(['Ray Lovejoy']);
     expect(rec.producers).toEqual(['Stanley Kubrick']);
-  });
-
-  it('says how the source author is connected to the film', () => {
-    const rec = buildOneRecord(shining, shiningFilm(), people);
-    const [pick] = collect([rec], { year: 2026, month: 9, day: 21 });
-    const reason = displayReasons(pick.reasons)[0];
-    expect(reasonSentence(reason)).toBe(
-      'Stephen King, whose work it is based on, was born 79 years ago today.'
-    );
   });
 
   it('leaves out crew lists a film has none of', () => {

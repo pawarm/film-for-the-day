@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { type CalDate, formatIsoDate } from './engine/calendar';
+import { type CalDate, formatIsoDate, todayCalDate } from './engine/calendar';
 import type { HomeRegion } from './engine/region';
 import type { StoredList } from './engine/storage';
 import { listFingerprint, missingLinkedList } from './linkedList';
 import { sharedFilmPicks } from './sharedFilm';
-import { buildShareSearch, replaceShareSearch, shareHref, type ShareState } from './urlState';
+import { liveShareSearch, replaceShareSearch, shareHref, type ShareState } from './urlState';
 import { useSharedFilm } from './useSharedFilm';
 
 function fingerprintOf(list: StoredList): string {
@@ -28,7 +28,8 @@ interface ShareLinkInput {
 /**
  * Links in and out: reads the link the page opened with once the list has
  * loaded (a film from another list is fetched on its own), keeps the address
- * bar on the day and lead film, and makes the link "Copy link" copies.
+ * bar on the day (except today) and lead film, and makes the link "Copy link"
+ * copies.
  */
 export function useShareLink({
   boot,
@@ -59,14 +60,15 @@ export function useShareLink({
   }, [loaded, ready, boot, bootIso, list.name, fingerprint, openSharedFilm]);
 
   // The address bar follows the day and the film on the card, and which films
-  // the list held. While a shared film shows, it keeps the link as it came, so
-  // a reload opens it again.
+  // the list held — except on today, which has no date in the query, so a
+  // home-screen save is not pinned to it. While a shared film shows, it keeps
+  // the link as it came, so a reload opens it again.
   useEffect(() => {
     if (!ready || sharedHere) return;
     replaceShareSearch(
       window.location,
       window.history,
-      buildShareSearch(selectedDate, { fingerprint, film: leadFilm })
+      liveShareSearch(selectedDate, todayCalDate(), { fingerprint, film: leadFilm })
     );
   }, [ready, sharedHere, selectedDate, fingerprint, leadFilm]);
 
@@ -83,8 +85,9 @@ export function useShareLink({
   }, [sharedHere, sharedPicks, clearShared]);
 
   /**
-   * Copy link. The same URL the address bar shows: this day and lead film.
-   * A shared film passes on its own link as it came.
+   * Copy link. Always names this day and lead film. On today that is more than
+   * the address bar, which leaves the date out so a home-screen save is not
+   * stuck on it. A shared film passes on its own link as it came.
    */
   const shareUrl = sharedHere
     ? window.location.href

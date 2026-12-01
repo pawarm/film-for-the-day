@@ -1,21 +1,30 @@
 import path from 'node:path';
 import { expect, type Page } from '@playwright/test';
 
-/** Bundled sample list, as of the 52-film `lists/sample`. */
+/** Bundled sample list, as of the ranking-union `lists/sample`. */
 export const SAMPLE = {
-  fingerprint: '1h7uoco',
+  fingerprint: 'aqhg11',
+  filmCount: 581,
+  firstTitle: 'The Shawshank Redemption',
   networkDate: '2026-11-27',
-  emptyDate: '2026-12-02',
   stAndrew: '2026-11-29',
-  /** Grinch, Wonderful Life, and Elf all have a primary Christmas reason. */
   christmasEve: '2026-12-24',
-  /** Premiere plus a cast birthday: two facts on the card. */
-  extrasDate: '2026-05-23',
+  /** Come and See: premiere and the director's birthday, two facts on the card. */
+  extrasDate: '2026-07-09',
   thanksgiving: '2026-11-26',
   network: { id: 'tt0074958', title: 'Network' },
 } as const;
 
+/** Two-film list used when a test needs a day with no film of its own. */
+export const SPARSE = {
+  fingerprint: '1s7rinr',
+  emptyDate: '2026-12-02',
+  neighborDate: '2026-12-01',
+  neighbor: { id: 'tt23289160', title: 'Godzilla Minus One' },
+} as const;
+
 export const DATES_JSON = path.join(process.cwd(), 'lists/sample/dates.json');
+export const SPARSE_DATES = path.join(process.cwd(), 'e2e/fixtures/sparse-dates.json');
 
 export function listButton(page: Page) {
   return page.getByTitle('Films, your list and settings');
@@ -74,6 +83,26 @@ export async function importSampleList(page: Page, name = 'Friday night') {
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
   await page.getByRole('button', { name: 'Build list' }).click();
   await waitForCard(page);
+}
+
+export async function importSparseList(page: Page, name = 'Two films') {
+  await openList(page);
+  const yours = page.getByRole('tab', { name: /Add yours|Your list/ });
+  await yours.click();
+  await page.locator('input[type=file]').setInputFiles(SPARSE_DATES);
+  await expect(page.locator('.dropzone-main')).toHaveText('sparse-dates.json');
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
+  await page.getByRole('button', { name: 'Build list' }).click();
+  await waitForCard(page);
+}
+
+/** The address bar names the day except on today. */
+export async function expectAddressDate(page: Page, iso: string) {
+  if (iso === localIso()) {
+    await expect(page).not.toHaveURL(/[?&]date=/);
+    return;
+  }
+  await expect(page).toHaveURL(new RegExp(`date=${iso}`));
 }
 
 /** Local calendar day as YYYY-MM-DD, matching `todayCalDate()`. */

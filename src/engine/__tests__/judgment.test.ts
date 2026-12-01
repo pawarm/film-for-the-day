@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasPrimaryReason, isPrimaryDate } from '../judgment';
+import { hasPrimaryReason, isKeptDate, isPrimaryDate } from '../judgment';
 import type { PickResult, TitleRecord } from '../types';
 
 const cinderella: TitleRecord = {
@@ -93,5 +93,40 @@ describe('hasPrimaryReason', () => {
       ],
     };
     expect(hasPrimaryReason(pick)).toBe(false);
+  });
+});
+
+describe('isKeptDate', () => {
+  it('keeps a date someone added, even when it is not a primary reason', () => {
+    expect(
+      isKeptDate(
+        { kind: 'birth', person: 'Mack David', role: 'composer', source: 'user' },
+        cinderella
+      )
+    ).toBe(true);
+    expect(
+      isKeptDate({ kind: 'birth', person: 'Mack David', role: 'composer' }, cinderella)
+    ).toBe(false);
+  });
+
+  it('lets a hand-added date occupy the day', () => {
+    const pick: PickResult = {
+      film: cinderella,
+      score: 34,
+      has_exact: true,
+      reasons: [
+        {
+          score: 34,
+          delta: 0,
+          kind: 'birth',
+          role: 'composer',
+          person: 'Mack David',
+          source: 'user',
+          confidence: 'high',
+          text: 'born',
+        },
+      ],
+    };
+    expect(hasPrimaryReason(pick)).toBe(true);
   });
 });

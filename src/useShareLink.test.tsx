@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import type { CalDate } from './engine/calendar';
+import { type CalDate, formatIsoDate, todayCalDate } from './engine/calendar';
 import type { StoredList } from './engine/storage';
 import { listFingerprint } from './linkedList';
 import * as sharedFilm from './sharedFilm';
@@ -66,6 +66,16 @@ describe('the film in the address bar', () => {
     window.history.replaceState(null, '', '/?film=tt0113277');
     render(<Harness lead={null} date={{ year: 2026, month: 11, day: 29 }} />);
     expect(window.location.search).toBe(`?date=2026-11-29&v=${FINGERPRINT}`);
+  });
+
+  it('leaves the date out of the address bar on today, and Copy link still names it', () => {
+    const today = todayCalDate();
+    window.history.replaceState(null, '', `/?date=${formatIsoDate(today)}&film=tt0113277`);
+    render(<Harness lead="tt0113277" date={today} />);
+    expect(window.location.search).toBe('');
+    expect(searchOf(screen.getByRole('link', { name: 'Copy link' }).getAttribute('href')!)).toBe(
+      `?date=${formatIsoDate(today)}&v=${FINGERPRINT}&film=tt0113277`
+    );
   });
 
   it('leaves a shared film’s link as it arrived', () => {

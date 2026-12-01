@@ -8,6 +8,7 @@ import {
   openFilms,
   openList,
   openYourList,
+  SAMPLE,
   waitForCard,
 } from './app';
 import { expect, test } from './fixtures';
@@ -38,7 +39,7 @@ test.describe('Your list', () => {
     await importSampleList(page, 'Friday night');
     await expect(listButton(page)).toHaveText('Friday night');
     await openFilms(page);
-    await expect(page.getByRole('tab', { name: 'Films (52)' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: `Films (${SAMPLE.filmCount})` })).toBeVisible();
   });
 
   test('Y04 naming the list sample stores it as my-sample', async ({ page }) => {

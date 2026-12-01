@@ -1,4 +1,4 @@
-import { openCard, SAMPLE } from './app';
+import { importSparseList, localIso, openCard, SAMPLE, SPARSE, waitForCard } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Share and URL', () => {
@@ -35,10 +35,10 @@ test.describe('Share and URL', () => {
   test('U04 a link to another film of the day leads with it', async ({ page }) => {
     await openCard(
       page,
-      `?date=${SAMPLE.networkDate}&v=${SAMPLE.fingerprint}&film=tt0081505`
+      `?date=${SAMPLE.christmasEve}&v=${SAMPLE.fingerprint}&film=tt0319343`
     );
-    await expect(page.getByRole('heading', { name: 'The Shining' })).toBeVisible();
-    await expect(page).toHaveURL(/film=tt0081505/);
+    await expect(page.getByRole('heading', { name: 'Elf' })).toBeVisible();
+    await expect(page).toHaveURL(/film=tt0319343/);
   });
 
   test('U05 changing day replaces history instead of pushing', async ({ page }) => {
@@ -53,9 +53,24 @@ test.describe('Share and URL', () => {
   });
 
   test('U06 an empty day drops the film query', async ({ page }) => {
-    await openCard(page, `?date=${SAMPLE.emptyDate}`);
-    await expect(page).toHaveURL(/date=2026-12-02/);
-    await expect(page).toHaveURL(new RegExp(`v=${SAMPLE.fingerprint}`));
+    await openCard(page);
+    await importSparseList(page);
+    await openCard(page, `?date=${SPARSE.emptyDate}`);
+    await expect(page).toHaveURL(new RegExp(`date=${SPARSE.emptyDate}`));
+    await expect(page).toHaveURL(new RegExp(`v=${SPARSE.fingerprint}`));
     expect(new URL(page.url()).search).not.toMatch(/[?&]film=/);
+  });
+
+  test('U07 on today the address bar has no date, and Copy link still names the day', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await waitForCard(page);
+    await expect(page).not.toHaveURL(/[?&]date=/);
+    await page.getByRole('button', { name: 'Copy link' }).click();
+    await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+      `date=${localIso()}`
+    );
   });
 });

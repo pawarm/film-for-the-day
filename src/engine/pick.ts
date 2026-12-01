@@ -12,8 +12,9 @@ import {
   parseMmdd,
   type CalDate,
 } from './calendar';
+import { hasPrimaryReason, isKeptDate } from './judgment';
 import { dateVisibleInRegion, DEFAULT_HOME_REGION, type HomeRegion } from './region';
-import { scoreItem, STRONG_ROUNDS, totalScore } from './scoring';
+import { hasDayOccasion, scoreItem, STRONG_ROUNDS, totalScore } from './scoring';
 import type { PickResult, ScoredReason, TitleRecord } from './types';
 import { reasonText } from './wording';
 
@@ -42,6 +43,7 @@ export function collect(
     const reasons: ScoredReason[] = [];
     for (const rawItem of t.dates || []) {
       if (rawItem.hidden || !dateVisibleInRegion(rawItem, region)) continue;
+      if (!isKeptDate(rawItem, t)) continue;
       let item = rawItem;
       if (item.holiday_name) {
         const [mm, yr] = expandHolidayDates(item, on);
@@ -98,6 +100,8 @@ export function collect(
         age,
         isStrongRound: age !== null && STRONG_ROUNDS.has(age),
         ...(item.match ? { match: item.match } : {}),
+        ...(item.character ? { character: item.character } : {}),
+        ...(item.source ? { source: item.source } : {}),
       });
     }
     if (reasons.length === 0) continue;
@@ -110,6 +114,12 @@ export function collect(
   results.sort((a, b) => {
     if (a.has_exact !== b.has_exact) {
       return a.has_exact ? -1 : 1;
+    }
+    // A story, holiday or themed day outranks a round premiere or a birthday.
+    const aOccasion = hasDayOccasion(a.reasons);
+    const bOccasion = hasDayOccasion(b.reasons);
+    if (aOccasion !== bOccasion) {
+      return aOccasion ? -1 : 1;
     }
     if (b.score !== a.score) {
       return b.score - a.score;
@@ -126,7 +136,7 @@ export interface NextMatch {
 }
 
 /**
- * The first day after `from` with an exact match, and that day's top pick.
+ * The first day after `from` with a primary reason, and that day's top pick.
  */
 export function findNextMatch(
   titles: TitleRecord[],
@@ -136,17 +146,17 @@ export function findNextMatch(
 ): NextMatch | null {
   for (let daysAhead = 1; daysAhead <= maxDays; daysAhead++) {
     const date = addDays(from, daysAhead);
-    const picks = collect(titles, date, 0, region);
-    if (picks.length > 0) {
-      return { date, daysAhead, pick: picks[0] };
+    const pick = collect(titles, date, 0, region).find(hasPrimaryReason);
+    if (pick) {
+      return { date, daysAhead, pick };
     }
   }
   return null;
 }
 
 /**
- * A fast test for "does this day have an exact match?", for marking many days at once.
- * Agrees with `collect(titles, day, 0).length > 0`.
+ * A fast test for "does this day have a film of its own?", for marking many days at once.
+ * Agrees with `collect(titles, day, 0).some(hasPrimaryReason)`.
  */
 export function exactMatchIndex(
   titles: TitleRecord[],
@@ -157,6 +167,7 @@ export function exactMatchIndex(
   for (const t of titles) {
     for (const item of t.dates || []) {
       if (item.hidden || !dateVisibleInRegion(item, region)) continue;
+      if (!isKeptDate(item, t)) continue;
       if (item.holiday_name) {
         movableHolidays.add(item.holiday_name);
         continue;
