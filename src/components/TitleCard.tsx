@@ -22,7 +22,7 @@ interface TitleCardProps {
   homeRegion: HomeRegion;
   /** Parts of a shared film still loading: drawn as placeholder lines. */
   pending?: { credits: boolean; facts: boolean };
-  /** Permalink for this day and list, naming the film the card leads with. Same URL as the address bar. */
+  /** Permalink for this day and list, naming the film the card leads with. */
   shareUrl: string;
   onShiftDay: (delta: number) => void;
   onJumpTo: (date: CalDate) => void;

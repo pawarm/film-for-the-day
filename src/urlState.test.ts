@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { buildShareSearch, parseShareSearch, replaceShareSearch, shareHref } from './urlState';
+import {
+  buildShareSearch,
+  isHomeScreenApp,
+  liveShareSearch,
+  parseBootSearch,
+  parseShareSearch,
+  replaceShareSearch,
+  shareHref,
+} from './urlState';
 
 describe('share URL state', () => {
   it('parses date and list from the query string', () => {
@@ -36,6 +44,39 @@ describe('share URL state', () => {
     expect(parseShareSearch('?date=2027-02-29').date).toBeNull();
   });
 
+  it('opens a home-screen app on today, even if the icon still holds a date', () => {
+    expect(
+      parseBootSearch('?date=2026-11-27&v=aqhg11&film=tt0074958', true)
+    ).toEqual({
+      date: null,
+      list: null,
+      fingerprint: null,
+      film: null,
+    });
+  });
+
+  it('ignores a film in the query when there is no day', () => {
+    expect(parseBootSearch('?v=aqhg11&film=tt0074958')).toEqual({
+      date: null,
+      list: null,
+      fingerprint: 'aqhg11',
+      film: null,
+    });
+  });
+
+  it('keeps a dated link’s film in a browser tab', () => {
+    expect(parseBootSearch('?date=2026-11-27&film=tt0074958')).toMatchObject({
+      date: { year: 2026, month: 11, day: 27 },
+      film: 'tt0074958',
+    });
+  });
+
+  it('treats iOS standalone and display-mode: standalone as the home-screen app', () => {
+    expect(isHomeScreenApp({ standalone: true })).toBe(true);
+    expect(isHomeScreenApp({ displayStandalone: true })).toBe(true);
+    expect(isHomeScreenApp({})).toBe(false);
+  });
+
   it('reads the list fingerprint and the film, and drops malformed ones', () => {
     expect(parseShareSearch('?date=2026-11-28&list=watchlist&v=3F9A&film=tt4686844')).toMatchObject({
       fingerprint: '3f9a',
@@ -61,6 +102,19 @@ describe('share URL state', () => {
 
   it('builds a stable query with date first', () => {
     expect(buildShareSearch({ year: 2026, month: 3, day: 31 })).toBe('?date=2026-03-31');
+  });
+
+  it('leaves the date out of the address bar on today', () => {
+    const today = { year: 2026, month: 12, day: 1 };
+    expect(
+      liveShareSearch(today, today, { fingerprint: 'aqhg11', film: 'tt0074958' })
+    ).toBe('');
+    expect(
+      liveShareSearch({ year: 2026, month: 11, day: 27 }, today, {
+        fingerprint: 'aqhg11',
+        film: 'tt0074958',
+      })
+    ).toBe('?date=2026-11-27&v=aqhg11&film=tt0074958');
   });
 
   it('builds an absolute permalink from the current location', () => {
@@ -90,5 +144,15 @@ describe('share URL state', () => {
       '?date=2026-11-27&v=3f9a'
     );
     expect(urls).toEqual([]);
+  });
+
+  it('can clear the query', () => {
+    const urls: string[] = [];
+    replaceShareSearch(
+      { pathname: '/film-for-the-day/', search: '?date=2026-12-01', hash: '' },
+      { replaceState: (_data, _unused, url) => urls.push(url) },
+      ''
+    );
+    expect(urls).toEqual(['/film-for-the-day/']);
   });
 });

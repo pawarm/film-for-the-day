@@ -1,4 +1,4 @@
-import { importSparseList, openCard, SAMPLE, SPARSE } from './app';
+import { importSparseList, localIso, openCard, SAMPLE, SPARSE, waitForCard } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Share and URL', () => {
@@ -59,5 +59,18 @@ test.describe('Share and URL', () => {
     await expect(page).toHaveURL(new RegExp(`date=${SPARSE.emptyDate}`));
     await expect(page).toHaveURL(new RegExp(`v=${SPARSE.fingerprint}`));
     expect(new URL(page.url()).search).not.toMatch(/[?&]film=/);
+  });
+
+  test('U07 on today the address bar has no date, and Copy link still names the day', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await waitForCard(page);
+    await expect(page).not.toHaveURL(/[?&]date=/);
+    await page.getByRole('button', { name: 'Copy link' }).click();
+    await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+      `date=${localIso()}`
+    );
   });
 });

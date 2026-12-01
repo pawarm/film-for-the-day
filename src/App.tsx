@@ -12,7 +12,7 @@ import { listDisplayName } from './engine/storage';
 import type { TitleRecord } from './engine/types';
 import { closestPick, dayFilms, hasExtras, leadOf } from './cardContent';
 import { withoutSeries } from './engine/titleTypes';
-import { parseShareSearch } from './urlState';
+import { isHomeScreenApp, parseBootSearch } from './urlState';
 import { withViewTransition } from './viewTransition';
 import { useDateEdits } from './useDateEdits';
 import { useShareLink } from './useShareLink';
@@ -41,7 +41,7 @@ function isChooserTarget(target: EventTarget | null): boolean {
 }
 
 export const App: React.FC = () => {
-  const [bootShare] = useState(() => parseShareSearch(window.location.search));
+  const [bootShare] = useState(() => parseBootSearch(window.location.search, isHomeScreenApp()));
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
   const [view, setView] = useState<View>('card');
   const [selectedDate, setSelectedDate] = useState<CalDate>(

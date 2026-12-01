@@ -19,6 +19,7 @@ test.describe('Boot', () => {
     await expect(dateButton(page)).toHaveAttribute('aria-label', `Choose a date, currently ${today}`);
     await expect(page.getByRole('button', { name: /Back to today/ })).toHaveCount(0);
     await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
+    await expect(page).not.toHaveURL(/[?&]date=/);
   });
 
   test('B03 a bad date query opens today', async ({ page }) => {
@@ -26,7 +27,7 @@ test.describe('Boot', () => {
     await waitForCard(page);
     const today = shortDateLabel(localIso());
     await expect(dateButton(page)).toHaveAttribute('aria-label', `Choose a date, currently ${today}`);
-    await expect(page).not.toHaveURL(/date=not-a-date/);
+    await expect(page).not.toHaveURL(/[?&]date=/);
   });
 
   test('B04 tab title names the film', async ({ page }) => {
@@ -38,5 +39,20 @@ test.describe('Boot', () => {
     await openCard(page);
     await expect(listButton(page)).toHaveAttribute('aria-label', 'Sample list · add yours');
     await expect(page.locator('.topbar-hint')).toBeVisible();
+  });
+
+  test('B06 a home-screen app opens today, not the date in its URL', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'standalone', {
+        configurable: true,
+        get: () => true,
+      });
+    });
+    await page.goto(`/?date=${SAMPLE.networkDate}&film=${SAMPLE.network.id}`);
+    await waitForCard(page);
+    const today = shortDateLabel(localIso());
+    await expect(dateButton(page)).toHaveAttribute('aria-label', `Choose a date, currently ${today}`);
+    await expect(page.getByRole('button', { name: /Back to today/ })).toHaveCount(0);
+    await expect(page).not.toHaveURL(/[?&]date=/);
   });
 });
