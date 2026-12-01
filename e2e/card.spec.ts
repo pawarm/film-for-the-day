@@ -1,6 +1,7 @@
 import {
   alsoButton,
   dateButton,
+  expectAddressDate,
   importSparseList,
   openCard,
   SAMPLE,
@@ -14,7 +15,7 @@ test.describe('Card', () => {
   test('C01 C03 Network on 27 Nov with IMDb and Letterboxd', async ({ page }) => {
     await openCard(page);
     await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
-    await expect(page.locator('.card-reason')).toContainText(/premiered in the US/);
+    await expect(page.locator('.card-reason')).toContainText(/premiered in the US/i);
     await expect(page.locator('.card-reason')).toContainText(/50 years/);
     await expect(page.locator('.card-meta')).toContainText('1976');
     await expect(page.locator('.card-meta')).toContainText('Sidney Lumet');
@@ -124,7 +125,7 @@ test.describe('Card', () => {
 
     await page.getByRole('button', { name: `${SPARSE.neighbor.title}, the day before.` }).click();
     await waitForCard(page);
-    await expect(page).toHaveURL(new RegExp(`date=${SPARSE.neighborDate}`));
+    await expectAddressDate(page, SPARSE.neighborDate);
     await expect(dateButton(page)).toContainText(shortDateLabel(SPARSE.neighborDate));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(SPARSE.neighbor.title);
   });

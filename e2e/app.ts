@@ -96,6 +96,15 @@ export async function importSparseList(page: Page, name = 'Two films') {
   await waitForCard(page);
 }
 
+/** The address bar names the day except on today. */
+export async function expectAddressDate(page: Page, iso: string) {
+  if (iso === localIso()) {
+    await expect(page).not.toHaveURL(/[?&]date=/);
+    return;
+  }
+  await expect(page).toHaveURL(new RegExp(`date=${iso}`));
+}
+
 /** Local calendar day as YYYY-MM-DD, matching `todayCalDate()`. */
 export function localIso(from = new Date()): string {
   const y = from.getFullYear();
