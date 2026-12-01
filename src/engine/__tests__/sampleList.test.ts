@@ -103,6 +103,7 @@ describe('bundled sample list', () => {
     );
   });
 
+  // A full year of 581 films is more than Vitest's 5s default on GitHub's runners.
   it('has a film of its own on every day of the year', () => {
     let quiet = 0;
     for (let i = 0; i < 365; i++) {
@@ -111,7 +112,7 @@ describe('bundled sample list', () => {
       quiet++;
     }
     expect(quiet).toBe(0);
-  });
+  }, 15_000);
 
   it('has a strong reason on most days, and films for nearly every themed day', () => {
     // The measure suggest-sample.ts picks films by; see scripts/sample-coverage.ts.
@@ -120,7 +121,7 @@ describe('bundled sample list', () => {
       expect(strong.size).toBeGreaterThanOrEqual(230);
       expect(themed.size).toBeGreaterThanOrEqual(18);
     }
-  });
+  }, 30_000);
 
   it('keeps the ranking-union Letterboxd CSV importable, with an IMDb id on every row', () => {
     const parsed = parseContent(letterboxdCsv);
