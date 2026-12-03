@@ -139,6 +139,18 @@ test.describe('Layout', () => {
       await expectDayBarFits(page);
     });
 
+    test('the calendar stays inside a narrow phone', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await openCard(page, `?date=${SAMPLE.christmasEve}`);
+      await dateButton(page).click();
+      const menu = await page.locator('.date-menu').boundingBox();
+      expect(menu).toBeTruthy();
+      expect(menu!.x).toBeGreaterThanOrEqual(-1);
+      expect(menu!.x + menu!.width).toBeLessThanOrEqual(321);
+      const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+      expect(menu!.width).toBeGreaterThan(17.5 * rem);
+    });
+
     test('X07 Also stacks the label above the next title', async ({ page }) => {
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
       const also = alsoButton(page);
@@ -242,14 +254,45 @@ test.describe('Layout', () => {
     expect(meta!.y + meta!.height).toBeLessThanOrEqual(links!.y + 1);
   });
 
-  test('X04 the home menu drops below the active day strip', async ({ page }) => {
+  test('X04 the home menu covers the active day strip', async ({ page }) => {
     await openCard(page, `?date=${SAMPLE.christmasEve}`);
     await expect(page.locator('.day-strip')).toHaveClass(/is-active/);
     await page.getByRole('button', { name: /^Home country/ }).click();
     const strip = await page.locator('.day-strip').boundingBox();
+    const trigger = await page.getByRole('button', { name: /^Home country/ }).boundingBox();
     const menu = await page.locator('.home-switch .home-menu').boundingBox();
     expect(strip).toBeTruthy();
+    expect(trigger).toBeTruthy();
     expect(menu).toBeTruthy();
-    expect(menu!.y).toBeGreaterThanOrEqual(strip!.y + strip!.height - 2);
+    // Opens under the country button and covers the row of days.
+    expect(menu!.y).toBeGreaterThan(trigger!.y + trigger!.height - 8);
+    expect(menu!.y).toBeLessThan(trigger!.y + trigger!.height + 12);
+    expect(menu!.y).toBeLessThan(strip!.y + strip!.height / 2);
+    expect(menu!.y + menu!.height).toBeGreaterThan(strip!.y + strip!.height - 2);
+    expect(Math.abs(menu!.x + menu!.width - (trigger!.x + trigger!.width))).toBeLessThan(2);
+  });
+
+  test('the calendar stays over the day strip and is larger than 17.5rem', async ({ page }) => {
+    await openCard(page, `?date=${SAMPLE.christmasEve}`);
+    await expect(page.locator('.day-strip')).toHaveClass(/is-active/);
+    await dateButton(page).click();
+    const strip = await page.locator('.day-strip').boundingBox();
+    const menu = await page.locator('.date-menu').boundingBox();
+    const day = await page.locator('.date-day').first().boundingBox();
+    expect(strip).toBeTruthy();
+    expect(menu).toBeTruthy();
+    expect(day).toBeTruthy();
+    expect(menu!.y).toBeLessThan(strip!.y);
+    expect(menu!.y + menu!.height).toBeGreaterThan(strip!.y + strip!.height);
+    const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    expect(menu!.width).toBeGreaterThan(17.5 * rem);
+    expect(menu!.width).toBeLessThanOrEqual(21.5 * rem + 1);
+    expect(day!.width).toBeGreaterThan(40);
+    expect(day!.height).toBeGreaterThan(40);
+    const dot = await page.locator('.date-dot').first().evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { w: style.width, h: style.height };
+    });
+    expect(dot).toEqual({ w: '3px', h: '3px' });
   });
 });

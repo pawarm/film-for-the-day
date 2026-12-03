@@ -11,6 +11,21 @@ async function openNetworkSheet(page: Parameters<typeof openCard>[0]) {
 }
 
 test.describe('Film sheet', () => {
+  test('the date eye is a large tap with a small glyph', async ({ page }) => {
+    await openNetworkSheet(page);
+    const eye = page.getByRole('button', { name: 'Hide', exact: true }).first();
+    const size = await eye.evaluate((el) => {
+      const root = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const box = el.getBoundingClientRect();
+      const glyph = el.querySelector('svg')!.getBoundingClientRect();
+      return { w: box.width / root, h: box.height / root, gw: glyph.width, gh: glyph.height };
+    });
+    expect(size.w).toBeCloseTo(2.75, 1);
+    expect(size.h).toBeCloseTo(2.75, 1);
+    expect(size.gw).toBeLessThanOrEqual(16);
+    expect(size.gh).toBeLessThanOrEqual(16);
+  });
+
   test('S01 sheet is a modal with credits and links', async ({ page }) => {
     await openNetworkSheet(page);
     const dialog = page.getByRole('dialog');

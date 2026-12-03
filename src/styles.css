@@ -308,7 +308,9 @@ textarea {
   z-index: 20;
   top: calc(100% + 0.45rem);
   left: 0;
-  width: 17.5rem;
+  /* A moderate step up from 17.5rem, so a day is an easier tap. On a narrow
+     phone it stops at the screen edge. */
+  width: min(21.5rem, calc(100vw - 2rem));
   padding: 0.75rem 0.7rem 0.55rem;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
@@ -466,6 +468,7 @@ textarea {
 .home-menu {
   position: absolute;
   z-index: 20;
+  /* Just under its own button, covering the day strip the way the calendar does. */
   top: calc(100% - 0.15rem);
   right: 0;
   margin: 0;
@@ -476,12 +479,6 @@ textarea {
   border-radius: 8px;
   overflow: hidden;
   animation: home-menu-in 0.15s ease-out;
-}
-
-/* The strip sits under the bar. Drop the menu below it, over the card, so the
-   days stay readable. Topbar padding, then the strip's own height. */
-.app-shell.is-card:has(.day-strip.is-active) .home-menu {
-  top: calc(100% + 1.5rem + 4.75rem + 0.35rem);
 }
 
 @keyframes home-menu-in {
@@ -1499,13 +1496,14 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+/* About a 44px tap. The drawn glyph stays the small size set on the svg. */
 .icon-btn {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
   margin: 0;
   padding: 0;
   border: 0;
