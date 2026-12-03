@@ -139,6 +139,45 @@ test.describe('Layout', () => {
       await expectDayBarFits(page);
     });
 
+    test('month arrows and the home country have a 44px tap and a small glyph', async ({ page }) => {
+      await openCard(page, `?date=${SAMPLE.christmasEve}`);
+      await dateButton(page).click();
+      const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+      const measure = async (locator: ReturnType<Page['locator']>) =>
+        locator.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const glyph = range.getBoundingClientRect();
+          return {
+            w: box.width,
+            h: box.height,
+            gw: glyph.width,
+            gh: glyph.height,
+            font: getComputedStyle(el).fontSize,
+          };
+        });
+      const today = await measure(page.getByRole('button', { name: 'Today' }));
+      for (const name of ['Previous month', 'Next month']) {
+        const arrow = await measure(page.getByRole('button', { name }));
+        expect(arrow.w / rem).toBeCloseTo(2.75, 1);
+        expect(arrow.h / rem).toBeCloseTo(2.75, 1);
+        expect(arrow.font).toBe(today.font);
+        expect(arrow.gw).toBeLessThan(20);
+        expect(arrow.gh).toBeLessThan(20);
+      }
+      const home = await measure(page.getByRole('button', { name: /^Home country/ }));
+      const theme = await page.getByRole('button', { name: /^Appearance/ }).boundingBox();
+      expect(home.w / rem).toBeCloseTo(2.75, 1);
+      expect(home.h / rem).toBeCloseTo(2.75, 1);
+      expect(home.font).toBe(today.font);
+      expect(home.gw).toBeLessThan(home.w - 8);
+      expect(home.gh).toBeLessThan(home.h - 8);
+      expect(theme).toBeTruthy();
+      expect(theme!.width / rem).toBeCloseTo(2.25, 1);
+      expect(theme!.height / rem).toBeCloseTo(2.25, 1);
+    });
+
     test('the calendar stays inside a narrow phone', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 700 });
       await openCard(page, `?date=${SAMPLE.christmasEve}`);

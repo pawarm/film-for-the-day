@@ -203,10 +203,18 @@ test.describe('Your list', () => {
     await expect(listButton(page)).toHaveText('Friday night');
 
     await page.getByRole('button', { name: 'Rename' }).click();
-    await page.getByRole('textbox', { name: 'List name' }).fill('Saturday night');
-    await page.getByRole('button', { name: 'Save' }).click();
+    const saved = page.getByRole('textbox', { name: 'List name' });
+    await saved.fill('Saturday night');
+    await saved.press('Enter');
     await expect(page.locator('.list-row-name')).toHaveText('Saturday night');
     await expect(listButton(page)).toHaveText('Saturday night');
+    await expect(page.getByRole('button', { name: 'Rename' })).toBeFocused();
+
+    await page.getByRole('button', { name: 'Rename' }).click();
+    await page.getByRole('textbox', { name: 'List name' }).fill('Sunday night');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.locator('.list-row-name')).toHaveText('Sunday night');
+    await expect(page.getByRole('button', { name: 'Rename' })).toBeFocused();
   });
 
   test('Y10 remove asks, Keep does nothing, Yes brings the sample back', async ({ page }) => {
@@ -215,13 +223,16 @@ test.describe('Your list', () => {
     await openYourList(page);
     await page.getByRole('button', { name: 'Remove' }).click();
     await expect(page.getByRole('alert')).toContainText(/go back to the sample/);
+    await expect(page.getByRole('button', { name: 'Keep it' })).toBeFocused();
     await page.getByRole('button', { name: 'Keep it' }).click();
     await expect(page.getByRole('button', { name: 'Yes, remove' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Remove' })).toBeFocused();
     await expect(listButton(page)).toHaveText('Friday night');
 
     await page.getByRole('button', { name: 'Remove' }).click();
     await page.getByRole('button', { name: 'Yes, remove' }).click();
     await expect(listButton(page)).toContainText('Sample list');
+    await expect(page.getByRole('heading', { name: 'Add your own list' })).toBeFocused();
   });
 
   test('Y11 download backup omits hidden dates and restores in a fresh browser', async ({

@@ -326,6 +326,16 @@ textarea {
   margin-bottom: 0.65rem;
 }
 
+/* About a 44px tap. The arrow stays the small text-btn glyph. */
+.date-menu-arrow {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
 .date-menu-title {
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -457,7 +467,9 @@ textarea {
   transition: color 0.15s ease;
 }
 
-/* A country code in the bar. The menu is the page's own type, not the system picker. */
+/* A country code in the bar. The menu is the page's own type, not the system picker.
+   The button is a 44px tap; the code stays the small text-btn size. Negative margin
+   keeps the bar's 36px row, so the menu still opens over the day strip. */
 .home-switch {
   position: relative;
   display: inline-flex;
@@ -468,14 +480,18 @@ textarea {
 .home-switch > .text-btn {
   display: inline-flex;
   align-items: center;
-  height: 100%;
+  justify-content: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  margin-block: -0.25rem;
 }
 
 .home-menu {
   position: absolute;
   z-index: 20;
-  /* Just under its own button, covering the day strip the way the calendar does. */
-  top: calc(100% - 0.15rem);
+  /* Just under the country button. Its hit box extends 0.25rem below this
+     switch, so the menu starts that much lower and still covers the day strip. */
+  top: calc(100% + 0.1rem);
   right: 0;
   margin: 0;
   padding: 0.3rem 0;

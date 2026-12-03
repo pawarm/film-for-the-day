@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isDatesBackup, parseContent, suggestedImportName } from '../engine/adapters';
 import { buildDatasetInBrowser } from '../engine/build';
 import { MONTHS, parseIsoDateString } from '../engine/calendar';
@@ -17,6 +17,12 @@ import {
 } from '../engine/storage';
 import type { BuildProgress } from '../engine/types';
 import { WikidataRequestError } from '../engine/wikidata';
+
+/** Move focus to the control that replaced the one just used, and show the ring. */
+function focusControl(el: HTMLElement | null | undefined) {
+  // The DOM types in use here omit focusVisible, which is what shows the ring.
+  el?.focus({ focusVisible: true } as FocusOptions);
+}
 
 /** "3 films", "1 film". */
 function count(n: number, word: string): string {
@@ -224,6 +230,13 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const abortRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const fileTicket = useRef(0);
+  const addHeadingRef = useRef<HTMLHeadingElement>(null);
+  /**
+   * After a list is removed, the section that held it is gone. Focus moves to
+   * the heading that takes its place, so the keyboard does not fall back to the page.
+   * Opening on the sample does not count: nothing was just removed.
+   */
+  const hadYourList = useRef(!list.isBuiltin);
   /**
    * Set once the person types a name, or a chosen file supplies one, so a list
    * that finishes loading does not replace it.
@@ -237,6 +250,12 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const yours = list.isBuiltin ? null : list;
   const pastedText = pasted.trim();
   const restoring = pastedText.length === 0 && chosen?.backup === true;
+
+  useLayoutEffect(() => {
+    const hasYourList = !list.isBuiltin;
+    if (hadYourList.current && !hasYourList) focusControl(addHeadingRef.current);
+    hadYourList.current = hasYourList;
+  }, [list.isBuiltin]);
 
   // IndexedDB may still be loading the list when this opens. Follow that list's
   // name until the person types one, or a chosen file supplies one.
@@ -498,7 +517,9 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         </button>
       )}
       <section id="list-import" className="page-section" hidden={!!yours && !showReplace}>
-        <h3 className="section-title">{yours ? 'Replace your list' : 'Add your own list'}</h3>
+        <h3 ref={addHeadingRef} className="section-title" tabIndex={yours ? undefined : -1}>
+          {yours ? 'Replace your list' : 'Add your own list'}
+        </h3>
         <p className="section-lede">
           Drop an export from IMDb or Letterboxd (on IMDb, choose <strong>Export</strong> on your
           watchlist or list), or paste IMDb links. Dates are looked up on Wikidata, and the list
@@ -658,16 +679,42 @@ const YourListSection: React.FC<{
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState('');
   const nameRef = useRef<HTMLInputElement>(null);
+  const renameButtonRef = useRef<HTMLButtonElement>(null);
+  const removeButtonRef = useRef<HTMLButtonElement>(null);
+  const keepButtonRef = useRef<HTMLButtonElement>(null);
+  /** Set when rename closes, so focus returns to the pencil once it is back. */
+  const returnToRename = useRef(false);
+  /** Set when Keep it closes the confirmation, so focus returns to Remove. */
+  const returnToRemove = useRef(false);
   const shown = listDisplayName(list);
 
-  useEffect(() => {
-    if (!renaming) return;
-    nameRef.current?.focus();
-    nameRef.current?.select();
-  }, [renaming]);
+  const closeRename = () => {
+    returnToRename.current = true;
+    setRenaming(false);
+  };
 
-  useEffect(() => {
-    if (confirmingRemove) setRenaming(false);
+  useLayoutEffect(() => {
+    if (renaming && !confirmingRemove) {
+      nameRef.current?.focus();
+      nameRef.current?.select();
+    }
+  }, [renaming, confirmingRemove]);
+
+  useLayoutEffect(() => {
+    if (confirmingRemove || renaming || !returnToRename.current) return;
+    returnToRename.current = false;
+    focusControl(renameButtonRef.current);
+  }, [renaming, confirmingRemove]);
+
+  useLayoutEffect(() => {
+    if (confirmingRemove) {
+      setRenaming(false);
+      focusControl(keepButtonRef.current);
+      return;
+    }
+    if (!returnToRemove.current) return;
+    returnToRemove.current = false;
+    focusControl(removeButtonRef.current);
   }, [confirmingRemove]);
 
   const startRename = () => {
@@ -677,7 +724,7 @@ const YourListSection: React.FC<{
 
   const saveRename = () => {
     const next = withListTitle(list, draft);
-    setRenaming(false);
+    closeRename();
     if ((next.title ?? '') === (list.title ?? '')) return;
     onRename(next);
   };
@@ -705,14 +752,14 @@ const YourListSection: React.FC<{
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') {
                     e.preventDefault();
-                    setRenaming(false);
+                    closeRename();
                   }
                 }}
               />
               <button type="submit" className="text-btn is-strong" disabled={!draft.trim() || isBuilding}>
                 Save
               </button>
-              <button type="button" className="text-btn" onClick={() => setRenaming(false)}>
+              <button type="button" className="text-btn" onClick={closeRename}>
                 Cancel
               </button>
             </form>
@@ -720,6 +767,7 @@ const YourListSection: React.FC<{
             <span className="list-row-title">
               <span className="list-row-name">{shown}</span>
               <button
+                ref={renameButtonRef}
                 type="button"
                 className="icon-btn"
                 aria-label="Rename"
@@ -764,6 +812,7 @@ const YourListSection: React.FC<{
             <span className="list-row-icons">
               {!confirmingRemove && (
                 <button
+                  ref={removeButtonRef}
                   type="button"
                   className="icon-btn is-danger"
                   aria-label="Remove"
@@ -797,7 +846,15 @@ const YourListSection: React.FC<{
               <button className="text-btn is-danger is-strong" onClick={onRemove}>
                 Yes, remove
               </button>
-              <button className="text-btn" onClick={onKeep}>
+              <button
+                ref={keepButtonRef}
+                type="button"
+                className="text-btn"
+                onClick={() => {
+                  returnToRemove.current = true;
+                  onKeep();
+                }}
+              >
                 Keep it
               </button>
             </div>

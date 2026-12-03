@@ -129,7 +129,7 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, today, onP
           <div className="date-menu-head">
             <button
               type="button"
-              className="text-btn"
+              className="text-btn date-menu-arrow"
               aria-label="Previous month"
               onClick={() => setCursor((current) => shiftMonth(current, -1))}
             >
@@ -140,7 +140,7 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, today, onP
             </span>
             <button
               type="button"
-              className="text-btn"
+              className="text-btn date-menu-arrow"
               aria-label="Next month"
               disabled={!canAdvanceMonth}
               onClick={() => setCursor((current) => throughToday(shiftMonth(current, 1)))}

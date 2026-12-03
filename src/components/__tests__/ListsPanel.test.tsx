@@ -167,7 +167,39 @@ describe('ListsPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('textbox', { name: 'List name' })).toBeNull();
     expect(saveYourList).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Rename' })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename' }));
+  });
+
+  it('keeps keyboard focus in Your list through rename and remove', async () => {
+    const props = renderPanel();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    const input = screen.getByRole('textbox', { name: 'List name' });
+    fireEvent.change(input, { target: { value: 'Friday night' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'List name' }), {
+      target: { value: 'Saturday night' },
+    });
+    fireEvent.submit(screen.getByRole('textbox', { name: 'List name' }).closest('form')!);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'List name' }), { key: 'Escape' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, remove' }));
+    await waitFor(() => expect(props.onListChanged).toHaveBeenCalled());
+    props.rerender(emptyBuiltinSample());
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Add your own list' }));
   });
 
   it('asks before removing, inline, and can keep the list', () => {
