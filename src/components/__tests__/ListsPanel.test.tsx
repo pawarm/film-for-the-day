@@ -4,10 +4,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 
 const clearYourList = vi.fn(async () => {});
 const saveYourList = vi.fn(async () => {});
+const loadDateEdits = vi.fn(async () => ({}));
 vi.mock('../../engine/storage', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../engine/storage')>()),
   clearYourList,
   saveYourList,
+  loadDateEdits,
 }));
 
 const buildDatasetInBrowser = vi.fn();
@@ -23,6 +25,7 @@ afterEach(() => {
   cleanup();
   clearYourList.mockClear();
   saveYourList.mockClear();
+  loadDateEdits.mockClear();
   buildDatasetInBrowser.mockReset();
 });
 
@@ -32,6 +35,38 @@ const BACKUP = JSON.stringify({
 });
 
 const CSV = 'Const,Title,Year,Title Type\ntt0133093,The Matrix,1999,Movie\n';
+
+function backupFile(meta: Record<string, unknown>): string {
+  return JSON.stringify({
+    meta,
+    titles: [{ id: 'tt0133093', title: 'The Matrix', type: 'movie', dates: [] }],
+  });
+}
+
+const NAMED_LIST: StoredList = {
+  name: 'two-films',
+  title: 'Filmy na zimę',
+  titles: [
+    {
+      position: 1,
+      id: 'tt0133093',
+      title: 'The Matrix',
+      original_title: 'The Matrix',
+      type: 'movie',
+      year: 1999,
+      imdb_rating: null,
+      genres: [],
+      directors: [],
+      cast: [],
+      source: 'dates_json',
+    },
+  ],
+  dataset: {
+    meta: { list: 'two-films', title_count: 1, built_at: '2026-12-03' },
+    titles: [{ id: 'tt0133093', title: 'The Matrix', type: 'movie', dates: [] }],
+  },
+  updatedAt: '2026-12-03',
+};
 
 function renderPanel(
   list: StoredList = { name: 'watchlist', titles: [], dataset: null, updatedAt: '2026-11-28' }
@@ -367,6 +402,167 @@ describe('ListsPanel', () => {
         titles: [expect.objectContaining({ id: 'tt0133093' })],
       })
     );
+  });
+
+  it('keeps a name the person typed when a file is chosen afterwards', async () => {
+    renderPanel(emptyBuiltinSample());
+    fireEvent.change(nameField(), { target: { value: 'Moja lista' } });
+    chooseFile('sparse-dates.json', BACKUP);
+    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('sparse-dates.json'));
+    expect(pasteField().value).toBe('');
+    expect(nameField().value).toBe('Moja lista');
+
+    chooseFile('horror.csv', CSV, 'text/csv');
+    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv'));
+    expect(nameField().value).toBe('Moja lista');
+  });
+
+  it('keeps the default name when the person types it again', async () => {
+    renderPanel(emptyBuiltinSample());
+    fireEvent.change(nameField(), { target: { value: 'watch' } });
+    fireEvent.change(nameField(), { target: { value: 'watchlist' } });
+    chooseFile('horror.csv', CSV, 'text/csv');
+    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv'));
+    expect(nameField().value).toBe('watchlist');
+  });
+
+  it('suggests the file name when Name is still the default', async () => {
+    renderPanel(emptyBuiltinSample());
+    expect(nameField().value).toBe('watchlist');
+    chooseFile('sparse-dates.json', BACKUP);
+    await waitFor(() => expect(nameField().value).toBe('sparse-dates'));
+    expect(pasteField().value).toBe('');
+  });
+
+  it('replaces a name that came from an earlier file', async () => {
+    renderPanel(emptyBuiltinSample());
+    chooseFile('horror.csv', CSV, 'text/csv');
+    await waitFor(() => expect(nameField().value).toBe('horror'));
+    chooseFile('sparse-dates.json', BACKUP);
+    await waitFor(() => expect(nameField().value).toBe('sparse-dates'));
+  });
+
+  it('fills Name from a file after the person clears it', async () => {
+    renderPanel(emptyBuiltinSample());
+    fireEvent.change(nameField(), { target: { value: 'Moja lista' } });
+    fireEvent.change(nameField(), { target: { value: '   ' } });
+    chooseFile('horror.csv', CSV, 'text/csv');
+    await waitFor(() => expect(nameField().value).toBe('horror'));
+  });
+
+  it('lets a file rename a replacement while the name is still the one on the list', async () => {
+    renderPanel({
+      name: 'watchlist',
+      title: 'Friday night',
+      titles: [],
+      dataset: null,
+      updatedAt: '2026-12-03',
+    });
+    openReplacement();
+    expect(nameField().value).toBe('Friday night');
+    chooseFile('horror.csv', CSV, 'text/csv');
+    await waitFor(() => expect(nameField().value).toBe('horror'));
+  });
+
+  it('keeps a typed name when the chosen backup carries a display name', async () => {
+    renderPanel(emptyBuiltinSample());
+    fireEvent.change(nameField(), { target: { value: 'Moja lista' } });
+    chooseFile('two-films-dates.json', backupFile({ list: 'two-films', title: 'Filmy na zimę', title_count: 1 }));
+    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('two-films-dates.json'));
+    expect(nameField().value).toBe('Moja lista');
+  });
+
+  it('downloads a backup and restores the display name, including spaces and Polish letters', async () => {
+    let blob: Blob | null = null;
+    let downloadName = '';
+    const urlWith = URL as unknown as {
+      createObjectURL?: (value: Blob) => string;
+      revokeObjectURL?: (value: string) => void;
+    };
+    const prevCreate = urlWith.createObjectURL;
+    const prevRevoke = urlWith.revokeObjectURL;
+    urlWith.createObjectURL = (value: Blob) => {
+      blob = value;
+      return 'blob:backup';
+    };
+    urlWith.revokeObjectURL = () => {};
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      downloadName = this.download;
+    });
+    try {
+      renderPanel(NAMED_LIST);
+      fireEvent.click(screen.getByRole('button', { name: 'Download backup' }));
+      await waitFor(() => expect(blob).not.toBeNull());
+      expect(downloadName).toBe('two-films-dates.json');
+      const json = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => reject(reader.error);
+        reader.readAsText(blob as Blob);
+      });
+      expect(JSON.parse(json).meta).toEqual(
+        expect.objectContaining({ list: 'two-films', title: 'Filmy na zimę' })
+      );
+
+      cleanup();
+      renderPanel(emptyBuiltinSample());
+      chooseFile(downloadName, json);
+      await waitFor(() => expect(nameField().value).toBe('Filmy na zimę'));
+      expect(pasteField().value).toBe('');
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('two-films-dates.json');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Restore backup' }));
+      await waitFor(() => expect(saveYourList).toHaveBeenCalled());
+      expect(saveYourList).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'filmy-na-zim-',
+          title: 'Filmy na zimę',
+          source: { kind: 'dates_json', file: 'two-films-dates.json' },
+          dataset: expect.objectContaining({
+            meta: expect.objectContaining({ list: 'filmy-na-zim-', title: 'Filmy na zimę' }),
+          }),
+        })
+      );
+    } finally {
+      click.mockRestore();
+      if (prevCreate) urlWith.createObjectURL = prevCreate;
+      else delete urlWith.createObjectURL;
+      if (prevRevoke) urlWith.revokeObjectURL = prevRevoke;
+      else delete urlWith.revokeObjectURL;
+    }
+  });
+
+  it('names an older backup from its key, not the download suffix', async () => {
+    renderPanel(emptyBuiltinSample());
+    chooseFile('two-films-dates.json', backupFile({ list: 'two-films', title_count: 1 }));
+    await waitFor(() => expect(nameField().value).toBe('two-films'));
+    fireEvent.click(screen.getByRole('button', { name: 'Restore backup' }));
+    await waitFor(() => expect(saveYourList).toHaveBeenCalled());
+    expect(saveYourList).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'two-films',
+        source: { kind: 'dates_json', file: 'two-films-dates.json' },
+      })
+    );
+    const [saved] = saveYourList.mock.calls[0] as unknown as [StoredList];
+    expect(saved.title).toBeUndefined();
+    expect(saved.dataset?.meta.title).toBeUndefined();
+  });
+
+  it('does not shorten a list whose name already ends in -dates', async () => {
+    renderPanel(emptyBuiltinSample());
+    chooseFile('oscar-dates-dates.json', backupFile({ list: 'oscar-dates', title_count: 1 }));
+    await waitFor(() => expect(nameField().value).toBe('oscar-dates'));
+    cleanup();
+    renderPanel(emptyBuiltinSample());
+    chooseFile('oscar-dates.json', backupFile({ list: 'watchlist', title_count: 1 }));
+    await waitFor(() => expect(nameField().value).toBe('oscar-dates'));
+    cleanup();
+    renderPanel(emptyBuiltinSample());
+    chooseFile('oscar-dates.csv', CSV, 'text/csv');
+    await waitFor(() => expect(nameField().value).toBe('oscar-dates'));
   });
 });
 

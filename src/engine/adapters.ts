@@ -1,3 +1,4 @@
+import { normalizeListTitle } from './storage';
 import { withoutSeries } from './titleTypes';
 import type { DatesDataset, ImportedTitle } from './types';
 
@@ -379,6 +380,56 @@ function parseTextIds(text: string): { titles: ImportedTitle[]; dropped: string[
 /** A dates.json backup already holds its dates, so it can be restored without a build. */
 export function isDatesBackup(raw: string): boolean {
   return sniffFormat(raw) === 'dates_json';
+}
+
+/** `dates.json` and `titles.json` name the file, not the list. */
+const GENERIC_FILE_STEMS = new Set(['dates', 'titles']);
+
+function fileStem(fileName: string): string {
+  return fileName
+    .replace(/\.(csv|txt|json)$/i, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-');
+}
+
+function slugKey(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9_-]+/g, '-');
+}
+
+/** Title and key stored on a dates.json backup, when this text is one. */
+function backupNaming(raw: string): { title: string | null; list: string | null } | null {
+  if (!isDatesBackup(raw)) return null;
+  try {
+    const parsed = JSON.parse(raw.replace(/^\ufeff/, '').trim()) as {
+      meta?: { title?: unknown; list?: unknown };
+    };
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { title: null, list: null };
+    }
+    const meta = parsed.meta;
+    if (!meta || typeof meta !== 'object') return { title: null, list: null };
+    const title = typeof meta.title === 'string' ? normalizeListTitle(meta.title) : '';
+    const list = typeof meta.list === 'string' ? meta.list.trim() : '';
+    return { title: title || null, list: list || null };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Name a chosen file offers for the list, or null when the file should leave
+ * Name alone. A backup's stored display name wins, so "Filmy na zimę" survives
+ * a download called `two-films-dates.json`. An older backup has no title: the
+ * `-dates` on `${key}-dates.json` is only the download suffix, and a key that
+ * itself ends in `-dates` stays whole.
+ */
+export function suggestedImportName(fileName: string, raw: string): string | null {
+  const backup = backupNaming(raw);
+  if (backup?.title) return backup.title;
+  const stem = fileStem(fileName);
+  if (backup?.list && stem === `${slugKey(backup.list)}-dates`) return backup.list;
+  if (!stem || GENERIC_FILE_STEMS.has(stem)) return null;
+  return stem;
 }
 
 /** Parses an import and leaves out the TV series it can recognise by type. */

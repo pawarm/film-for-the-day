@@ -1,3 +1,4 @@
+import { normalizeListTitle } from './storage';
 import type { DateEntry, DatesDataset, TitleRecord } from './types';
 
 export interface TitleDateEdits {
@@ -89,11 +90,23 @@ function stripRuntimeFields(item: DateEntry): DateEntry {
   return rest;
 }
 
-/** dates.json backup of the list as currently shown: user dates in, hidden dates out. */
-export function datasetForExport(dataset: DatesDataset, edits: ListDateEdits): DatesDataset {
+/**
+ * dates.json backup of the list as currently shown: user dates in, hidden dates
+ * out, and the display name kept for a later restore.
+ */
+export function datasetForExport(
+  dataset: DatesDataset,
+  edits: ListDateEdits,
+  displayName?: string
+): DatesDataset {
   const titles = applyDateEdits(dataset.titles, edits).map((t) => ({
     ...t,
     dates: visibleDates(t.dates).map(stripRuntimeFields),
   }));
-  return { ...dataset, titles };
+  if (displayName === undefined) return { ...dataset, titles };
+  const title = normalizeListTitle(displayName);
+  const meta = { ...dataset.meta };
+  if (title) meta.title = title;
+  else delete meta.title;
+  return { ...dataset, meta, titles };
 }

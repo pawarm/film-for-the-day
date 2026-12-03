@@ -83,4 +83,22 @@ describe('date fingerprints and overlay', () => {
     expect(exported.titles[0].dates[0].hidden).toBeUndefined();
     expect(exported.titles[0].dates[0].source).toBe('user');
   });
+
+  it('stores the display name on a backup and leaves the original dataset alone', () => {
+    const titles = [makeTitle('tt1', 'Network', [usPremiere])];
+    const dataset: DatesDataset = { meta: { list: 'two-films', title_count: 1 }, titles };
+    const exported = datasetForExport(dataset, {}, '  Filmy   na zimę  ');
+    expect(exported.meta.title).toBe('Filmy na zimę');
+    expect(exported.meta.list).toBe('two-films');
+    expect(dataset.meta).toEqual({ list: 'two-films', title_count: 1 });
+  });
+
+  it('leaves an existing backup title in place when no display name is passed', () => {
+    const dataset: DatesDataset = {
+      meta: { list: 'two-films', title: 'Filmy na zimę', title_count: 1 },
+      titles: [],
+    };
+    expect(datasetForExport(dataset, {}).meta.title).toBe('Filmy na zimę');
+    expect(datasetForExport(dataset, {}, '   ').meta.title).toBeUndefined();
+  });
 });

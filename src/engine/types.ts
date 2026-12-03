@@ -154,6 +154,8 @@ export interface CoverageStats {
 
 interface DatasetMeta {
   list: string;
+  /** Display name kept on a backup, such as "Filmy na zimę". */
+  title?: string;
   title_count: number;
   coverage?: CoverageStats;
   built_at?: string;

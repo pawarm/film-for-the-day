@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { isDatesBackup, parseContent } from '../engine/adapters';
+import { isDatesBackup, parseContent, suggestedImportName } from '../engine/adapters';
 import { buildDatasetInBrowser } from '../engine/build';
 import { MONTHS, parseIsoDateString } from '../engine/calendar';
 import { datasetForExport } from '../engine/dateEdits';
@@ -8,6 +8,7 @@ import {
   clearYourList,
   listDisplayName,
   loadDateEdits,
+  normalizeListTitle,
   SAMPLE_LIST_NAME,
   saveYourList,
   SharedCache,
@@ -223,8 +224,14 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const abortRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const fileTicket = useRef(0);
-  /** Set once the person types a name, or a chosen file name is used as one. */
+  /**
+   * Set once the person types a name, or a chosen file supplies one, so a list
+   * that finishes loading does not replace it.
+   */
   const nameLocked = useRef(false);
+  /** Set only when the person types. A file may still replace its own earlier suggestion. */
+  const nameTyped = useRef(false);
+  const targetNameRef = useRef(targetName);
   const isBuilding = busy !== null;
   const addingNew = busy === 'new';
   const yours = list.isBuiltin ? null : list;
@@ -235,7 +242,9 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   // name until the person types one, or a chosen file supplies one.
   useEffect(() => {
     if (nameLocked.current) return;
-    setTargetName(importNameFor(list));
+    const next = importNameFor(list);
+    targetNameRef.current = next;
+    setTargetName(next);
   }, [list.isBuiltin, list.name, list.title]);
 
   const handleFile = async (file: File) => {
@@ -255,18 +264,20 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     setErrorMsg(null);
     if (failedBuild?.kind === 'new') setFailedBuild(null);
     setChosen({ name: file.name, text, backup: isDatesBackup(text) });
-    const base = file.name
-      .replace(/\.(csv|txt|json)$/i, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]+/g, '-');
-    if (base && base !== 'dates' && base !== 'titles') {
+    // A name typed by hand stays. The file fills Name only while the field is
+    // empty, still the default, or still a suggestion from an earlier file.
+    const suggestion = suggestedImportName(file.name, text);
+    const keepTyped = nameTyped.current && targetNameRef.current.trim() !== '';
+    if (!keepTyped && suggestion) {
+      nameTyped.current = false;
       nameLocked.current = true;
-      setTargetName(base);
+      targetNameRef.current = suggestion;
+      setTargetName(suggestion);
     }
   };
 
   const handleImportAndBuild = async () => {
-    const typedName = targetName.trim().replace(/\s+/g, ' ').slice(0, 80);
+    const typedName = normalizeListTitle(targetName);
     const keyed = typedName.toLowerCase().replace(/[^a-z0-9_-]/g, '-') || 'watchlist';
     // The sample's key stays the sample's, so a link to it never means yours.
     const cleanName = keyed === SAMPLE_LIST_NAME ? `my-${keyed}` : keyed;
@@ -306,14 +317,15 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
     try {
       if (parsed.prebuiltDataset) {
-        const dataset = {
-          ...parsed.prebuiltDataset,
-          meta: {
-            ...parsed.prebuiltDataset.meta,
-            list: cleanName,
-            ...(parsed.skippedSeries > 0 ? { skipped_series: parsed.skippedSeries } : {}),
-          },
+        const meta = {
+          ...parsed.prebuiltDataset.meta,
+          list: cleanName,
+          ...(parsed.skippedSeries > 0 ? { skipped_series: parsed.skippedSeries } : {}),
         };
+        // Keep the backup's stored name aligned with the name in the field.
+        if (title) meta.title = title;
+        else delete meta.title;
+        const dataset = { ...parsed.prebuiltDataset, meta };
         await saveYourList({
           name: cleanName,
           ...(title ? { title } : {}),
@@ -441,7 +453,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const handleDownload = async (list: StoredList) => {
     if (!list.dataset) return;
     const edits = await loadDateEdits(list.name);
-    const dataset = datasetForExport(list.dataset, edits);
+    const dataset = datasetForExport(list.dataset, edits, listDisplayName(list));
     const json = JSON.stringify(dataset, null, 2) + '\n';
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -573,6 +585,8 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
               value={targetName}
               onChange={(e) => {
                 nameLocked.current = true;
+                nameTyped.current = true;
+                targetNameRef.current = e.target.value;
                 setTargetName(e.target.value);
               }}
               placeholder="watchlist"
