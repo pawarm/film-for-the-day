@@ -97,6 +97,16 @@ html {
   overflow-x: clip;
 }
 
+html.lock-card-scroll,
+html.lock-card-scroll body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.lock-card-scroll .card {
+  touch-action: pinch-zoom;
+}
+
 body {
   margin: 0;
   background-color: var(--bg);

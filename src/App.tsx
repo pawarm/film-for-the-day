@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DayNav } from './components/DayNav';
 import { DayStrip } from './components/DayStrip';
 import { CardSkeleton, TitleCard } from './components/TitleCard';
@@ -41,7 +41,8 @@ function isChooserTarget(target: EventTarget | null): boolean {
 }
 
 export const App: React.FC = () => {
-  const [bootShare] = useState(() => parseBootSearch(window.location.search, isHomeScreenApp()));
+  const [homeScreen] = useState(isHomeScreenApp);
+  const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen));
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
   const [view, setView] = useState<View>('card');
   const [selectedDate, setSelectedDate] = useState<CalDate>(
@@ -51,6 +52,28 @@ export const App: React.FC = () => {
   const [bootIso] = useState(() => formatIsoDate(bootShare.date ?? todayCalDate()));
   const [inspectedFilm, setInspectedFilm] = useState<TitleRecord | null>(null);
   const [homeRegion, setHomeRegion] = useState<HomeRegion>(() => readHomeRegion());
+  const shellRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const shell = shellRef.current;
+    if (!homeScreen || view !== 'card' || !shell) return;
+
+    // Let short viewports and enlarged text scroll if the card needs more room.
+    const root = document.documentElement;
+    const syncScroll = () => {
+      root.classList.toggle('lock-card-scroll', shell.offsetHeight <= root.clientHeight);
+    };
+    const observer = new ResizeObserver(syncScroll);
+    observer.observe(shell);
+    window.addEventListener('resize', syncScroll);
+    syncScroll();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', syncScroll);
+      root.classList.remove('lock-card-scroll');
+    };
+  }, [homeScreen, view]);
 
   const { list: activeList, loaded, refresh: refreshList } = useYourList();
   const iso = formatIsoDate(selectedDate);
@@ -186,7 +209,7 @@ export const App: React.FC = () => {
     : listDisplayName(activeList);
 
   return (
-    <div className={`app-shell ${view === 'card' ? 'is-card' : ''}`}>
+    <div ref={shellRef} className={`app-shell ${view === 'card' ? 'is-card' : ''}`}>
       <Topbar
         view={view}
         selectedDate={selectedDate}

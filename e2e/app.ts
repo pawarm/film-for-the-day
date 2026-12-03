@@ -3,8 +3,8 @@ import { expect, type Page } from '@playwright/test';
 
 /** Bundled sample list, as of the ranking-union `lists/sample`. */
 export const SAMPLE = {
-  fingerprint: 'aqhg11',
-  filmCount: 581,
+  fingerprint: '12w4vpo',
+  filmCount: 560,
   firstTitle: 'The Shawshank Redemption',
   networkDate: '2026-11-27',
   stAndrew: '2026-11-29',

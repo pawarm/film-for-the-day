@@ -299,7 +299,12 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   const swipeHandlers = {
     onTouchStart: (e: React.TouchEvent) => {
       const t = e.touches[0];
-      touchStart.current = { x: t.clientX, y: t.clientY, at: Date.now() };
+      touchStart.current = e.touches.length === 1
+        ? { x: t.clientX, y: t.clientY, at: Date.now() }
+        : null;
+    },
+    onTouchCancel: () => {
+      touchStart.current = null;
     },
     onTouchEnd: (e: React.TouchEvent) => {
       const start = touchStart.current;

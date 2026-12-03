@@ -5,6 +5,7 @@ import { compareNextFilmDates, nextFilmDate } from '../nextDate';
 import { collect } from '../pick';
 import type { DatesDataset } from '../types';
 import { listCoverage } from '../../../scripts/sample-coverage';
+import { SAMPLE } from '../../../scripts/sample-films';
 import sampleDates from '../../../lists/sample/dates.json';
 import letterboxdCsv from '../../../samples/letterboxd_sample.csv?raw';
 import { loadBuiltinSampleList } from '../storage';
@@ -25,6 +26,21 @@ describe('bundled sample list', () => {
     expect(dataset.meta.title_count).toBeGreaterThanOrEqual(20);
     expect(titles).toHaveLength(dataset.meta.title_count);
     expect(dataset.meta.coverage?.with_story_or_event).toBeGreaterThan(0);
+  });
+
+  it('only curates films from 2023 or earlier and bundles the same titles', () => {
+    expect(Math.max(...SAMPLE.map((film) => film.year))).toBe(2023);
+    expect(titles.map(({ id, year }) => ({ id, year }))).toEqual(
+      SAMPLE.map(({ id, year }) => ({ id, year }))
+    );
+  });
+
+  it('keeps Godzilla Minus One as an exact match for Godzilla Day', () => {
+    const picks = collect(titles, { year: 2026, month: 11, day: 3 }, 0);
+    const godzilla = picks.find((pick) => pick.film.title === 'Godzilla Minus One');
+    expect(godzilla?.reasons.some((reason) =>
+      reason.kind === 'thematic' && reason.description?.includes('Godzilla Day')
+    )).toBe(true);
   });
 
   it("names Cinderella's soonest kept date, not a supporting voice birthday", () => {
@@ -103,7 +119,7 @@ describe('bundled sample list', () => {
     );
   });
 
-  // A full year of 581 films is more than Vitest's 5s default on GitHub's runners.
+  // A full year of the sample is more than Vitest's 5s default on GitHub's runners.
   it('has a film of its own on every day of the year', () => {
     let quiet = 0;
     for (let i = 0; i < 365; i++) {

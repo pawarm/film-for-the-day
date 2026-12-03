@@ -4,7 +4,7 @@ A client-side film recommendation engine based on calendar dates. It works with 
 
 Runs **100% in the browser** as a static Single Page Application (Vite + React + TypeScript) designed for zero-cost hosting on **GitHub Pages**.
 
-The app starts with a bundled demo list of 581 films (`sample`), the union of top-rated lists from IMDb, TMDB, Letterboxd and Filmweb plus a few themed-day titles, which has a film on every day of the year. Your own list replaces it. It's stored in your browser's `IndexedDB` and never uploaded anywhere.
+The app starts with a bundled demo list of 560 films from 2023 or earlier (`sample`), drawn from top-rated lists on IMDb, TMDB, Letterboxd and Filmweb plus a few themed-day titles. It has a film on every day of the year. Your own list replaces it. It's stored in your browser's `IndexedDB` and never uploaded anywhere.
 
 ## Quick start
 
