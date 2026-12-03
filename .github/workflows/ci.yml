@@ -1,7 +1,6 @@
 name: CI
 
-# Test and build every pull request and branch push, so a broken build is
-# caught before it reaches main (deploy.yml only runs on main).
+# Test pull requests and branch pushes. The Pages workflow tests main separately.
 on:
   pull_request:
   push:
@@ -41,6 +40,10 @@ jobs:
 
       - name: Run Playwright tests
         run: npm run test:e2e
+
+      - name: Build the development PWA
+        if: github.event_name == 'push' && github.ref == 'refs/heads/development'
+        run: npm run build:pages-preview
 
       - name: Prepare Playwright HTML report
         if: ${{ !cancelled() }}
