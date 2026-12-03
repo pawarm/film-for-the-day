@@ -124,7 +124,7 @@ test.describe('Films list', () => {
     await openFilms(page);
     await page.getByLabel('Search films').fill(film);
     await filmRow(page, film).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Show 9 July 2026' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Go to 9 July 2026' }).click();
     await expect(title).toHaveText(film);
 
     await page.getByRole('button', { name: /^Choose a date/ }).click();

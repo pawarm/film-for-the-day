@@ -171,6 +171,11 @@ textarea {
   align-items: center;
 }
 
+/* A flex item drops a leading space, which glued the dot to the list name. */
+.topbar-hint {
+  white-space: pre;
+}
+
 .topbar-list-icon {
   display: none;
 }
@@ -589,7 +594,8 @@ textarea {
   flex: 0 0 var(--strip-cell);
   width: var(--strip-cell);
   margin: 0;
-  padding: 0;
+  /* Room for a focus ring inside the strip, which clips anything past its edge. */
+  padding: 4px 0;
   appearance: none;
   background: none;
   border: none;
@@ -617,6 +623,11 @@ textarea {
 .strip-day:hover,
 .strip-day:focus-visible {
   color: var(--accent);
+}
+
+.strip-day:focus-visible {
+  /* The strip's overflow cuts off a ring drawn outside the day. */
+  outline-offset: -3px;
 }
 
 .strip-weekday {

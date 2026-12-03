@@ -67,6 +67,12 @@ test.describe('Home and theme', () => {
     await expect(menu).toBeVisible();
     await page.locator('main.card').click({ position: { x: 20, y: 20 } });
     await expect(menu).toHaveCount(0);
+
+    await home.click();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(menu).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Appearance/ })).toBeFocused();
   });
 
   test('H04 Light, Dark, and Auto apply and persist', async ({ page }) => {

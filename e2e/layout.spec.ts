@@ -219,7 +219,7 @@ test.describe('Layout', () => {
     await expect(strip.getByRole('button', { name: /26 November/ })).toHaveAttribute('aria-current', 'date');
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
 
-    await strip.getByRole('button', { name: /, today$/ }).click();
+    await strip.getByRole('button', { name: /, today/ }).click();
     await expect(page).not.toHaveURL(/[?&]date=/);
     await expect(strip).toBeHidden();
   });

@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { readTheme, THEME_OPTIONS, writeTheme, type ThemeChoice } from '../theme';
+import { listenForMenuDismiss } from './menuDismiss';
 
 function systemScheme(): 'light' | 'dark' {
   if (typeof window.matchMedia !== 'function') return 'dark';
@@ -70,12 +71,11 @@ export const ThemeSwitch: React.FC = () => {
 
   useEffect(() => {
     if (!open) return;
-    rootRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
-    const onPointer = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
+    const root = rootRef.current;
+    if (!root) return;
+    const stop = listenForMenuDismiss(root, () => setOpen(false));
+    root.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+    return stop;
   }, [open]);
 
   const choose = (choice: ThemeChoice) => {

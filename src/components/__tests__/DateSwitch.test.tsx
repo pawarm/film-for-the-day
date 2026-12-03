@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DateSwitch } from '../DateSwitch';
 import { WEEKDAYS, weekdayMon0 } from '../../engine/calendar';
 
@@ -50,6 +50,38 @@ describe('DateSwitch', () => {
     const { onPickDate, button } = renderSwitch();
     fireEvent.click(button);
     fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(screen.getByText('December 2026')).toBeTruthy();
+    expect(onPickDate).not.toHaveBeenCalled();
+  });
+
+  it('closes when focus leaves, and stays open while focus is inside', () => {
+    const { onPickDate, button } = renderSwitch();
+    fireEvent.click(button);
+    act(() => {
+      screen.getByRole('button', { name: 'Today' }).focus();
+    });
+    expect(screen.getByRole('dialog')).toBeTruthy();
+
+    act(() => {
+      document.body.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    });
+    expect(screen.getByRole('dialog')).toBeTruthy();
+
+    act(() => {
+      screen.getByRole('button', { name: 'Outside' }).focus();
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onPickDate).not.toHaveBeenCalled();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('stays open when the keyboard moves into the next month', () => {
+    const { onPickDate, button } = renderSwitch();
+    fireEvent.click(button);
+    for (let step = 0; step < 4; step += 1) {
+      fireEvent.keyDown(screen.getByRole('dialog'), { key: 'ArrowRight' });
+    }
+    expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getByText('December 2026')).toBeTruthy();
     expect(onPickDate).not.toHaveBeenCalled();
   });

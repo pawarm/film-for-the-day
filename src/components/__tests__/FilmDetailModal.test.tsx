@@ -135,7 +135,7 @@ describe('FilmDetailModal', () => {
       ],
     };
     const props = renderSheet('PL', { film, defaultIso: '2026-02-15' });
-    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Hide this date/ }));
     expect(props.onHideDate).toHaveBeenCalledWith(
       'tt23289160',
       expect.arrayContaining([
@@ -172,14 +172,16 @@ describe('FilmDetailModal', () => {
 
   it('jumps to a date and closes', () => {
     const props = renderSheet('PL');
-    fireEvent.click(screen.getByRole('button', { name: 'Show 18 February 2027' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Go to 18 February 2027' }));
     expect(props.onJumpTo).toHaveBeenCalledWith({ year: 2027, month: 2, day: 18 });
     expect(props.onClose).toHaveBeenCalled();
   });
 
   it('hides a date', () => {
     const props = renderSheet('PL');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Hide' })[0]);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Hide this date, 1 December 2026, Polish premiere' })
+    );
     expect(props.onHideDate).toHaveBeenCalledWith('tt23289160', godzilla.dates[2]);
   });
 
@@ -192,7 +194,26 @@ describe('FilmDetailModal', () => {
     expect(rowTexts()[0]).toBe('1 Dec Polish premiere');
     expect(document.querySelector('.fact-row')?.classList.contains('is-hidden')).toBe(true);
     expect(document.querySelector('.fact-row .fact-detail')?.textContent).toContain('hidden');
-    expect(screen.getByRole('button', { name: 'Show' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Show this date again, 1 December 2026, Polish premiere' })
+    ).toBeTruthy();
+  });
+
+  it('names go to, show, and hide with the date, and leaves a future day disabled', () => {
+    renderSheet('PL');
+    expect(
+      (screen.getByRole('button', { name: 'Go to 18 February 2027' }) as HTMLButtonElement).disabled
+    ).toBe(false);
+    const future = screen.getByRole('button', { name: '1 November 2027' }) as HTMLButtonElement;
+    expect(future.disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Go to 1 November 2027' })).toBeNull();
+    expect(
+      (
+        screen.getByRole('button', {
+          name: 'Hide this date, 1 November 2027, World premiere at the Tokyo International Film Festival',
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(false);
   });
 
   it('says when a hidden date takes the film off the day', () => {

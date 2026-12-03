@@ -231,6 +231,8 @@ const FactRows: React.FC<{
         const newYear = yearDividers[idx];
         const key = row.items.map((d) => dateFingerprint(d)).join('/');
         const future = row.next && diffDays(row.next, today) > 0;
+        const identity = row.next ? `${longDate(row.next)}, ${main}` : main;
+        const jump = row.next ? (future ? longDate(row.next) : `Go to ${longDate(row.next)}`) : undefined;
         return (
           <React.Fragment key={key || idx}>
             {newYear !== null && <li className="fact-year">{newYear}</li>}
@@ -244,11 +246,12 @@ const FactRows: React.FC<{
                   className="fact-day"
                   disabled={!!future}
                   onClick={() => {
-                    onJumpTo(row.next!);
+                    if (future || !row.next) return;
+                    onJumpTo(row.next);
                     onClose();
                   }}
-                  title={`${future ? '' : 'Show '}${longDate(row.next)}`}
-                  aria-label={`${future ? '' : 'Show '}${longDate(row.next)}`}
+                  title={jump}
+                  aria-label={jump}
                 >
                   {shortDayMonth(row.next)}
                 </button>
@@ -267,8 +270,8 @@ const FactRows: React.FC<{
                 <button
                   type="button"
                   className="icon-btn"
-                  aria-label="Show"
-                  title="Show this date again"
+                  aria-label={`Show this date again, ${identity}`}
+                  title={`Show this date again, ${identity}`}
                   onClick={() => onShowDate(filmId, hideTarget(row.items))}
                 >
                   <EyeIcon off />
@@ -277,8 +280,8 @@ const FactRows: React.FC<{
                 <button
                   type="button"
                   className="icon-btn"
-                  aria-label="Hide"
-                  title="Leave this date out of daily picks"
+                  aria-label={`Hide this date, ${identity}`}
+                  title={`Hide this date, ${identity}`}
                   onClick={() => onHideDate(filmId, hideTarget(row.items))}
                 >
                   <EyeIcon />

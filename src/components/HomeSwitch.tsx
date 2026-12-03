@@ -5,6 +5,7 @@ import {
   regionLabel,
   type HomeRegion,
 } from '../engine/region';
+import { listenForMenuDismiss } from './menuDismiss';
 
 /** What the current home changes, shown when the code in the bar is hovered. */
 const HOME_HINTS: Record<HomeRegion, string> = {
@@ -32,12 +33,11 @@ export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange }) 
 
   useEffect(() => {
     if (!open) return;
-    rootRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
-    const onPointer = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
+    const root = rootRef.current;
+    if (!root) return;
+    const stop = listenForMenuDismiss(root, () => setOpen(false));
+    root.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+    return stop;
   }, [open]);
 
   const choose = (region: HomeRegion) => {

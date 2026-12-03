@@ -38,7 +38,25 @@ test.describe('Boot', () => {
   test('B05 the sample list invites you to add yours', async ({ page }) => {
     await openCard(page);
     await expect(listButton(page)).toHaveAttribute('aria-label', 'Sample list · add yours');
-    await expect(page.locator('.topbar-hint')).toBeVisible();
+    const hint = page.locator('.topbar-hint');
+    await expect(hint).toBeVisible();
+    await expect(hint).toHaveText(' · add yours');
+    const gap = await hint.evaluate((el) => {
+      const text = el.firstChild;
+      if (!text) return { before: 0, after: 0 };
+      const before = document.createRange();
+      before.setStart(text, 0);
+      before.setEnd(text, 1);
+      const after = document.createRange();
+      after.setStart(text, 2);
+      after.setEnd(text, 3);
+      return {
+        before: before.getBoundingClientRect().width,
+        after: after.getBoundingClientRect().width,
+      };
+    });
+    expect(gap.before).toBeGreaterThan(0);
+    expect(gap.before).toBeCloseTo(gap.after, 0);
   });
 
   test('B06 a home-screen app opens today, not the date in its URL', async ({ page }) => {

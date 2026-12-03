@@ -89,18 +89,22 @@ export const DayStrip: React.FC<DayStripProps> = ({
             const isSelected = i === SPAN;
             const isToday = iso === todayIso;
             const weekday = WEEKDAYS[weekdayMon0(d)];
+            // Future days are not in the strip. A dot still must not name a film ahead of today.
+            const film = diffDays(d, today) <= 0 && hasMatch(d);
             return (
               <button
                 key={iso}
+                type="button"
                 className={`strip-day ${isSelected ? 'is-selected' : ''} ${isToday ? 'is-today' : ''}`}
                 onClick={() => onSelect(d)}
-                aria-label={`${weekday} ${fmtDmy(d.day, d.month, d.year)}${isToday ? ', today' : ''}`}
+                tabIndex={isSelected ? 0 : -1}
+                aria-label={`${weekday} ${fmtDmy(d.day, d.month, d.year)}${isToday ? ', today' : ''}${film ? ', has a film' : ''}`}
                 aria-current={isSelected ? 'date' : undefined}
               >
                 <span className="strip-day-body">
                   <span className="strip-weekday">{isToday ? 'Today' : weekday.slice(0, 3)}</span>
                   <span className="strip-num">{d.day}</span>
-                  <span className={`strip-dot ${hasMatch(d) ? 'is-on' : ''}`} />
+                  <span className={`strip-dot ${film ? 'is-on' : ''}`} />
                 </span>
               </button>
             );

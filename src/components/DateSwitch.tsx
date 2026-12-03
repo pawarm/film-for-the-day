@@ -11,6 +11,7 @@ import {
   WEEKDAYS,
 } from '../engine/calendar';
 import { shortDayMonth } from '../engine/dateLabels';
+import { listenForMenuDismiss } from './menuDismiss';
 
 function shortDate(d: CalDate): string {
   const weekday = WEEKDAYS[weekdayMon0(d)].slice(0, 3);
@@ -59,12 +60,11 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, today, onP
 
   useEffect(() => {
     if (!open) return;
-    rootRef.current?.querySelector<HTMLElement>(`[data-iso="${formatIsoDate(cursor)}"]`)?.focus();
-    const onPointer = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
+    const root = rootRef.current;
+    if (!root) return;
+    const stop = listenForMenuDismiss(root, () => setOpen(false));
+    root.querySelector<HTMLElement>(`[data-iso="${formatIsoDate(cursor)}"]`)?.focus();
+    return stop;
   }, [open, cursor]);
 
   const choose = (date: CalDate) => {

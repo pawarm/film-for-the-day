@@ -246,7 +246,7 @@ test.describe('Your list', () => {
     await filmRow(page, 'Network').click();
     const row = page.locator('.fact-row:not(.is-on-day)').first();
     const main = (await row.locator('.fact-main').textContent())?.trim() ?? '';
-    await row.getByRole('button', { name: 'Hide', exact: true }).click();
+    await row.getByRole('button', { name: /^Hide this date/ }).click();
     await page.getByRole('button', { name: 'Close' }).click();
 
     await openYourList(page);

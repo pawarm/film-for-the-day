@@ -76,7 +76,9 @@ test.describe('Navigation', () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await openCard(page, '?date=2026-12-02');
       const strip = page.locator('.day-strip');
-      await expect(strip.getByRole('button').last()).toHaveAccessibleName('Thursday 3 December 2026, today');
+      await expect(strip.getByRole('button').last()).toHaveAccessibleName(
+        'Thursday 3 December 2026, today, has a film'
+      );
       await expect(strip.getByRole('button', { name: 'Friday 4 December 2026' })).toHaveCount(0);
 
       await dateButton(page).click();
@@ -176,7 +178,33 @@ test.describe('Navigation', () => {
 
     await openCard(page, `?date=${SAMPLE.christmasEve}`);
     await expect(page.locator('.day-strip')).toHaveClass(/is-active/);
-    await expect(page.locator('.strip-day.is-selected')).toHaveAttribute('aria-current', 'date');
+    const selected = page.locator('.strip-day.is-selected');
+    await expect(selected).toHaveAttribute('aria-current', 'date');
+    await expect(selected).toHaveAttribute('tabindex', '0');
+    const otherStops = await page.locator('.strip-day:not(.is-selected)').evaluateAll((els) =>
+      els.map((el) => el.getAttribute('tabindex'))
+    );
+    expect(otherStops.length).toBeGreaterThan(0);
+    expect(otherStops.every((value) => value === '-1')).toBe(true);
+    const ring = await selected.evaluate((el) => {
+      (el as HTMLElement).focus({ focusVisible: true } as FocusOptions);
+      const strip = el.closest('.day-strip')!.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      const width = parseFloat(style.outlineWidth) || 0;
+      const offset = parseFloat(style.outlineOffset) || 0;
+      const outset = offset + width;
+      return {
+        width,
+        outerTop: rect.top - outset,
+        outerBottom: rect.bottom + outset,
+        stripTop: strip.top,
+        stripBottom: strip.bottom,
+      };
+    });
+    expect(ring.width).toBeGreaterThan(0);
+    expect(ring.outerTop).toBeGreaterThanOrEqual(ring.stripTop - 0.5);
+    expect(ring.outerBottom).toBeLessThanOrEqual(ring.stripBottom + 0.5);
   });
 
   test('N06 strip dots mark days that have a film', async ({ page }) => {
@@ -185,10 +213,10 @@ test.describe('Navigation', () => {
     await openCard(page, `?date=${SPARSE.emptyDate}`);
     await expect(page.locator('.strip-day.is-selected .strip-dot')).not.toHaveClass(/is-on/);
     await expect(
-      page.getByRole('button', { name: 'Tuesday 1 December 2026' }).locator('.strip-dot')
+      page.getByRole('button', { name: 'Tuesday 1 December 2026, has a film', exact: true }).locator('.strip-dot')
     ).toHaveClass(/is-on/);
     await expect(
-      page.getByRole('button', { name: 'Thursday 3 December 2026' }).locator('.strip-dot')
+      page.getByRole('button', { name: 'Thursday 3 December 2026', exact: true }).locator('.strip-dot')
     ).not.toHaveClass(/is-on/);
   });
 
@@ -251,6 +279,15 @@ test.describe('Navigation', () => {
     await expect(page.locator('.date-day:focus')).toHaveAttribute('data-iso', SAMPLE.networkDate);
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('.date-day:focus')).toHaveAttribute('data-iso', '2026-11-28');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('grid', { name: 'December 2026' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Choose a date' })).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Today', exact: true })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('dialog', { name: 'Choose a date' })).toHaveCount(0);
   });
 
   test('N12 Home and Appearance swallow left and right arrows', async ({ page }) => {

@@ -13,7 +13,7 @@ async function openNetworkSheet(page: Parameters<typeof openCard>[0]) {
 test.describe('Film sheet', () => {
   test('the date eye is a large tap with a small glyph', async ({ page }) => {
     await openNetworkSheet(page);
-    const eye = page.getByRole('button', { name: 'Hide', exact: true }).first();
+    const eye = page.getByRole('button', { name: /^Hide this date/ }).first();
     const size = await eye.evaluate((el) => {
       const root = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const box = el.getBoundingClientRect();
@@ -90,10 +90,10 @@ test.describe('Film sheet', () => {
     const row = page.locator('.fact-row:not(.is-on-day)').first();
     const main = (await row.locator('.fact-main').textContent())?.trim() ?? '';
     expect(main).not.toBe('');
-    await row.getByRole('button', { name: 'Hide', exact: true }).click();
+    await row.getByRole('button', { name: /^Hide this date/ }).click();
     await expect(row).toHaveClass(/is-hidden/);
     await expect(row.getByText(/hidden/)).toBeVisible();
-    await expect(row.getByRole('button', { name: 'Show', exact: true })).toBeVisible();
+    await expect(row.getByRole('button', { name: /^Show this date again/ })).toBeVisible();
 
     await page.getByRole('button', { name: 'Close' }).click();
     await page.reload();
@@ -103,7 +103,7 @@ test.describe('Film sheet', () => {
     const hidden = page.locator('.fact-row.is-hidden').filter({ hasText: main });
     await expect(hidden).toBeVisible();
 
-    await hidden.getByRole('button', { name: 'Show', exact: true }).click();
+    await hidden.getByRole('button', { name: /^Show this date again/ }).click();
     await expect(hidden).toHaveCount(0);
     await expect(page.getByRole('dialog').getByText(main).first()).toBeVisible();
   });
@@ -112,7 +112,7 @@ test.describe('Film sheet', () => {
     await openNetworkSheet(page);
     const onDayHide = page
       .locator('.fact-row.is-on-day')
-      .getByRole('button', { name: 'Hide', exact: true });
+      .getByRole('button', { name: /^Hide this date/ });
     const status = page.getByRole('status');
     while ((await onDayHide.count()) > 0 && !(await status.isVisible())) {
       await onDayHide.first().click();

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { HomeSwitch } from '../HomeSwitch';
 import type { HomeRegion } from '../../engine/region';
 
@@ -47,6 +47,23 @@ describe('HomeSwitch', () => {
     fireEvent.click(screen.getByRole('option', { name: 'United States' }));
     expect(onChange).toHaveBeenCalledWith('US');
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('closes when focus leaves, and stays open while focus is inside', () => {
+    const { onChange, button } = renderSwitch('PL');
+    fireEvent.click(button);
+    act(() => {
+      screen.getByRole('option', { name: 'United States' }).focus();
+    });
+    expect(screen.getByRole('listbox')).toBeTruthy();
+    expect(onChange).not.toHaveBeenCalled();
+
+    act(() => {
+      screen.getByRole('button', { name: 'Outside' }).focus();
+    });
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('closes on Escape and on a click outside, without choosing', () => {

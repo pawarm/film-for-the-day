@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ThemeSwitch } from '../ThemeSwitch';
 
 function mockScheme(light: boolean) {
@@ -66,6 +66,28 @@ describe('ThemeSwitch', () => {
     expect(button().getAttribute('aria-label')).toBe(
       'Appearance, Auto, matching this device, which is light'
     );
+  });
+
+  it('closes when focus leaves, and stays open while focus is inside', () => {
+    mockScheme(false);
+    render(
+      <div>
+        <ThemeSwitch />
+        <button type="button">Outside</button>
+      </div>
+    );
+    fireEvent.click(button());
+    act(() => {
+      screen.getByRole('option', { name: 'Dark' }).focus();
+    });
+    expect(screen.getByRole('listbox')).toBeTruthy();
+
+    act(() => {
+      screen.getByRole('button', { name: 'Outside' }).focus();
+    });
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+    expect(button().getAttribute('aria-expanded')).toBe('false');
   });
 
   it('closes on Escape and on a click outside, without choosing', () => {
