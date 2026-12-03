@@ -1,19 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { addDays, type CalDate, fmtDmy, weekdayMon0, WEEKDAYS } from '../engine/calendar';
+import { addDays, type CalDate, fmtDmy, todayCalDate } from '../engine/calendar';
 import type { NextMatch } from '../engine/pick';
 import { creditByline } from '../engine/credits';
 import { cardLinks } from '../engine/links';
 import { nearDayTag, reasonSentence, typeLabel } from '../engine/wording';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { PickResult, ScoredReason } from '../engine/types';
-import { cardFacts, closestPick, leadOf } from '../cardContent';
+import { cardFacts, closestPick, closestShown, leadOf } from '../cardContent';
 import { withViewTransition } from '../viewTransition';
 
 interface TitleCardProps {
   /** Ranked picks for the selected day, best first; on a day with no film of its own,
    *  films from the day before or after, offered as a suggestion. */
   picks: PickResult[];
-  /** The next day with a match; only looked up when nothing is on or next to the day. */
+  /** A later day with a film. The card does not name it. It only keeps the
+   *  empty-year line off when that film has to stay unsaid. */
   next: NextMatch | null;
   /** One film from the sample with a primary reason on this day. */
   sampleSuggestion?: PickResult | null;
@@ -216,10 +217,6 @@ const FactText: React.FC<{ r: ScoredReason; isToday: boolean }> = ({ r, isToday 
   );
 };
 
-function longDate(d: CalDate, withYear: boolean): string {
-  return `${WEEKDAYS[weekdayMon0(d)]} ${fmtDmy(d.day, d.month, withYear ? d.year : null)}`;
-}
-
 /** Where a film from the next day over sits: "tomorrow", or "the day before" off today. */
 function nextDayWord(delta: number, isToday: boolean): string {
   if (isToday) return delta < 0 ? 'yesterday' : 'tomorrow';
@@ -357,13 +354,15 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   };
 
   if (!lead) {
-    const closest = closestPick(picks);
+    const closest = closestShown(picks, selectedDate, todayCalDate());
+    // A neighbor or a later day can exist and still stay off the card.
+    const comingYearEmpty = !closest && !next && !closestPick(picks);
     return (
       <main className="card" {...swipeHandlers}>
         <h1 className="card-title is-empty" data-size="sm">
           {isToday ? 'No match today.' : `No match for ${fmtDmy(selectedDate.day, selectedDate.month)}.`}
         </h1>
-        {closest ? (
+        {closest && (
           <p className="card-reason">
             Closest:{' '}
             <TitleWithTail
@@ -372,16 +371,8 @@ export const TitleCard: React.FC<TitleCardProps> = ({
               onClick={() => onJumpTo(addDays(selectedDate, closest.delta))}
             />
           </p>
-        ) : next ? (
-          <p className="card-reason">
-            Next:{' '}
-            <button type="button" className="card-link is-accent" onClick={() => onJumpTo(next.date)}>
-              {next.pick.film.title}
-            </button>{' '}
-            on {longDate(next.date, next.date.year !== selectedDate.year)},{' '}
-            {isToday ? `in ${next.daysAhead} days` : `${next.daysAhead} days later`}.
-          </p>
-        ) : (
+        )}
+        {comingYearEmpty && (
           <p className="card-reason">This list has no dates in the coming year.</p>
         )}
         {sampleSuggestion && (

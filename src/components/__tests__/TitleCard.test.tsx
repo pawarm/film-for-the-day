@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DayNav } from '../DayNav';
 import { CardSkeleton, TitleCard } from '../TitleCard';
+import { addDays, fmtDmy, todayCalDate, type CalDate } from '../../engine/calendar';
+import type { NextMatch } from '../../engine/pick';
 import type { PickResult, ScoredReason } from '../../engine/types';
 import { useFilmOrder } from '../../useFilmOrder';
 
@@ -36,6 +38,46 @@ function pick(title: string): PickResult {
     reasons: [reason()],
     has_exact: true,
   };
+}
+
+function nearPick(title: string, delta: number): PickResult {
+  const item = pick(title);
+  item.has_exact = false;
+  item.reasons = [{ ...reason(), delta }];
+  return item;
+}
+
+function laterMatch(title: string, from: CalDate, daysAhead: number): NextMatch {
+  return { date: addDays(from, daysAhead), daysAhead, pick: pick(title) };
+}
+
+function renderEmpty({
+  picks = [],
+  next = null,
+  selectedDate,
+  isToday,
+  sampleSuggestion = null,
+}: {
+  picks?: PickResult[];
+  next?: NextMatch | null;
+  selectedDate: CalDate;
+  isToday: boolean;
+  sampleSuggestion?: PickResult | null;
+}) {
+  return render(
+    <TitleCard
+      picks={picks}
+      next={next}
+      sampleSuggestion={sampleSuggestion}
+      selectedDate={selectedDate}
+      isToday={isToday}
+      showExtras
+      homeRegion="WORLD"
+      shareUrl="https://example.test"
+      onShiftDay={() => {}}
+      onJumpTo={() => {}}
+    />
+  );
 }
 
 function renderCard(
@@ -369,6 +411,94 @@ describe('Share', () => {
 });
 
 describe('empty day', () => {
+  it('does not name a later film, and does not claim the year is empty', () => {
+    const today = todayCalDate();
+    renderEmpty({
+      next: laterMatch('Network', today, 16),
+      selectedDate: today,
+      isToday: true,
+      sampleSuggestion: pick('Heat'),
+    });
+    expect(screen.getByRole('heading', { name: 'No match today.' })).toBeTruthy();
+    expect(screen.queryByText(/Next:/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Network/ })).toBeNull();
+    expect(screen.queryByText(/in 16 days/)).toBeNull();
+    expect(screen.queryByText(/coming year/)).toBeNull();
+    expect(screen.getByRole('region', { name: 'From the sample list' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Heat on IMDb' })).toBeTruthy();
+  });
+
+  it('does not name tomorrow’s film', () => {
+    const today = todayCalDate();
+    renderEmpty({
+      picks: [nearPick('Network', 1)],
+      selectedDate: today,
+      isToday: true,
+    });
+    expect(screen.getByRole('heading', { name: 'No match today.' })).toBeTruthy();
+    expect(screen.queryByText(/Closest:/)).toBeNull();
+    expect(screen.queryByText(/tomorrow/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Network/ })).toBeNull();
+    expect(screen.queryByText(/coming year/)).toBeNull();
+  });
+
+  it('keeps a past neighbor and does not add a later film under it', () => {
+    const today = todayCalDate();
+    renderEmpty({
+      picks: [nearPick('Godzilla Minus One', -1)],
+      next: laterMatch('Network', today, 16),
+      selectedDate: today,
+      isToday: true,
+    });
+    expect(screen.getByRole('button', { name: 'Godzilla Minus One, yesterday.' })).toBeTruthy();
+    expect(screen.queryByText(/Next:/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Network/ })).toBeNull();
+  });
+
+  it('uses the past neighbor when the ranked one is tomorrow', () => {
+    const today = todayCalDate();
+    renderEmpty({
+      picks: [nearPick('Network', 1), nearPick('Godzilla Minus One', -1)],
+      selectedDate: today,
+      isToday: true,
+    });
+    expect(screen.getByRole('button', { name: 'Godzilla Minus One, yesterday.' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Network/ })).toBeNull();
+    expect(screen.queryByText(/Next:/)).toBeNull();
+    expect(screen.queryByText(/coming year/)).toBeNull();
+  });
+
+  it('keeps the day after when that day is still today', () => {
+    const today = todayCalDate();
+    renderEmpty({
+      picks: [nearPick('Heat', 1)],
+      selectedDate: addDays(today, -1),
+      isToday: false,
+    });
+    expect(screen.getByRole('button', { name: 'Heat, the day after.' })).toBeTruthy();
+  });
+
+  it('does not name the day after when that day is still ahead', () => {
+    const today = todayCalDate();
+    const tomorrow = addDays(today, 1);
+    renderEmpty({
+      picks: [nearPick('Network', 1)],
+      selectedDate: tomorrow,
+      isToday: false,
+    });
+    expect(
+      screen.getByRole('heading', { name: `No match for ${fmtDmy(tomorrow.day, tomorrow.month)}.` })
+    ).toBeTruthy();
+    expect(screen.queryByText(/the day after/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Network/ })).toBeNull();
+    expect(screen.queryByText(/coming year/)).toBeNull();
+  });
+
+  it('says so when the coming year really has no dates', () => {
+    renderEmpty({ selectedDate: todayCalDate(), isToday: true });
+    expect(screen.getByText('This list has no dates in the coming year.')).toBeTruthy();
+  });
+
   it('keeps the comma with the closest film', () => {
     const near = pick('Godzilla Minus One');
     near.has_exact = false;

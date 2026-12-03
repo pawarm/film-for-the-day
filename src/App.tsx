@@ -135,6 +135,7 @@ export const App: React.FC = () => {
 
   const hasMatch = useMemo(() => exactMatchIndex(titles, homeRegion), [titles, homeRegion]);
 
+  // Not named on the card. It only tells an empty day that the coming year still has a film.
   const nextMatch = useMemo(() => {
     if (dayFilms(picks).length > 0 || closestPick(picks)) return null;
     return findNextMatch(titles, selectedDate, 366, homeRegion);

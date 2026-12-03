@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cardFacts, closestPick, dayFilms, hasExtras, leadOf, rotationFilms } from './cardContent';
+import { cardFacts, closestPick, closestShown, dayFilms, hasExtras, leadOf, rotationFilms } from './cardContent';
+import type { CalDate } from './engine/calendar';
 import type { PickResult, ScoredReason } from './engine/types';
 
 function reason(delta: number, kind = 'premiere'): ScoredReason {
@@ -19,6 +20,8 @@ function reason(delta: number, kind = 'premiere'): ScoredReason {
     isStrongRound: true,
   } as ScoredReason;
 }
+
+const TODAY: CalDate = { year: 2026, month: 12, day: 3 };
 
 function film(id: string, deltas: number[]): PickResult {
   return {
@@ -68,6 +71,60 @@ describe('a day with no film of its own', () => {
 
   it('suggests nothing when nothing is near', () => {
     expect(closestPick([])).toBeNull();
+    expect(closestShown([], TODAY, TODAY)).toBeNull();
+  });
+
+  it('keeps a neighbor that is today or earlier', () => {
+    const picks = [film('Godzilla Minus One', [-1])];
+    expect(closestShown(picks, TODAY, TODAY)).toEqual({ pick: picks[0], delta: -1 });
+    // 2 December, looking at 1 December: still not after 3 December.
+    expect(closestShown(picks, { year: 2026, month: 12, day: 2 }, TODAY)).toEqual({
+      pick: picks[0],
+      delta: -1,
+    });
+  });
+
+  it('hides tomorrow, and the day after when that day is still ahead', () => {
+    const tomorrow = [film('Network', [1])];
+    expect(closestPick(tomorrow)).toEqual({ pick: tomorrow[0], delta: 1 });
+    expect(closestShown(tomorrow, TODAY, TODAY)).toBeNull();
+    // Viewing tomorrow: "the day after" is the day after that, still ahead.
+    expect(closestShown(tomorrow, { year: 2026, month: 12, day: 4 }, TODAY)).toBeNull();
+  });
+
+  it('names the other neighbor when the ranked one is still ahead', () => {
+    const picks = [film('Network', [1]), film('Godzilla Minus One', [-1])];
+    expect(closestPick(picks)?.pick.film.id).toBe('Network');
+    expect(closestShown(picks, TODAY, TODAY)).toEqual({ pick: picks[1], delta: -1 });
+  });
+
+  it('may name today when the day on screen is still ahead', () => {
+    const picks = [film('Network', [1]), film('Heat', [-1])];
+    // 4 December: the day before is today, the day after is still ahead.
+    expect(closestShown(picks, { year: 2026, month: 12, day: 4 }, TODAY)).toEqual({
+      pick: picks[1],
+      delta: -1,
+    });
+  });
+
+  it('keeps the day after when that day is today or earlier', () => {
+    const picks = [film('Heat', [1])];
+    // 2 December, the day after is 3 December, which is today.
+    expect(closestShown(picks, { year: 2026, month: 12, day: 2 }, TODAY)).toEqual({
+      pick: picks[0],
+      delta: 1,
+    });
+    // 1 December, the day after is 2 December, still before today.
+    expect(closestShown(picks, { year: 2026, month: 12, day: 1 }, TODAY)).toEqual({
+      pick: picks[0],
+      delta: 1,
+    });
+  });
+
+  it('uses the earlier day of the same film when that day is not ahead', () => {
+    const both = film('Heat', [1, -1]);
+    expect(closestPick([both])).toEqual({ pick: both, delta: 1 });
+    expect(closestShown([both], TODAY, TODAY)).toEqual({ pick: both, delta: -1 });
   });
 
   it('can hide details for a single film', () => {
