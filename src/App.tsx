@@ -11,6 +11,7 @@ import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/regio
 import { listDisplayName, loadBuiltinSampleList, loadDateEdits, SAMPLE_LIST_NAME } from './engine/storage';
 import type { TitleRecord } from './engine/types';
 import { closestPick, dayFilms, hasExtras, leadOf } from './cardContent';
+import { factOrderKey } from './factOrder';
 import { withoutSeries } from './engine/titleTypes';
 import { isHomeScreenApp, parseBootSearch } from './urlState';
 import { withViewTransition } from './viewTransition';
@@ -73,6 +74,8 @@ export const App: React.FC = () => {
   const daysFromToday = diffDays(selectedDate, today);
   const isToday = daysFromToday === 0;
   const [filmSelection, setFilmSelection] = useState({ id: bootShare.film, revision: 0 });
+  /** Promoted facts, kept while the card is left and opened again. */
+  const [factOrders, setFactOrders] = useState<Record<string, string[]>>({});
   /** The day the page opened on: the link's film leads only there. */
   const [bootIso] = useState(() => formatIsoDate(bootShare.date ?? today));
   const [inspectedFilm, setInspectedFilm] = useState<TitleRecord | null>(null);
@@ -179,6 +182,8 @@ export const App: React.FC = () => {
   const cardPicks = showingShared ? sharedPicks : picks;
   const cardKey = `${showingShared ? 'shared' : activeList.name}|${iso}|${homeRegion}`;
   const ordered = showingShared ? sharedOrdered : ownOrdered;
+  const cardLeadId = leadOf(ordered.picks)?.film.id ?? null;
+  const cardFactKey = cardLeadId ? factOrderKey(activeList.name, iso, cardLeadId) : null;
 
   const canSuggestSample =
     view === 'card' && ready && !activeList.isBuiltin && !sharedHere && !leadOf(picks);
@@ -339,6 +344,11 @@ export const App: React.FC = () => {
               homeRegion={homeRegion}
               pending={showingShared ? sharedHere?.pending : undefined}
               shareUrl={shareUrl}
+              factOrder={cardFactKey ? factOrders[cardFactKey] : undefined}
+              onFactOrder={(order) => {
+                if (!cardFactKey) return;
+                setFactOrders((prev) => ({ ...prev, [cardFactKey]: order }));
+              }}
               onShiftDay={shiftDay}
               onJumpTo={selectDate}
               onShiftVertical={shiftVertical}

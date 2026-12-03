@@ -27,6 +27,10 @@ interface TitleCardProps {
   pending?: { credits: boolean; facts: boolean };
   /** Permalink for this day and list, naming the film the card leads with. */
   shareUrl: string;
+  /** Fact keys for the film on screen, first one leading, once one was promoted. */
+  factOrder?: string[];
+  /** Keep that order with the list, day, and film, so leaving the card can restore it. */
+  onFactOrder?: (order: string[]) => void;
   onShiftDay: (delta: number) => void;
   onJumpTo: (date: CalDate) => void;
   /** A vertical flick: down is positive. Cycles the day's other films. */
@@ -277,25 +281,26 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   homeRegion,
   pending,
   shareUrl,
+  factOrder,
+  onFactOrder,
   onShiftDay,
   onJumpTo,
   onShiftVertical,
 }) => {
-  // Per film, fact keys in display order once the user has swapped; the first leads.
-  const [factOrders, setFactOrders] = useState<Record<string, string[]>>({});
+  // Used only when the card is shown on its own. The app keeps the order outside,
+  // so leaving for the list and coming back, or hiding details, restores it.
+  const [localOrders, setLocalOrders] = useState<Record<string, string[]>>({});
   // What led before the last swap; it shrinks back into a link instead of fading.
   const [outgoingFact, setOutgoingFact] = useState<string | null>(null);
   const touchStart = useRef<{ x: number; y: number; at: number } | null>(null);
 
   const lead = useMemo(() => leadOf(picks), [picks]);
   usePageTitle(lead?.film.title);
+  const remembered = onFactOrder ? factOrder : lead ? localOrders[lead.film.id] : undefined;
 
   const allFacts = useMemo(
-    () =>
-      lead
-        ? inOrder(cardFacts(lead.reasons, lead.film), factKey, factOrders[lead.film.id])
-        : [],
-    [lead, factOrders]
+    () => (lead ? inOrder(cardFacts(lead.reasons, lead.film), factKey, remembered) : []),
+    [lead, remembered]
   );
   const facts = showExtras ? allFacts : allFacts.slice(0, 1);
 
@@ -307,7 +312,8 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     if (index <= 0) return;
     const swapped = tradeWithFirst(keys, index);
     withViewTransition('fact', () => {
-      setFactOrders((prev) => ({ ...prev, [lead.film.id]: swapped }));
+      if (onFactOrder) onFactOrder(swapped);
+      else setLocalOrders((prev) => ({ ...prev, [lead.film.id]: swapped }));
       setOutgoingFact(swapped[index]);
     });
   };

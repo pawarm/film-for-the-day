@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DayNav } from '../DayNav';
 import { CardSkeleton, TitleCard } from '../TitleCard';
 import { addDays, fmtDmy, todayCalDate, type CalDate } from '../../engine/calendar';
 import type { NextMatch } from '../../engine/pick';
 import type { PickResult, ScoredReason } from '../../engine/types';
+import { factOrderKey } from '../../factOrder';
 import { useFilmOrder } from '../../useFilmOrder';
 
 afterEach(() => {
@@ -133,6 +135,99 @@ function WiredCard({
     </>
   );
 }
+
+function twoFactPick(): PickResult {
+  const premiere = reason();
+  premiere.score = 40;
+  const birth: ScoredReason = {
+    ...reason(),
+    score: 20,
+    kind: 'birth',
+    role: 'director',
+    person: 'Sidney Lumet',
+    date: '06-25',
+    year: 1924,
+    age: 100,
+  };
+  return {
+    film: {
+      id: 'Heat',
+      title: 'Heat',
+      year: 1995,
+      type: 'movie',
+      imdb_rating: 8,
+      directors: ['Sidney Lumet'],
+      dates: [],
+    },
+    score: 40,
+    reasons: [premiere, birth],
+    has_exact: true,
+  };
+}
+
+function RememberedCard({
+  iso,
+  mounted,
+  showExtras,
+}: {
+  iso: string;
+  mounted: boolean;
+  showExtras: boolean;
+}) {
+  const [orders, setOrders] = useState<Record<string, string[]>>({});
+  if (!mounted) return null;
+  const key = factOrderKey('sample', iso, 'Heat');
+  return (
+    <TitleCard
+      picks={[twoFactPick()]}
+      next={null}
+      selectedDate={{ year: 2026, month: 11, day: 28 }}
+      isToday
+      showExtras={showExtras}
+      homeRegion="WORLD"
+      shareUrl="https://example.test"
+      factOrder={orders[key]}
+      onFactOrder={(order) => setOrders((prev) => ({ ...prev, [key]: order }))}
+      onShiftDay={() => {}}
+      onJumpTo={() => {}}
+    />
+  );
+}
+
+const mainFact = () => document.querySelector('.card-reason')?.textContent ?? '';
+
+describe('promoted fact', () => {
+  it('keeps the promoted fact after hiding details and after leaving the card', () => {
+    window.matchMedia = (() => ({
+      matches: true,
+      addEventListener() {},
+      removeEventListener() {},
+    })) as unknown as typeof window.matchMedia;
+    const view = render(<RememberedCard iso="2026-11-28" mounted showExtras />);
+    expect(mainFact()).toMatch(/Premiered 31 years ago today/);
+    fireEvent.click(screen.getByRole('button', { name: /Sidney Lumet/ }));
+    expect(mainFact()).toMatch(/Sidney Lumet/);
+    expect(screen.getByRole('button', { name: /Premiered 31 years ago today/ })).toBeTruthy();
+
+    view.rerender(<RememberedCard iso="2026-11-28" mounted showExtras={false} />);
+    expect(screen.queryByRole('button', { name: /Premiered/ })).toBeNull();
+    expect(mainFact()).toMatch(/Sidney Lumet/);
+
+    view.rerender(<RememberedCard iso="2026-11-28" mounted showExtras />);
+    expect(mainFact()).toMatch(/Sidney Lumet/);
+    expect(screen.getByRole('button', { name: /Premiered 31 years ago today/ })).toBeTruthy();
+
+    view.rerender(<RememberedCard iso="2026-11-28" mounted={false} showExtras />);
+    expect(screen.queryByRole('heading', { name: 'Heat' })).toBeNull();
+    view.rerender(<RememberedCard iso="2026-11-28" mounted showExtras />);
+    expect(mainFact()).toMatch(/Sidney Lumet/);
+
+    view.rerender(<RememberedCard iso="2026-12-01" mounted showExtras />);
+    expect(mainFact()).toMatch(/Premiered 31 years ago today/);
+    view.rerender(<RememberedCard iso="2026-11-28" mounted showExtras />);
+    expect(mainFact()).toMatch(/Sidney Lumet/);
+  });
+});
 
 describe('page title', () => {
   it('names the film on the card', () => {
