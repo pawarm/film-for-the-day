@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import {
   addLocalDays,
   alsoButton,
@@ -12,6 +13,51 @@ import {
   waitForCard,
 } from './app';
 import { expect, test } from './fixtures';
+
+/** The bottom bar stays inside the window, and its controls do not sit on each other. */
+async function expectDayBarFits(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  const fit = await page.evaluate(() => {
+    const rect = (sel: string) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, w: r.width, h: r.height };
+    };
+    const boxes = {
+      prev: rect('.day-arrow-prev'),
+      also: rect('.day-nav-another'),
+      toggle: rect('.day-nav-toggle'),
+      next: rect('.day-arrow-next'),
+    };
+    const vw = document.documentElement.clientWidth;
+    const overflow = document.documentElement.scrollWidth - vw;
+    const hits: string[] = [];
+    const pairs: Array<[keyof typeof boxes, keyof typeof boxes]> = [
+      ['prev', 'also'],
+      ['prev', 'toggle'],
+      ['also', 'toggle'],
+      ['also', 'next'],
+      ['toggle', 'next'],
+    ];
+    for (const [a, b] of pairs) {
+      const A = boxes[a];
+      const B = boxes[b];
+      if (!A || !B) continue;
+      const x = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x);
+      const y = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
+      if (x > 1 && y > 1) hits.push(`${a}/${b}`);
+    }
+    const off = Object.entries(boxes)
+      .filter((entry): entry is [string, { x: number; y: number; w: number; h: number }] => entry[1] !== null)
+      .filter(([, box]) => box.x < -1 || box.x + box.w > vw + 1)
+      .map(([name]) => name);
+    return { overflow, hits, off };
+  });
+  expect(fit.overflow).toBeLessThanOrEqual(1);
+  expect(fit.hits).toEqual([]);
+  expect(fit.off).toEqual([]);
+}
 
 test.describe('Layout', () => {
   test.describe('phone', () => {
@@ -57,12 +103,13 @@ test.describe('Layout', () => {
       await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
     });
 
-    test('X06 day arrows sit at the page edges, details is an icon', async ({ page }) => {
+    test('X06 day arrows sit at the page edges, and details names itself', async ({ page }) => {
       await openCard(page);
       const nav = page.locator('.day-nav');
       const prev = page.getByRole('button', { name: 'Previous day' });
       const next = page.getByRole('button', { name: 'Next day' });
-      const details = page.getByRole('button', { name: 'Hide details' });
+      const label = page.locator('.day-nav-toggle-label');
+      const icon = page.locator('.day-nav-toggle-icon');
       const navBox = await nav.boundingBox();
       const prevBox = await prev.boundingBox();
       const nextBox = await next.boundingBox();
@@ -71,9 +118,25 @@ test.describe('Layout', () => {
       expect(nextBox).toBeTruthy();
       expect(prevBox!.x).toBeLessThan(navBox!.x + 16);
       expect(nextBox!.x + nextBox!.width).toBeGreaterThan(navBox!.x + navBox!.width - 16);
+      await expect(label).toBeVisible();
+      await expect(label).toHaveText('Hide details');
+      await expect(icon).toBeVisible();
+      const labelBox = await label.boundingBox();
+      const iconBox = await icon.boundingBox();
+      expect(labelBox).toBeTruthy();
+      expect(iconBox).toBeTruthy();
+      expect(labelBox!.x + labelBox!.width).toBeLessThanOrEqual(iconBox!.x + 1);
+      await expectDayBarFits(page);
+    });
+
+    test('a very narrow phone keeps the details icon when Also is in the row', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await openCard(page, `?date=${SAMPLE.christmasEve}`);
+      const details = page.getByRole('button', { name: 'Hide details' });
       await expect(page.locator('.day-nav-toggle-label')).toBeHidden();
       await expect(page.locator('.day-nav-toggle-icon')).toBeVisible();
       expect((await details.boundingBox())!.width).toBeLessThan(60);
+      await expectDayBarFits(page);
     });
 
     test('X07 Also stacks the label above the next title', async ({ page }) => {
@@ -113,6 +176,14 @@ test.describe('Layout', () => {
   test.describe('narrow window', () => {
     test.use({ viewport: { width: 640, height: 800 } });
 
+    test('details words stay beside the icon at a mid width', async ({ page }) => {
+      await openCard(page, `?date=${SAMPLE.christmasEve}`);
+      await expect(page.locator('.day-nav-toggle-label')).toBeVisible();
+      await expect(page.locator('.day-nav-toggle-label')).toHaveText('Hide details');
+      await expect(page.locator('.day-nav-toggle-icon')).toBeVisible();
+      await expectDayBarFits(page);
+    });
+
     test('X09 a mid width keeps one top-bar line', async ({ page }) => {
       await openCard(page, `?date=${addLocalDays(-1)}`);
       await expect(page.getByRole('button', { name: /Back to today/ })).toBeHidden();
@@ -129,12 +200,37 @@ test.describe('Layout', () => {
     });
   });
 
-  test('X08 details is an icon next to Also, not a second label', async ({ page }) => {
+  test('X08 details words sit beside the icon in the same mono as Also', async ({ page }) => {
     await openCard(page, `?date=${SAMPLE.christmasEve}`);
+    const label = page.locator('.day-nav-toggle-label');
+    const icon = page.locator('.day-nav-toggle-icon');
     await expect(alsoButton(page)).toBeVisible();
-    await expect(page.locator('.day-nav-toggle-label')).toBeHidden();
-    await expect(page.locator('.day-nav-toggle-icon')).toBeVisible();
+    await expect(label).toBeVisible();
+    await expect(label).toHaveText('Hide details');
+    await expect(icon).toBeVisible();
     await expect(page.locator('.day-nav-another-title')).not.toHaveCSS('text-transform', 'uppercase');
+
+    const sameMono = await page.evaluate(() => {
+      const props = ['font-family', 'font-size', 'font-weight', 'letter-spacing', 'text-transform', 'color'];
+      const also = getComputedStyle(document.querySelector('.day-nav-another-label')!);
+      const words = getComputedStyle(document.querySelector('.day-nav-toggle-label')!);
+      return props.every((prop) => also.getPropertyValue(prop) === words.getPropertyValue(prop));
+    });
+    expect(sameMono).toBe(true);
+
+    const labelBox = await label.boundingBox();
+    const iconBox = await icon.boundingBox();
+    expect(labelBox).toBeTruthy();
+    expect(iconBox).toBeTruthy();
+    expect(labelBox!.x + labelBox!.width).toBeLessThanOrEqual(iconBox!.x + 1);
+    expect(iconBox!.x - (labelBox!.x + labelBox!.width)).toBeLessThan(16);
+    await expectDayBarFits(page);
+
+    await page.getByRole('button', { name: 'Hide details' }).click();
+    await expect(label).toHaveText('Show details');
+    await expect(label).toBeVisible();
+    await expect(icon).toBeVisible();
+    await expectDayBarFits(page);
   });
 
   test('X01 credits sit above the links', async ({ page }) => {
