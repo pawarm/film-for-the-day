@@ -123,6 +123,7 @@ function WiredCard({
         onJumpTo={() => {}}
       />
       <DayNav
+        canGoForward
         showExtras
         onToggleExtras={() => {}}
         onShiftDay={() => {}}

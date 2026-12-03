@@ -2,17 +2,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { DateSwitch } from '../DateSwitch';
-import { todayCalDate, WEEKDAYS, weekdayMon0 } from '../../engine/calendar';
+import { WEEKDAYS, weekdayMon0 } from '../../engine/calendar';
 
 afterEach(cleanup);
 
 const november = { year: 2026, month: 11, day: 28 };
+const today = { year: 2026, month: 12, day: 3 };
 
 function renderSwitch() {
   const onPickDate = vi.fn();
   render(
     <div>
-      <DateSwitch selectedDate={november} onPickDate={onPickDate} />
+      <DateSwitch selectedDate={november} today={today} onPickDate={onPickDate} />
       <button type="button">Outside</button>
     </div>
   );
@@ -24,7 +25,7 @@ describe('DateSwitch', () => {
     const { button } = renderSwitch();
     expect(button.querySelector('.date-label-full')?.textContent).toBe('Sat 28 Nov 2026');
     expect(button.querySelector('.date-label-compact')?.textContent).toBe(
-      todayCalDate().year === 2026 ? 'Sat 28 Nov' : 'Sat 28 Nov 2026'
+      'Sat 28 Nov'
     );
     expect(button.getAttribute('aria-expanded')).toBe('false');
 
@@ -67,7 +68,7 @@ describe('DateSwitch', () => {
 
   it('marks a day that has a film', () => {
     render(
-      <DateSwitch selectedDate={november} onPickDate={() => {}} hasMatch={(d) => d.day === 15} />
+      <DateSwitch selectedDate={november} today={today} onPickDate={() => {}} hasMatch={(d) => d.day === 15} />
     );
     fireEvent.click(screen.getByRole('button', { name: /^Choose a date/ }));
     const withFilm = screen.getByRole('gridcell', { name: /15 November 2026, has a film$/ });
@@ -81,16 +82,16 @@ describe('DateSwitch', () => {
     const { onPickDate, button } = renderSwitch();
     fireEvent.click(button);
     fireEvent.click(screen.getByRole('button', { name: 'Today' }));
-    expect(onPickDate).toHaveBeenCalledWith(todayCalDate());
+    expect(onPickDate).toHaveBeenCalledWith(today);
   });
 
   it('keeps the year on the compact label when the day is not this year', () => {
-    const later = { year: todayCalDate().year + 2, month: 3, day: 4 };
-    const weekday = WEEKDAYS[weekdayMon0(later)].slice(0, 3);
-    render(<DateSwitch selectedDate={later} onPickDate={() => {}} />);
+    const earlier = { year: today.year - 2, month: 3, day: 4 };
+    const weekday = WEEKDAYS[weekdayMon0(earlier)].slice(0, 3);
+    render(<DateSwitch selectedDate={earlier} today={today} onPickDate={() => {}} />);
     expect(
       screen.getByRole('button', { name: /^Choose a date/ }).querySelector('.date-label-compact')
         ?.textContent
-    ).toBe(`${weekday} 4 Mar ${later.year}`);
+    ).toBe(`${weekday} 4 Mar ${earlier.year}`);
   });
 });

@@ -8,7 +8,7 @@ import {
   shortFactLabel,
   type NextFilmDate,
 } from '../engine/nextDate';
-import type { CalDate } from '../engine/calendar';
+import { type CalDate, diffDays } from '../engine/calendar';
 import { creditByline } from '../engine/credits';
 import { localTitle, type HomeRegion } from '../engine/region';
 import { listDisplayName, type StoredList } from '../engine/storage';
@@ -28,8 +28,9 @@ interface ListViewProps {
   onInspect: (film: TitleRecord) => void;
   /** The day on the card: "next date" counts from here. */
   onScreen: CalDate;
-  /** Show this day on the card. */
-  onJumpTo: (date: CalDate) => void;
+  today: CalDate;
+  /** Show this film on its day. */
+  onJumpTo: (date: CalDate, filmId: string) => void;
 }
 
 type ListTab = 'titles' | 'lists';
@@ -59,6 +60,7 @@ export const ListView: React.FC<ListViewProps> = ({
   onListChanged,
   onInspect,
   onScreen,
+  today,
   onJumpTo,
 }) => {
   // Someone still on the bundled sample most likely came here to add their own list.
@@ -164,6 +166,7 @@ export const ListView: React.FC<ListViewProps> = ({
                   `${dates} date${dates === 1 ? '' : 's'}`,
                 ].filter(Boolean);
                 const next = nextDates.get(t.id);
+                const future = !!next && diffDays(next.date, today) > 0;
                 const onDay = next?.daysAway === 0;
                 return (
                   <li key={t.id} className={`title-item ${onDay ? 'is-on-day' : ''}`}>
@@ -177,9 +180,10 @@ export const ListView: React.FC<ListViewProps> = ({
                     {next && (
                       <button
                         className="title-next"
-                        onClick={() => onJumpTo(next.date)}
-                        title={`Show ${longDate(next.date)}`}
-                        aria-label={`Show ${longDate(next.date)}: ${shortFactLabel(next.item)}`}
+                        disabled={future}
+                        onClick={() => onJumpTo(next.date, t.id)}
+                        title={`${future ? '' : 'Show '}${longDate(next.date)}`}
+                        aria-label={`${future ? '' : 'Show '}${longDate(next.date)}: ${shortFactLabel(next.item)}`}
                       >
                         <span className="title-next-day">{shortDayMonth(next.date, onScreen)}</span>
                         <span className="title-next-what">{shortFactLabel(next.item)}</span>

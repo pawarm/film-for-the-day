@@ -393,7 +393,7 @@ textarea {
   font-weight: 600;
 }
 
-.date-day:hover,
+.date-day:hover:not(:disabled),
 .date-day:focus-visible {
   background: var(--bg-card-hover);
   color: var(--accent);
@@ -403,6 +403,12 @@ textarea {
 .date-day.is-selected:hover,
 .date-day.is-selected:focus-visible {
   background: var(--accent-soft);
+}
+
+.date-day:disabled {
+  color: var(--text-dim);
+  opacity: 0.45;
+  cursor: default;
 }
 
 .date-menu-foot {
@@ -556,7 +562,7 @@ textarea {
   position: absolute;
   top: 0;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(calc(-1 * var(--strip-center) * var(--strip-cell)));
 }
 
 .day-strip-row {
@@ -685,8 +691,28 @@ textarea {
   }
 }
 
+.card[data-day-direction] {
+  animation: card-day-in 200ms ease-out both;
+}
+
+.card[data-day-direction='forward'] {
+  --day-enter-x: 12px;
+}
+
+.card[data-day-direction='backward'] {
+  --day-enter-x: -12px;
+}
+
+@keyframes card-day-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(var(--day-enter-x));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  .card,
+  .card[data-day-direction] {
     animation: none;
   }
 }
@@ -802,12 +828,24 @@ textarea {
   color: var(--text-muted);
   margin: 0.75rem 0 0;
   max-width: 60ch;
-  transition: color 0.15s ease;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.22em;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
 .card-reason-extra:hover,
 .card-reason-extra:focus-visible {
   color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 30rem), (pointer: coarse) {
+  .card-reason-extra {
+    min-height: 2.75rem;
+    padding-block: 0.4rem;
+    margin-top: 0.35rem;
+  }
 }
 
 .card-meta {
@@ -877,23 +915,34 @@ textarea {
 /* Swaps: another film takes the headline, or a smaller fact the main sentence.
    The travelling items get the classes below; html[data-swap] says which kind
    of swap is running. */
-::view-transition-group(*) {
-  animation-duration: 0.6s;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+:root[data-swap]::view-transition-group(*) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.22, 0.75, 0.28, 1);
 }
 
-.card-title,
+/* Keep the date and controls steady while the named elements move. */
+:root:is([data-swap='film'], [data-swap='fact'])::view-transition-old(root) {
+  display: none;
+}
+
+:root:is([data-swap='film'], [data-swap='fact'])::view-transition-new(root) {
+  animation: none;
+}
+
+[data-swap='film'] .card-title,
+[data-swap='film'] .day-nav-another-title,
+[data-swap='fact'] .card-fact {
+  view-transition-name: var(--vt-name);
+}
+
+[data-swap='film'] .card-title,
 .card-reason.card-fact {
   view-transition-class: to-headline;
 }
 
+[data-swap='film'] .day-nav-another-title,
 .card-fact.was-main {
   view-transition-class: from-headline;
-}
-
-/* Facts are named only while facts swap, so a film swap fades them as one block. */
-[data-swap='fact'] .card-fact {
-  view-transition-name: var(--vt-name);
 }
 
 /* Whatever sits below the facts slides to its new place instead of cross-fading. */
@@ -903,11 +952,6 @@ textarea {
 
 [data-swap='fact'] .card-links {
   view-transition-name: card-links;
-}
-
-/* The item coming up sets off a moment after the leading one starts to recede. */
-::view-transition-group(.to-headline) {
-  animation-delay: 0.08s;
 }
 
 /* Scale the two travelling titles by height, so the words grow and shrink
@@ -930,14 +974,28 @@ textarea {
   animation: none;
 }
 
+/* If only one snapshot exists, that film had no visible title at the other end. */
+::view-transition-old(.to-headline):only-child {
+  display: block;
+  animation: swap-fade-out 120ms ease-out both;
+}
+
+::view-transition-new(.to-headline):only-child {
+  animation: headline-enter 240ms ease-out both;
+}
+
 /* The old headline dims as it sinks, so the new one reads clearly as it passes,
    and turns into the small link only once it has arrived. */
 ::view-transition-old(.from-headline) {
-  animation: swap-recede 0.6s linear both;
+  animation: swap-fade-out 220ms ease-out both;
 }
 
 ::view-transition-new(.from-headline) {
-  animation: swap-fade-in 0.15s linear 0.45s both;
+  animation: swap-fade-in 140ms ease-out 200ms both;
+}
+
+::view-transition-new(.from-headline):only-child {
+  animation-delay: 100ms;
 }
 
 /* On a film swap the facts and credits change in place: the old leave before the new arrive. */
@@ -946,20 +1004,17 @@ textarea {
 }
 
 ::view-transition-old(card-detail) {
-  animation: swap-fade-out 0.2s ease both;
+  animation: swap-fade-out 100ms ease-out both;
 }
 
 ::view-transition-new(card-detail) {
-  animation: swap-fade-in 0.3s ease 0.3s both;
+  animation: swap-fade-in 150ms ease-out 170ms both;
 }
 
-@keyframes swap-recede {
-  35%,
-  75% {
-    opacity: 0.25;
-  }
-  100% {
+@keyframes headline-enter {
+  from {
     opacity: 0;
+    transform: translateY(6px);
   }
 }
 
@@ -1024,8 +1079,10 @@ textarea {
 .day-nav-another {
   display: inline-flex;
   align-items: baseline;
+  gap: 0.25rem;
   min-width: 0;
-  max-width: 100%;
+  max-width: min(100%, 34rem);
+  padding: 0.35rem 0.4rem;
   text-transform: none;
   letter-spacing: 0;
 }
@@ -1048,19 +1105,24 @@ textarea {
 
 /* The next film sits in the control, the same way the accessible name says it. */
 .day-nav-another-title {
-  display: block;
+  display: inline-block;
   min-width: 0;
-  flex: 0 1 auto;
-  max-width: min(18rem, 42vw);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
   font-family: var(--font-serif);
   font-size: 0.95rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   text-transform: none;
   color: var(--text-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.22em;
+}
+
+.day-nav-another:hover .day-nav-another-title,
+.day-nav-another:focus-visible .day-nav-another-title {
+  text-decoration-color: currentColor;
 }
 
 .day-arrow {
@@ -1075,9 +1137,14 @@ textarea {
   transition: color 0.15s ease;
 }
 
-.day-arrow:hover,
+.day-arrow:hover:not(:disabled),
 .day-arrow:focus-visible {
   color: var(--accent);
+}
+
+.day-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 @media (max-width: 30rem) {
@@ -1099,13 +1166,12 @@ textarea {
   }
 
   .day-nav-another {
-    display: flex;
+    flex: 1;
     flex-direction: column;
     align-items: center;
-    max-width: 100%;
-    padding: 0.35rem 0.4rem;
+    justify-content: center;
+    min-height: 3.5rem;
     line-height: 1.25;
-    text-align: center;
   }
 
   .day-nav-another-label {
@@ -1123,7 +1189,9 @@ textarea {
   .day-nav-mid {
     gap: 0.15rem;
   }
+}
 
+@media (max-width: 30rem), (hover: none) {
   .day-nav-toggle {
     min-width: 2.75rem;
     height: 2.75rem;
@@ -1305,6 +1373,14 @@ textarea {
 .page-section:first-child {
   border-top: none;
   padding-top: 0.5rem;
+}
+
+.replace-list-toggle {
+  margin-bottom: 1.25rem;
+}
+
+.list-backup {
+  min-height: 2.75rem;
 }
 
 .section-title {
@@ -1736,7 +1812,7 @@ textarea {
   transition: color 0.15s ease;
 }
 
-.fact-day:hover,
+.fact-day:hover:not(:disabled),
 .fact-day:focus-visible,
 .fact-row.is-on-day .fact-day {
   color: var(--accent);
@@ -1897,10 +1973,16 @@ textarea {
   color: var(--text-dim);
 }
 
-.title-next:hover .title-next-day,
+.title-next:hover:not(:disabled) .title-next-day,
 .title-next:focus-visible .title-next-day,
 .title-item.is-on-day .title-next-day {
   color: var(--accent);
+}
+
+.fact-day:disabled,
+.title-next:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 @media (max-width: 30rem) {

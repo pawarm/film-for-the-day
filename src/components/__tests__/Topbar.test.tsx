@@ -16,7 +16,8 @@ describe('Topbar', () => {
       <Topbar
         view="card"
         selectedDate={{ year: 2026, month: 12, day: 5 }}
-        daysFromToday={6}
+        today={{ year: 2026, month: 12, day: 11 }}
+        daysFromToday={-6}
         listLabel="Sample list · add yours"
         homeRegion="WORLD"
         onHomeRegionChange={() => {}}
@@ -26,6 +27,6 @@ describe('Topbar', () => {
         onShowCard={() => {}}
       />
     );
-    expect(screen.getByRole('button', { name: 'in 6 days · Back to today' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '6 days ago · Back to today' })).toBeTruthy();
   });
 });

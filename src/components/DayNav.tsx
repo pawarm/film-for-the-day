@@ -1,7 +1,9 @@
 import React from 'react';
 import type { OtherFilm } from '../useFilmOrder';
+import { filmTransitionName } from '../viewTransition';
 
 interface DayNavProps {
+  canGoForward: boolean;
   /** Null when the day has no film, so there are no details to hide. */
   showExtras: boolean | null;
   onToggleExtras: () => void;
@@ -30,6 +32,7 @@ function DetailsIcon({ expanded }: { expanded: boolean }) {
 
 /** The bottom bar: another film, hide or show details, and the day arrows. */
 export const DayNav: React.FC<DayNavProps> = ({
+  canGoForward,
   showExtras,
   onToggleExtras,
   onShiftDay,
@@ -49,7 +52,12 @@ export const DayNav: React.FC<DayNavProps> = ({
       {others.length > 0 && (
         <button type="button" className="text-btn day-nav-another" onClick={onAnother}>
           <span className="day-nav-another-label">Also, </span>
-          <span className="day-nav-another-title">{others[0].title}</span>
+          <span
+            className="day-nav-another-title"
+            style={{ '--vt-name': filmTransitionName(others[0].id) } as React.CSSProperties}
+          >
+            {others[0].title}
+          </span>
         </button>
       )}
       {showExtras !== null && (
@@ -60,7 +68,9 @@ export const DayNav: React.FC<DayNavProps> = ({
           aria-label={showExtras ? 'Hide details' : 'Show details'}
           aria-pressed={showExtras}
         >
-          <span className="day-nav-toggle-label">{showExtras ? 'Hide details' : 'Show details'}</span>
+          <span className="day-nav-toggle-label" aria-hidden="true">
+            {showExtras ? 'Hide details' : 'Show details'}
+          </span>
           <DetailsIcon expanded={showExtras} />
         </button>
       )}
@@ -68,6 +78,7 @@ export const DayNav: React.FC<DayNavProps> = ({
     <button
       type="button"
       className="day-arrow day-arrow-next"
+      disabled={!canGoForward}
       onClick={() => onShiftDay(1)}
       aria-label="Next day"
     >

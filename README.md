@@ -33,7 +33,7 @@ One Pages workflow publishes both versions together. It runs on pushes to `main`
 
 ## Using the app
 
-The app opens on a single title card: one film for the day and the reason in one sentence. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top; a dot marks days that have a film. Click the date to jump to any day.
+The app opens on a single title card with one film and its reason. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top. A dot marks days that have a film. Click the date to jump to today or an earlier day.
 
 The card leads with one film and up to three facts. Click another fact to make it the main one. Also, beside the arrows, names the next film for the day and brings it forward. "Hide details" leaves the film, its main fact, and the year and director, for a clean screenshot, and hides further facts, IMDb, Letterboxd, Filmweb, and Copy link. The choice is remembered. A day with no film says so and names the closest film from the day before or after.
 
@@ -45,7 +45,7 @@ Below the list: your home country (Poland, United States, United Kingdom or Worl
 
 ## Your list
 
-A browser holds one list. Click the list name in the top-right corner, open **Add yours** (or **Your list** once you have one), and drop a file or paste text:
+A browser holds one list. Click the list name in the top-right corner and open **Add yours**. If you already have a list, open **Your list → Replace list…**. You can drop a file or paste text in any of these formats.
 
 1. **IMDb CSV export** (`watchlist`, `list`, or `ratings` — columns include `Const`, `Title`, `Year`, `Title Type`, `Release Date`).
 2. **Letterboxd CSV export** (`watchlist.csv` or `films.csv` — columns `Name`, `Year`). Missing IMDb `tt…` IDs are resolved automatically via Wikidata SPARQL.

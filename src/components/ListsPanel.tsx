@@ -15,6 +15,7 @@ import {
   type StoredList,
 } from '../engine/storage';
 import type { BuildProgress } from '../engine/types';
+import { WikidataRequestError } from '../engine/wikidata';
 
 /** "3 films", "1 film". */
 function count(n: number, word: string): string {
@@ -87,12 +88,12 @@ function listFacts(list: StoredList, homeRegion: HomeRegion): string[] {
   return facts;
 }
 
-const ProgressLine: React.FC<{ progress: BuildProgress }> = ({ progress }) => {
+const ProgressLine: React.FC<{ progress: BuildProgress; retrying: boolean }> = ({ progress, retrying }) => {
   const pct =
     progress.total > 0 ? Math.min(100, Math.round((progress.current / progress.total) * 100)) : 100;
   return (
     <div className="build-progress" role="status">
-      <span>{progress.message}</span>
+      <span>{retrying ? 'Retrying the Wikidata request…' : progress.message}</span>
       <div className="build-progress-track">
         <div className="build-progress-fill" style={{ width: `${pct}%` }} />
       </div>
@@ -211,9 +212,11 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const [chosen, setChosen] = useState<ChosenFile | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [progress, setProgress] = useState<BuildProgress | null>(null);
-  /** What is being built: a new list from the form, or yours again. */
-  const [busy, setBusy] = useState<'new' | 'rebuild' | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  const [busy, setBusy] = useState<'reading' | 'new' | 'rebuild' | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [failedBuild, setFailedBuild] = useState<{ kind: 'new' | 'rebuild'; message: string } | null>(null);
+  const [showReplace, setShowReplace] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [summary, setSummary] = useState<BuildSummary | null>(null);
 
@@ -237,16 +240,20 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
   const handleFile = async (file: File) => {
     const ticket = ++fileTicket.current;
+    setBusy('reading');
     let text: string;
     try {
       text = await readFileText(file);
     } catch (err) {
       if (ticket !== fileTicket.current) return;
-      setErrorMsg(`Couldn't read that file: ${String(err)}`);
+      setErrorMsg('Couldn’t read this file. Choose it again or paste your list.');
       return;
+    } finally {
+      if (ticket === fileTicket.current) setBusy(null);
     }
     if (ticket !== fileTicket.current) return;
     setErrorMsg(null);
+    if (failedBuild?.kind === 'new') setFailedBuild(null);
     setChosen({ name: file.name, text, backup: isDatesBackup(text) });
     const base = file.name
       .replace(/\.(csv|txt|json)$/i, '')
@@ -266,6 +273,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     /** Kept only when it says more than the key, e.g. "Oscar winners" for "oscar-winners". */
     const title = typedName && typedName !== cleanName ? typedName : undefined;
     const { raw, file: sourceFile } = importSource(pasted, chosen);
+    setFailedBuild(null);
     if (!raw.trim()) {
       setErrorMsg('Drop a file or paste some IMDb links or IDs first.');
       return;
@@ -290,38 +298,40 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       return;
     }
 
-    if (parsed.prebuiltDataset) {
-      const dataset = {
-        ...parsed.prebuiltDataset,
-        meta: {
-          ...parsed.prebuiltDataset.meta,
-          list: cleanName,
-          ...(parsed.skippedSeries > 0 ? { skipped_series: parsed.skippedSeries } : {}),
-        },
-      };
-      await saveYourList({
-        name: cleanName,
-        ...(title ? { title } : {}),
-        titles: parsed.titles,
-        dataset,
-        source: { kind: 'dates_json', file: sourceFile || 'pasted.json' },
-        updatedAt: new Date().toISOString().slice(0, 10),
-      });
-      await onListBuilt(true);
-      return;
-    }
-
+    setShowReplace(true);
     setBusy('new');
     setProgress(null);
-    const controller = new AbortController();
+    const controller = parsed.prebuiltDataset ? null : new AbortController();
     abortRef.current = controller;
 
     try {
+      if (parsed.prebuiltDataset) {
+        const dataset = {
+          ...parsed.prebuiltDataset,
+          meta: {
+            ...parsed.prebuiltDataset.meta,
+            list: cleanName,
+            ...(parsed.skippedSeries > 0 ? { skipped_series: parsed.skippedSeries } : {}),
+          },
+        };
+        await saveYourList({
+          name: cleanName,
+          ...(title ? { title } : {}),
+          titles: parsed.titles,
+          dataset,
+          source: { kind: 'dates_json', file: sourceFile || 'pasted.json' },
+          updatedAt: new Date().toISOString().slice(0, 10),
+        });
+        await onListBuilt(true);
+        return;
+      }
+
       const cache = await SharedCache.load();
       const { dataset, resolvedTitles } = await buildDatasetInBrowser(cleanName, parsed.titles, {
         cache,
-        onProgress: (p) => setProgress(p),
-        signal: controller.signal,
+        onProgress: setProgress,
+        onRetrying: setRetrying,
+        signal: controller?.signal,
         skippedSeries: parsed.skippedSeries,
       });
 
@@ -358,7 +368,12 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       if ((err as Error)?.name === 'AbortError') {
         setErrorMsg('Stopped. Nothing was saved.');
       } else {
-        setErrorMsg(`Building the list failed: ${String(err)}`);
+        setFailedBuild({
+          kind: 'new',
+          message: err instanceof WikidataRequestError
+            ? 'Couldn’t reach Wikidata. Your current list is safe. You can try again with the same import.'
+            : 'Couldn’t save the list. Try again with the same import.',
+        });
       }
     } finally {
       setBusy(null);
@@ -368,7 +383,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   };
 
   const handleRebuild = async (list: StoredList) => {
-    setErrorMsg(null);
+    setFailedBuild(null);
     setBusy('rebuild');
     setProgress(null);
     const controller = new AbortController();
@@ -380,7 +395,8 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       await cache.clear();
       const { dataset, resolvedTitles } = await buildDatasetInBrowser(list.name, list.titles, {
         cache,
-        onProgress: (p) => setProgress(p),
+        onProgress: setProgress,
+        onRetrying: setRetrying,
         signal: controller.signal,
         skippedSeries: list.dataset?.meta.skipped_series,
       });
@@ -393,7 +409,12 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       await onListChanged();
     } catch (err) {
       if ((err as Error)?.name !== 'AbortError') {
-        setErrorMsg(`Rebuilding “${listDisplayName(list)}” failed: ${String(err)}`);
+        setFailedBuild({
+          kind: 'rebuild',
+          message: err instanceof WikidataRequestError
+            ? 'Couldn’t reach Wikidata. Your current list is safe. Try rebuilding again.'
+            : 'Couldn’t update the list. Try rebuilding again.',
+        });
       }
     } finally {
       setBusy(null);
@@ -409,7 +430,10 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
   const handleRemove = async () => {
     setConfirmingRemove(false);
+    setFailedBuild(null);
+    setErrorMsg(null);
     setSummary(null);
+    setShowReplace(false);
     await clearYourList();
     await onListChanged();
   };
@@ -430,7 +454,38 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
   return (
     <div className="page-sections">
-      <section className="page-section">
+      {yours && (
+        <YourListSection
+          list={yours}
+          homeRegion={homeRegion}
+          isBuilding={isBuilding}
+          rebuilding={busy === 'rebuild'}
+          progress={busy === 'rebuild' ? progress : null}
+          retrying={retrying}
+          confirmingRemove={confirmingRemove}
+          rebuildError={failedBuild?.kind === 'rebuild' ? failedBuild.message : null}
+          onRebuild={() => void handleRebuild(yours)}
+          onStop={() => abortRef.current?.abort()}
+          onDownload={() => void handleDownload(yours)}
+          onRename={(next) => void handleRename(next)}
+          onAskRemove={() => setConfirmingRemove(true)}
+          onKeep={() => setConfirmingRemove(false)}
+          onRemove={() => void handleRemove()}
+        />
+      )}
+      {yours && (
+        <button
+          type="button"
+          className="text-btn replace-list-toggle"
+          aria-expanded={showReplace}
+          aria-controls="list-import"
+          disabled={isBuilding}
+          onClick={() => setShowReplace(!showReplace)}
+        >
+          {showReplace ? 'Hide replacement form' : 'Replace list…'}
+        </button>
+      )}
+      <section id="list-import" className="page-section" hidden={!!yours && !showReplace}>
         <h3 className="section-title">{yours ? 'Replace your list' : 'Add your own list'}</h3>
         <p className="section-lede">
           Drop an export from IMDb or Letterboxd (on IMDb, choose <strong>Export</strong> on your
@@ -459,12 +514,16 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           onDrop={(e) => {
             e.preventDefault();
             setIsDragging(false);
+            if (isBuilding) return;
             const file = e.dataTransfer.files?.[0];
             if (file) void handleFile(file);
           }}
-          onClick={() => fileInputRef.current?.click()}
+          aria-disabled={isBuilding}
+          onClick={() => {
+            if (!isBuilding) fileInputRef.current?.click();
+          }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
+            if (!isBuilding && (e.key === 'Enter' || e.key === ' ')) {
               e.preventDefault();
               fileInputRef.current?.click();
             }
@@ -473,6 +532,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           <input
             ref={fileInputRef}
             type="file"
+            disabled={isBuilding}
             accept=".csv,.txt,.json"
             hidden
             onChange={(e) => {
@@ -490,6 +550,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           <span className="field-label">Or paste IMDb links or IDs</span>
           <textarea
             className="input-control field-textarea"
+            disabled={isBuilding}
             value={pasted}
             onChange={(e) => setPasted(e.target.value)}
             placeholder={'https://www.imdb.com/title/tt0133093/\ntt0034583'}
@@ -508,6 +569,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             <input
               type="text"
               className="input-control"
+              disabled={isBuilding}
               value={targetName}
               onChange={(e) => {
                 nameLocked.current = true;
@@ -521,43 +583,25 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             disabled={isBuilding}
             onClick={() => void handleImportAndBuild()}
           >
-            {addingNew ? 'Building…' : restoring ? 'Restore backup' : 'Build list'}
+            {addingNew ? 'Building…' : failedBuild?.kind === 'new' ? 'Try again' : restoring ? 'Restore backup' : 'Build list'}
           </button>
-          {addingNew && (
+          {addingNew && abortRef.current && (
             <button className="text-btn" onClick={() => abortRef.current?.abort()}>
               Stop
             </button>
           )}
         </div>
 
-        {addingNew && progress && <ProgressLine progress={progress} />}
+        {addingNew && progress && <ProgressLine progress={progress} retrying={retrying} />}
         {summary && !isBuilding && (
           <BuildSummaryNote summary={summary} onShowCard={onShowCard} />
         )}
-        {errorMsg && (
+        {(errorMsg || failedBuild?.kind === 'new') && (
           <p className="form-error" role="alert">
-            {errorMsg}
+            {errorMsg ?? failedBuild?.message}
           </p>
         )}
       </section>
-
-      {yours && (
-        <YourListSection
-          list={yours}
-          homeRegion={homeRegion}
-          isBuilding={isBuilding}
-          rebuilding={busy === 'rebuild'}
-          progress={busy === 'rebuild' ? progress : null}
-          confirmingRemove={confirmingRemove}
-          onRebuild={() => void handleRebuild(yours)}
-          onStop={() => abortRef.current?.abort()}
-          onDownload={() => void handleDownload(yours)}
-          onRename={(next) => void handleRename(next)}
-          onAskRemove={() => setConfirmingRemove(true)}
-          onKeep={() => setConfirmingRemove(false)}
-          onRemove={() => void handleRemove()}
-        />
-      )}
     </div>
   );
 };
@@ -568,7 +612,9 @@ const YourListSection: React.FC<{
   isBuilding: boolean;
   rebuilding: boolean;
   progress: BuildProgress | null;
+  retrying: boolean;
   confirmingRemove: boolean;
+  rebuildError: string | null;
   onRebuild: () => void;
   onStop: () => void;
   onDownload: () => void;
@@ -582,7 +628,9 @@ const YourListSection: React.FC<{
   isBuilding,
   rebuilding,
   progress,
+  retrying,
   confirmingRemove,
+  rebuildError,
   onRebuild,
   onStop,
   onDownload,
@@ -683,38 +731,23 @@ const YourListSection: React.FC<{
           {count(films, 'film')} · built {builtOn(list.updatedAt)}
         </p>
         {facts.length > 0 && <p className="list-row-facts">{facts.join(' · ')}</p>}
-        {rebuilding && progress && <ProgressLine progress={progress} />}
+        {rebuilding && progress && <ProgressLine progress={progress} retrying={retrying} />}
         {!renaming && (
           <div className="list-row-actions">
             <button className="text-btn" disabled={isBuilding} onClick={onRebuild}>
-              {rebuilding ? 'Rebuilding…' : 'Rebuild'}
+              {rebuilding ? 'Rebuilding…' : rebuildError ? 'Try again' : 'Rebuild'}
             </button>
             {rebuilding && (
               <button className="text-btn" onClick={onStop}>
                 Stop
               </button>
             )}
+            {list.dataset && (
+              <button type="button" className="text-btn list-backup" onClick={onDownload}>
+                Download backup
+              </button>
+            )}
             <span className="list-row-icons">
-              {list.dataset && (
-                <button
-                  type="button"
-                  className="icon-btn"
-                  aria-label="Download backup"
-                  title="Download backup"
-                  onClick={onDownload}
-                >
-                  <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-                    <path
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.25"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M8 2.2v6.4M5.3 6.2L8 8.9l2.7-2.7M3.2 11.2v1.6h9.6v-1.6"
-                    />
-                  </svg>
-                </button>
-              )}
               {!confirmingRemove && (
                 <button
                   type="button"
@@ -739,6 +772,7 @@ const YourListSection: React.FC<{
             </span>
           </div>
         )}
+        {rebuildError && <p className="form-error" role="alert">{rebuildError}</p>}
         {confirmingRemove && (
           <div className="delete-confirm" role="alert">
             <p>
@@ -757,8 +791,7 @@ const YourListSection: React.FC<{
         )}
       </div>
       <p className="section-note">
-        A backup is a <code>dates.json</code> file. Drop it above to restore the list here or on
-        another device.
+        To restore a <code>dates.json</code> backup here, open Replace list. You can also import it on another device.
       </p>
     </section>
   );

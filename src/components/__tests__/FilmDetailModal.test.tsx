@@ -32,6 +32,7 @@ function renderSheet(homeRegion: HomeRegion = 'PL', overrides = {}) {
     film: godzilla,
     homeRegion,
     defaultIso: '2026-11-30',
+    today: { year: 2027, month: 7, day: 1 },
     onClose: vi.fn(),
     onJumpTo: vi.fn(),
     onHideDate: vi.fn(),

@@ -20,9 +20,12 @@ test.describe('Navigation', () => {
     await page.getByRole('button', { name: 'Next day' }).click();
     await expect(page).toHaveURL(/date=2026-11-28/);
     await expect(dateButton(page)).toContainText(shortDateLabel('2026-11-28'));
+    await expect(page.locator('main.card')).toHaveAttribute('data-day-direction', 'forward');
+    await expect(page.locator('main.card')).toHaveCSS('animation-name', 'card-day-in');
     await page.getByRole('button', { name: 'Previous day' }).click();
     await expect(page).toHaveURL(/date=2026-11-27/);
     await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
+    await expect(page.locator('main.card')).toHaveAttribute('data-day-direction', 'backward');
   });
 
   test('N02 arrow keys change the day on the card', async ({ page }) => {
@@ -66,6 +69,37 @@ test.describe('Navigation', () => {
 
       await swipeCard(page, -70, 80);
       await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
+    });
+
+    test('today caps the day strip, calendar, keyboard, swipes and direct links', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2026, 11, 3, 12));
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openCard(page, '?date=2026-12-02');
+      const strip = page.locator('.day-strip');
+      await expect(strip.getByRole('button').last()).toHaveAccessibleName('Thursday 3 December 2026, today');
+      await expect(strip.getByRole('button', { name: 'Friday 4 December 2026' })).toHaveCount(0);
+
+      await dateButton(page).click();
+      const future = page.getByRole('gridcell', { name: 'Friday 4 December 2026' });
+      await expect(future).toBeDisabled();
+      await expect(future.locator('.date-dot.is-on')).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowRight');
+      await expect(page.getByRole('gridcell', { name: /^Thursday 3 December 2026, today/ })).toBeFocused();
+      await page.keyboard.press('Escape');
+
+      await swipeCard(page, -80);
+      await expect(dateButton(page)).toContainText(shortDateLabel('2026-12-03'));
+      await expect(page.getByRole('button', { name: 'Next day' })).toBeDisabled();
+      await expect(page.locator('main.card')).toHaveCSS('animation-name', 'none');
+      await swipeCard(page, -80);
+      await page.keyboard.press('ArrowRight');
+      await expect(dateButton(page)).toContainText(shortDateLabel('2026-12-03'));
+
+      await openCard(page, '?date=2026-12-04&v=test&film=tt0074958');
+      await expect(dateButton(page)).toContainText(shortDateLabel('2026-12-03'));
+      await expect(page).not.toHaveURL(/[?&](date|film)=/);
     });
 
     test('N13 a vertical flick does not hide details', async ({ page }) => {
@@ -159,20 +193,18 @@ test.describe('Navigation', () => {
   });
 
   test('N07 Back to today', async ({ page }) => {
-    const iso = addLocalDays(6);
+    const iso = addLocalDays(-6);
     await openCard(page, `?date=${iso}`);
-    const back = page.getByRole('button', { name: 'in 6 days · Back to today' });
+    const back = page.getByRole('button', { name: '6 days ago · Back to today' });
     await expect(back).toBeVisible();
     await back.click();
     await expect(page.getByRole('button', { name: /Back to today/ })).toHaveCount(0);
     await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
   });
 
-  test('N08 the relative day names yesterday, tomorrow, and N days ago', async ({ page }) => {
+  test('N08 the relative day names yesterday and N days ago', async ({ page }) => {
     await openCard(page, `?date=${addLocalDays(-1)}`);
     await expect(page.getByRole('button', { name: 'yesterday · Back to today' })).toBeVisible();
-    await openCard(page, `?date=${addLocalDays(1)}`);
-    await expect(page.getByRole('button', { name: 'tomorrow · Back to today' })).toBeVisible();
     await openCard(page, `?date=${addLocalDays(-5)}`);
     await expect(page.getByRole('button', { name: '5 days ago · Back to today' })).toBeVisible();
   });

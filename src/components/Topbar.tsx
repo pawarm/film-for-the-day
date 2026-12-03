@@ -34,16 +34,16 @@ function ListIcon() {
   );
 }
 
-/** How far the day on screen is from today, e.g. "in 8 days". */
+/** How far back the selected day is. */
 function relativeDay(daysFromToday: number): string {
-  if (daysFromToday === 1) return 'tomorrow';
   if (daysFromToday === -1) return 'yesterday';
-  return daysFromToday > 0 ? `in ${daysFromToday} days` : `${-daysFromToday} days ago`;
+  return `${-daysFromToday} days ago`;
 }
 
 interface TopbarProps {
   view: 'card' | 'list';
   selectedDate: CalDate;
+  today: CalDate;
   daysFromToday: number;
   /** The list's name for the right-hand button; empty while lists load. */
   listLabel: string;
@@ -62,6 +62,7 @@ interface TopbarProps {
 export const Topbar: React.FC<TopbarProps> = ({
   view,
   selectedDate,
+  today,
   daysFromToday,
   listLabel,
   homeRegion,
@@ -80,7 +81,7 @@ export const Topbar: React.FC<TopbarProps> = ({
     <header className="topbar">
       {view === 'card' ? (
         <div className="topbar-date">
-          <DateSwitch selectedDate={selectedDate} onPickDate={onPickDate} hasMatch={hasMatch} />
+          <DateSwitch selectedDate={selectedDate} today={today} onPickDate={onPickDate} hasMatch={hasMatch} />
           {daysFromToday !== 0 && (
             <button type="button" className="date-relative" onClick={onBackToToday}>
               <span className="date-relative-when">{relativeDay(daysFromToday)}</span>

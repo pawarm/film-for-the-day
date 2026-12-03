@@ -173,11 +173,11 @@ test.describe('Layout', () => {
 
     const strip = page.locator('.day-strip');
     await expect(strip).toBeHidden();
-    await page.getByRole('button', { name: 'Next day' }).click();
-    await expect(page).toHaveURL(/date=2026-11-28/);
+    await page.getByRole('button', { name: 'Previous day' }).click();
+    await expect(page).toHaveURL(/date=2026-11-26/);
     await expect(strip).toBeVisible();
     await expect(strip).toHaveCSS('opacity', '1');
-    await expect(strip.getByRole('button', { name: /28 November/ })).toHaveAttribute('aria-current', 'date');
+    await expect(strip.getByRole('button', { name: /26 November/ })).toHaveAttribute('aria-current', 'date');
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
 
     await strip.getByRole('button', { name: /, today$/ }).click();

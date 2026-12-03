@@ -43,6 +43,7 @@ function renderList(film: TitleRecord) {
       onListChanged={vi.fn(async () => {})}
       onInspect={vi.fn()}
       onScreen={on}
+      today={on}
       onJumpTo={vi.fn()}
     />
   );
@@ -54,6 +55,7 @@ function renderSheet(film: TitleRecord) {
       film={film}
       homeRegion="PL"
       defaultIso="2026-12-10"
+      today={on}
       onClose={vi.fn()}
       onJumpTo={vi.fn()}
       onHideDate={vi.fn()}

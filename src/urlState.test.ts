@@ -65,7 +65,7 @@ describe('share URL state', () => {
   });
 
   it('keeps a dated link’s film in a browser tab', () => {
-    expect(parseBootSearch('?date=2026-11-27&film=tt0074958')).toMatchObject({
+    expect(parseBootSearch('?date=2026-11-27&film=tt0074958', false, { year: 2026, month: 12, day: 3 })).toMatchObject({
       date: { year: 2026, month: 11, day: 27 },
       film: 'tt0074958',
     });

@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DayNav } from './components/DayNav';
 import { DayStrip } from './components/DayStrip';
 import { CardSkeleton, TitleCard } from './components/TitleCard';
@@ -40,20 +40,53 @@ function isChooserTarget(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest('[aria-haspopup]') !== null;
 }
 
+function useToday() {
+  const [today, setToday] = useState(todayCalDate);
+  useEffect(() => {
+    let timer: number;
+    const update = () => {
+      window.clearTimeout(timer);
+      const current = todayCalDate();
+      setToday((previous) => diffDays(previous, current) === 0 ? previous : current);
+      const nextMidnight = new Date().setHours(24, 0, 0, 0);
+      timer = window.setTimeout(update, nextMidnight - Date.now());
+    };
+    update();
+    window.addEventListener('focus', update);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', update);
+    };
+  }, []);
+  return today;
+}
+
 export const App: React.FC = () => {
+  const today = useToday();
   const [homeScreen] = useState(isHomeScreenApp);
-  const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen));
+  const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen, today));
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
   const [view, setView] = useState<View>('card');
   const [showImportNotice, setShowImportNotice] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<CalDate>(
-    () => bootShare.date ?? todayCalDate()
-  );
+  const [pickedDate, setSelectedDate] = useState<CalDate>(() => bootShare.date ?? today);
+  const selectedDate = diffDays(pickedDate, today) > 0 ? today : pickedDate;
+  const daysFromToday = diffDays(selectedDate, today);
+  const isToday = daysFromToday === 0;
+  const [filmSelection, setFilmSelection] = useState({ id: bootShare.film, revision: 0 });
   /** The day the page opened on: the link's film leads only there. */
-  const [bootIso] = useState(() => formatIsoDate(bootShare.date ?? todayCalDate()));
+  const [bootIso] = useState(() => formatIsoDate(bootShare.date ?? today));
   const [inspectedFilm, setInspectedFilm] = useState<TitleRecord | null>(null);
   const [homeRegion, setHomeRegion] = useState<HomeRegion>(() => readHomeRegion());
   const shellRef = useRef<HTMLDivElement>(null);
+  const previousDate = useRef(selectedDate);
+
+  useLayoutEffect(() => {
+    const delta = diffDays(selectedDate, previousDate.current);
+    previousDate.current = selectedDate;
+    if (delta === 0) return;
+    const card = shellRef.current?.querySelector<HTMLElement>('main.card');
+    if (card) card.dataset.dayDirection = delta > 0 ? 'forward' : 'backward';
+  }, [selectedDate]);
 
   useEffect(() => {
     const shell = shellRef.current;
@@ -106,8 +139,8 @@ export const App: React.FC = () => {
   // A shared film keeps the link it arrived with, so its order stays its own.
   const ownOrdered = useFilmOrder(
     picks,
-    iso === bootIso ? bootShare.film : null,
-    `${activeList.name}|${iso}|${homeRegion}`
+    filmSelection.id,
+    `${activeList.name}|${iso}|${homeRegion}|${filmSelection.id ?? ''}|${filmSelection.revision}`
   );
   const { ready, sharedHere, sharedPicks, showingShared, clearShared, shareUrl } =
     useShareLink({
@@ -125,6 +158,7 @@ export const App: React.FC = () => {
   const showNewList = useCallback(async (showCard: boolean) => {
     await refreshList();
     clearShared();
+    setFilmSelection({ id: null, revision: 0 });
     setShowImportNotice(showCard);
     if (showCard) setView('card');
   }, [refreshList, clearShared]);
@@ -176,15 +210,19 @@ export const App: React.FC = () => {
     return leadOf(collect(otherFilms, selectedDate, undefined, homeRegion));
   }, [canSuggestSample, sampleTitles, titleById, selectedDate, homeRegion]);
 
-  const selectDate = useCallback((date: CalDate) => {
+  const selectDate = useCallback((date: CalDate, filmId?: string) => {
+    if (diffDays(date, todayCalDate()) > 0) return;
+    clearShared();
     setShowImportNotice(false);
+    setFilmSelection((previous) =>
+      filmId ? { id: filmId, revision: previous.revision + 1 } : { id: null, revision: 0 }
+    );
     setSelectedDate(date);
-  }, []);
+  }, [clearShared]);
 
   const shiftDay = useCallback((delta: number) => {
-    setShowImportNotice(false);
-    setSelectedDate((d) => addDays(d, delta));
-  }, []);
+    selectDate(addDays(selectedDate, delta));
+  }, [selectDate, selectedDate]);
 
   const toggleExtras = useCallback(() => {
     withViewTransition('extras', () => {
@@ -226,8 +264,8 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [view, modalOpen, shiftDay, shiftVertical]);
 
-  const handleJumpTo = (date: CalDate) => {
-    selectDate(date);
+  const handleJumpTo = (date: CalDate, filmId: string) => {
+    selectDate(date, filmId);
     setView('card');
   };
 
@@ -237,10 +275,6 @@ export const App: React.FC = () => {
       return titleById.get(current.id) ?? current;
     });
   }, [titleById]);
-
-  const today = todayCalDate();
-  const daysFromToday = diffDays(selectedDate, today);
-  const isToday = daysFromToday === 0;
 
   const listLabel = waitingForList
     ? ''
@@ -253,6 +287,7 @@ export const App: React.FC = () => {
       <Topbar
         view={view}
         selectedDate={selectedDate}
+        today={today}
         daysFromToday={daysFromToday}
         listLabel={listLabel}
         homeRegion={homeRegion}
@@ -310,6 +345,7 @@ export const App: React.FC = () => {
             />
           )}
           <DayNav
+            canGoForward={!isToday}
             showExtras={!waitingForList && hasExtras(cardPicks) ? showExtras : null}
             onToggleExtras={toggleExtras}
             onShiftDay={shiftDay}
@@ -330,6 +366,7 @@ export const App: React.FC = () => {
             onListChanged={refreshList}
             onInspect={setInspectedFilm}
             onScreen={selectedDate}
+            today={today}
             onJumpTo={handleJumpTo}
           />
         </Suspense>
@@ -341,8 +378,9 @@ export const App: React.FC = () => {
             film={inspectedFilm}
             homeRegion={homeRegion}
             defaultIso={iso}
+            today={today}
             onClose={() => setInspectedFilm(null)}
-            onJumpTo={handleJumpTo}
+            onJumpTo={(date) => handleJumpTo(date, inspectedFilm.id)}
             onHideDate={dateEdits.hide}
             onShowDate={dateEdits.show}
           />

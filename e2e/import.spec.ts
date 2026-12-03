@@ -77,6 +77,7 @@ test.describe('Your list', () => {
     await openCard(page);
     await openYourList(page);
     await page.locator('input[type=file]').setInputFiles(DATES_JSON);
+    await expect(page.locator('.dropzone-main')).toHaveText('dates.json');
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('sample');
     await page.getByRole('button', { name: 'Restore backup' }).click();
     await waitForCard(page);
@@ -142,13 +143,52 @@ test.describe('Your list', () => {
     await expect(page.getByRole('heading', { name: 'Sample list' })).toBeVisible();
   });
 
-  test('Y08 a second import says it replaces the list', async ({ page }) => {
+  test('Y08 the current list appears first and replacement is opt-in', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await openCard(page);
     await importSampleList(page, 'Friday night');
     await openYourList(page);
+    await expect(page.getByRole('button', { name: 'Download backup' })).toBeInViewport();
+    await expect(page.getByRole('heading', { name: 'Replace your list' })).toHaveCount(0);
+    const replace = page.getByRole('button', { name: 'Replace list…' });
+    await expect(replace).toHaveAttribute('aria-expanded', 'false');
+    await replace.click();
     await expect(page.getByRole('heading', { name: 'Replace your list' })).toBeVisible();
     await expect(page.getByText(/takes the place of “Friday night”/)).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Friday night');
+  });
+
+  test('a failed Letterboxd lookup keeps the current list and retries the selected file', async ({ page }) => {
+    await openCard(page);
+    await importSparseList(page, 'Friday night');
+    await openYourList(page);
+    await page.getByRole('button', { name: 'Replace list…' }).click();
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'new-list.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('Name,Year\nThe Shawshank Redemption,1994\n'),
+    });
+    await expect(page.locator('.dropzone-main')).toHaveText('new-list.csv');
+
+    let wikidataAvailable = false;
+    await page.route('https://query.wikidata.org/**', (route) => {
+      if (!wikidataAvailable) return route.abort();
+      const query = new URLSearchParams(route.request().postData() ?? '').get('query');
+      const bindings = query?.includes('EntitySearch') ? [{ imdb: { value: 'tt0111161' } }] : [];
+      return route.fulfill({ json: { results: { bindings } } });
+    });
+    await page.getByRole('button', { name: 'Build list' }).click();
+    await expect(page.getByText('Retrying the Wikidata request…')).toBeVisible();
+    await expect(page.getByRole('alert')).toContainText('Couldn’t reach Wikidata. Your current list is safe.', {
+      timeout: 15_000,
+    });
+    await expect(listButton(page)).toHaveText('Friday night');
+    await expect(page.locator('.dropzone-main')).toHaveText('new-list.csv');
+
+    wikidataAvailable = true;
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await waitForCard(page);
+    await expect(listButton(page)).toHaveText('new-list');
   });
 
   test('Y09 rename can cancel or save', async ({ page }) => {

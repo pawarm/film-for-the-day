@@ -271,9 +271,29 @@ export async function loadYourList(remembered: string | null = null): Promise<St
 
 /** Saves your list in place of any other, with the other lists' hidden and added dates. */
 export async function saveYourList(list: StoredList): Promise<void> {
-  const others = (await idbGetAll<StoredList>(STORE_LISTS)).filter((l) => l.name !== list.name);
-  for (const other of others) await removeList(other.name);
-  await idbPut(STORE_LISTS, list);
+  const db = await openDb();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction([STORE_LISTS, STORE_CACHE], 'readwrite');
+      const lists = tx.objectStore(STORE_LISTS);
+      const cache = tx.objectStore(STORE_CACHE);
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+
+      const keys = lists.getAllKeys();
+      lists.put(list);
+      keys.onsuccess = () => {
+        for (const key of keys.result) {
+          if (typeof key === 'string' && key !== list.name) {
+            lists.delete(key);
+            cache.delete(dateEditsKey(key));
+          }
+        }
+      };
+    });
+  } finally {
+    db.close();
+  }
 }
 
 /** Forgets your list and its date edits: the sample shows again. */

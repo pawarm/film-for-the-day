@@ -19,6 +19,7 @@ interface FilmDetailModalProps {
   film: TitleRecord | null;
   homeRegion: HomeRegion;
   defaultIso: string;
+  today: CalDate;
   onClose: () => void;
   /** Show this day on the card. */
   onJumpTo: (date: CalDate) => void;
@@ -192,13 +193,14 @@ const EyeIcon: React.FC<{ off?: boolean }> = ({ off = false }) => (
 const FactRows: React.FC<{
   rows: DateSheetRow[];
   onScreen: CalDate;
+  today: CalDate;
   quiet?: boolean;
   filmId: string;
   onJumpTo: (date: CalDate) => void;
   onClose: () => void;
   onHideDate: (titleId: string, item: DateEntry | DateEntry[]) => void;
   onShowDate: (titleId: string, item: DateEntry | DateEntry[]) => void;
-}> = ({ rows, onScreen, quiet = false, filmId, onJumpTo, onClose, onHideDate, onShowDate }) => {
+}> = ({ rows, onScreen, today, quiet = false, filmId, onJumpTo, onClose, onHideDate, onShowDate }) => {
   const yearDividers = yearMarks(rows, onScreen);
   return (
     <ul className="fact-rows">
@@ -207,6 +209,7 @@ const FactRows: React.FC<{
         const onDay = row.daysAway === 0;
         const newYear = yearDividers[idx];
         const key = row.items.map((d) => dateFingerprint(d)).join('/');
+        const future = row.next && diffDays(row.next, today) > 0;
         return (
           <React.Fragment key={key || idx}>
             {newYear !== null && <li className="fact-year">{newYear}</li>}
@@ -218,12 +221,13 @@ const FactRows: React.FC<{
               {row.next ? (
                 <button
                   className="fact-day"
+                  disabled={!!future}
                   onClick={() => {
                     onJumpTo(row.next!);
                     onClose();
                   }}
-                  title={`Show ${longDate(row.next)}`}
-                  aria-label={`Show ${longDate(row.next)}`}
+                  title={`${future ? '' : 'Show '}${longDate(row.next)}`}
+                  aria-label={`${future ? '' : 'Show '}${longDate(row.next)}`}
                 >
                   {shortDayMonth(row.next)}
                 </button>
@@ -271,6 +275,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   film,
   homeRegion,
   defaultIso,
+  today,
   onClose,
   onJumpTo,
   onHideDate,
@@ -370,6 +375,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
             <FactRows
               rows={rows}
               onScreen={onScreen}
+              today={today}
               filmId={film.id}
               onJumpTo={onJumpTo}
               onClose={onClose}

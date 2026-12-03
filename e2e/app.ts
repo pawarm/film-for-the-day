@@ -1,6 +1,8 @@
 import path from 'node:path';
 import { expect, type Page } from '@playwright/test';
 
+export const TEST_TODAY = new Date(2027, 1, 20, 12);
+
 /** Bundled sample list, as of the ranking-union `lists/sample`. */
 export const SAMPLE = {
   fingerprint: '12w4vpo',
@@ -75,9 +77,7 @@ export async function openYourList(page: Page) {
 }
 
 export async function importSampleList(page: Page, name = 'Friday night') {
-  await openList(page);
-  const yours = page.getByRole('tab', { name: /Add yours|Your list/ });
-  await yours.click();
+  await openImportForm(page);
   await page.locator('input[type=file]').setInputFiles(DATES_JSON);
   await expect(page.locator('.dropzone-main')).toHaveText('dates.json');
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
@@ -86,14 +86,18 @@ export async function importSampleList(page: Page, name = 'Friday night') {
 }
 
 export async function importSparseList(page: Page, name = 'Two films') {
-  await openList(page);
-  const yours = page.getByRole('tab', { name: /Add yours|Your list/ });
-  await yours.click();
+  await openImportForm(page);
   await page.locator('input[type=file]').setInputFiles(SPARSE_DATES);
   await expect(page.locator('.dropzone-main')).toHaveText('sparse-dates.json');
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
   await page.getByRole('button', { name: 'Restore backup' }).click();
   await waitForCard(page);
+}
+
+async function openImportForm(page: Page) {
+  await openYourList(page);
+  const replace = page.getByRole('button', { name: 'Replace list…' });
+  if (await replace.isVisible()) await replace.click();
 }
 
 /** The address bar names the day except on today. */
@@ -106,14 +110,14 @@ export async function expectAddressDate(page: Page, iso: string) {
 }
 
 /** Local calendar day as YYYY-MM-DD, matching `todayCalDate()`. */
-export function localIso(from = new Date()): string {
+export function localIso(from = TEST_TODAY): string {
   const y = from.getFullYear();
   const m = String(from.getMonth() + 1).padStart(2, '0');
   const d = String(from.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
 
-export function addLocalDays(delta: number, from = new Date()): string {
+export function addLocalDays(delta: number, from = TEST_TODAY): string {
   const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + delta);
   return localIso(d);
 }

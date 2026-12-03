@@ -7,7 +7,7 @@ import { nearDayTag, reasonSentence, typeLabel } from '../engine/wording';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { PickResult, ScoredReason } from '../engine/types';
 import { cardFacts, closestPick, closestShown, leadOf } from '../cardContent';
-import { withViewTransition } from '../viewTransition';
+import { filmTransitionName, withViewTransition } from '../viewTransition';
 
 interface TitleCardProps {
   /** Ranked picks for the selected day, best first; on a day with no film of its own,
@@ -167,11 +167,6 @@ function titleSize(title: string): 'xl' | 'lg' | 'md' | 'sm' {
   if (n <= 20) return 'lg';
   if (n <= 36) return 'md';
   return 'sm';
-}
-
-/** The headline, named so a swap replaces the words instead of dissolving them. */
-function transitionName(id: string): string {
-  return `film-${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
 }
 
 function factKey(r: ScoredReason): string {
@@ -397,7 +392,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
       <h1
         className="card-title"
         data-size={titleSize(lead.film.title)}
-        style={{ viewTransitionName: transitionName(lead.film.id) }}
+        style={{ '--vt-name': filmTransitionName(lead.film.id) } as React.CSSProperties}
       >
         {lead.film.title}
       </h1>

@@ -60,6 +60,10 @@ function pasteField(): HTMLTextAreaElement {
   return screen.getByRole('textbox', { name: /Or paste IMDb/ }) as HTMLTextAreaElement;
 }
 
+function openReplacement() {
+  fireEvent.click(screen.getByRole('button', { name: 'Replace list…' }));
+}
+
 function chooseFile(name: string, contents: string, type = 'application/json') {
   const input = document.querySelector('input[type="file"]') as HTMLInputElement;
   const file = new File([contents], name, { type });
@@ -103,6 +107,8 @@ describe('ListsPanel', () => {
 
   it('with a list of yours, says a new one replaces it', () => {
     renderPanel();
+    expect(screen.queryByRole('heading', { name: 'Replace your list' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Replace list…' }));
     expect(screen.getByText('Replace your list')).toBeTruthy();
     expect(screen.getByText(/takes the place of “watchlist”/)).toBeTruthy();
   });
@@ -154,6 +160,7 @@ describe('ListsPanel', () => {
       dataset: null,
       updatedAt: '2026-12-03',
     });
+    openReplacement();
     expect(nameField().value).toBe('Friday night');
     cleanup();
     renderPanel({
@@ -162,6 +169,7 @@ describe('ListsPanel', () => {
       dataset: null,
       updatedAt: '2026-12-03',
     });
+    openReplacement();
     expect(nameField().value).toBe('sparse-dates');
   });
 
@@ -175,6 +183,7 @@ describe('ListsPanel', () => {
       dataset: null,
       updatedAt: '2026-12-03',
     });
+    openReplacement();
     expect(nameField().value).toBe('Friday night');
     fireEvent.change(nameField(), { target: { value: 'custom' } });
     props.rerender({
@@ -203,6 +212,7 @@ describe('ListsPanel', () => {
       dataset: null,
       updatedAt: '2026-12-03',
     });
+    openReplacement();
     chooseFile('dates.json', BACKUP);
     await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('dates.json'));
     expect(pasteField().value).toBe('');
@@ -238,6 +248,7 @@ describe('ListsPanel', () => {
       dataset: null,
       updatedAt: '2026-12-03',
     });
+    openReplacement();
     expect(nameField().value).toBe('sparse-dates');
   });
 
@@ -279,6 +290,7 @@ describe('ListsPanel', () => {
       dataset: null,
       updatedAt: '2026-12-03',
     });
+    openReplacement();
     expect(nameField().value).toBe('horror');
   });
 

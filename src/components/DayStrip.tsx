@@ -21,7 +21,7 @@ interface DayStripProps {
 
 /** Days rendered on each side of the selected day; the edges fade out. */
 const SPAN = 10;
-const SLIDE_MS = 320;
+const SLIDE_MS = 240;
 const SLIDE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const NARROW_QUERY = '(max-width: 30rem)';
 
@@ -66,21 +66,23 @@ export const DayStrip: React.FC<DayStripProps> = ({
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const cellWidth = row.firstElementChild?.getBoundingClientRect().width ?? 0;
     const shift = Math.max(-SPAN, Math.min(SPAN, moved)) * cellWidth;
-    row.animate(
+    const motion = row.animate(
       [{ transform: `translateX(${shift}px)` }, { transform: 'translateX(0)' }],
       { duration: SLIDE_MS, easing: SLIDE_EASING }
     );
+    return () => motion.cancel();
   }, [selectedDate]);
 
   const todayIso = formatIsoDate(today);
   const days: CalDate[] = [];
-  for (let offset = -SPAN; offset <= SPAN; offset++) {
+  const lastOffset = Math.min(SPAN, diffDays(today, selectedDate));
+  for (let offset = -SPAN; offset <= lastOffset; offset++) {
     days.push(addDays(selectedDate, offset));
   }
 
   return (
     <div className={`day-strip ${shown ? 'is-active' : ''}`} inert={!shown}>
-      <div className="day-strip-track">
+      <div className="day-strip-track" style={{ '--strip-center': SPAN + 0.5 } as React.CSSProperties}>
         <div className="day-strip-row" ref={rowRef}>
           {days.map((d, i) => {
             const iso = formatIsoDate(d);

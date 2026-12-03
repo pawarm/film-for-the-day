@@ -223,6 +223,7 @@ export async function buildDatasetInBrowser(
     force?: boolean;
     cache?: SharedCache;
     onProgress?: (p: BuildProgress) => void;
+    onRetrying?: (retrying: boolean) => void;
     signal?: AbortSignal;
     /** Series already left out before the build (by the import), added to the count. */
     skippedSeries?: number;
@@ -230,7 +231,7 @@ export async function buildDatasetInBrowser(
 ): Promise<{ dataset: DatesDataset; resolvedTitles: ImportedTitle[] }> {
   const force = options?.force ?? false;
   const cache = options?.cache ?? (await SharedCache.load());
-  const onProgress = options?.onProgress;
+  const { onProgress, onRetrying } = options ?? {};
   const signal = options?.signal;
 
   const titles: ImportedTitle[] = rawTitles.map((t) => ({ ...t }));
@@ -260,7 +261,7 @@ export async function buildDatasetInBrowser(
         continue;
       }
 
-      const hits = await wikidata.resolveTitleYear(t.title, t.year, signal);
+      const hits = await wikidata.resolveTitleYear(t.title, t.year, signal, onRetrying);
       await wikidata.sleep(600, signal);
       const tt: string | null = hits[0]?.id || null;
 
@@ -288,7 +289,7 @@ export async function buildDatasetInBrowser(
         current: i + 1,
         total: batches.length,
       });
-      const part = await wikidata.fetchFilmData(batch, signal);
+      const part = await wikidata.fetchFilmData(batch, signal, onRetrying);
       for (const [tt, rec] of Object.entries(part)) {
         cache.films[tt] = rec;
       }
@@ -345,7 +346,7 @@ export async function buildDatasetInBrowser(
       current: peopleStep,
       total: totalPeopleSteps,
     });
-    const part = await wikidata.fetchPeople(batch, signal);
+    const part = await wikidata.fetchPeople(batch, signal, false, onRetrying);
     for (const [k, rec] of Object.entries(part)) {
       cache.people[k] = rec;
     }
@@ -366,7 +367,7 @@ export async function buildDatasetInBrowser(
       current: peopleStep,
       total: totalPeopleSteps,
     });
-    const part = await wikidata.fetchPeopleByQid(batch, signal);
+    const part = await wikidata.fetchPeopleByQid(batch, signal, false, onRetrying);
     for (const [k, rec] of Object.entries(part)) {
       cache.people[k] = rec;
     }

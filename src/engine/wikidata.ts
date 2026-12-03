@@ -46,6 +46,13 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 
 export type SparqlBinding = Record<string, { value: string; type?: string } | undefined>;
 
+export class WikidataRequestError extends Error {
+  constructor(details: string) {
+    super(`Wikidata SPARQL failed: ${details}`);
+    this.name = 'WikidataRequestError';
+  }
+}
+
 /**
  * How long to wait before retrying a failed query. List builds back off
  * slowly to go easy on Wikidata; a single film someone is waiting to see
@@ -61,6 +68,7 @@ function retryDelayMs(attempt: number, quick: boolean): number {
 export interface FetchOptions {
   signal?: AbortSignal;
   quick?: boolean;
+  onRetrying?: (retrying: boolean) => void;
 }
 
 /** Runs a query, retrying with a back-off; scripts use it for their own queries. */
@@ -68,38 +76,50 @@ export async function runSparql(
   query: string,
   retries = 4,
   signal?: AbortSignal,
-  quick = false
+  quick = false,
+  onRetrying?: FetchOptions['onRetrying']
 ): Promise<SparqlBinding[]> {
   let lastErr = '';
   const body = new URLSearchParams({ query, format: 'json' }).toString();
 
-  for (let attempt = 0; attempt < retries; attempt++) {
-    if (signal?.aborted) {
-      throw new DOMException('Aborted', 'AbortError');
-    }
-    try {
-      const resp = await fetch(SPARQL_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/sparql-results+json',
-          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        },
-        body,
-        signal,
-      });
-      if (resp.ok) {
-        const json = await resp.json();
-        return (json?.results?.bindings as SparqlBinding[]) || [];
+  let retrying = false;
+  try {
+    for (let attempt = 0; attempt < retries; attempt++) {
+      if (signal?.aborted) {
+        throw new DOMException('Aborted', 'AbortError');
       }
-      const txt = await resp.text().catch(() => '');
-      lastErr = `HTTP ${resp.status}: ${txt.slice(0, 200)}`;
-    } catch (err) {
-      if ((err as Error)?.name === 'AbortError') throw err;
-      lastErr = String(err);
+      try {
+        const resp = await fetch(SPARQL_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/sparql-results+json',
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          },
+          body,
+          signal,
+        });
+        if (resp.ok) {
+          const json = await resp.json();
+          return (json?.results?.bindings as SparqlBinding[]) || [];
+        }
+        const txt = await resp.text().catch(() => '');
+        lastErr = `HTTP ${resp.status}: ${txt.slice(0, 200)}`;
+      } catch (err) {
+        if ((err as Error)?.name === 'AbortError') throw err;
+        lastErr = String(err);
+      }
+      if (attempt + 1 < retries) {
+        if (!retrying) {
+          retrying = true;
+          onRetrying?.(true);
+        }
+        await sleep(retryDelayMs(attempt, quick), signal);
+      }
     }
-    if (attempt + 1 < retries) await sleep(retryDelayMs(attempt, quick), signal);
+    throw new WikidataRequestError(lastErr);
+  } finally {
+    if (retrying) onRetrying?.(false);
   }
-  throw new Error(`Wikidata SPARQL failed: ${lastErr}`);
 }
 
 function val(row: SparqlBinding, key: string): string | null {
@@ -187,7 +207,8 @@ export interface ResolvedCandidate {
 export async function resolveTitleYear(
   title: string,
   year: number | null | undefined,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  onRetrying?: FetchOptions['onRetrying']
 ): Promise<ResolvedCandidate[]> {
   const clean = (title || '').trim();
   if (!clean) return [];
@@ -231,12 +252,7 @@ LIMIT 20
 
   let rows: SparqlBinding[] = [];
   for (const q of queries) {
-    try {
-      rows = await runSparql(q, 3, signal);
-    } catch (err) {
-      if ((err as Error)?.name === 'AbortError') throw err;
-      rows = [];
-    }
+    rows = await runSparql(q, 3, signal, false, onRetrying);
     if (rows.length > 0) break;
     await sleep(400, signal);
   }
@@ -320,7 +336,7 @@ const CREDIT_CAPS: Partial<Record<CreditField, number>> = { cast: 8, producers: 
 export async function fetchFilmCore(
   ttids: string[],
   out: FilmRecords,
-  { signal, quick = false }: FetchOptions = {}
+  { signal, quick = false, onRetrying }: FetchOptions = {}
 ): Promise<void> {
   const q1 = `
 SELECT ?imdb ?item ?itemLabelEn ?itemLabelPl ?itemLabelMul ?isSeries ?pubDate ?prec ?place ?placeLabel ?placeCountry ?placeCountryLabel
@@ -344,7 +360,7 @@ WHERE {
 }
 `;
 
-  for (const row of await runSparql(q1, 4, signal, quick)) {
+  for (const row of await runSparql(q1, 4, signal, quick, onRetrying)) {
     const imdb = val(row, 'imdb');
     if (!imdb || !out[imdb]) continue;
     const rec = out[imdb];
@@ -385,7 +401,7 @@ WHERE {
 export async function fetchFilmCredits(
   ttids: string[],
   out: FilmRecords,
-  { signal, quick = false }: FetchOptions = {}
+  { signal, quick = false, onRetrying }: FetchOptions = {}
 ): Promise<void> {
   const q2 = `
 SELECT ?imdb ?rel ?person ?personLabel ?nimdb ?ord ?links ?characterLabel
@@ -444,7 +460,7 @@ WHERE {
   // with the people seen on screen.
   const voices: Record<string, PersonCredit[]> = {};
 
-  for (const row of await runSparql(q2, 4, signal, quick)) {
+  for (const row of await runSparql(q2, 4, signal, quick, onRetrying)) {
     const imdb = val(row, 'imdb');
     const rel = val(row, 'rel');
     if (!imdb || !rel || !out[imdb]) continue;
@@ -507,7 +523,7 @@ WHERE {
 export async function fetchFilmSubjects(
   ttids: string[],
   out: FilmRecords,
-  { signal, quick = false }: FetchOptions = {}
+  { signal, quick = false, onRetrying }: FetchOptions = {}
 ): Promise<void> {
   const q3 = `
 SELECT ?imdb ?rel ?thing ?thingLabel ?point ?pointPrec ?start ?startPrec ?end ?endPrec ?dayInYear ?dayInYearLabel
@@ -532,7 +548,7 @@ WHERE {
     'http://www.wikidata.org/prop/direct/P1080': 'narrative_universe',
   };
 
-  for (const row of await runSparql(q3, 4, signal, quick)) {
+  for (const row of await runSparql(q3, 4, signal, quick, onRetrying)) {
     const imdb = val(row, 'imdb');
     if (!imdb || !out[imdb]) continue;
     const relUri = val(row, 'rel') || '';
@@ -590,7 +606,7 @@ export function parseTenPointScore(raw: string | null): number | null {
 export async function fetchFilmDetails(
   ttids: string[],
   out: FilmRecords,
-  { signal, quick = false }: FetchOptions = {}
+  { signal, quick = false, onRetrying }: FetchOptions = {}
 ): Promise<void> {
   const q = `
 SELECT ?imdb ?genre ?genreLabel ?score ?when ?filmweb ?tmdb ?article ?wiki
@@ -616,7 +632,7 @@ WHERE {
 
   const genres: Record<string, Set<string>> = {};
   const ratedAt: Record<string, string> = {};
-  for (const row of await runSparql(q, 4, signal, quick)) {
+  for (const row of await runSparql(q, 4, signal, quick, onRetrying)) {
     const imdb = val(row, 'imdb');
     if (!imdb || !out[imdb]) continue;
     const g = genreName(labelVal(row, 'genreLabel'));
@@ -648,23 +664,25 @@ WHERE {
 
 export async function fetchFilmData(
   ttids: string[],
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  onRetrying?: FetchOptions['onRetrying']
 ): Promise<Record<string, FilmCacheRecord>> {
   if (ttids.length === 0) return {};
   const out: FilmRecords = {};
   for (const tt of ttids) out[tt] = emptyFilmRecord(tt);
   // One after another: list builds fetch many batches and keep the load on Wikidata low.
-  await fetchFilmCore(ttids, out, { signal });
-  await fetchFilmCredits(ttids, out, { signal });
-  await fetchFilmSubjects(ttids, out, { signal });
-  await fetchFilmDetails(ttids, out, { signal });
+  await fetchFilmCore(ttids, out, { signal, onRetrying });
+  await fetchFilmCredits(ttids, out, { signal, onRetrying });
+  await fetchFilmSubjects(ttids, out, { signal, onRetrying });
+  await fetchFilmDetails(ttids, out, { signal, onRetrying });
   return out;
 }
 
 export async function fetchPeople(
   nconsts: string[],
   signal?: AbortSignal,
-  quick = false
+  quick = false,
+  onRetrying?: FetchOptions['onRetrying']
 ): Promise<Record<string, PersonCacheRecord>> {
   if (nconsts.length === 0) return {};
   const out: Record<string, PersonCacheRecord> = {};
@@ -679,7 +697,7 @@ WHERE {
 }
 `;
 
-  for (const row of await runSparql(q, 4, signal, quick)) {
+  for (const row of await runSparql(q, 4, signal, quick, onRetrying)) {
     const nimdb = val(row, 'nimdb');
     if (!nimdb) continue;
     const bp = val(row, 'birthPrec');
@@ -700,7 +718,8 @@ WHERE {
 export async function fetchPeopleByQid(
   qids: string[],
   signal?: AbortSignal,
-  quick = false
+  quick = false,
+  onRetrying?: FetchOptions['onRetrying']
 ): Promise<Record<string, PersonCacheRecord>> {
   const valid = qids.filter((q) => q && q.startsWith('Q'));
   if (valid.length === 0) return {};
@@ -717,7 +736,7 @@ WHERE {
 }
 `;
 
-  for (const row of await runSparql(q, 4, signal, quick)) {
+  for (const row of await runSparql(q, 4, signal, quick, onRetrying)) {
     const qid = qidFromUri(val(row, 'person'));
     if (!qid) continue;
     const bp = val(row, 'birthPrec');

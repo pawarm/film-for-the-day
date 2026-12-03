@@ -3,12 +3,12 @@ import {
   addDays,
   type CalDate,
   daysInMonth,
+  diffDays,
   fmtDmy,
   formatIsoDate,
   MONTHS,
   weekdayMon0,
   WEEKDAYS,
-  todayCalDate,
 } from '../engine/calendar';
 import { shortDayMonth } from '../engine/dateLabels';
 
@@ -38,6 +38,7 @@ function monthCells(cursor: CalDate): CalDate[] {
 
 interface DateSwitchProps {
   selectedDate: CalDate;
+  today: CalDate;
   onPickDate: (date: CalDate) => void;
   /** Days that have a film, marked the same way as the day strip. */
   hasMatch?: (date: CalDate) => boolean;
@@ -47,13 +48,14 @@ interface DateSwitchProps {
  * The day in the top bar. Opening it shows a month in the page's own type,
  * rather than the browser's calendar.
  */
-export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate, hasMatch }) => {
+export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, today, onPickDate, hasMatch }) => {
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(selectedDate);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogId = useId();
-  const today = todayCalDate();
+  const canAdvanceMonth = diffDays({ ...shiftMonth(cursor, 1), day: 1 }, today) <= 0;
+  const throughToday = (date: CalDate) => diffDays(date, today) > 0 ? today : date;
 
   useEffect(() => {
     if (!open) return;
@@ -66,6 +68,7 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate
   }, [open, cursor]);
 
   const choose = (date: CalDate) => {
+    if (diffDays(date, today) > 0) return;
     onPickDate(date);
     setOpen(false);
     triggerRef.current?.focus();
@@ -97,7 +100,7 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate
     if (step !== 0) {
       e.preventDefault();
       e.stopPropagation();
-      setCursor((current) => addDays(current, step));
+      setCursor((current) => throughToday(addDays(current, step)));
     }
   };
 
@@ -139,7 +142,8 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate
               type="button"
               className="text-btn"
               aria-label="Next month"
-              onClick={() => setCursor((current) => shiftMonth(current, 1))}
+              disabled={!canAdvanceMonth}
+              onClick={() => setCursor((current) => throughToday(shiftMonth(current, 1)))}
             >
               →
             </button>
@@ -159,13 +163,15 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate
                   const focused = sameDay(day, cursor);
                   const isToday = sameDay(day, today);
                   const outside = day.month !== cursor.month;
-                  const film = hasMatch?.(day) ?? false;
+                  const future = diffDays(day, today) > 0;
+                  const film = !future && (hasMatch?.(day) ?? false);
                   return (
                     <button
                       key={formatIsoDate(day)}
                       type="button"
                       role="gridcell"
                       data-iso={formatIsoDate(day)}
+                      disabled={future}
                       tabIndex={focused ? 0 : -1}
                       aria-selected={selected}
                       aria-label={`${WEEKDAYS[weekdayMon0(day)]} ${fmtDmy(day.day, day.month, day.year)}${isToday ? ', today' : ''}${film ? ', has a film' : ''}`}

@@ -1,4 +1,4 @@
-import { type CalDate, diffDays, formatIsoDate, parseIsoDateString } from './engine/calendar';
+import { type CalDate, diffDays, formatIsoDate, parseIsoDateString, todayCalDate } from './engine/calendar';
 
 const LIST_NAME_RE = /^[a-z0-9][a-z0-9_-]*$/i;
 const FINGERPRINT_RE = /^[a-z0-9]{1,12}$/;
@@ -72,12 +72,12 @@ function homeScreenEnv(): { standalone?: boolean; displayStandalone?: boolean } 
 /**
  * The day and film the page should open on. A home-screen icon keeps the URL
  * that was showing when it was saved, so that date is ignored and the card
- * starts on today. A film without a day is not a link to a day, so it is
- * ignored too.
+ * starts on today. Future links also open on today and discard the linked
+ * film. A film without a date is ignored.
  */
-export function parseBootSearch(search: string, homeScreen = false): ShareState {
+export function parseBootSearch(search: string, homeScreen = false, today = todayCalDate()): ShareState {
   const share = parseShareSearch(search);
-  if (homeScreen) {
+  if (homeScreen || (share.date && diffDays(share.date, today) > 0)) {
     return { date: null, list: null, fingerprint: null, film: null };
   }
   if (!share.date) {
