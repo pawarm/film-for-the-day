@@ -1374,6 +1374,17 @@ textarea {
   font-size: 0.8rem;
 }
 
+.field-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.field-note + .add-row {
+  margin-top: 0.75rem;
+}
+
 .field-select {
   min-width: 14rem;
   max-width: 100%;
@@ -1749,7 +1760,7 @@ textarea {
   }
 }
 
-/* The Stop button sits beside "Build list": match its height so the labels line up. */
+/* The Stop button sits beside the primary action: match its height so the labels line up. */
 .add-row > .btn,
 .add-row > .text-btn {
   min-height: 2.4rem;

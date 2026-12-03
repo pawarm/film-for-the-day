@@ -376,6 +376,11 @@ function parseTextIds(text: string): { titles: ImportedTitle[]; dropped: string[
   return { titles, dropped };
 }
 
+/** A dates.json backup already holds its dates, so it can be restored without a build. */
+export function isDatesBackup(raw: string): boolean {
+  return sniffFormat(raw) === 'dates_json';
+}
+
 /** Parses an import and leaves out the TV series it can recognise by type. */
 export function parseContent(raw: string, listName = 'custom'): ParsedImport {
   const parsed = parseAnyFormat(raw, listName);

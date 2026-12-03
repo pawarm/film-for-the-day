@@ -78,7 +78,7 @@ test.describe('Your list', () => {
     await openYourList(page);
     await page.locator('input[type=file]').setInputFiles(DATES_JSON);
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('sample');
-    await page.getByRole('button', { name: 'Build list' }).click();
+    await page.getByRole('button', { name: 'Restore backup' }).click();
     await waitForCard(page);
     await expect(listButton(page)).toHaveText('sample');
     await openYourList(page);
@@ -97,6 +97,31 @@ test.describe('Your list', () => {
     const chooser = await chooserPromise;
     await chooser.setFiles(DATES_JSON);
     await expect(page.locator('.dropzone-main')).toHaveText('dates.json');
+    await expect(page.getByRole('textbox', { name: /Or paste IMDb/ })).toHaveValue('');
+    await expect(page.getByRole('button', { name: 'Restore backup' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sample list' })).toBeVisible();
+  });
+
+  test('a chosen file stays out of the paste box, and pasted text takes over', async ({ page }) => {
+    await openCard(page);
+    await openYourList(page);
+    await page.locator('input[type=file]').setInputFiles(DATES_JSON);
+    await expect(page.locator('.dropzone-main')).toHaveText('dates.json');
+    const paste = page.getByRole('textbox', { name: /Or paste IMDb/ });
+    await expect(paste).toHaveValue('');
+    await expect(page.getByRole('button', { name: 'Restore backup' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sample list' })).toBeVisible();
+
+    await paste.fill('tt0133093');
+    const note = page.getByText('The pasted text will be used. Clear it to use dates.json.');
+    await expect(note).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Build list' })).toBeVisible();
+    await expect(paste).toHaveValue('tt0133093');
+
+    await paste.fill('');
+    await expect(note).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Restore backup' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sample list' })).toBeVisible();
   });
 
   test('Y06 a TV-only CSV is refused', async ({ page }) => {
@@ -123,6 +148,7 @@ test.describe('Your list', () => {
     await openYourList(page);
     await expect(page.getByRole('heading', { name: 'Replace your list' })).toBeVisible();
     await expect(page.getByText(/takes the place of “Friday night”/)).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Friday night');
   });
 
   test('Y09 rename can cancel or save', async ({ page }) => {
@@ -190,7 +216,8 @@ test.describe('Your list', () => {
     await page2.getByTitle('Films, your list and settings').click();
     await page2.locator('input[type=file]').setInputFiles(filePath);
     await expect(page2.locator('.dropzone-main')).toHaveText(download.suggestedFilename());
-    await page2.getByRole('button', { name: 'Build list' }).click();
+    await expect(page2.getByRole('textbox', { name: /Or paste IMDb/ })).toHaveValue('');
+    await page2.getByRole('button', { name: 'Restore backup' }).click();
     await waitForCard(page2);
 
     await page2.getByTitle('Films, your list and settings').click();

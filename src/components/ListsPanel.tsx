@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { parseContent } from '../engine/adapters';
+import { isDatesBackup, parseContent } from '../engine/adapters';
 import { buildDatasetInBrowser } from '../engine/build';
 import { MONTHS, parseIsoDateString } from '../engine/calendar';
 import { datasetForExport } from '../engine/dateEdits';
@@ -29,6 +29,44 @@ function builtOn(iso: string): string {
   } catch {
     return iso;
   }
+}
+
+/**
+ * Name offered for the import. A list you already have keeps the name on it.
+ * The sample has none yet, so the field starts at "watchlist".
+ */
+function importNameFor(list: StoredList): string {
+  return list.isBuiltin ? 'watchlist' : listDisplayName(list);
+}
+
+/** A file chosen for import. Its text stays out of the paste box. */
+interface ChosenFile {
+  name: string;
+  text: string;
+  /** dates.json backup: the dates are already in the file. */
+  backup: boolean;
+}
+
+/**
+ * What the button will import. Typed text wins when the paste box has any,
+ * because that is the text on screen; clearing it falls back to the file.
+ * The two are never joined into one import.
+ */
+function importSource(pasted: string, chosen: ChosenFile | null): { raw: string; file: string | null } {
+  if (pasted.trim()) return { raw: pasted, file: null };
+  if (chosen) return { raw: chosen.text, file: chosen.name };
+  return { raw: '', file: null };
+}
+
+/** Text of a chosen file. Blob#text is missing on some File implementations. */
+function readFileText(file: File): Promise<string> {
+  if (typeof file.text === 'function') return file.text();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+    reader.onerror = () => reject(reader.error ?? new Error('Could not read the file'));
+    reader.readAsText(file);
+  });
 }
 
 /** What a list holds, in a few short phrases. */
@@ -168,9 +206,9 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   onListBuilt,
   onListChanged,
 }) => {
-  const [targetName, setTargetName] = useState('watchlist');
-  const [rawInput, setRawInput] = useState('');
-  const [fileName, setFileName] = useState<string | null>(null);
+  const [targetName, setTargetName] = useState(() => importNameFor(list));
+  const [pasted, setPasted] = useState('');
+  const [chosen, setChosen] = useState<ChosenFile | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [progress, setProgress] = useState<BuildProgress | null>(null);
   /** What is being built: a new list from the form, or yours again. */
@@ -181,19 +219,41 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
   const abortRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const fileTicket = useRef(0);
+  /** Set once the person types a name, or a chosen file name is used as one. */
+  const nameLocked = useRef(false);
   const isBuilding = busy !== null;
   const addingNew = busy === 'new';
   const yours = list.isBuiltin ? null : list;
+  const pastedText = pasted.trim();
+  const restoring = pastedText.length === 0 && chosen?.backup === true;
+
+  // IndexedDB may still be loading the list when this opens. Follow that list's
+  // name until the person types one, or a chosen file supplies one.
+  useEffect(() => {
+    if (nameLocked.current) return;
+    setTargetName(importNameFor(list));
+  }, [list.isBuiltin, list.name, list.title]);
 
   const handleFile = async (file: File) => {
-    setFileName(file.name);
-    const text = await file.text();
-    setRawInput(text);
+    const ticket = ++fileTicket.current;
+    let text: string;
+    try {
+      text = await readFileText(file);
+    } catch (err) {
+      if (ticket !== fileTicket.current) return;
+      setErrorMsg(`Couldn't read that file: ${String(err)}`);
+      return;
+    }
+    if (ticket !== fileTicket.current) return;
+    setErrorMsg(null);
+    setChosen({ name: file.name, text, backup: isDatesBackup(text) });
     const base = file.name
       .replace(/\.(csv|txt|json)$/i, '')
       .toLowerCase()
       .replace(/[^a-z0-9_-]+/g, '-');
     if (base && base !== 'dates' && base !== 'titles') {
+      nameLocked.current = true;
       setTargetName(base);
     }
   };
@@ -205,7 +265,8 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     const cleanName = keyed === SAMPLE_LIST_NAME ? `my-${keyed}` : keyed;
     /** Kept only when it says more than the key, e.g. "Oscar winners" for "oscar-winners". */
     const title = typedName && typedName !== cleanName ? typedName : undefined;
-    if (!rawInput.trim()) {
+    const { raw, file: sourceFile } = importSource(pasted, chosen);
+    if (!raw.trim()) {
       setErrorMsg('Drop a file or paste some IMDb links or IDs first.');
       return;
     }
@@ -214,7 +275,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
     let parsed;
     try {
-      parsed = parseContent(rawInput, cleanName);
+      parsed = parseContent(raw, cleanName);
     } catch (err) {
       setErrorMsg(`Couldn't read that: ${String(err)}`);
       return;
@@ -243,7 +304,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         ...(title ? { title } : {}),
         titles: parsed.titles,
         dataset,
-        source: { kind: 'dates_json', file: fileName || 'pasted.json' },
+        source: { kind: 'dates_json', file: sourceFile || 'pasted.json' },
         updatedAt: new Date().toISOString().slice(0, 10),
       });
       await onListBuilt(true);
@@ -271,7 +332,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         dataset,
         source: {
           kind: parsed.kind,
-          file: fileName || 'browser-import',
+          file: sourceFile || 'browser-import',
         },
         updatedAt: new Date().toISOString().slice(0, 10),
       });
@@ -387,7 +448,9 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           className={`dropzone ${isDragging ? 'is-dragging' : ''}`}
           role="button"
           tabIndex={0}
-          aria-label={fileName ? `Chosen file: ${fileName}. Choose another file` : 'Choose a file to import'}
+          aria-label={
+            chosen ? `Chosen file: ${chosen.name}. Choose another file` : 'Choose a file to import'
+          }
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);
@@ -418,7 +481,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             }}
           />
           <span className="dropzone-main">
-            {fileName ? fileName : 'Drop a file here, or choose one'}
+            {chosen ? chosen.name : 'Drop a file here, or choose one'}
           </span>
           <span className="dropzone-hint">IMDb or Letterboxd export (.csv) · dates.json backup</span>
         </div>
@@ -427,11 +490,17 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           <span className="field-label">Or paste IMDb links or IDs</span>
           <textarea
             className="input-control field-textarea"
-            value={rawInput}
-            onChange={(e) => setRawInput(e.target.value)}
+            value={pasted}
+            onChange={(e) => setPasted(e.target.value)}
             placeholder={'https://www.imdb.com/title/tt0133093/\ntt0034583'}
+            aria-describedby={pastedText && chosen ? 'import-source-note' : undefined}
           />
         </label>
+        {pastedText && chosen && (
+          <p id="import-source-note" className="field-note" role="status">
+            The pasted text will be used. Clear it to use {chosen.name}.
+          </p>
+        )}
 
         <div className="add-row">
           <label className="field field-name">
@@ -440,7 +509,10 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
               type="text"
               className="input-control"
               value={targetName}
-              onChange={(e) => setTargetName(e.target.value)}
+              onChange={(e) => {
+                nameLocked.current = true;
+                setTargetName(e.target.value);
+              }}
               placeholder="watchlist"
             />
           </label>
@@ -449,7 +521,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             disabled={isBuilding}
             onClick={() => void handleImportAndBuild()}
           >
-            {addingNew ? 'Building…' : 'Build list'}
+            {addingNew ? 'Building…' : restoring ? 'Restore backup' : 'Build list'}
           </button>
           {addingNew && (
             <button className="text-btn" onClick={() => abortRef.current?.abort()}>
