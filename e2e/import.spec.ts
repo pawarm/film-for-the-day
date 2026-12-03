@@ -1,14 +1,17 @@
 import path from 'node:path';
 import {
   DATES_JSON,
+  expectAddressDate,
   filmRow,
   importSampleList,
+  importSparseList,
   listButton,
   openCard,
   openFilms,
   openList,
   openYourList,
   SAMPLE,
+  SPARSE,
   waitForCard,
 } from './app';
 import { expect, test } from './fixtures';
@@ -40,6 +43,27 @@ test.describe('Your list', () => {
     await expect(listButton(page)).toHaveText('Friday night');
     await openFilms(page);
     await expect(page.getByRole('tab', { name: `Films (${SAMPLE.filmCount})` })).toBeVisible();
+  });
+
+  test('a mobile import confirms the list even when the selected day has no match', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openCard(page, `?date=${SPARSE.emptyDate}`);
+    const notice = page.getByText('Friday night is ready · 2 films');
+    await expect(notice).toHaveCount(0);
+
+    await importSparseList(page, 'Friday night');
+    await expectAddressDate(page, SPARSE.emptyDate);
+    await expect(notice).toBeInViewport();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('No match for 2 December.');
+
+    await page.getByRole('button', { name: /Godzilla Minus One, the day before/ }).click();
+    await expectAddressDate(page, SPARSE.neighborDate);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(SPARSE.neighbor.title);
+    await expect(notice).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Next day' }).click();
+    await expectAddressDate(page, SPARSE.emptyDate);
+    await expect(notice).toHaveCount(0);
   });
 
   test('Y04 naming the list sample stores it as my-sample', async ({ page }) => {

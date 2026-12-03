@@ -118,7 +118,7 @@ test.describe('Card', () => {
     await openCard(page);
     await importSparseList(page);
     await openCard(page, `?date=${SPARSE.emptyDate}`);
-    await expect(page.getByRole('heading', { name: 'Nothing on this day.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'No match for 2 December.' })).toBeVisible();
     await expect(page).toHaveTitle('Film for the Day');
     await expect(page.getByRole('button', { name: 'Hide details' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();

@@ -332,8 +332,8 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     const closest = closestPick(picks);
     return (
       <main className="card" {...swipeHandlers}>
-        <h1 className="card-title is-empty" data-size="lg">
-          {isToday ? 'Nothing today.' : 'Nothing on this day.'}
+        <h1 className="card-title is-empty" data-size="sm">
+          {isToday ? 'No match today.' : `No match for ${fmtDmy(selectedDate.day, selectedDate.month)}.`}
         </h1>
         {closest ? (
           <p className="card-reason">

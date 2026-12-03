@@ -141,11 +141,11 @@ textarea {
   padding: 0 clamp(1.25rem, 4vw, 3rem) 4rem;
 }
 
-/* The title card fills the viewport: top bar, day strip, card, day navigation. */
+/* The title card fills the viewport: top bar, day strip, import notice, card, day navigation. */
 .app-shell.is-card {
   min-height: 100dvh;
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto auto 1fr auto;
   grid-template-columns: minmax(0, 1fr);
   padding-bottom: 0;
 }
@@ -646,6 +646,25 @@ textarea {
   .strip-num {
     transition: none;
   }
+}
+
+.card-import-notice {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.card-import-notice:not(:empty) {
+  margin-top: clamp(1.5rem, 5.5vh, 3rem);
+}
+
+.card-import-notice strong {
+  color: var(--accent);
+}
+
+.card-import-notice:not(:empty) + .card {
+  padding-top: 0.85rem;
 }
 
 /* Title card */

@@ -21,8 +21,8 @@ interface ListViewProps {
   titles: TitleRecord[];
   homeRegion: HomeRegion;
   onShowCard: () => void;
-  /** A new list was saved in place of the old one. */
-  onListBuilt: () => Promise<void>;
+  /** A new list was saved. Open the card when there is no import summary to show. */
+  onListBuilt: (showCard: boolean) => Promise<void>;
   /** The list was rebuilt or cleared. */
   onListChanged: () => Promise<void>;
   onInspect: (film: TitleRecord) => void;

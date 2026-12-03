@@ -45,6 +45,7 @@ export const App: React.FC = () => {
   const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen));
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
   const [view, setView] = useState<View>('card');
+  const [showImportNotice, setShowImportNotice] = useState(false);
   const [selectedDate, setSelectedDate] = useState<CalDate>(
     () => bootShare.date ?? todayCalDate()
   );
@@ -120,10 +121,12 @@ export const App: React.FC = () => {
     });
   const sharedOrdered = useFilmOrder(sharedPicks, null, `shared|${iso}|${homeRegion}`);
 
-  /** A new list replaced the old one: show it from the card, without a shared film. */
-  const showNewList = useCallback(async () => {
+  /** Show the imported list, leaving room for the import summary when rows were skipped. */
+  const showNewList = useCallback(async (showCard: boolean) => {
     await refreshList();
     clearShared();
+    setShowImportNotice(showCard);
+    if (showCard) setView('card');
   }, [refreshList, clearShared]);
 
   // Lists live in IndexedDB. Until they load (and the link is read), the card
@@ -142,7 +145,13 @@ export const App: React.FC = () => {
   const cardKey = `${showingShared ? 'shared' : activeList.name}|${iso}|${homeRegion}`;
   const ordered = showingShared ? sharedOrdered : ownOrdered;
 
+  const selectDate = useCallback((date: CalDate) => {
+    setShowImportNotice(false);
+    setSelectedDate(date);
+  }, []);
+
   const shiftDay = useCallback((delta: number) => {
+    setShowImportNotice(false);
     setSelectedDate((d) => addDays(d, delta));
   }, []);
 
@@ -187,7 +196,7 @@ export const App: React.FC = () => {
   }, [view, modalOpen, shiftDay, shiftVertical]);
 
   const handleJumpTo = (date: CalDate) => {
-    setSelectedDate(date);
+    selectDate(date);
     setView('card');
   };
 
@@ -217,23 +226,36 @@ export const App: React.FC = () => {
         listLabel={listLabel}
         homeRegion={homeRegion}
         onHomeRegionChange={selectHomeRegion}
-        onPickDate={setSelectedDate}
+        onPickDate={selectDate}
         hasMatch={hasMatch}
-        onBackToToday={() => setSelectedDate(todayCalDate())}
-        onToggleView={() => setView(view === 'list' ? 'card' : 'list')}
+        onBackToToday={() => selectDate(todayCalDate())}
+        onToggleView={() => {
+          setShowImportNotice(false);
+          setView(view === 'list' ? 'card' : 'list');
+        }}
         onShowCard={() => setView('card')}
       />
 
       {view === 'card' && (
+        <DayStrip
+          selectedDate={selectedDate}
+          today={today}
+          active={!isToday && !waitingForList}
+          showOnPhone={homeScreen}
+          hasMatch={waitingForList ? () => false : hasMatch}
+          onSelect={selectDate}
+        />
+      )}
+      <p className="card-import-notice" aria-live="polite" aria-atomic="true">
+        {view === 'card' && showImportNotice && !waitingForList && !activeList.isBuiltin && (
+          <>
+            <strong>{listDisplayName(activeList)} is ready</strong> · {titles.length}{' '}
+            {titles.length === 1 ? 'film' : 'films'}
+          </>
+        )}
+      </p>
+      {view === 'card' && (
         <>
-          <DayStrip
-            selectedDate={selectedDate}
-            today={today}
-            active={!isToday && !waitingForList}
-            showOnPhone={homeScreen}
-            hasMatch={waitingForList ? () => false : hasMatch}
-            onSelect={setSelectedDate}
-          />
           {waitingForList ? (
             <CardSkeleton />
           ) : sharedLoading && !showingShared ? (
@@ -251,7 +273,7 @@ export const App: React.FC = () => {
               pending={showingShared ? sharedHere?.pending : undefined}
               shareUrl={shareUrl}
               onShiftDay={shiftDay}
-              onJumpTo={setSelectedDate}
+              onJumpTo={selectDate}
               onShiftVertical={shiftVertical}
             />
           )}

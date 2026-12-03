@@ -150,8 +150,8 @@ interface ListsPanelProps {
   list: StoredList;
   homeRegion: HomeRegion;
   onShowCard: () => void;
-  /** A new list was saved in place of the old one. */
-  onListBuilt: () => Promise<void>;
+  /** A new list was saved. Open the card when there is no import summary to show. */
+  onListBuilt: (showCard: boolean) => Promise<void>;
   /** The list was rebuilt or cleared. */
   onListChanged: () => Promise<void>;
 }
@@ -246,8 +246,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         source: { kind: 'dates_json', file: fileName || 'pasted.json' },
         updatedAt: new Date().toISOString().slice(0, 10),
       });
-      await onListBuilt();
-      onShowCard();
+      await onListBuilt(true);
       return;
     }
 
@@ -277,15 +276,13 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         updatedAt: new Date().toISOString().slice(0, 10),
       });
 
-      await onListBuilt();
-
       const unmatched = resolvedTitles
         .filter((t) => !t.id)
         .map((t) => (t.year ? `${t.title} (${t.year})` : t.title));
       const series = dataset.meta.skipped_series ?? 0;
-      if (parsed.dropped.length === 0 && unmatched.length === 0 && series === 0) {
-        onShowCard();
-      } else {
+      const hasOmissions = parsed.dropped.length > 0 || unmatched.length > 0 || series > 0;
+      await onListBuilt(!hasOmissions);
+      if (hasOmissions) {
         // Something was left out: stay here and say what, rather than hide it behind the card.
         setSummary({
           list: title ?? cleanName,
