@@ -11,12 +11,13 @@
       try {
         var prefix = '%MODE%' === 'pages-preview' ? 'fftd-dev.' : 'fftd.';
         var t = localStorage.getItem(prefix + 'theme');
-        if (t === 'light' || t === 'dark') {
-          document.documentElement.setAttribute('data-theme', t);
-          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
-            m.content = t === 'light' ? '#f7f5f0' : '#0f1115';
-          });
-        }
+        var light = window.matchMedia('(prefers-color-scheme: light)').matches;
+        var scheme = t === 'light' || t === 'dark' ? t : light ? 'light' : 'dark';
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        var color = scheme === 'light' ? '#f7f5f0' : '#0f1115';
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+          m.content = color;
+        });
       } catch (e) {}
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
