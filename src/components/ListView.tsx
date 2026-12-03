@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ListsPanel } from './ListsPanel';
 import { longDate, shortDayMonth } from '../engine/dateLabels';
-import { visibleDates } from '../engine/dateEdits';
+import { shownDateCount } from '../engine/dateSheet';
 import {
   compareNextFilmDates,
   nextFilmDate,
@@ -156,7 +156,8 @@ export const ListView: React.FC<ListViewProps> = ({
             <ul className="title-rows">
               {shownTitles.map((t) => {
                 const localized = localTitle(t.title, t.title_pl, homeRegion);
-                const dates = visibleDates(t.dates).length;
+                // Rows the sheet shows for this home: kept dates, folded premieres, hidden rows left out.
+                const dates = shownDateCount(t, onScreen, homeRegion);
                 const meta = [
                   localized,
                   creditByline(t.directors),

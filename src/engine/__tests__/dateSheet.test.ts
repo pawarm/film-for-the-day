@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { dateSheetRows } from '../dateSheet';
-import type { TitleRecord } from '../types';
+import sampleDates from '../../../lists/sample/dates.json';
+import { applyDateEdits, hideDate, visibleDates } from '../dateEdits';
+import { dateSheetRows, shownDateCount } from '../dateSheet';
+import type { HomeRegion } from '../region';
+import type { DateEntry, DatesDataset, TitleRecord } from '../types';
 
 const on = { year: 2026, month: 11, day: 29 };
 
@@ -71,5 +74,71 @@ describe('dateSheetRows', () => {
     expect(people).toContain('Ilene Woods');
     expect(people).not.toContain('Luis van Rooten');
     expect(people).not.toContain('Don Barclay');
+  });
+});
+
+const sample = sampleDates as unknown as DatesDataset;
+
+function sampleFilm(id: string): TitleRecord {
+  const film = sample.titles.find((t) => t.id === id);
+  if (!film) throw new Error(`missing ${id}`);
+  return film;
+}
+
+/** Visible rows, the number the detail sheet prints next to Dates. */
+function sheetShown(film: TitleRecord, region: HomeRegion): number {
+  return dateSheetRows(film, on, region).filter((row) => !row.hidden).length;
+}
+
+/** Hide every record in a sheet row, the way the eye button does. */
+function hideRow(film: TitleRecord, items: DateEntry[]): TitleRecord {
+  const edits = items.reduce((acc, item) => hideDate(acc, film.id, item), {});
+  return applyDateEdits([film], edits)[0];
+}
+
+describe('films list date count', () => {
+  const greenMile = sampleFilm('tt0120689');
+
+  it('matches the sheet for The Green Mile, with the same-day premieres folded', () => {
+    expect(greenMile.dates).toHaveLength(7);
+    const listCount = shownDateCount(greenMile, on, 'PL');
+    const sheetCount = sheetShown(greenMile, 'PL');
+    expect(listCount).toBe(sheetCount);
+    expect(listCount).toBe(6);
+  });
+
+  it('drops both counts by one when the collapsed premiere row is hidden', () => {
+    const premiere = dateSheetRows(greenMile, on, 'PL').find((row) =>
+      row.items.some((item) => item.kind === 'premiere')
+    );
+    expect(premiere?.items.map((item) => item.kind).sort()).toEqual(['premiere', 'release_us']);
+
+    const hidden = hideRow(greenMile, premiere!.items);
+    const listCount = shownDateCount(hidden, on, 'PL');
+    const sheetCount = sheetShown(hidden, 'PL');
+    expect(listCount).toBe(sheetCount);
+    expect(listCount).toBe(shownDateCount(greenMile, on, 'PL') - 1);
+    expect(sheetCount).toBe(sheetShown(greenMile, 'PL') - 1);
+    expect(listCount).toBe(5);
+
+    const hiddenRows = dateSheetRows(hidden, on, 'PL').filter((row) => row.hidden);
+    expect(hiddenRows).toHaveLength(1);
+    expect(hiddenRows[0].items).toHaveLength(2);
+  });
+
+  it('leaves out a premiere the sheet omits for this home', () => {
+    const angry = sampleFilm('tt0050083');
+    expect(visibleDates(angry.dates).some((item) => item.kind === 'release_gb')).toBe(true);
+    expect(
+      dateSheetRows(angry, on, 'PL').some((row) => row.items.some((item) => item.kind === 'release_gb'))
+    ).toBe(false);
+    expect(
+      dateSheetRows(angry, on, 'GB').some((row) => row.items.some((item) => item.kind === 'release_gb'))
+    ).toBe(true);
+
+    expect(shownDateCount(angry, on, 'PL')).toBe(sheetShown(angry, 'PL'));
+    expect(shownDateCount(angry, on, 'GB')).toBe(sheetShown(angry, 'GB'));
+    expect(shownDateCount(angry, on, 'GB')).toBe(shownDateCount(angry, on, 'PL') + 1);
+    expect(visibleDates(angry.dates).length).toBeGreaterThan(shownDateCount(angry, on, 'PL'));
   });
 });

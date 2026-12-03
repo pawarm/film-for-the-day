@@ -7,7 +7,7 @@ import {
   premierePhrase,
   shortDayMonth,
 } from '../engine/dateLabels';
-import { dateSheetRows, type DateSheetRow } from '../engine/dateSheet';
+import { dateSheetRows, shownDateCount, type DateSheetRow } from '../engine/dateSheet';
 import { uniqueNames } from '../engine/credits';
 import { filmLinks } from '../engine/links';
 import { type CalDate, diffDays, parseIsoDateString, todayCalDate } from '../engine/calendar';
@@ -290,7 +290,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   const offBecauseHidden =
     !matchesDay(film, onScreen, homeRegion) &&
     matchesDay(withHiddenShown(film), onScreen, homeRegion);
-  const shownCount = rows.filter((r) => !r.hidden).length;
+  const shownCount = shownDateCount(film, onScreen, homeRegion);
   const hiddenCount = rows.filter((r) => r.hidden).length;
 
   const directors = uniqueNames(film.directors);

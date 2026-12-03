@@ -64,3 +64,13 @@ export function dateSheetRows(
     })
     .sort((a, b) => a.daysAway - b.daysAway);
 }
+
+/**
+ * How many date rows the detail sheet is showing. Same rules as the sheet:
+ * dates that count where you live, duplicate premieres folded into one row,
+ * hidden rows left out. The films list uses this, so the two numbers agree
+ * before and after a row is hidden.
+ */
+export function shownDateCount(film: TitleRecord, from: CalDate, region: HomeRegion): number {
+  return dateSheetRows(film, from, region).filter((row) => !row.hidden).length;
+}
