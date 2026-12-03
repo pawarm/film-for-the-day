@@ -8,7 +8,7 @@ import { collect, exactMatchIndex, findNextMatch } from './engine/pick';
 import { applyDateEdits } from './engine/dateEdits';
 import { withCurrentCalendarNames } from './engine/themed';
 import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/region';
-import { listDisplayName } from './engine/storage';
+import { listDisplayName, loadBuiltinSampleList, loadDateEdits, SAMPLE_LIST_NAME } from './engine/storage';
 import type { TitleRecord } from './engine/types';
 import { closestPick, dayFilms, hasExtras, leadOf } from './cardContent';
 import { withoutSeries } from './engine/titleTypes';
@@ -145,6 +145,36 @@ export const App: React.FC = () => {
   const cardKey = `${showingShared ? 'shared' : activeList.name}|${iso}|${homeRegion}`;
   const ordered = showingShared ? sharedOrdered : ownOrdered;
 
+  const canSuggestSample =
+    view === 'card' && ready && !activeList.isBuiltin && !sharedHere && !leadOf(picks);
+  const [sampleTitles, setSampleTitles] = useState<TitleRecord[] | null>(null);
+
+  useEffect(() => {
+    if (!canSuggestSample) {
+      setSampleTitles(null);
+      return;
+    }
+
+    let cancelled = false;
+    void Promise.all([loadBuiltinSampleList(), loadDateEdits(SAMPLE_LIST_NAME)])
+      .then(([sample, edits]) => {
+        if (cancelled) return;
+        const films = withoutSeries(sample.dataset?.titles ?? []).films;
+        setSampleTitles(applyDateEdits(withCurrentCalendarNames(films), edits));
+      })
+      .catch(() => {
+        // The personal list still has its usual empty-day suggestions.
+      });
+
+    return () => { cancelled = true; };
+  }, [canSuggestSample]);
+
+  const sampleSuggestion = useMemo(() => {
+    if (!canSuggestSample || !sampleTitles) return null;
+    const otherFilms = sampleTitles.filter((film) => !titleById.has(film.id));
+    return leadOf(collect(otherFilms, selectedDate, undefined, homeRegion));
+  }, [canSuggestSample, sampleTitles, titleById, selectedDate, homeRegion]);
+
   const selectDate = useCallback((date: CalDate) => {
     setShowImportNotice(false);
     setSelectedDate(date);
@@ -266,6 +296,7 @@ export const App: React.FC = () => {
               key={cardKey}
               picks={ordered.picks}
               next={showingShared ? null : nextMatch}
+              sampleSuggestion={sampleSuggestion}
               selectedDate={selectedDate}
               isToday={isToday}
               showExtras={showExtras}

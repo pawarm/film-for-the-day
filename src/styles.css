@@ -728,6 +728,31 @@ textarea {
   color: var(--text-dim);
 }
 
+.sample-suggestion {
+  width: fit-content;
+  max-width: min(100%, 32rem);
+  margin-top: 1.75rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.sample-suggestion h2 {
+  margin: 0 0 0.35rem;
+  color: var(--text-muted);
+  font: 0.75rem var(--font-mono);
+}
+
+.sample-suggestion .card-link {
+  font: 500 1.25rem var(--font-serif);
+}
+
+.sample-suggestion p {
+  margin: 0.35rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
 .card-reason {
   font-family: var(--font-serif);
   font-weight: 500;

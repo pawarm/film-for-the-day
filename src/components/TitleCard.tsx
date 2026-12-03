@@ -15,6 +15,8 @@ interface TitleCardProps {
   picks: PickResult[];
   /** The next day with a match; only looked up when nothing is on or next to the day. */
   next: NextMatch | null;
+  /** One film from the sample with a primary reason on this day. */
+  sampleSuggestion?: PickResult | null;
   selectedDate: CalDate;
   isToday: boolean;
   /** When false, the card keeps the film, its main fact, and the year and director. */
@@ -252,9 +254,35 @@ function TitleWithTail({ title, tail, onClick }: { title: string; tail: string; 
   );
 }
 
+function SampleSuggestion({ pick, isToday, homeRegion }: {
+  pick: PickResult;
+  isToday: boolean;
+  homeRegion: HomeRegion;
+}) {
+  const [fact] = cardFacts(pick.reasons, pick.film);
+  if (!fact) return null;
+  const [imdb] = cardLinks(pick.film, homeRegion);
+  return (
+    <section className="sample-suggestion" aria-labelledby="sample-suggestion-heading">
+      <h2 id="sample-suggestion-heading">From the sample list</h2>
+      <a
+        className="card-link"
+        href={imdb.href}
+        aria-label={`${pick.film.title} on IMDb`}
+        target="_blank"
+        rel="noreferrer"
+      >
+        {pick.film.title} <span aria-hidden="true">↗</span>
+      </a>
+      <p><FactText r={fact} isToday={isToday} /></p>
+    </section>
+  );
+}
+
 export const TitleCard: React.FC<TitleCardProps> = ({
   picks,
   next,
+  sampleSuggestion,
   selectedDate,
   isToday,
   showExtras,
@@ -355,6 +383,9 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           </p>
         ) : (
           <p className="card-reason">This list has no dates in the coming year.</p>
+        )}
+        {sampleSuggestion && (
+          <SampleSuggestion pick={sampleSuggestion} isToday={isToday} homeRegion={homeRegion} />
         )}
         <div className="card-links">
           <ShareLinks url={shareUrl} title={pageTitle(null)} />

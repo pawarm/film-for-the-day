@@ -49,17 +49,24 @@ test.describe('Your list', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openCard(page, `?date=${SPARSE.emptyDate}`);
     const notice = page.getByText('Friday night is ready · 2 films');
+    const suggestion = page.getByRole('region', { name: 'From the sample list' });
     await expect(notice).toHaveCount(0);
+    await expect(suggestion).toHaveCount(0);
 
     await importSparseList(page, 'Friday night');
     await expectAddressDate(page, SPARSE.emptyDate);
     await expect(notice).toBeInViewport();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('No match for 2 December.');
+    await expect(suggestion).toBeInViewport();
+    const sampleLink = suggestion.getByRole('link', { name: /on IMDb$/ });
+    await expect(sampleLink).toHaveAttribute('href', /^https:\/\/www\.imdb\.com\/title\/tt\d+\/$/);
+    await expect(sampleLink).not.toHaveAttribute('href', /tt0074958|tt23289160/);
 
     await page.getByRole('button', { name: /Godzilla Minus One, the day before/ }).click();
     await expectAddressDate(page, SPARSE.neighborDate);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(SPARSE.neighbor.title);
     await expect(notice).toHaveCount(0);
+    await expect(suggestion).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Next day' }).click();
     await expectAddressDate(page, SPARSE.emptyDate);
