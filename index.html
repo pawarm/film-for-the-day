@@ -9,7 +9,8 @@
     <script>
       // A theme picked by hand, set before the first paint so the page doesn't flash.
       try {
-        var t = localStorage.getItem('fftd.theme');
+        var prefix = '%MODE%' === 'pages-preview' ? 'fftd-dev.' : 'fftd.';
+        var t = localStorage.getItem(prefix + 'theme');
         if (t === 'light' || t === 'dark') {
           document.documentElement.setAttribute('data-theme', t);
           document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {

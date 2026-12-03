@@ -19,7 +19,7 @@ export interface StoredList {
   isBuiltin?: boolean;
 }
 
-const DB_NAME = 'fftd_db_v1';
+const DB_NAME = import.meta.env.MODE === 'pages-preview' ? 'fftd_dev_db_v1' : 'fftd_db_v1';
 const DB_VERSION = 1;
 const STORE_LISTS = 'lists';
 const STORE_CACHE = 'cache';

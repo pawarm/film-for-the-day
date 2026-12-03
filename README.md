@@ -25,7 +25,11 @@ The sample's films are listed in `scripts/sample-films.ts`. To change them, run 
 
 1. Push this repository to GitHub (`main` branch).
 2. In your GitHub repository, open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
-3. Every push to `main` (or manual workflow dispatch) runs `.github/workflows/deploy.yml`, which tests, builds, and publishes `dist/` to GitHub Pages.
+3. Keep `main` authorized to deploy to the `github-pages` environment. Include the preview build script on `development` to enable that branch's preview.
+
+Production is at [Film for the Day](https://pawarm.github.io/film-for-the-day/). Push to `development` and wait for CI and the Pages deployment, then open [Film for the Day Dev](https://pawarm.github.io/film-for-the-day/development/). Use your browser's install or Add to Home Screen command from that address to install the second app. The development app stores its own film list and preferences.
+
+One Pages workflow publishes both versions together. It runs on pushes to `main`, after successful CI for pushes to `development`, and on manual runs from `main`. It builds production from `main` and the preview from the latest successful development push.
 
 ## Using the app
 

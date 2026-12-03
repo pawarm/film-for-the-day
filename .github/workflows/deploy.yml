@@ -2,24 +2,38 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: ['main', 'master']
+    branches: ['main']
+  workflow_run:
+    workflows: ['CI']
+    branches: ['development']
+    types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: 'pages'
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
+    # GitHub Pages allows deployments from main. A successful CI run for a
+    # development push triggers this workflow on the default branch.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
-      - name: Checkout
+      - name: Checkout production
         uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@v5
@@ -58,12 +72,56 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+      - name: Select the latest successful development build
+        id: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIGGER_RUN: ${{ github.event.workflow_run.run_number }}
+          TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          runs="repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs"
+          latest=$(gh api --method GET "$runs" -f branch=development -f event=push -F per_page=100 \
+            --jq '[.workflow_runs[] | select(.conclusion == "success")] | first // empty | [.run_number, .head_sha] | @tsv')
+          if [[ -z "$latest" ]]; then
+            latest=$(gh api --method GET "$runs" -f branch=development -f event=push -f status=success -F per_page=1 \
+              --jq '.workflow_runs[] | [.run_number, .head_sha] | @tsv')
+          fi
+          read -r run sha <<< "$latest"
+          # The event can arrive before its successful conclusion appears in the list.
+          if [[ -n "$TRIGGER_RUN" ]] && (( TRIGGER_RUN > ${run:-0} )); then
+            sha="$TRIGGER_SHA"
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout development preview
+        if: steps.preview.outputs.sha != ''
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.preview.outputs.sha }}
+          path: development
+          persist-credentials: false
+
+      - name: Build development preview
+        if: steps.preview.outputs.sha != ''
+        working-directory: development
+        run: |
+          if ! node -e "process.exit(require('./package.json').scripts?.['build:pages-preview'] ? 0 : 1)"; then
+            echo "::notice::The selected development revision predates the preview build."
+            exit 0
+          fi
+          npm ci
+          npm run build:pages-preview
+          mv dist ../dist/development
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
