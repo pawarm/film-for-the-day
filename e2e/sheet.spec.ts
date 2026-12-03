@@ -43,15 +43,15 @@ test.describe('Film sheet', () => {
     await openNetworkSheet(page);
     const dialog = page.getByRole('dialog');
     const row = dialog.locator('.fact-row').filter({
-      has: page.getByRole('button', { name: 'Show 27 November 2026' }),
+      has: page.getByRole('button', { name: 'Go to 27 November 2026' }),
     });
     await expect(row).toHaveCount(1);
     await expect(row).toContainText('US nationwide premiere');
     await expect(row).toContainText('Sources: TMDB, IMDb');
 
-    await row.getByRole('button', { name: 'Hide', exact: true }).click();
+    await row.getByRole('button', { name: /^Hide this date/ }).click();
     await expect(row).toHaveClass(/is-hidden/);
-    await row.getByRole('button', { name: 'Show', exact: true }).click();
+    await row.getByRole('button', { name: /^Show this date again/ }).click();
     await expect(row).not.toHaveClass(/is-hidden/);
   });
 
