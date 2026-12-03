@@ -233,19 +233,15 @@ function TitleWithTail({ title, tail, onClick }: { title: string; tail: string; 
   const split = trimmed.lastIndexOf(' ');
   const head = split === -1 ? '' : trimmed.slice(0, split);
   const last = split === -1 ? trimmed : trimmed.slice(split + 1);
+  const comma = tail.startsWith(',') ? ',' : '';
+  const aside = tail.startsWith(',') ? tail.slice(1) : tail;
   return (
     <button type="button" className="card-link is-accent" onClick={onClick}>
-      {head ? (
-        <>
-          <span className="card-link-label">{head}</span>{' '}
-        </>
-      ) : null}
+      {head ? `${head} ` : null}
       <span className="card-reason-unit">
-        <span className="card-link-label">
-          {last}
-          {tail.startsWith(',') ? ',' : ''}
-        </span>
-        <span className="card-reason-aside">{tail.startsWith(',') ? tail.slice(1) : tail}</span>
+        {last}
+        {comma}
+        <span className="card-reason-aside">{aside}</span>
       </span>
     </button>
   );

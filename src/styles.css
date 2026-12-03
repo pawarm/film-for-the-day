@@ -771,24 +771,15 @@ textarea {
 
 /* The last word and the day phrase stay one unit, so a line never opens with
    the comma. A button's inline display computes back to inline-block and its
-   text centers; left-align it so a wrapped title stays with the sentence. */
+   text centers; left-align it so a wrapped title stays with the sentence.
+   The closest title is accent and not underlined: the link's own line would
+   also run under the day phrase. */
 .card-reason .card-link {
   display: inline-block;
   max-width: 100%;
   text-align: start;
   text-decoration: none;
   vertical-align: baseline;
-}
-
-.card-reason .card-link-label {
-  text-decoration: underline;
-  text-decoration-color: var(--accent-border);
-  text-underline-offset: 0.25em;
-}
-
-.card-reason .card-link:hover .card-link-label,
-.card-reason .card-link:focus-visible .card-link-label {
-  text-decoration-color: var(--accent);
 }
 
 .card-reason-unit {
