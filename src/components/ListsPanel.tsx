@@ -6,6 +6,8 @@ import { datasetForExport } from '../engine/dateEdits';
 import { countHomePremieres, regionLabel, type HomeRegion } from '../engine/region';
 import {
   clearYourList,
+  DEFAULT_LIST_KEY,
+  DEFAULT_LIST_NAME,
   listDisplayName,
   loadDateEdits,
   normalizeListTitle,
@@ -41,10 +43,10 @@ function builtOn(iso: string): string {
 
 /**
  * Name offered for the import. A list you already have keeps the name on it.
- * The sample has none yet, so the field starts at "watchlist".
+ * The sample has none yet, so the field starts at "Watchlist".
  */
 function importNameFor(list: StoredList): string {
-  return list.isBuiltin ? 'watchlist' : listDisplayName(list);
+  return list.isBuiltin ? DEFAULT_LIST_NAME : listDisplayName(list);
 }
 
 /** A file chosen for import. Its text stays out of the paste box. */
@@ -77,18 +79,19 @@ function readFileText(file: File): Promise<string> {
   });
 }
 
-/** What a list holds, in a few short phrases. */
+/** What a list holds, in a few short phrases. A count of zero is left out. */
 function listFacts(list: StoredList, homeRegion: HomeRegion): string[] {
   const cov = list.dataset?.meta.coverage;
   if (!cov) return [];
-  const facts = [
-    `${cov.with_release_day} with a premiere date`,
-    `${cov.with_person_day} with cast or crew dates`,
-    `${cov.with_story_or_event} with story or holiday days`,
-  ];
+  const facts: string[] = [];
+  if (cov.with_release_day > 0) facts.push(`${cov.with_release_day} with a premiere date`);
   if (homeRegion !== 'WORLD') {
     const home = countHomePremieres(list.dataset?.titles || [], homeRegion);
-    facts.splice(1, 0, `${home} with a premiere in ${regionLabel(homeRegion)}`);
+    if (home > 0) facts.push(`${home} with a premiere in ${regionLabel(homeRegion)}`);
+  }
+  if (cov.with_person_day > 0) facts.push(`${cov.with_person_day} with cast or crew dates`);
+  if (cov.with_story_or_event > 0) {
+    facts.push(`${cov.with_story_or_event} with story or holiday days`);
   }
   const series = list.dataset?.meta.skipped_series ?? 0;
   if (series > 0) facts.push(`${series} TV series left out`);
@@ -304,7 +307,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
   const handleImportAndBuild = async () => {
     const typedName = normalizeListTitle(targetName);
-    const keyed = typedName.toLowerCase().replace(/[^a-z0-9_-]/g, '-') || 'watchlist';
+    const keyed = typedName.toLowerCase().replace(/[^a-z0-9_-]/g, '-') || DEFAULT_LIST_KEY;
     // The sample's key stays the sample's, so a link to it never means yours.
     const cleanName = keyed === SAMPLE_LIST_NAME ? `my-${keyed}` : keyed;
     /** Kept only when it says more than the key, e.g. "Oscar winners" for "oscar-winners". */
@@ -619,7 +622,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
                 targetNameRef.current = e.target.value;
                 setTargetName(e.target.value);
               }}
-              placeholder="watchlist"
+              placeholder={DEFAULT_LIST_NAME}
             />
           </label>
           <button

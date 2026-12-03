@@ -81,6 +81,19 @@ describe('home region storage helpers', () => {
     expect(localTitle('The Matrix', 'Matrix', 'PL')).toBeNull();
     expect(localTitle('An American Werewolf', 'american werewolf', 'PL')).toBeNull();
     expect(localTitle('The Batman', 'Batman: Mroczny', 'PL')).toBe('Batman: Mroczny');
+    // Punctuation and diacritics alone are the same title.
+    expect(
+      localTitle(
+        'Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train',
+        'Demon Slayer: Kimetsu no Yaiba – The Movie: Mugen Train',
+        'PL'
+      )
+    ).toBeNull();
+    expect(localTitle('Rashômon', 'Rashomon', 'PL')).toBeNull();
+    expect(localTitle('Rashomon', 'Rashōmon', 'PL')).toBeNull();
+    expect(localTitle('Spider-Man', 'Spider Man', 'PL')).toBeNull();
+    expect(localTitle('Se7en', 'Seven', 'PL')).toBe('Seven');
+    expect(localTitle('Spirited Away', 'W krainie bogów', 'PL')).toBe('W krainie bogów');
   });
 });
 

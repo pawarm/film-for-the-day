@@ -149,12 +149,17 @@ export function localTitle(
   return local;
 }
 
-/** "Matrix" and "The Matrix" say the same thing: case and a leading article don't count. */
+/**
+ * Titles that say the same thing. Case, a leading article, punctuation, and
+ * diacritics don't count: "The Matrix" and "Matrix", "Rashômon" and "Rashomon",
+ * or a Polish line that only moves hyphens and colons.
+ */
 function sameTitle(a: string, b: string): boolean {
   const bare = (s: string) =>
     s
-      .trim()
       .toLowerCase()
-      .replace(/^(the|a|an)\s+/, '');
-  return bare(a) === bare(b);
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim()
+      .replace(/^(?:the|a|an) /, '');
+  return bare(a).localeCompare(bare(b), 'en', { sensitivity: 'base' }) === 0;
 }

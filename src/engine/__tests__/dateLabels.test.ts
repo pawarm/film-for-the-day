@@ -127,10 +127,13 @@ describe('premierePhrase', () => {
 });
 
 describe('listDisplayName', () => {
-  it('shows the name as typed, or the key when there is none', async () => {
+  it('shows the name as typed, or Watchlist for the suggested list', async () => {
     const { listDisplayName } = await import('../storage');
     expect(listDisplayName({ name: 'oscar-winners', title: 'Oscar winners' })).toBe('Oscar winners');
-    expect(listDisplayName({ name: 'watchlist' })).toBe('watchlist');
+    expect(listDisplayName({ name: 'watchlist' })).toBe('Watchlist');
+    expect(listDisplayName({ name: 'watchlist', title: 'Friday night' })).toBe('Friday night');
+    expect(listDisplayName({ name: 'watchlist', title: 'watchlist' })).toBe('watchlist');
+    expect(listDisplayName({ name: 'horror' })).toBe('horror');
     expect(listDisplayName({ name: 'sample', title: 'x', isBuiltin: true })).toBe('Sample list');
   });
 });

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ListsPanel } from './ListsPanel';
 import { longDate, shortDayMonth } from '../engine/dateLabels';
 import { shownDateCount } from '../engine/dateSheet';
@@ -43,6 +43,29 @@ const FILM_SORTS: Array<{ id: FilmSort; label: string }> = [
   { id: 'title', label: 'A–Z' },
 ];
 
+/** Wide enough for the full placeholder. Narrower, a shorter one has to fit. */
+const NARROW_SEARCH = '(max-width: 23rem)';
+
+function useNarrowSearch(): boolean {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(NARROW_SEARCH);
+    const apply = () => setNarrow(mq.matches);
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
+  return narrow;
+}
+
+function searchPlaceholder(homeRegion: HomeRegion, narrow: boolean): string {
+  if (narrow) return 'Title, director or cast';
+  return homeRegion === 'PL'
+    ? 'Search by title, local title, director or cast'
+    : 'Search by title, director or cast';
+}
+
 function readFilmSort(): FilmSort {
   const v = readPref('filmSort');
   return FILM_SORTS.some((s) => s.id === v) ? (v as FilmSort) : 'next';
@@ -67,6 +90,8 @@ export const ListView: React.FC<ListViewProps> = ({
   const [tab, setTab] = useState<ListTab>(list.isBuiltin ? 'lists' : 'titles');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<FilmSort>(readFilmSort);
+  const narrowSearch = useNarrowSearch();
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const nextDates = useMemo(() => {
     const map = new Map<string, NextFilmDate | null>();
@@ -126,18 +151,38 @@ export const ListView: React.FC<ListViewProps> = ({
 
       {tab === 'titles' && (
         <>
-          <input
-            type="search"
-            className="title-search"
-            aria-label="Search films"
-            placeholder={
-              homeRegion === 'PL'
-                ? 'Search by title, local title, director or cast'
-                : 'Search by title, director or cast'
-            }
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          <div className="title-search-field">
+            <input
+              ref={searchRef}
+              type="search"
+              className={`title-search${query ? ' has-clear' : ''}`}
+              aria-label="Search films"
+              placeholder={searchPlaceholder(homeRegion, narrowSearch)}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {query && (
+              <button
+                type="button"
+                className="title-search-clear"
+                aria-label="Clear search"
+                onClick={() => {
+                  setQuery('');
+                  searchRef.current?.focus();
+                }}
+              >
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    d="M4 4l8 8M12 4l-8 8"
+                  />
+                </svg>
+              </button>
+            )}
+          </div>
           <div className="title-sort" role="group" aria-label="Sort films">
             <span className="title-sort-label">Sort</span>
             {FILM_SORTS.map((s) => (

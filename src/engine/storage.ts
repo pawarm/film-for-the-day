@@ -177,10 +177,22 @@ export class SharedCache {
   }
 }
 
-/** A list's name as shown: "Sample list" for the bundled one, yours as you typed it. */
+/** Key stored for a list that was saved under the suggested name. */
+export const DEFAULT_LIST_KEY = 'watchlist';
+/** Shown for that key when the list has no name of its own. */
+export const DEFAULT_LIST_NAME = 'Watchlist';
+
+/**
+ * A list's name as shown: "Sample list" for the bundled one, yours as you typed
+ * it. The suggested list has no name of its own, so it reads "Watchlist". A
+ * name already stored on the list is left as it was.
+ */
 export function listDisplayName(list: Pick<StoredList, 'name' | 'title' | 'isBuiltin'>): string {
   if (list.isBuiltin) return 'Sample list';
-  return list.title?.trim() || list.name;
+  const title = list.title?.trim();
+  if (title) return title;
+  if (list.name === DEFAULT_LIST_KEY) return DEFAULT_LIST_NAME;
+  return list.name;
 }
 
 const LIST_TITLE_MAX = 80;

@@ -216,14 +216,27 @@ describe('FilmDetailModal', () => {
     ).toBe(false);
   });
 
-  it('says when a hidden date takes the film off the day', () => {
+  it('says when one hidden date takes the film off the day', () => {
+    const film: TitleRecord = {
+      ...godzilla,
+      dates: godzilla.dates
+        .filter((d) => d.kind !== 'release_us')
+        .map((d) => (d.date === '12-01' ? { ...d, hidden: true } : d)),
+    };
+    renderSheet('PL', { film, defaultIso: '2027-12-01' });
+    expect(screen.getByRole('status').textContent).toBe(
+      'This film is off 1 December 2027 because a date is hidden.'
+    );
+  });
+
+  it('uses the plural when more than one date is hidden', () => {
     const film: TitleRecord = {
       ...godzilla,
       dates: godzilla.dates.map((d) => (d.date === '12-01' ? { ...d, hidden: true } : d)),
     };
     renderSheet('PL', { film, defaultIso: '2027-12-01' });
     expect(screen.getByRole('status').textContent).toBe(
-      'This film is off 1 December 2027 because a date is hidden.'
+      'This film is off 1 December 2027 because dates are hidden.'
     );
   });
 

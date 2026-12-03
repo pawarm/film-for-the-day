@@ -117,7 +117,7 @@ test.describe('Film sheet', () => {
     while ((await onDayHide.count()) > 0 && !(await status.isVisible())) {
       await onDayHide.first().click();
     }
-    await expect(status).toContainText(/This film is off .+ because a date is hidden/);
+    await expect(status).toContainText(/This film is off .+ because (?:a date is|dates are) hidden/);
   });
 
   test('S07 focus stays in the sheet and Escape restores it', async ({ page }) => {

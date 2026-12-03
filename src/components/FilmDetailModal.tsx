@@ -389,7 +389,8 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
 
           {offBecauseHidden && (
             <p className="section-lede" role="status">
-              This film is off {dayPhrase(onScreen)} because a date is hidden.
+              This film is off {dayPhrase(onScreen)} because{' '}
+              {hiddenCount === 1 ? 'a date is hidden' : 'dates are hidden'}.
             </p>
           )}
 

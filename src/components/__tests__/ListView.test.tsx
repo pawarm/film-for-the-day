@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import sampleDates from '../../../lists/sample/dates.json';
 import { ListView } from '../ListView';
 import { FilmDetailModal } from '../FilmDetailModal';
@@ -72,6 +72,39 @@ describe('The Green Mile date count', () => {
     renderSheet(greenMile);
     expect(screen.getByRole('heading', { name: /Dates/ }).textContent).toContain('6');
     expect(screen.getByRole('heading', { name: /Dates/ }).textContent).not.toContain('hidden');
+  });
+
+  it('searches by the full placeholder and clears with a matching control', () => {
+    renderList(greenMile);
+    const field = screen.getByLabelText('Search films') as HTMLInputElement;
+    expect(field.placeholder).toBe('Search by title, local title, director or cast');
+    fireEvent.change(field, { target: { value: 'zzz' } });
+    expect(screen.getByText(/No films match/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(field.value).toBe('');
+    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+    expect(screen.getByRole('button', { name: /The Green Mile/ })).toBeTruthy();
+  });
+
+  it('uses a shorter search placeholder on a narrow screen', () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('23rem'),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+      onchange: null,
+    })) as unknown as typeof window.matchMedia;
+    try {
+      renderList(greenMile);
+      const field = screen.getByLabelText('Search films') as HTMLInputElement;
+      expect(field.placeholder).toBe('Title, director or cast');
+    } finally {
+      window.matchMedia = original;
+    }
   });
 
   it('shows 5 dates in both places after the premiere row is hidden', () => {

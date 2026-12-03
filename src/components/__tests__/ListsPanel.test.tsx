@@ -136,7 +136,7 @@ describe('ListsPanel', () => {
     expect(screen.getByText('Add your own list')).toBeTruthy();
     expect(screen.queryByText('Your list')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
-    expect(nameField().value).toBe('watchlist');
+    expect(nameField().value).toBe('Watchlist');
     expect(screen.getByRole('button', { name: 'Build list' })).toBeTruthy();
   });
 
@@ -145,14 +145,14 @@ describe('ListsPanel', () => {
     expect(screen.queryByRole('heading', { name: 'Replace your list' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Replace list…' }));
     expect(screen.getByText('Replace your list')).toBeTruthy();
-    expect(screen.getByText(/takes the place of “watchlist”/)).toBeTruthy();
+    expect(screen.getByText(/takes the place of “Watchlist”/)).toBeTruthy();
   });
 
   it('renames the list you added, and keeps its key', async () => {
     const props = renderPanel();
     fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
     const input = screen.getByRole('textbox', { name: 'List name' });
-    expect((input as HTMLInputElement).value).toBe('watchlist');
+    expect((input as HTMLInputElement).value).toBe('Watchlist');
     fireEvent.change(input, { target: { value: 'Friday night' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(props.onListChanged).toHaveBeenCalled());
@@ -253,7 +253,7 @@ describe('ListsPanel', () => {
 
   it('follows the list name when it loads, and keeps a name the person typed', () => {
     const props = renderPanel(emptyBuiltinSample());
-    expect(nameField().value).toBe('watchlist');
+    expect(nameField().value).toBe('Watchlist');
     props.rerender({
       name: 'watchlist',
       title: 'Friday night',
@@ -321,7 +321,7 @@ describe('ListsPanel', () => {
     const props = renderPanel(emptyBuiltinSample());
     chooseFile('dates.json', BACKUP);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Restore backup' })).toBeTruthy());
-    expect(nameField().value).toBe('watchlist');
+    expect(nameField().value).toBe('Watchlist');
     expect(pasteField().value).toBe('');
     props.rerender({
       name: 'watchlist',
@@ -384,7 +384,7 @@ describe('ListsPanel', () => {
     chooseFile('titles.json', JSON.stringify({ titles: [{ id: 'tt0133093', title: 'The Matrix' }] }));
     await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('titles.json'));
     expect(pasteField().value).toBe('');
-    expect(nameField().value).toBe('watchlist');
+    expect(nameField().value).toBe('Watchlist');
     expect(screen.getByRole('button', { name: 'Build list' })).toBeTruthy();
     expect(saveYourList).not.toHaveBeenCalled();
   });
@@ -519,7 +519,7 @@ describe('ListsPanel', () => {
 
   it('suggests the file name when Name is still the default', async () => {
     renderPanel(emptyBuiltinSample());
-    expect(nameField().value).toBe('watchlist');
+    expect(nameField().value).toBe('Watchlist');
     chooseFile('sparse-dates.json', BACKUP);
     await waitFor(() => expect(nameField().value).toBe('sparse-dates'));
     expect(pasteField().value).toBe('');
@@ -640,6 +640,80 @@ describe('ListsPanel', () => {
     const [saved] = saveYourList.mock.calls[0] as unknown as [StoredList];
     expect(saved.title).toBeUndefined();
     expect(saved.dataset?.meta.title).toBeUndefined();
+  });
+
+  it('hides coverage facts whose count is zero', () => {
+    renderPanel({
+      name: 'horror',
+      titles: [],
+      updatedAt: '2026-11-28',
+      dataset: {
+        meta: {
+          list: 'horror',
+          title_count: 1,
+          coverage: {
+            titles: 1,
+            with_any_date: 1,
+            with_release_day: 2,
+            with_person_day: 0,
+            with_story_or_event: 0,
+          },
+        },
+        titles: [
+          {
+            id: 'tt1',
+            title: 'A',
+            dates: [{ date: '01-01', year: 2000, kind: 'release_pl', country: 'PL' }],
+          },
+        ],
+      },
+    });
+    const facts = document.querySelector('.list-row-facts')?.textContent ?? '';
+    expect(facts).toContain('2 with a premiere date');
+    expect(facts).toContain('1 with a premiere in Poland');
+    expect(facts).not.toMatch(/\b0\b/);
+    expect(facts).not.toContain('cast or crew');
+    expect(facts).not.toContain('story or holiday');
+  });
+
+  it('omits the summary when every coverage count is zero', () => {
+    renderPanel({
+      name: 'horror',
+      titles: [],
+      updatedAt: '2026-11-28',
+      dataset: {
+        meta: {
+          list: 'horror',
+          title_count: 0,
+          coverage: {
+            titles: 0,
+            with_any_date: 0,
+            with_release_day: 0,
+            with_person_day: 0,
+            with_story_or_event: 0,
+          },
+        },
+        titles: [],
+      },
+    });
+    expect(document.querySelector('.list-row-facts')).toBeNull();
+  });
+
+  it('saves the suggested name as Watchlist and keeps the watchlist key', async () => {
+    buildDatasetInBrowser.mockResolvedValue(builtDataset());
+    renderPanel(emptyBuiltinSample());
+    expect(nameField().value).toBe('Watchlist');
+    fireEvent.change(pasteField(), { target: { value: 'tt0133093' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
+    await waitFor(() => expect(saveYourList).toHaveBeenCalled());
+    expect(buildDatasetInBrowser).toHaveBeenCalledWith(
+      'watchlist',
+      [expect.objectContaining({ id: 'tt0133093' })],
+      expect.any(Object)
+    );
+    expect(saveYourList).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'watchlist', title: 'Watchlist' })
+    );
   });
 
   it('does not shorten a list whose name already ends in -dates', async () => {
