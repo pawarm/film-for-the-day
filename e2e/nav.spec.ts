@@ -3,6 +3,7 @@ import {
   alsoButton,
   dateButton,
   importSparseList,
+  listButton,
   openCard,
   openFilms,
   SAMPLE,
@@ -87,6 +88,50 @@ test.describe('Navigation', () => {
       await expect(page).toHaveURL(/date=2026-12-24/);
       await swipeCard(page, 0, -90);
       await expect(heading).toHaveText(first);
+    });
+
+    test('an installed app flick cycles films without scrolling the card', async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.clock.setFixedTime(new Date(2026, 11, 24, 12));
+      await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+      await openCard(page, '');
+
+      const card = page.locator('main.card');
+      const root = page.locator('html');
+      const heading = page.getByRole('heading', { level: 1 });
+      const first = await heading.innerText();
+      const next = await alsoButton(page).locator('.day-nav-another-title').innerText();
+      await expect(root).toHaveCSS('overflow-y', 'hidden');
+      await expect(card).toHaveCSS('touch-action', 'pinch-zoom');
+
+      const touch = await page.context().newCDPSession(page);
+      const flick = async (from: number, to: number) => {
+        await touch.send('Input.dispatchTouchEvent', {
+          type: 'touchStart',
+          touchPoints: [{ x: 180, y: from }],
+        });
+        await touch.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x: 180, y: to }],
+        });
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      };
+      await flick(350, 440);
+      await expect(heading).toHaveText(next);
+      await expect(root).not.toHaveAttribute('data-swap', 'film');
+      await flick(440, 350);
+      await expect(heading).toHaveText(first);
+      await expect(root).not.toHaveAttribute('data-swap', 'film');
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+      await openFilms(page);
+      await expect(root).not.toHaveCSS('overflow-y', 'hidden');
+      await listButton(page).click();
+      await expect(root).toHaveCSS('overflow-y', 'hidden');
+
+      await page.setViewportSize({ width: 375, height: 250 });
+      await expect(root).not.toHaveCSS('overflow-y', 'hidden');
+      await expect(card).toHaveCSS('touch-action', 'auto');
     });
   });
 
