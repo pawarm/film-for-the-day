@@ -170,6 +170,17 @@ describe('ListsPanel', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename' }));
   });
 
+  it('keeps Save and Cancel in one group under the name field', () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    const input = screen.getByRole('textbox', { name: 'List name' });
+    const actions = input.closest('form')?.querySelector('.rename-actions');
+    expect(actions).toBeTruthy();
+    expect(input.nextElementSibling).toBe(actions);
+    expect(actions?.contains(screen.getByRole('button', { name: 'Save' }))).toBe(true);
+    expect(actions?.contains(screen.getByRole('button', { name: 'Cancel' }))).toBe(true);
+  });
+
   it('keeps keyboard focus in Your list through rename and remove', async () => {
     const props = renderPanel();
 
@@ -300,6 +311,10 @@ describe('ListsPanel', () => {
       })
     );
     expect(props.onListBuilt).toHaveBeenCalledWith(true);
+    await waitFor(() =>
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('Drop a file here, or choose one')
+    );
+    expect(pasteField().value).toBe('');
   });
 
   it('takes the list name after a dates.json backup if the list arrives later', async () => {
@@ -344,6 +359,9 @@ describe('ListsPanel', () => {
       })
     );
     expect(props.onListBuilt).toHaveBeenCalledWith(true);
+    await waitFor(() =>
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('Drop a file here, or choose one')
+    );
   });
 
   it('keeps a name taken from the file when the list arrives afterwards', async () => {
@@ -392,6 +410,8 @@ describe('ListsPanel', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/No films found/);
     expect(saveYourList).not.toHaveBeenCalled();
     expect(buildDatasetInBrowser).not.toHaveBeenCalled();
+    expect(pasteField().value).toBe('not a film');
+    expect(document.querySelector('.dropzone-main')?.textContent).toBe('dates.json');
 
     fireEvent.change(pasteField(), { target: { value: '' } });
     expect(screen.queryByRole('status')).toBeNull();
@@ -419,6 +439,7 @@ describe('ListsPanel', () => {
     expect(saveYourList).toHaveBeenCalledWith(
       expect.objectContaining({ source: { kind: 'text_ids', file: 'browser-import' } })
     );
+    await waitFor(() => expect(pasteField().value).toBe(''));
   });
 
   it('restores a backup pasted into the box, and still says Build list', async () => {
@@ -434,6 +455,44 @@ describe('ListsPanel', () => {
         titles: [expect.objectContaining({ id: 'tt0133093' })],
       })
     );
+    await waitFor(() => expect(pasteField().value).toBe(''));
+  });
+
+  it('clears the paste and the chosen file after a save that skipped a line', async () => {
+    buildDatasetInBrowser.mockResolvedValue(builtDataset());
+    const props = renderPanel(emptyBuiltinSample());
+    chooseFile('horror.csv', CSV, 'text/csv');
+    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv'));
+    fireEvent.change(pasteField(), { target: { value: 'tt0133093\nnonsense line' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
+    await waitFor(() => expect(screen.getByText('Added 1 film to “horror”.')).toBeTruthy());
+    expect(screen.getByText('nonsense line')).toBeTruthy();
+    expect(screen.getByText('1 line has no IMDb link or ID, so it was left out:')).toBeTruthy();
+    expect(pasteField().value).toBe('');
+    expect(document.querySelector('.dropzone-main')?.textContent).toBe('Drop a file here, or choose one');
+    expect((document.querySelector('input[type="file"]') as HTMLInputElement).value).toBe('');
+
+    const [saved] = saveYourList.mock.calls[0] as unknown as [StoredList];
+    props.rerender(saved);
+    expect(screen.getByRole('heading', { name: 'Replace your list' })).toBeTruthy();
+    expect(screen.getByText('Added 1 film to “horror”.')).toBeTruthy();
+    expect(screen.getByText('nonsense line')).toBeTruthy();
+    expect(pasteField().value).toBe('');
+    expect(document.querySelector('.dropzone-main')?.textContent).toBe('Drop a file here, or choose one');
+  });
+
+  it('keeps the pasted text and the chosen file when the build fails', async () => {
+    buildDatasetInBrowser.mockRejectedValue(new Error('offline'));
+    renderPanel(emptyBuiltinSample());
+    chooseFile('horror.csv', CSV, 'text/csv');
+    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv'));
+    fireEvent.change(pasteField(), { target: { value: 'tt0133093\nnonsense line' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Couldn’t save the list/));
+    expect(saveYourList).not.toHaveBeenCalled();
+    expect(pasteField().value).toBe('tt0133093\nnonsense line');
+    expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv');
+    expect(screen.queryByText(/Added /)).toBeNull();
   });
 
   it('keeps a name the person typed when a file is chosen afterwards', async () => {

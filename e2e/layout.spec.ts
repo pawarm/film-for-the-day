@@ -7,6 +7,7 @@ import {
   listButton,
   localIso,
   openCard,
+  openYourList,
   SAMPLE,
   SPARSE,
   swipeCard,
@@ -190,6 +191,31 @@ test.describe('Layout', () => {
       expect(menu!.width).toBeGreaterThan(17.5 * rem);
     });
 
+    test('rename puts Save and Cancel together under the name', async ({ page }) => {
+      await openCard(page);
+      await importSparseList(page);
+      await openYourList(page);
+      await page.getByRole('button', { name: 'Rename' }).click();
+      const input = page.getByRole('textbox', { name: 'List name' });
+      const save = page.getByRole('button', { name: 'Save' });
+      const cancel = page.getByRole('button', { name: 'Cancel' });
+      const inputBox = await input.boundingBox();
+      const saveBox = await save.boundingBox();
+      const cancelBox = await cancel.boundingBox();
+      expect(inputBox).toBeTruthy();
+      expect(saveBox).toBeTruthy();
+      expect(cancelBox).toBeTruthy();
+      expect(saveBox!.y).toBeGreaterThan(inputBox!.y + inputBox!.height - 2);
+      expect(Math.abs(saveBox!.y - cancelBox!.y)).toBeLessThan(4);
+      expect(cancelBox!.x).toBeGreaterThan(saveBox!.x + saveBox!.width - 1);
+      expect(cancelBox!.x + cancelBox!.width).toBeLessThanOrEqual(375 + 1);
+
+      await input.fill('Friday night');
+      await save.click();
+      await expect(page.locator('.list-row-name')).toHaveText('Friday night');
+      await expect(page.getByRole('button', { name: 'Rename' })).toBeFocused();
+    });
+
     test('X07 Also stacks the label above the next title', async ({ page }) => {
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
       const also = alsoButton(page);
@@ -233,6 +259,24 @@ test.describe('Layout', () => {
       await expect(page.locator('.day-nav-toggle-label')).toHaveText('Hide details');
       await expect(page.locator('.day-nav-toggle-icon')).toBeVisible();
       await expectDayBarFits(page);
+    });
+
+    test('rename keeps Save and Cancel on the name row', async ({ page }) => {
+      await openCard(page);
+      await importSparseList(page);
+      await openYourList(page);
+      await page.getByRole('button', { name: 'Rename' }).click();
+      const inputBox = await page.getByRole('textbox', { name: 'List name' }).boundingBox();
+      const saveBox = await page.getByRole('button', { name: 'Save' }).boundingBox();
+      const cancelBox = await page.getByRole('button', { name: 'Cancel' }).boundingBox();
+      expect(inputBox).toBeTruthy();
+      expect(saveBox).toBeTruthy();
+      expect(cancelBox).toBeTruthy();
+      const overlap = (a: { y: number; height: number }, b: { y: number; height: number }) =>
+        Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+      expect(overlap(inputBox!, saveBox!)).toBeGreaterThan(saveBox!.height / 2);
+      expect(overlap(saveBox!, cancelBox!)).toBeGreaterThan(saveBox!.height / 2);
+      expect(cancelBox!.x).toBeGreaterThan(saveBox!.x + saveBox!.width - 1);
     });
 
     test('X09 a mid width keeps one top-bar line', async ({ page }) => {

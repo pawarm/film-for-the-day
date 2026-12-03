@@ -8,7 +8,8 @@
   --border-strong: #3b4356;
   --text: #f3f4f6;
   --text-muted: #9ca3af;
-  --text-dim: #6b7280;
+  /* On #0f1115, #6b7280 is about 3.9:1. #80868f is about 5.2:1. */
+  --text-dim: #80868f;
   --accent: #f59e0b;
   --accent-soft: rgba(245, 158, 11, 0.14);
   --accent-border: rgba(245, 158, 11, 0.4);
@@ -632,7 +633,8 @@ textarea {
 
 .strip-weekday {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  /* 11px. 0.62rem sat under 10px. */
+  font-size: 0.6875rem;
   letter-spacing: 0.1em;
   /* Trailing letter-spacing would pull the label off the cell centre. */
   margin-inline-end: -0.1em;
@@ -749,6 +751,8 @@ textarea {
   font-weight: 600;
   line-height: 0.95;
   letter-spacing: -0.035em;
+  /* Tracking also shrinks the space between words. Open that gap a little. */
+  word-spacing: 0.08em;
   margin: 0;
   /* Hug the text, so the swap animation moves the words and not an empty box. */
   width: fit-content;
@@ -1646,6 +1650,20 @@ textarea {
   font-family: var(--font-serif);
   font-size: 1.2rem;
   font-weight: 600;
+}
+
+/* Save and Cancel move as a pair, so Cancel is not left on a row of its own. */
+.rename-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1rem;
+}
+
+@media (max-width: 30rem) {
+  .rename-row .input-control {
+    flex-basis: 100%;
+  }
 }
 
 .list-row-state {

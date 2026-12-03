@@ -295,6 +295,13 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     }
   };
 
+  /** A saved import is finished. The summary stays. A failed build never gets here. */
+  const clearImportDraft = () => {
+    setPasted('');
+    setChosen(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   const handleImportAndBuild = async () => {
     const typedName = normalizeListTitle(targetName);
     const keyed = typedName.toLowerCase().replace(/[^a-z0-9_-]/g, '-') || 'watchlist';
@@ -354,6 +361,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           updatedAt: new Date().toISOString().slice(0, 10),
         });
         await onListBuilt(true);
+        clearImportDraft();
         return;
       }
 
@@ -395,6 +403,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           series,
         });
       }
+      clearImportDraft();
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') {
         setErrorMsg('Stopped. Nothing was saved.');
@@ -756,12 +765,14 @@ const YourListSection: React.FC<{
                   }
                 }}
               />
-              <button type="submit" className="text-btn is-strong" disabled={!draft.trim() || isBuilding}>
-                Save
-              </button>
-              <button type="button" className="text-btn" onClick={closeRename}>
-                Cancel
-              </button>
+              <div className="rename-actions">
+                <button type="submit" className="text-btn is-strong" disabled={!draft.trim() || isBuilding}>
+                  Save
+                </button>
+                <button type="button" className="text-btn" onClick={closeRename}>
+                  Cancel
+                </button>
+              </div>
             </form>
           ) : (
             <span className="list-row-title">
