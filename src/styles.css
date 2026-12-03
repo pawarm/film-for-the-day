@@ -532,8 +532,8 @@ textarea {
   display: block;
 }
 
-/* Day strip: appears when the day on screen is not today. Its space is always
-   reserved so the card does not jump when it fades in. The selected day is the
+/* Day strip: appears when the day on screen is not today. Wider layouts
+   reserve its space so the card does not jump when it fades in. The selected day is the
    middle of the row. Safari start-aligns a flex item once it overflows, so the
    row is centered with a translate instead of justify-content. */
 .day-strip {
@@ -635,13 +635,8 @@ textarea {
 }
 
 @media (max-width: 30rem) {
-  .day-strip,
-  .day-strip.is-active {
+  .day-strip:not(.is-active) {
     height: 0;
-    opacity: 0;
-    overflow: hidden;
-    pointer-events: none;
-    transform: none;
   }
 }
 

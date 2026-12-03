@@ -12,8 +12,9 @@ import {
 interface DayStripProps {
   selectedDate: CalDate;
   today: CalDate;
-  /** Shown while the selected day is not today. A phone hides it so the top bar stays one line. */
+  /** Shown while the selected day is not today. */
   active: boolean;
+  showOnPhone: boolean;
   hasMatch: (d: CalDate) => boolean;
   onSelect: (d: CalDate) => void;
 }
@@ -24,7 +25,6 @@ const SLIDE_MS = 320;
 const SLIDE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const NARROW_QUERY = '(max-width: 30rem)';
 
-/** A phone hides the strip; the compact date in the top bar names the day. */
 function useNarrow() {
   const [narrow, setNarrow] = useState(() => {
     try {
@@ -48,13 +48,14 @@ export const DayStrip: React.FC<DayStripProps> = ({
   selectedDate,
   today,
   active,
+  showOnPhone,
   hasMatch,
   onSelect,
 }) => {
   const rowRef = useRef<HTMLDivElement>(null);
   const previousDate = useRef(selectedDate);
   const narrow = useNarrow();
-  const shown = active && !narrow;
+  const shown = active && (showOnPhone || !narrow);
 
   // The selected day always sits in the centre, so the row slides under it.
   useLayoutEffect(() => {

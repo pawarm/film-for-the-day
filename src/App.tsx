@@ -230,6 +230,7 @@ export const App: React.FC = () => {
             selectedDate={selectedDate}
             today={today}
             active={!isToday && !waitingForList}
+            showOnPhone={homeScreen}
             hasMatch={waitingForList ? () => false : hasMatch}
             onSelect={setSelectedDate}
           />

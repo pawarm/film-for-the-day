@@ -8,6 +8,7 @@ import {
   openCard,
   SAMPLE,
   SPARSE,
+  swipeCard,
   waitForCard,
 } from './app';
 import { expect, test } from './fixtures';
@@ -87,6 +88,26 @@ test.describe('Layout', () => {
       expect(titleBox).toBeTruthy();
       expect(titleBox!.y).toBeGreaterThan(labelBox!.y + 4);
     });
+  });
+
+  test('the installed phone app shows the day strip away from today', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.clock.setFixedTime(new Date(2026, 10, 27, 12));
+    await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+    await openCard(page, '');
+
+    const strip = page.locator('.day-strip');
+    await expect(strip).toBeHidden();
+    await page.getByRole('button', { name: 'Next day' }).click();
+    await expect(page).toHaveURL(/date=2026-11-28/);
+    await expect(strip).toBeVisible();
+    await expect(strip).toHaveCSS('opacity', '1');
+    await expect(strip.getByRole('button', { name: /28 November/ })).toHaveAttribute('aria-current', 'date');
+    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+
+    await strip.getByRole('button', { name: /, today$/ }).click();
+    await expect(page).not.toHaveURL(/[?&]date=/);
+    await expect(strip).toBeHidden();
   });
 
   test.describe('narrow window', () => {
