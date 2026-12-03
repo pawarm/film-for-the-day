@@ -167,6 +167,25 @@ export function factLine(d: DateEntry): { main: string; detail: string[] } {
   return { main, detail };
 }
 
+const SOURCE_LABELS = new Map([
+  ['imdb', 'IMDb'],
+  ['tmdb', 'TMDB'],
+  ['wikidata', 'Wikidata'],
+  ['wikipedia', 'Wikipedia'],
+]);
+
+function groupedReleaseSources({ item, items }: DateSheetRow): string | null {
+  if (items.length < 2 || !isReleaseKind(item.kind)) return null;
+  const sources = new Set<string>();
+  for (const date of [item, ...items]) {
+    const source = date.source?.trim();
+    if (!source || source.toLowerCase() === 'user') continue;
+    sources.add(SOURCE_LABELS.get(source.toLowerCase()) ?? source);
+  }
+  if (sources.size === 0) return null;
+  return `${sources.size === 1 ? 'Source' : 'Sources'}: ${[...sources].join(', ')}`;
+}
+
 /** An eye. Slashed when the date is hidden. */
 const EyeIcon: React.FC<{ off?: boolean }> = ({ off = false }) => (
   <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
@@ -206,6 +225,8 @@ const FactRows: React.FC<{
     <ul className="fact-rows">
       {rows.map((row, idx) => {
         const { main, detail } = factLine(row.item);
+        const sources = groupedReleaseSources(row);
+        if (sources) detail.push(sources);
         const onDay = row.daysAway === 0;
         const newYear = yearDividers[idx];
         const key = row.items.map((d) => dateFingerprint(d)).join('/');

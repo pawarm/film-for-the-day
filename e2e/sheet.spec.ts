@@ -39,6 +39,22 @@ test.describe('Film sheet', () => {
     await expect(dialog.getByRole('button', { name: 'Close' })).toBeVisible();
   });
 
+  test('Network’s nationwide premiere appears once with both sources', async ({ page }) => {
+    await openNetworkSheet(page);
+    const dialog = page.getByRole('dialog');
+    const row = dialog.locator('.fact-row').filter({
+      has: page.getByRole('button', { name: 'Show 27 November 2026' }),
+    });
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText('US nationwide premiere');
+    await expect(row).toContainText('Sources: TMDB, IMDb');
+
+    await row.getByRole('button', { name: 'Hide', exact: true }).click();
+    await expect(row).toHaveClass(/is-hidden/);
+    await row.getByRole('button', { name: 'Show', exact: true }).click();
+    await expect(row).not.toHaveClass(/is-hidden/);
+  });
+
   test('S02 dates are next first, and another country’s premiere is left out', async ({ page }) => {
     await openNetworkSheet(page);
     await expect(page.getByRole('heading', { name: /Dates/ })).toContainText('next first');

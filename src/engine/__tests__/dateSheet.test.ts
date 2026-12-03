@@ -75,6 +75,35 @@ describe('dateSheetRows', () => {
     expect(people).not.toContain('Luis van Rooten');
     expect(people).not.toContain('Don Barclay');
   });
+
+  it('groups both sources for Network’s nationwide premiere', () => {
+    const film = sampleFilm('tt0074958');
+    const rows = dateSheetRows(film, on, 'PL').filter((row) => row.item.date === '11-27');
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].item.description).toMatch(/^US nationwide premiere/);
+    expect(rows[0].items.map((item) => item.source)).toEqual(['tmdb', 'imdb']);
+
+    const hidden = hideRow(film, rows[0].items);
+    expect(shownDateCount(hidden, on, 'PL')).toBe(shownDateCount(film, on, 'PL') - 1);
+    expect(dateSheetRows(hidden, on, 'PL').find((row) => row.item.date === '11-27')?.hidden).toBe(true);
+  });
+
+  it('keeps an unplaced IMDb date separate when the full date has multiple markets or a venue', () => {
+    const imdb: DateEntry = { date: '02-15', year: 1950, kind: 'release_imdb', source: 'imdb' };
+    const us: DateEntry = { ...imdb, kind: 'release_us' };
+    const uk: DateEntry = { ...imdb, kind: 'release_gb' };
+    const festival: DateEntry = {
+      ...imdb,
+      kind: 'premiere',
+      description: 'World premiere (Berlin International Film Festival)',
+    };
+
+    // The UK date is invisible in Poland, but still makes the IMDb match ambiguous.
+    for (const dates of [[imdb, us, uk], [imdb, festival], [imdb, { ...us, year: 1951 }]]) {
+      expect(dateSheetRows({ ...cinderella, dates }, on, 'PL')).toHaveLength(2);
+    }
+  });
 });
 
 const sample = sampleDates as unknown as DatesDataset;

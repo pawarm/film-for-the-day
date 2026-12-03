@@ -3,7 +3,7 @@
  * credits is left out.
  */
 import { type CalDate, diffDays } from './calendar';
-import { nextOccurrence, premiereDupKey } from './dateLabels';
+import { nextOccurrence, premiereDupKey, premiereMarket } from './dateLabels';
 import { isKeptDate, representativeDate } from './judgment';
 import { dateVisibleInRegion, type HomeRegion } from './region';
 import type { DateEntry, TitleRecord } from './types';
@@ -19,11 +19,36 @@ export interface DateSheetRow {
   hidden: boolean;
 }
 
+function releaseDayKey(item: DateEntry): string | null {
+  return item.date && item.year ? `${item.date}|${item.year}` : null;
+}
+
+function isUnplacedImdbDate(item: DateEntry): boolean {
+  if (item.kind !== 'release_imdb' || item.country) return false;
+  const description = item.description?.trim();
+  return !description ||
+    /^(?:nationwide )?premiere date according to IMDb(?: \d{1,2} [a-z]+ \d{4})?\.?$/i.test(description);
+}
+
 function collapseDates(dates: DateEntry[]): DateEntry[][] {
+  // An IMDb date with no place can back up one release on the same full date.
+  // Check all markets first so a regional filter cannot turn ambiguity into a match.
+  const releaseByDay = new Map<string, string | null>();
+  for (const item of dates) {
+    const key = premiereDupKey(item);
+    const day = releaseDayKey(item);
+    if (!key || !day || item.kind === 'release_imdb') continue;
+    const current = releaseByDay.get(day);
+    const venue = premiereMarket(item).startsWith('venue:');
+    releaseByDay.set(day, !venue && (current === undefined || current === key) ? key : null);
+  }
+
   const groups: DateEntry[][] = [];
   const byKey = new Map<string, number>();
   for (const d of dates) {
-    const key = premiereDupKey(d);
+    const day = releaseDayKey(d);
+    const corroborated = day && isUnplacedImdbDate(d) ? releaseByDay.get(day) : null;
+    const key = corroborated ?? premiereDupKey(d);
     if (key) {
       const idx = byKey.get(key);
       if (idx !== undefined) {
@@ -46,10 +71,10 @@ export function dateSheetRows(
   from: CalDate,
   region: HomeRegion
 ): DateSheetRow[] {
-  const visible = (film.dates || []).filter(
-    (d) => dateVisibleInRegion(d, region) && isKeptDate(d, film)
-  );
-  return collapseDates(visible)
+  const kept = (film.dates || []).filter((d) => isKeptDate(d, film));
+  return collapseDates(kept)
+    .map((items) => items.filter((d) => dateVisibleInRegion(d, region)))
+    .filter((items) => items.length > 0)
     .map((items) => {
       const item = representativeDate(items);
       const next = nextOccurrence(item, from);
