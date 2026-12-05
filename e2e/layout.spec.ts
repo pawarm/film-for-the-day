@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import {
   addLocalDays,
-  alsoButton,
+  seenButton,
   dateButton,
   importSparseList,
   listButton,
@@ -27,7 +27,7 @@ async function expectDayBarFits(page: Page) {
     };
     const boxes = {
       prev: rect('.day-arrow-prev'),
-      also: rect('.day-nav-another'),
+      seen: rect('.day-nav-seen'),
       toggle: rect('.day-nav-toggle'),
       next: rect('.day-arrow-next'),
     };
@@ -35,10 +35,10 @@ async function expectDayBarFits(page: Page) {
     const overflow = document.documentElement.scrollWidth - vw;
     const hits: string[] = [];
     const pairs: Array<[keyof typeof boxes, keyof typeof boxes]> = [
-      ['prev', 'also'],
+      ['prev', 'seen'],
       ['prev', 'toggle'],
-      ['also', 'toggle'],
-      ['also', 'next'],
+      ['seen', 'toggle'],
+      ['seen', 'next'],
       ['toggle', 'next'],
     ];
     for (const [a, b] of pairs) {
@@ -79,11 +79,12 @@ test.describe('Layout', () => {
       expect(Math.abs(date!.y - appearance!.y)).toBeLessThan(10);
     });
 
-    test('X03 the closest-film unit keeps its comma', async ({ page }) => {
+    test('X03 an empty day keeps its message inside the phone', async ({ page }) => {
       await openCard(page);
       await importSparseList(page);
       await openCard(page, `?date=${SPARSE.emptyDate}`);
-      await expect(page.locator('.card-reason-unit')).toHaveText('One, the day before.');
+      await expect(page.locator('.card-reason')).toContainText('A new recommendation arrives each day.');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
 
     test('X05 the date is weekday, day and month, and the week strip stays off', async ({ page }) => {
@@ -130,7 +131,7 @@ test.describe('Layout', () => {
       await expectDayBarFits(page);
     });
 
-    test('a very narrow phone keeps the details icon when Also is in the row', async ({ page }) => {
+    test('a very narrow phone keeps the details icon beside the seen action', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 700 });
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
       const details = page.getByRole('button', { name: 'Hide details' });
@@ -216,17 +217,12 @@ test.describe('Layout', () => {
       await expect(page.getByRole('button', { name: 'Rename' })).toBeFocused();
     });
 
-    test('X07 Also stacks the label above the next title', async ({ page }) => {
+    test('the seen action has a full touch target', async ({ page }) => {
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
-      const also = alsoButton(page);
-      await expect(also).toBeVisible();
-      const label = also.locator('.day-nav-another-label');
-      const title = also.locator('.day-nav-another-title');
-      const labelBox = await label.boundingBox();
-      const titleBox = await title.boundingBox();
-      expect(labelBox).toBeTruthy();
-      expect(titleBox).toBeTruthy();
-      expect(titleBox!.y).toBeGreaterThan(labelBox!.y + 4);
+      await expect(seenButton(page)).toBeVisible();
+      const box = await seenButton(page).boundingBox();
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      await expectDayBarFits(page);
     });
   });
 
@@ -295,24 +291,14 @@ test.describe('Layout', () => {
     });
   });
 
-  test('X08 details words sit beside the icon in the same mono as Also', async ({ page }) => {
+  test('X08 details words sit beside the icon and the seen action', async ({ page }) => {
     await openCard(page, `?date=${SAMPLE.christmasEve}`);
     const label = page.locator('.day-nav-toggle-label');
     const icon = page.locator('.day-nav-toggle-icon');
-    await expect(alsoButton(page)).toBeVisible();
+    await expect(seenButton(page)).toBeVisible();
     await expect(label).toBeVisible();
     await expect(label).toHaveText('Hide details');
     await expect(icon).toBeVisible();
-    await expect(page.locator('.day-nav-another-title')).not.toHaveCSS('text-transform', 'uppercase');
-
-    const sameMono = await page.evaluate(() => {
-      const props = ['font-family', 'font-size', 'font-weight', 'letter-spacing', 'text-transform', 'color'];
-      const also = getComputedStyle(document.querySelector('.day-nav-another-label')!);
-      const words = getComputedStyle(document.querySelector('.day-nav-toggle-label')!);
-      return props.every((prop) => also.getPropertyValue(prop) === words.getPropertyValue(prop));
-    });
-    expect(sameMono).toBe(true);
-
     const labelBox = await label.boundingBox();
     const iconBox = await icon.boundingBox();
     expect(labelBox).toBeTruthy();

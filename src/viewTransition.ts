@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 /** Which change is animating; the stylesheet picks the choreography from `html[data-swap]`. */
 export type SwapKind = 'film' | 'fact' | 'extras';
 
-/** A film keeps the same snapshot name in the headline and in Also. */
+/** A stable snapshot name for each film headline. */
 export function filmTransitionName(id: string): string {
   return `film-${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
 }

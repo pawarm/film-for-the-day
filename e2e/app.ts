@@ -40,8 +40,8 @@ export function filmRow(page: Page, title: string) {
   return page.locator('.title-row').filter({ hasText: title });
 }
 
-export function alsoButton(page: Page) {
-  return page.getByRole('button', { name: /^Also,/ });
+export function seenButton(page: Page) {
+  return page.getByRole('button', { name: 'Already seen it', exact: true });
 }
 
 export async function waitForCard(page: Page) {

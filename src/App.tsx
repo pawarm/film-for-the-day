@@ -10,7 +10,7 @@ import { withCurrentCalendarNames } from './engine/themed';
 import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/region';
 import { listDisplayName, SAMPLE_LIST_NAME } from './engine/storage';
 import type { TitleRecord } from './engine/types';
-import { hasExtras, leadOf } from './cardContent';
+import { dayFilms, hasExtras, leadOf } from './cardContent';
 import { factOrderKey } from './factOrder';
 import { withoutSeries } from './engine/titleTypes';
 import { isHomeScreenApp, parseBootSearch } from './urlState';
@@ -19,7 +19,8 @@ import { useDateEdits } from './useDateEdits';
 import { useShareLink } from './useShareLink';
 import { useYourList } from './useYourList';
 import { readPref, writePref } from './prefs';
-import { useFilmOrder } from './useFilmOrder';
+import { useSeenFilms } from './useSeenFilms';
+import type { SharedFilm } from './useSharedFilm';
 
 // The list page carries the list builder (CSV parsing, Wikidata): load it
 // only when someone opens it, so the title card starts quicker.
@@ -35,10 +36,6 @@ type View = 'card' | 'list';
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
-}
-
-function isChooserTarget(target: EventTarget | null): boolean {
-  return target instanceof Element && target.closest('[aria-haspopup]') !== null;
 }
 
 function useToday() {
@@ -68,13 +65,15 @@ export const App: React.FC = () => {
   const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen, today));
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
   const [includeSample, setIncludeSample] = useState(() => readPref('includeSample') !== 'no');
+  const { seenFilms, markSeen, markUnseen } = useSeenFilms();
+  const [lastSeen, setLastSeen] = useState<{ id: string; title: string; iso: string; shared: SharedFilm | null; url: string } | null>(null);
   const [view, setView] = useState<View>('card');
   const [showImportNotice, setShowImportNotice] = useState(false);
   const [pickedDate, setSelectedDate] = useState<CalDate>(() => bootShare.date ?? today);
   const selectedDate = diffDays(pickedDate, today) > 0 ? today : pickedDate;
   const daysFromToday = diffDays(selectedDate, today);
   const isToday = daysFromToday === 0;
-  const [filmSelection, setFilmSelection] = useState({ id: bootShare.film, revision: 0 });
+  const [selectedFilm, setSelectedFilm] = useState(bootShare.film);
   /** Promoted facts, kept while the card is left and opened again. */
   const [factOrders, setFactOrders] = useState<Record<string, string[]>>({});
   /** The day the page opened on: the link's film leads only there. */
@@ -141,25 +140,27 @@ export const App: React.FC = () => {
     [sample, sampleDateEdits]
   );
   const ownPicks = useMemo(
-    () => collect(titles, selectedDate, undefined, homeRegion),
+    () => dayFilms(collect(titles, selectedDate, undefined, homeRegion)),
     [titles, selectedDate, homeRegion]
   );
 
-  const usingSample = !activeList.isBuiltin && includeSample && !leadOf(ownPicks);
+  const samplePicks = useMemo(
+    () => dayFilms(collect(sampleTitles, selectedDate, undefined, homeRegion)),
+    [sampleTitles, selectedDate, homeRegion]
+  );
+  const ownUnseen = ownPicks.filter((pick) => !seenFilms[pick.film.id]);
+  const usingSample = !activeList.isBuiltin && includeSample && !leadOf(ownUnseen);
   const recommendationList = usingSample && sample ? sample : activeList;
-  const picks = useMemo(
-    () => usingSample ? collect(sampleTitles, selectedDate, undefined, homeRegion) : ownPicks,
-    [usingSample, sampleTitles, selectedDate, homeRegion, ownPicks]
+  const picks = (usingSample ? samplePicks : ownPicks).filter((pick) => !seenFilms[pick.film.id]);
+  const selectedPick = picks.find((pick) => pick.film.id === selectedFilm);
+  const orderedPicks = selectedPick
+    ? [selectedPick, ...picks.filter((pick) => pick !== selectedPick)]
+    : picks;
+  const exhausted = !leadOf(picks) && Boolean(
+    leadOf(ownPicks) || (!activeList.isBuiltin && includeSample && leadOf(samplePicks))
   );
 
-  // The recommendation source's order, ahead of a shared film. The address bar names this lead.
-  // A shared film keeps the link it arrived with, so its order stays its own.
-  const ownOrdered = useFilmOrder(
-    picks,
-    filmSelection.id,
-    `${recommendationList.name}|${iso}|${homeRegion}|${filmSelection.id ?? ''}|${filmSelection.revision}`
-  );
-  const { ready, sharedHere, sharedPicks, showingShared, clearShared, shareUrl } =
+  const { ready, sharedHere, sharedPicks, showingShared: sharedAvailable, clearShared, restoreShared, shareUrl } =
     useShareLink({
       boot: bootShare,
       bootIso,
@@ -167,15 +168,16 @@ export const App: React.FC = () => {
       loaded,
       selectedDate,
       homeRegion,
-      leadFilm: leadOf(ownOrdered.picks)?.film.id ?? null,
+      leadFilm: leadOf(orderedPicks)?.film.id ?? null,
     });
-  const sharedOrdered = useFilmOrder(sharedPicks, null, `shared|${iso}|${homeRegion}`);
+
+  const showingShared = sharedAvailable && !seenFilms[sharedHere?.film?.id ?? ''];
 
   /** Show the imported list, leaving room for the import summary when rows were skipped. */
   const showNewList = useCallback(async (showCard: boolean) => {
     await refreshList();
     clearShared();
-    setFilmSelection({ id: null, revision: 0 });
+    setSelectedFilm(null);
     setShowImportNotice(showCard);
     if (showCard) setView('card');
   }, [refreshList, clearShared]);
@@ -185,26 +187,25 @@ export const App: React.FC = () => {
   const waitingForList = !ready || (usingSample && !sample);
 
   const hasMatch = useMemo(() => {
-    const ownMatch = exactMatchIndex(titles, homeRegion);
+    const ownMatch = exactMatchIndex(titles.filter((film) => !seenFilms[film.id]), homeRegion);
     if (!includeSample || activeList.isBuiltin) return ownMatch;
-    const sampleMatch = exactMatchIndex(sampleTitles, homeRegion);
+    const sampleMatch = exactMatchIndex(sampleTitles.filter((film) => !seenFilms[film.id]), homeRegion);
     return (date: CalDate) => ownMatch(date) || sampleMatch(date);
-  }, [titles, sampleTitles, homeRegion, includeSample, activeList.isBuiltin]);
+  }, [titles, sampleTitles, homeRegion, includeSample, activeList.isBuiltin, seenFilms]);
 
   const sharedLoading = sharedHere?.status === 'loading';
   const cardPicks = showingShared ? sharedPicks : picks;
   const cardKey = `${showingShared ? 'shared' : recommendationList.name}|${iso}|${homeRegion}`;
-  const ordered = showingShared ? sharedOrdered : ownOrdered;
-  const cardLeadId = leadOf(ordered.picks)?.film.id ?? null;
+  const shownPicks = showingShared ? sharedPicks : orderedPicks;
+  const cardLeadId = leadOf(shownPicks)?.film.id ?? null;
   const cardFactKey = cardLeadId ? factOrderKey(recommendationList.name, iso, cardLeadId) : null;
 
   const selectDate = useCallback((date: CalDate, filmId?: string) => {
     if (diffDays(date, todayCalDate()) > 0) return;
     clearShared();
     setShowImportNotice(false);
-    setFilmSelection((previous) =>
-      filmId ? { id: filmId, revision: previous.revision + 1 } : { id: null, revision: 0 }
-    );
+    setLastSeen(null);
+    setSelectedFilm(filmId ?? null);
     setSelectedDate(date);
   }, [clearShared]);
 
@@ -221,17 +222,44 @@ export const App: React.FC = () => {
     });
   }, []);
 
-  const nextFilm = ordered.nextFilm;
-  const prevFilm = ordered.prevFilm;
+  useEffect(() => {
+    if (!lastSeen) return;
+    const timer = window.setTimeout(() => setLastSeen(null), 10000);
+    return () => window.clearTimeout(timer);
+  }, [lastSeen]);
 
-  /** Down (positive) is the next Also film; up is the previous. */
-  const shiftVertical = useCallback(
-    (delta: number) => {
-      if (delta > 0) nextFilm();
-      else prevFilm();
-    },
-    [nextFilm, prevFilm]
-  );
+  // A shared link may name a film already watched in this browser.
+  useEffect(() => {
+    if (sharedHere?.film && seenFilms[sharedHere.film.id]) clearShared();
+  }, [sharedHere, seenFilms, clearShared]);
+
+  const handleSeen = () => {
+    const lead = leadOf(shownPicks);
+    if (!lead || seenFilms[lead.film.id]) return;
+    markSeen(lead.film.id, lead.film.title, (update) => {
+      withViewTransition('film', () => {
+        update();
+        setLastSeen({ id: lead.film.id, title: lead.film.title, iso, shared: sharedHere, url: shareUrl });
+        setSelectedFilm(null);
+        clearShared();
+      });
+    });
+  };
+
+  const undoSeen = () => {
+    if (!lastSeen) return;
+    markUnseen(lastSeen.id, (update) => {
+      withViewTransition('film', () => {
+        update();
+        if (lastSeen.shared) {
+          window.history.replaceState(null, '', lastSeen.url);
+          restoreShared(lastSeen.shared);
+        }
+        setSelectedFilm(lastSeen.id);
+        setLastSeen(null);
+      });
+    });
+  };
 
   const modalOpen = inspectedFilm !== null;
   useEffect(() => {
@@ -243,14 +271,10 @@ export const App: React.FC = () => {
       }
       if (e.key === 'ArrowLeft') shiftDay(-1);
       if (e.key === 'ArrowRight') shiftDay(1);
-      if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !isChooserTarget(e.target)) {
-        e.preventDefault();
-        shiftVertical(e.key === 'ArrowDown' ? 1 : -1);
-      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, modalOpen, shiftDay, shiftVertical]);
+  }, [view, modalOpen, shiftDay]);
 
   const listLabel = waitingForList
     ? ''
@@ -306,7 +330,8 @@ export const App: React.FC = () => {
           ) : (
             <TitleCard
               key={cardKey}
-              picks={ordered.picks}
+              picks={shownPicks}
+              exhausted={exhausted}
               source={
                 !activeList.isBuiltin && !showingShared
                   ? usingSample ? 'Default collection' : listDisplayName(activeList)
@@ -325,7 +350,6 @@ export const App: React.FC = () => {
               }}
               onShiftDay={shiftDay}
               onJumpTo={selectDate}
-              onShiftVertical={shiftVertical}
             />
           )}
           <DayNav
@@ -333,8 +357,9 @@ export const App: React.FC = () => {
             showExtras={!waitingForList && hasExtras(cardPicks) ? showExtras : null}
             onToggleExtras={toggleExtras}
             onShiftDay={shiftDay}
-            others={waitingForList || (sharedLoading && !showingShared) ? [] : ordered.others}
-            onAnother={ordered.nextFilm}
+            onSeen={!waitingForList && !sharedLoading && cardLeadId ? handleSeen : null}
+            seenNotice={lastSeen?.iso === iso && seenFilms[lastSeen.id] ? lastSeen.title : null}
+            onUndo={undoSeen}
           />
         </>
       )}
@@ -344,6 +369,8 @@ export const App: React.FC = () => {
           <ListView
             list={activeList}
             titles={titles}
+            seenFilms={seenFilms}
+            onMarkUnseen={markUnseen}
             includeSample={includeSample}
             onIncludeSampleChange={(enabled) => {
               writePref('includeSample', enabled ? 'yes' : 'no');

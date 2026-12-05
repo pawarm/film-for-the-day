@@ -1,6 +1,5 @@
 import {
   addLocalDays,
-  alsoButton,
   dateButton,
   importSparseList,
   listButton,
@@ -113,20 +112,19 @@ test.describe('Navigation', () => {
       await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
     });
 
-    test('N14 a vertical flick cycles Also films', async ({ page }) => {
+    test('N14 a vertical flick keeps the recommendation', async ({ page }) => {
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
       const heading = page.getByRole('heading', { level: 1 });
       const first = ((await heading.textContent()) ?? '').trim();
-      const nextTitle = (await alsoButton(page).locator('.day-nav-another-title').textContent())?.trim();
-      expect(nextTitle).toBeTruthy();
+
       await swipeCard(page, 0, 90);
-      await expect(heading).toHaveText(nextTitle!);
+      await expect(heading).toHaveText(first);
       await expect(page).toHaveURL(/date=2026-12-24/);
       await swipeCard(page, 0, -90);
       await expect(heading).toHaveText(first);
     });
 
-    test('an installed app flick cycles films without scrolling the card', async ({ page }) => {
+    test('an installed app flick keeps the film without scrolling the card', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.clock.setFixedTime(new Date(2026, 11, 24, 12));
       await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
@@ -136,7 +134,7 @@ test.describe('Navigation', () => {
       const root = page.locator('html');
       const heading = page.getByRole('heading', { level: 1 });
       const first = await heading.innerText();
-      const next = await alsoButton(page).locator('.day-nav-another-title').innerText();
+
       await expect(root).toHaveCSS('overflow-y', 'hidden');
       await expect(card).toHaveCSS('touch-action', 'pinch-zoom');
 
@@ -153,7 +151,7 @@ test.describe('Navigation', () => {
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       };
       await flick(350, 440);
-      await expect(heading).toHaveText(next);
+      await expect(heading).toHaveText(first);
       await expect(root).not.toHaveAttribute('data-swap', 'film');
       await flick(440, 350);
       await expect(heading).toHaveText(first);
@@ -304,15 +302,14 @@ test.describe('Navigation', () => {
     await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
   });
 
-  test('N15 ArrowDown and ArrowUp cycle Also films', async ({ page }) => {
+  test('N15 vertical keys keep the recommendation', async ({ page }) => {
     await openCard(page, `?date=${SAMPLE.christmasEve}`);
     await page.locator('main.card').click();
     const heading = page.getByRole('heading', { level: 1 });
     const first = ((await heading.textContent()) ?? '').trim();
-    const nextTitle = (await alsoButton(page).locator('.day-nav-another-title').textContent())?.trim();
-    expect(nextTitle).toBeTruthy();
+
     await page.keyboard.press('ArrowDown');
-    await expect(heading).toHaveText(nextTitle!);
+    await expect(heading).toHaveText(first);
     await expect(page).toHaveURL(/date=2026-12-24/);
     await expect(page.getByRole('button', { name: 'Hide details' })).toBeVisible();
     await page.keyboard.press('ArrowUp');

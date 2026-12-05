@@ -7,7 +7,7 @@ import { CardSkeleton, TitleCard } from '../TitleCard';
 import { addDays, fmtDmy, todayCalDate, type CalDate } from '../../engine/calendar';
 import type { PickResult, ScoredReason } from '../../engine/types';
 import { factOrderKey } from '../../factOrder';
-import { useFilmOrder } from '../../useFilmOrder';
+import { dayFilms } from '../../cardContent';
 
 afterEach(() => {
   cleanup();
@@ -101,11 +101,14 @@ function WiredCard({
   picks: PickResult[];
   lead?: string | null;
 }) {
-  const ordered = useFilmOrder(picks, lead, 'day');
+  const [seen, setSeen] = useState<string[]>([]);
+  const available = dayFilms(picks).filter((pick) => !seen.includes(pick.film.id));
+  const named = available.find((pick) => pick.film.id === lead);
+  const orderedPicks = named ? [named, ...available.filter((pick) => pick !== named)] : available;
   return (
     <>
       <TitleCard
-        picks={ordered.picks}
+        picks={orderedPicks}
         selectedDate={{ year: 2026, month: 11, day: 28 }}
         isToday
         showExtras
@@ -119,8 +122,9 @@ function WiredCard({
         showExtras
         onToggleExtras={() => {}}
         onShiftDay={() => {}}
-        others={ordered.others}
-        onAnother={ordered.nextFilm}
+        onSeen={orderedPicks[0] ? () => setSeen((ids) => [...ids, orderedPicks[0].film.id]) : null}
+        seenNotice={null}
+        onUndo={() => {}}
       />
     </>
   );
@@ -227,7 +231,7 @@ describe('page title', () => {
   it('follows the film the user brings to the front', () => {
     window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     render(<WiredCard picks={[pick('Heat'), pick('Pulp Fiction')]} />);
-    fireEvent.click(screen.getByRole('button', { name: /Also/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Already seen it' }));
     expect(document.title).toBe('Pulp Fiction — Film for the Day');
   });
 
@@ -238,62 +242,19 @@ describe('page title', () => {
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('rotates through the other films and keeps them off the card', () => {
+  it('reveals each film only after marking the previous one as seen', () => {
     window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     render(<WiredCard picks={[pick('Heat'), pick('Pulp Fiction'), pick('Fargo')]} />);
     expect(screen.queryByText('Or')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Pulp Fiction' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Also, Pulp Fiction' })).toBeTruthy();
-    const another = screen.getByRole('button', { name: /Also/ });
+    expect(screen.getByRole('button', { name: 'Already seen it' })).toBeTruthy();
+    const another = screen.getByRole('button', { name: 'Already seen it' });
     fireEvent.click(another);
     expect(document.title).toBe('Pulp Fiction — Film for the Day');
-    fireEvent.click(screen.getByRole('button', { name: /Also/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Already seen it' }));
     expect(document.title).toBe('Fargo — Film for the Day');
-    fireEvent.click(screen.getByRole('button', { name: /Also/ }));
-    expect(document.title).toBe('Heat — Film for the Day');
-  });
-
-  it('rotates back through the other films', () => {
-    function Probe() {
-      const ordered = useFilmOrder(
-        [pick('Heat'), pick('Pulp Fiction'), pick('Fargo')],
-        null,
-        'day'
-      );
-      return (
-        <>
-          <h1>{ordered.picks[0].film.title}</h1>
-          <button type="button" onClick={ordered.prevFilm}>
-            Previous film
-          </button>
-        </>
-      );
-    }
-    render(<Probe />);
-    fireEvent.click(screen.getByRole('button', { name: 'Previous film' }));
-    expect(screen.getByRole('heading').textContent).toBe('Fargo');
-    fireEvent.click(screen.getByRole('button', { name: 'Previous film' }));
-    expect(screen.getByRole('heading').textContent).toBe('Pulp Fiction');
-  });
-
-  it('does not offer Also a film whose only reason is a voice actor', () => {
-    window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
-    const cinderella: PickResult = {
-      film: {
-        id: 'tt0042332',
-        title: 'Cinderella',
-        year: 1950,
-        type: 'movie',
-        imdb_rating: 7,
-        dates: [],
-        cast: ['Ilene Woods', 'Eleanor Audley', 'Luis van Rooten'],
-      },
-      score: 22,
-      reasons: [{ ...reason(), kind: 'birth', role: 'voice', person: 'Luis van Rooten', score: 22 }],
-      has_exact: true,
-    };
-    render(<WiredCard picks={[pick('Heat'), cinderella]} />);
-    expect(screen.queryByRole('button', { name: /Also/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Already seen it' }));
+    expect(document.title).toBe('Film for the Day');
   });
 
   it('starts from the film a link named', () => {
@@ -522,7 +483,7 @@ describe('empty day', () => {
     });
     expect(screen.getByRole('heading', { name: 'No match today.' })).toBeTruthy();
     expect(screen.queryByText(/Closest:/)).toBeNull();
-    expect(screen.queryByText(/tomorrow/i)).toBeNull();
+    expect(screen.getByText('Come back tomorrow for a new recommendation.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Network/ })).toBeNull();
     expect(screen.queryByText(/coming year/)).toBeNull();
   });

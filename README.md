@@ -35,7 +35,7 @@ One Pages workflow publishes both versions together. It runs on pushes to `main`
 
 The app opens on a single title card with one film and its reason. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top. A dot marks days that have a film. Click the date to jump to today or an earlier day.
 
-The card leads with one film and up to three facts. Click another fact to make it the main one. Also, beside the arrows, names the next film for the day and brings it forward. "Hide details" leaves the film, its main fact, and the year and director, for a clean screenshot, and hides further facts, IMDb, Letterboxd, Filmweb, and Copy link. The choice is remembered. A day with no film says so and can suggest a film from the day before.
+The card leads with one film and up to three facts. Click another fact to make it the main one. “Already seen it” marks the current film as watched and reveals the next recommendation for the same day. Watched films are remembered in this browser and skipped on later days. Undo reverses the latest mark, and the Seen tab lets you mark any film as unseen. Once the day’s choices are exhausted, the card asks you to return another day. "Hide details" leaves the film, its main fact, and the year and director, for a clean screenshot, and hides further facts, IMDb, Letterboxd, Filmweb, and Copy link. The choice is remembered. A day with no available film says so.
 
 Sort the films by list order or A–Z. The films list opens a film's credits and links to IMDb, Letterboxd, TMDB, Filmweb (for a Polish home) and Wikipedia.
 

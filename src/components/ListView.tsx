@@ -12,6 +12,8 @@ interface ListViewProps {
   /** Your list, or the sample until you build one. */
   list: StoredList;
   titles: TitleRecord[];
+  seenFilms: Record<string, string>;
+  onMarkUnseen: (id: string) => void;
   homeRegion: HomeRegion;
   includeSample: boolean;
   onIncludeSampleChange: (enabled: boolean) => void;
@@ -24,7 +26,7 @@ interface ListViewProps {
   onScreen: CalDate;
 }
 
-type ListTab = 'titles' | 'lists';
+type ListTab = 'titles' | 'lists' | 'seen';
 
 type FilmSort = 'list' | 'title';
 
@@ -67,6 +69,8 @@ const byTitle = (a: TitleRecord, b: TitleRecord) =>
 export const ListView: React.FC<ListViewProps> = ({
   list,
   titles,
+  seenFilms,
+  onMarkUnseen,
   homeRegion,
   includeSample,
   onIncludeSampleChange,
@@ -106,6 +110,7 @@ export const ListView: React.FC<ListViewProps> = ({
   const tabs: Array<{ id: ListTab; label: string }> = [
     { id: 'titles', label: `Films (${titles.length})` },
     { id: 'lists', label: list.isBuiltin ? 'Add yours' : 'Your list' },
+    { id: 'seen', label: `Seen (${Object.keys(seenFilms).length})` },
   ];
 
   return (
@@ -187,6 +192,7 @@ export const ListView: React.FC<ListViewProps> = ({
                   localized,
                   creditByline(t.directors),
                   `${dates} date${dates === 1 ? '' : 's'}`,
+                  seenFilms[t.id] ? 'Seen' : null,
                 ].filter(Boolean);
                 return (
                   <li key={t.id}>
@@ -203,6 +209,23 @@ export const ListView: React.FC<ListViewProps> = ({
             </ul>
           )}
         </>
+      )}
+
+      {tab === 'seen' && (
+        Object.keys(seenFilms).length === 0 ? (
+          <p className="section-lede">You haven’t marked any films as seen.</p>
+        ) : (
+          <ul className="title-rows">
+            {Object.entries(seenFilms).map(([id, title]) => (
+              <li key={id} className="seen-film-row">
+                <span className="title-row-name">{title}</span>
+                <button type="button" className="text-btn" onClick={() => onMarkUnseen(id)} aria-label={`Mark ${title} as unseen`}>
+                  Mark as unseen
+                </button>
+              </li>
+            ))}
+          </ul>
+        )
       )}
 
       {tab === 'lists' && (

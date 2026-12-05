@@ -36,6 +36,8 @@ function renderList(film: TitleRecord) {
     <ListView
       list={list}
       titles={[film]}
+      seenFilms={{}}
+      onMarkUnseen={vi.fn()}
       homeRegion="PL"
       onShowCard={vi.fn()}
       includeSample={true}

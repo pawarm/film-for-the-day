@@ -3,8 +3,7 @@ import { hasPrimaryReason, isKeptDate } from './engine/judgment';
 import { displayReasons } from './engine/wording';
 import type { PickResult, ScoredReason, TitleRecord } from './engine/types';
 
-/** At most this many films per day, and this many facts per film, the first one leading. */
-export const MAX_FILMS = 3;
+/** At most this many facts per film, the first one leading. */
 export const MAX_FACTS = 3;
 
 /**
@@ -29,17 +28,9 @@ export function dayFilms(picks: PickResult[]): PickResult[] {
   return picks.filter(hasPrimaryReason);
 }
 
-/**
- * Films Also can rotate: the day's lead, then other films that also have a
- * primary reason on the day.
- */
-export function rotationFilms(picks: PickResult[]): PickResult[] {
-  return dayFilms(picks).slice(0, MAX_FILMS);
-}
-
 /** The film the card leads with, or null when the day has none of its own. */
 export function leadOf(picks: PickResult[]): PickResult | null {
-  return dayFilms(picks).slice(0, MAX_FILMS)[0] ?? null;
+  return dayFilms(picks)[0] ?? null;
 }
 
 /** An empty day can name a previous match that has already occurred. */

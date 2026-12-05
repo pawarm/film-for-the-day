@@ -51,6 +51,11 @@ export function useSharedFilm(iso: string) {
 
   const clearShared = useCallback(() => setShared(null), []);
 
+  const restoreShared = useCallback((film: SharedFilm) => {
+    sharedAbort.current?.abort();
+    setShared(film);
+  }, []);
+
   // Leaving the shared film stops fetching it.
   useEffect(() => {
     if (!shared) sharedAbort.current?.abort();
@@ -64,5 +69,5 @@ export function useSharedFilm(iso: string) {
   /** A shared film shows only on the day its link opened. */
   const sharedHere = shared !== null && shared.iso === iso ? shared : null;
 
-  return { sharedHere, openSharedFilm, clearShared };
+  return { sharedHere, openSharedFilm, clearShared, restoreShared };
 }

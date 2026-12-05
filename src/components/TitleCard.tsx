@@ -12,6 +12,7 @@ interface TitleCardProps {
   /** Ranked picks for the selected day, best first; on a day with no film of its own,
    *  a film from the day before can be offered as a suggestion. */
   picks: PickResult[];
+  exhausted?: boolean;
   selectedDate: CalDate;
   isToday: boolean;
   /** When false, the card keeps the film, its main fact, and the year and director. */
@@ -28,8 +29,6 @@ interface TitleCardProps {
   onFactOrder?: (order: string[]) => void;
   onShiftDay: (delta: number) => void;
   onJumpTo: (date: CalDate) => void;
-  /** A vertical flick: down is positive. Cycles the day's other films. */
-  onShiftVertical?: (delta: number) => void;
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -141,7 +140,6 @@ function ShareLinks({ url, title }: { url: string; title: string }) {
 }
 
 const SWIPE_MIN_PX = 60;
-const SWIPE_FLICK_MS = 500;
 const PAGE_TITLE = 'Film for the Day';
 
 /** The browser tab, and the title handed to the share sheet. */
@@ -237,6 +235,7 @@ function TitleWithTail({ title, tail, onClick }: { title: string; tail: string; 
 
 export const TitleCard: React.FC<TitleCardProps> = ({
   picks,
+  exhausted = false,
   selectedDate,
   isToday,
   showExtras,
@@ -248,14 +247,13 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   onFactOrder,
   onShiftDay,
   onJumpTo,
-  onShiftVertical,
 }) => {
   // Used only when the card is shown on its own. The app keeps the order outside,
   // so leaving for the list and coming back, or hiding details, restores it.
   const [localOrders, setLocalOrders] = useState<Record<string, string[]>>({});
   // What led before the last swap; it shrinks back into a link instead of fading.
   const [outgoingFact, setOutgoingFact] = useState<string | null>(null);
-  const touchStart = useRef<{ x: number; y: number; at: number } | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const lead = useMemo(() => leadOf(picks), [picks]);
   usePageTitle(lead?.film.title);
@@ -285,7 +283,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     onTouchStart: (e: React.TouchEvent) => {
       const t = e.touches[0];
       touchStart.current = e.touches.length === 1
-        ? { x: t.clientX, y: t.clientY, at: Date.now() }
+        ? { x: t.clientX, y: t.clientY }
         : null;
     },
     onTouchCancel: () => {
@@ -302,24 +300,20 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         onShiftDay(dx < 0 ? 1 : -1);
         return;
       }
-      if (
-        onShiftVertical &&
-        Date.now() - start.at <= SWIPE_FLICK_MS &&
-        Math.abs(dy) >= SWIPE_MIN_PX &&
-        Math.abs(dy) > 2 * Math.abs(dx)
-      ) {
-        onShiftVertical(dy > 0 ? 1 : -1);
-      }
+
     },
   };
 
   if (!lead) {
-    const closest = closestShown(picks, selectedDate, todayCalDate());
+    const closest = exhausted ? null : closestShown(picks, selectedDate, todayCalDate());
     return (
       <main className="card" {...swipeHandlers}>
         <h1 className="card-title is-empty" data-size="sm">
-          {isToday ? 'No match today.' : `No match for ${fmtDmy(selectedDate.day, selectedDate.month)}.`}
+          {exhausted ? 'You’ve seen all this day’s picks.' : isToday ? 'No match today.' : `No match for ${fmtDmy(selectedDate.day, selectedDate.month)}.`}
         </h1>
+        {(exhausted || !closest) && (
+          <p className="card-reason">{isToday ? 'Come back tomorrow for a new recommendation.' : 'A new recommendation arrives each day.'}</p>
+        )}
         {closest && (
           <p className="card-reason">
             Closest:{' '}

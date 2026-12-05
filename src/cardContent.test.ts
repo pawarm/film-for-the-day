@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardFacts, closestShown, dayFilms, hasExtras, leadOf, rotationFilms } from './cardContent';
+import { cardFacts, closestShown, dayFilms, hasExtras, leadOf } from './cardContent';
 import type { CalDate } from './engine/calendar';
 import type { PickResult, ScoredReason } from './engine/types';
 
@@ -105,7 +105,7 @@ describe('a day with no film of its own', () => {
   });
 });
 
-describe('Also rotation', () => {
+describe('daily candidates', () => {
   it('keeps the lead and other films with a premiere, and skips a voice birthday', () => {
     const heat = film('Heat', [0]);
     heat.reasons[0].kind = 'premiere';
@@ -114,7 +114,7 @@ describe('Also rotation', () => {
     const cinderella = film('Cinderella', [0]);
     cinderella.film.cast = ['Ilene Woods', 'Luis van Rooten'];
     cinderella.reasons[0] = { ...cinderella.reasons[0], kind: 'birth', role: 'voice', person: 'Luis van Rooten' };
-    expect(rotationFilms([heat, pulp, cinderella]).map((p) => p.film.id)).toEqual(['Heat', 'Pulp Fiction']);
+    expect(dayFilms([heat, pulp, cinderella]).map((p) => p.film.id)).toEqual(['Heat', 'Pulp Fiction']);
   });
 
   it('does not put a supporting voice birthday on the card even when it is the only match', () => {
@@ -126,7 +126,7 @@ describe('Also rotation', () => {
       role: 'voice',
       person: 'Luis van Rooten',
     };
-    expect(rotationFilms([cinderella])).toEqual([]);
+    expect(dayFilms([cinderella])).toEqual([]);
   });
 });
 

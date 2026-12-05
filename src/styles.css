@@ -939,7 +939,6 @@ textarea {
 }
 
 [data-swap='film'] .card-title,
-[data-swap='film'] .day-nav-another-title,
 [data-swap='fact'] .card-fact {
   view-transition-name: var(--vt-name);
 }
@@ -949,7 +948,6 @@ textarea {
   view-transition-class: to-headline;
 }
 
-[data-swap='film'] .day-nav-another-title,
 .card-fact.was-main {
   view-transition-class: from-headline;
 }
@@ -1071,7 +1069,7 @@ textarea {
   color: var(--text-dim);
 }
 
-/* Same small mono as "Also,": the words name the icon they sit beside. */
+/* The words name the details icon they sit beside. */
 .day-nav-toggle-label {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -1085,53 +1083,52 @@ textarea {
   flex: none;
 }
 
-.day-nav-another {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.25rem;
+.day-nav-seen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   min-width: 0;
-  max-width: min(100%, 34rem);
-  padding: 0.35rem 0.4rem;
-  text-transform: none;
-  letter-spacing: 0;
 }
 
-.day-nav-another-label {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-dim);
+.day-nav-seen-button {
+  min-height: 44px;
+  padding: 0.4rem;
 }
 
-.day-nav-another:hover .day-nav-another-label,
-.day-nav-another:focus-visible .day-nav-another-label,
-.day-nav-another:hover .day-nav-another-title,
-.day-nav-another:focus-visible .day-nav-another-title {
-  color: var(--accent);
+.seen-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
 }
 
-/* The next film sits in the control, the same way the accessible name says it. */
-.day-nav-another-title {
-  display: inline-block;
+.seen-notice:empty {
+  display: none;
+}
+
+.seen-notice button {
+  min-height: 44px;
+}
+
+.seen-film-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0;
+}
+
+.seen-film-row .title-row-name {
   min-width: 0;
   overflow-wrap: anywhere;
-  text-wrap: pretty;
-  font-family: var(--font-serif);
-  font-size: 0.95rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  text-transform: none;
-  color: var(--text-muted);
-  text-decoration: underline;
-  text-decoration-color: var(--border-strong);
-  text-underline-offset: 0.22em;
 }
 
-.day-nav-another:hover .day-nav-another-title,
-.day-nav-another:focus-visible .day-nav-another-title {
-  text-decoration-color: currentColor;
+.seen-film-row button {
+  flex: none;
+  min-height: 44px;
 }
 
 .day-arrow {
@@ -1174,29 +1171,8 @@ textarea {
     padding: 0;
   }
 
-  .day-nav-another {
-    flex: 1;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 3.5rem;
-    line-height: 1.25;
-  }
-
-  .day-nav-another-label {
-    white-space: nowrap;
-    font-size: 0.62rem;
-  }
-
-  .day-nav-another-title {
-    display: block;
-    flex: none;
-    max-width: 100%;
-    font-size: 0.82rem;
-  }
-
   .day-nav-mid {
-    gap: 0.15rem;
+    gap: 0.5rem;
   }
 }
 
@@ -1207,15 +1183,9 @@ textarea {
   }
 }
 
-/* 23rem is where Also, these words, and the day arrows still clear one another.
-   Narrower, the icon alone keeps the row from colliding. */
 @media (max-width: 23rem) {
-  .day-nav-mid:has(.day-nav-another) .day-nav-toggle-label {
+  .day-nav-mid:has(.day-nav-seen-button) .day-nav-toggle-label {
     display: none;
-  }
-
-  .day-nav-mid:has(.day-nav-another) .day-nav-toggle {
-    width: 2.75rem;
   }
 }
 

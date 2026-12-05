@@ -41,7 +41,7 @@ export function useShareLink({
   leadFilm,
 }: ShareLinkInput) {
   const iso = formatIsoDate(selectedDate);
-  const { sharedHere, openSharedFilm, clearShared } = useSharedFilm(iso);
+  const { sharedHere, openSharedFilm, clearShared, restoreShared } = useSharedFilm(iso);
   /**
    * The opening link has been checked against your list. Until then the card
    * keeps its shape and names no film.
@@ -93,5 +93,5 @@ export function useShareLink({
     ? window.location.href
     : shareHref(window.location, selectedDate, { fingerprint, film: leadFilm });
 
-  return { ready, sharedHere, sharedPicks, showingShared, clearShared, shareUrl };
+  return { ready, sharedHere, sharedPicks, showingShared, clearShared, restoreShared, shareUrl };
 }

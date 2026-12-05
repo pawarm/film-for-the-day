@@ -1,12 +1,9 @@
 import {
-  alsoButton,
-  dateButton,
-  expectAddressDate,
+  seenButton,
   importSparseList,
   openCard,
   SAMPLE,
   SPARSE,
-  shortDateLabel,
   waitForCard,
 } from './app';
 import { expect, test } from './fixtures';
@@ -78,56 +75,26 @@ test.describe('Card', () => {
     await expect(page.getByRole('link', { name: /IMDb/ })).toHaveCount(0);
   });
 
-  test('C09 Also names the next film and brings it forward', async ({ page }) => {
-    await openCard(page, `?date=${SAMPLE.christmasEve}`);
-    const also = alsoButton(page);
-    await expect(also).toBeVisible();
-    const nextTitle = (await also.locator('.day-nav-another-title').textContent())?.trim();
-    expect(nextTitle).toBeTruthy();
-    await also.click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(nextTitle!);
-    await expect(page).toHaveTitle(`${nextTitle} — Film for the Day`);
-    await expect(page).toHaveURL(/film=tt\d+/);
-    await expect(alsoButton(page).locator('.day-nav-another-title')).not.toHaveText(nextTitle!);
-  });
-
-  test('C10 Also rotates the top three Christmas Eve films', async ({ page }) => {
+  test('the next film appears only after marking the recommendation as seen', async ({ page }) => {
     await openCard(page, `?date=${SAMPLE.christmasEve}`);
     const heading = page.getByRole('heading', { level: 1 });
-    const seen = new Set<string>();
-    seen.add(((await heading.textContent()) ?? '').trim());
-    for (let i = 0; i < 4; i++) {
-      const also = alsoButton(page);
-      if (!(await also.isVisible())) break;
-      const nextTitle = (await also.locator('.day-nav-another-title').textContent())?.trim();
-      await also.click();
-      await expect(heading).toHaveText(nextTitle!);
-      seen.add(nextTitle!);
-    }
-    expect(seen.size).toBe(3);
-    expect([...seen]).toEqual(
-      expect.arrayContaining([
-        'How the Grinch Stole Christmas',
-        "It's a Wonderful Life",
-        'Elf',
-      ])
-    );
+    const first = await heading.innerText();
+    await expect(page.getByRole('button', { name: /^Also,/ })).toHaveCount(0);
+    await seenButton(page).click();
+    await expect(heading).not.toHaveText(first);
+    await expect(page).toHaveURL(/date=2026-12-24/);
+    await expect(page.getByRole('button', { name: /^Undo marking/ })).toBeVisible();
+    await page.getByRole('button', { name: /^Undo marking/ }).click();
+    await expect(heading).toHaveText(first);
   });
 
-  test('C11 C12 empty day names the closest film and jumps to it', async ({ page }) => {
+  test('an empty personal-list day waits for another day', async ({ page }) => {
     await openCard(page);
     await importSparseList(page);
     await openCard(page, `?date=${SPARSE.emptyDate}`);
     await expect(page.getByRole('heading', { name: 'No match for 2 December.' })).toBeVisible();
-    await expect(page).toHaveTitle('Film for the Day');
-    await expect(page.getByRole('button', { name: 'Hide details' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
-
-    await page.getByRole('button', { name: `${SPARSE.neighbor.title}, the day before.` }).click();
-    await waitForCard(page);
-    await expectAddressDate(page, SPARSE.neighborDate);
-    await expect(dateButton(page)).toContainText(shortDateLabel(SPARSE.neighborDate));
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(SPARSE.neighbor.title);
+    await expect(seenButton(page)).toHaveCount(0);
+    await expect(page.locator('.card-reason')).toContainText('A new recommendation arrives each day.');
   });
 
   test('an empty day never names a later film', async ({ page }) => {
@@ -138,7 +105,7 @@ test.describe('Card', () => {
       await openCard(page, `?date=${date}`);
       const card = page.getByRole('main');
       await expect(card.getByRole('heading', { name: /^No match for/ })).toBeVisible();
-      await expect(card.locator('.card-reason')).toHaveCount(0);
+      await expect(card.locator('.card-reason')).toContainText('A new recommendation arrives each day.');
     }
   });
 
