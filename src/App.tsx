@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DayNav } from './components/DayNav';
 import { DayStrip } from './components/DayStrip';
-import { CardSkeleton, TitleCard } from './components/TitleCard';
+import { CardSkeleton, DailyReveal, TitleCard } from './components/TitleCard';
 import { Topbar } from './components/Topbar';
 import { addDays, type CalDate, diffDays, formatIsoDate, todayCalDate } from './engine/calendar';
 import { collect, exactMatchIndex } from './engine/pick';
@@ -20,6 +20,7 @@ import { useShareLink } from './useShareLink';
 import { useYourList } from './useYourList';
 import { readPref, writePref } from './prefs';
 import { useSeenFilms } from './useSeenFilms';
+import { useDailyReveal } from './useDailyReveal';
 import type { SharedFilm } from './useSharedFilm';
 
 // The list page carries the list builder (CSV parsing, Wikidata): load it
@@ -61,6 +62,8 @@ function useToday() {
 
 export const App: React.FC = () => {
   const today = useToday();
+  const todayIso = formatIsoDate(today);
+  const { revealed, reveal } = useDailyReveal(todayIso);
   const [homeScreen] = useState(isHomeScreenApp);
   const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen, today));
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
@@ -69,8 +72,11 @@ export const App: React.FC = () => {
   const [lastSeen, setLastSeen] = useState<{ id: string; title: string; iso: string; shared: SharedFilm | null; url: string } | null>(null);
   const [view, setView] = useState<View>('card');
   const [showImportNotice, setShowImportNotice] = useState(false);
-  const [pickedDate, setSelectedDate] = useState<CalDate>(() => bootShare.date ?? today);
-  const selectedDate = diffDays(pickedDate, today) > 0 ? today : pickedDate;
+  // Null follows today when the date rolls over. Archive dates stay pinned.
+  const [pickedDate, setSelectedDate] = useState<CalDate | null>(() =>
+    bootShare.date && diffDays(bootShare.date, today) < 0 ? bootShare.date : null
+  );
+  const selectedDate = pickedDate && diffDays(pickedDate, today) < 0 ? pickedDate : today;
   const daysFromToday = diffDays(selectedDate, today);
   const isToday = daysFromToday === 0;
   const [selectedFilm, setSelectedFilm] = useState(bootShare.film);
@@ -200,13 +206,33 @@ export const App: React.FC = () => {
   const cardLeadId = leadOf(shownPicks)?.film.id ?? null;
   const cardFactKey = cardLeadId ? factOrderKey(recommendationList.name, iso, cardLeadId) : null;
 
+  const linkedToday = Boolean(bootShare.film && iso === bootIso && isToday);
+  const needsReveal = isToday && !revealed && !linkedToday && Boolean(cardLeadId) && !waitingForList;
+
+  useEffect(() => {
+    if (linkedToday && cardLeadId && !waitingForList && !revealed) reveal();
+  }, [linkedToday, cardLeadId, waitingForList, revealed, reveal]);
+
+  useEffect(() => {
+    if (!pickedDate && iso !== bootIso) setSelectedFilm(null);
+  }, [pickedDate, iso, bootIso]);
+
+  const revealFilm = () => {
+    reveal((update) => withViewTransition('reveal', () => {
+      update();
+      window.requestAnimationFrame(() => {
+        shellRef.current?.querySelector<HTMLElement>('main.card .card-title')?.focus({ preventScroll: true });
+      });
+    }));
+  };
+
   const selectDate = useCallback((date: CalDate, filmId?: string) => {
     if (diffDays(date, todayCalDate()) > 0) return;
     clearShared();
     setShowImportNotice(false);
     setLastSeen(null);
     setSelectedFilm(filmId ?? null);
-    setSelectedDate(date);
+    setSelectedDate(diffDays(date, todayCalDate()) === 0 ? null : date);
   }, [clearShared]);
 
   const shiftDay = useCallback((delta: number) => {
@@ -283,7 +309,7 @@ export const App: React.FC = () => {
     : listDisplayName(activeList);
 
   return (
-    <div ref={shellRef} className={`app-shell ${view === 'card' ? 'is-card' : ''}`}>
+    <div ref={shellRef} className={`app-shell ${view === 'card' ? 'is-card' : ''} ${isToday && revealed ? 'is-revealed' : ''}`}>
       <Topbar
         view={view}
         selectedDate={selectedDate}
@@ -327,6 +353,8 @@ export const App: React.FC = () => {
           ) : sharedLoading && !showingShared ? (
             // Nothing for the day yet: the title once known, placeholders for the rest.
             <CardSkeleton title={sharedHere?.film?.title} year={sharedHere?.film?.year} />
+          ) : needsReveal ? (
+            <DailyReveal date={today} onReveal={revealFilm} />
           ) : (
             <TitleCard
               key={cardKey}
@@ -354,11 +382,11 @@ export const App: React.FC = () => {
           )}
           <DayNav
             canGoForward={!isToday}
-            showExtras={!waitingForList && hasExtras(cardPicks) ? showExtras : null}
+            showExtras={!needsReveal && !waitingForList && hasExtras(cardPicks) ? showExtras : null}
             onToggleExtras={toggleExtras}
             onShiftDay={shiftDay}
-            onSeen={!waitingForList && !sharedLoading && cardLeadId ? handleSeen : null}
-            seenNotice={lastSeen?.iso === iso && seenFilms[lastSeen.id] ? lastSeen.title : null}
+            onSeen={!needsReveal && !waitingForList && !sharedLoading && cardLeadId ? handleSeen : null}
+            seenNotice={!needsReveal && lastSeen?.iso === iso && seenFilms[lastSeen.id] ? lastSeen.title : null}
             onUndo={undoSeen}
           />
         </>

@@ -746,6 +746,64 @@ textarea {
   }
 }
 
+.app-shell.is-revealed .card {
+  animation: none;
+}
+
+.daily-reveal {
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(2rem, 5vh, 3rem);
+}
+
+.daily-reveal-date {
+  margin: 0;
+  max-width: 13ch;
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.daily-reveal-button {
+  min-height: 48px;
+  max-width: 100%;
+}
+
+[data-swap='reveal'] .card {
+  animation: none;
+  view-transition-name: daily-reveal;
+}
+
+:root[data-swap='reveal']::view-transition-old(root) {
+  display: none;
+}
+
+:root[data-swap='reveal']::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(daily-reveal) {
+  animation-duration: 400ms;
+}
+
+::view-transition-old(daily-reveal) {
+  animation: swap-fade-out 120ms ease-out both;
+}
+
+::view-transition-new(daily-reveal) {
+  animation: daily-reveal-in 320ms ease-out 80ms both;
+}
+
+@keyframes daily-reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
 .card-title {
   font-family: var(--font-serif);
   font-weight: 600;
@@ -924,7 +982,7 @@ textarea {
 /* Swaps: another film takes the headline, or a smaller fact the main sentence.
    The travelling items get the classes below; html[data-swap] says which kind
    of swap is running. */
-:root[data-swap]::view-transition-group(*) {
+:root[data-swap]:not([data-swap='reveal'])::view-transition-group(*) {
   animation-duration: 360ms;
   animation-timing-function: cubic-bezier(0.22, 0.75, 0.28, 1);
 }

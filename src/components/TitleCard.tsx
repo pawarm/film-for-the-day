@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { addDays, type CalDate, fmtDmy, todayCalDate } from '../engine/calendar';
+import { addDays, type CalDate, fmtDmy, formatIsoDate, todayCalDate } from '../engine/calendar';
+import { longDate } from '../engine/dateLabels';
 import { creditByline } from '../engine/credits';
 import { cardLinks } from '../engine/links';
 import { nearDayTag, reasonSentence, typeLabel } from '../engine/wording';
@@ -346,6 +347,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   return (
     <main className="card" aria-busy={pending?.facts || pending?.credits || undefined} {...swipeHandlers}>
       <h1
+        tabIndex={-1}
         className="card-title"
         data-size={titleSize(lead.film.title)}
         style={{ '--vt-name': filmTransitionName(lead.film.id) } as React.CSSProperties}
@@ -399,6 +401,21 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           </div>
         )}
       </div>
+    </main>
+  );
+};
+
+/** The film stays out of the DOM and browser title until the reveal. */
+export const DailyReveal: React.FC<{ date: CalDate; onReveal: () => void }> = ({ date, onReveal }) => {
+  usePageTitle(null);
+  return (
+    <main className="card daily-reveal">
+      <h1 className="daily-reveal-date">
+        <time dateTime={formatIsoDate(date)}>{longDate(date)}</time>
+      </h1>
+      <button type="button" className="btn btn-primary daily-reveal-button" onClick={onReveal}>
+        Reveal today’s film
+      </button>
     </main>
   );
 };

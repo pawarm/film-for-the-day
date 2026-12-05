@@ -9,6 +9,7 @@ export type PrefKey =
   | 'filmSort'
   | 'showExtras'
   | 'includeSample'
+  | 'revealedDay'
   | `seenFilm.${string}`
   /** The list last chosen, from when a browser could hold several: picks which one stays. */
   | 'activeList';

@@ -48,6 +48,11 @@ export async function waitForCard(page: Page) {
   const card = page.locator('main.card');
   await expect(card).toBeVisible();
   await expect(card).not.toHaveAttribute('aria-busy', 'true');
+  const reveal = page.getByRole('button', { name: 'Reveal today’s film', exact: true });
+  if (await reveal.isVisible()) {
+    await reveal.click();
+    await expect(reveal).toHaveCount(0);
+  }
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
 
