@@ -235,20 +235,12 @@ test.describe('Your list', () => {
     await expect(page.getByRole('heading', { name: 'Add your own list' })).toBeFocused();
   });
 
-  test('Y11 download backup omits hidden dates and restores in a fresh browser', async ({
+  test('Y11 download backup restores in a fresh browser', async ({
     page,
     browser,
   }) => {
     await openCard(page);
     await importSampleList(page, 'Friday night');
-    await openFilms(page);
-    await page.getByLabel('Search films').fill('Network');
-    await filmRow(page, 'Network').click();
-    const row = page.locator('.fact-row:not(.is-on-day)').first();
-    const main = (await row.locator('.fact-main').textContent())?.trim() ?? '';
-    await row.getByRole('button', { name: /^Hide this date/ }).click();
-    await page.getByRole('button', { name: 'Close' }).click();
-
     await openYourList(page);
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download backup' }).click();
@@ -275,8 +267,9 @@ test.describe('Your list', () => {
     await page2.getByRole('tab', { name: /^Films/ }).click();
     await page2.getByLabel('Search films').fill('Network');
     await filmRow(page2, 'Network').click();
-    await expect(page2.locator('.fact-row.is-hidden')).toHaveCount(0);
-    await expect(page2.getByRole('dialog').getByText(main).first()).toBeVisible();
+    await expect(
+      page2.getByRole('dialog', { name: /Network/ }).getByText('Sidney Lumet')
+    ).toBeVisible();
     await context.close();
   });
 });

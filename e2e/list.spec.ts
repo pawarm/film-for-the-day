@@ -5,7 +5,6 @@ import {
   openCard,
   openFilms,
   SAMPLE,
-  waitForCard,
 } from './app';
 import { expect, test } from './fixtures';
 
@@ -24,7 +23,8 @@ test.describe('Films list', () => {
     await openCard(page);
     await openFilms(page);
     await expect(page.getByRole('tab', { name: `Films (${SAMPLE.filmCount})` })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('button', { name: 'Next date' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'List order' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Next date' })).toHaveCount(0);
     await expect(filmRow(page, 'Network')).toBeVisible();
   });
 
@@ -83,53 +83,15 @@ test.describe('Films list', () => {
     expect(await page.evaluate(() => localStorage.getItem('fftd.filmSort'))).toBe('title');
   });
 
-  test('L06 next-date control jumps to that day on the card', async ({ page }) => {
+  test('L06 film rows omit dates and a saved next-date sort falls back to list order', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('fftd.filmSort', 'next'));
     await openCard(page);
     await openFilms(page);
+    await expect(page.getByRole('button', { name: 'List order' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.title-row-name').first()).toContainText(SAMPLE.firstTitle);
     await page.getByLabel('Search films').fill('Grinch');
-    await page.getByRole('button', { name: /^Show / }).click();
-    await waitForCard(page);
-    await expect(page).toHaveURL(/date=2026-12-2[45]/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Grinch/);
-  });
-
-  test('future film dates are visible but unavailable to open', async ({ page }) => {
-    await page.clock.setFixedTime(new Date(2026, 11, 3, 12));
-    await openCard(page);
-    await openFilms(page);
-    await page.getByLabel('Search films').fill('Grinch');
-    await expect(page.getByRole('button', { name: /^2[45] December 2026:/ })).toBeDisabled();
-    await filmRow(page, 'Grinch').click();
-    await expect(
-      page.getByRole('dialog').getByRole('button', { name: /^2[45] December 2026$/ }).first()
-    ).toBeDisabled();
-    await expect(page).toHaveURL(/date=2026-11-27/);
-  });
-
-  test('a film outside the top recommendations leads when chosen from the list or sheet', async ({ page }) => {
-    const film = 'Pirates of the Caribbean: The Curse of the Black Pearl';
-    await openCard(page, `?date=${SAMPLE.extrasDate}`);
-    const title = page.getByRole('heading', { level: 1 });
-    const original = await title.textContent();
-    expect(original).not.toBe(film);
-
-    await openFilms(page);
-    await page.getByLabel('Search films').fill(film);
-    await page.getByRole('button', { name: /^Show 9 July 2026/ }).click();
-    await expect(title).toHaveText(film);
-    await expect(page).toHaveURL(/film=tt0325980/);
-
-    await page.getByRole('button', { name: /^Also,/ }).click();
-    await expect(title).not.toHaveText(film);
-    await openFilms(page);
-    await page.getByLabel('Search films').fill(film);
-    await filmRow(page, film).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Go to 9 July 2026' }).click();
-    await expect(title).toHaveText(film);
-
-    await page.getByRole('button', { name: /^Choose a date/ }).click();
-    await page.getByRole('gridcell', { name: /^Thursday 9 July 2026/ }).click();
-    await expect(title).toHaveText(original!);
+    await expect(filmRow(page, 'Grinch')).toBeVisible();
+    await expect(page.locator('.title-rows li').getByRole('button')).toHaveCount(1);
   });
 
   test('L07 a film row opens the sheet', async ({ page }) => {

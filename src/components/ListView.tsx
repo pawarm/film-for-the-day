@@ -1,14 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ListsPanel } from './ListsPanel';
-import { longDate, shortDayMonth } from '../engine/dateLabels';
 import { shownDateCount } from '../engine/dateSheet';
-import {
-  compareNextFilmDates,
-  nextFilmDate,
-  shortFactLabel,
-  type NextFilmDate,
-} from '../engine/nextDate';
-import { type CalDate, diffDays } from '../engine/calendar';
+import type { CalDate } from '../engine/calendar';
 import { creditByline } from '../engine/credits';
 import { localTitle, type HomeRegion } from '../engine/region';
 import { listDisplayName, type StoredList } from '../engine/storage';
@@ -26,19 +19,14 @@ interface ListViewProps {
   /** The list was rebuilt or cleared. */
   onListChanged: () => Promise<void>;
   onInspect: (film: TitleRecord) => void;
-  /** The day on the card: "next date" counts from here. */
   onScreen: CalDate;
-  today: CalDate;
-  /** Show this film on its day. */
-  onJumpTo: (date: CalDate, filmId: string) => void;
 }
 
 type ListTab = 'titles' | 'lists';
 
-type FilmSort = 'next' | 'list' | 'title';
+type FilmSort = 'list' | 'title';
 
 const FILM_SORTS: Array<{ id: FilmSort; label: string }> = [
-  { id: 'next', label: 'Next date' },
   { id: 'list', label: 'List order' },
   { id: 'title', label: 'A–Z' },
 ];
@@ -68,7 +56,7 @@ function searchPlaceholder(homeRegion: HomeRegion, narrow: boolean): string {
 
 function readFilmSort(): FilmSort {
   const v = readPref('filmSort');
-  return FILM_SORTS.some((s) => s.id === v) ? (v as FilmSort) : 'next';
+  return v === 'title' ? 'title' : 'list';
 }
 
 const byTitle = (a: TitleRecord, b: TitleRecord) =>
@@ -83,8 +71,6 @@ export const ListView: React.FC<ListViewProps> = ({
   onListChanged,
   onInspect,
   onScreen,
-  today,
-  onJumpTo,
 }) => {
   // Someone still on the bundled sample most likely came here to add their own list.
   const [tab, setTab] = useState<ListTab>(list.isBuiltin ? 'lists' : 'titles');
@@ -93,22 +79,10 @@ export const ListView: React.FC<ListViewProps> = ({
   const narrowSearch = useNarrowSearch();
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const nextDates = useMemo(() => {
-    const map = new Map<string, NextFilmDate | null>();
-    for (const t of titles) map.set(t.id, nextFilmDate(t, onScreen, homeRegion));
-    return map;
-  }, [titles, onScreen, homeRegion]);
-
-  const sortedTitles = useMemo(() => {
-    if (sort === 'list') return titles;
-    if (sort === 'title') return [...titles].sort(byTitle);
-    // Soonest next date first, then strongest; films with no date that counts
-    // go last, A–Z.
-    return [...titles].sort((a, b) => {
-      const byNext = compareNextFilmDates(nextDates.get(a.id) ?? null, nextDates.get(b.id) ?? null);
-      return byNext !== 0 ? byNext : byTitle(a, b);
-    });
-  }, [titles, sort, nextDates]);
+  const sortedTitles = useMemo(
+    () => (sort === 'title' ? [...titles].sort(byTitle) : titles),
+    [titles, sort]
+  );
 
   const q = query.trim().toLowerCase();
   const shownTitles = q
@@ -203,18 +177,15 @@ export const ListView: React.FC<ListViewProps> = ({
             <ul className="title-rows">
               {shownTitles.map((t) => {
                 const localized = localTitle(t.title, t.title_pl, homeRegion);
-                // Rows the sheet shows for this home: kept dates, folded premieres, hidden rows left out.
+                // Count applicable dates, with corroborating premieres grouped.
                 const dates = shownDateCount(t, onScreen, homeRegion);
                 const meta = [
                   localized,
                   creditByline(t.directors),
                   `${dates} date${dates === 1 ? '' : 's'}`,
                 ].filter(Boolean);
-                const next = nextDates.get(t.id);
-                const future = !!next && diffDays(next.date, today) > 0;
-                const onDay = next?.daysAway === 0;
                 return (
-                  <li key={t.id} className={`title-item ${onDay ? 'is-on-day' : ''}`}>
+                  <li key={t.id}>
                     <button className="title-row" onClick={() => onInspect(t)}>
                       <span className="title-row-name">
                         {t.title}
@@ -222,18 +193,6 @@ export const ListView: React.FC<ListViewProps> = ({
                       </span>
                       <span className="title-row-meta">{meta.join(' · ')}</span>
                     </button>
-                    {next && (
-                      <button
-                        className="title-next"
-                        disabled={future}
-                        onClick={() => onJumpTo(next.date, t.id)}
-                        title={`${future ? '' : 'Show '}${longDate(next.date)}`}
-                        aria-label={`${future ? '' : 'Show '}${longDate(next.date)}: ${shortFactLabel(next.item)}`}
-                      >
-                        <span className="title-next-day">{shortDayMonth(next.date, onScreen)}</span>
-                        <span className="title-next-what">{shortFactLabel(next.item)}</span>
-                      </button>
-                    )}
                   </li>
                 );
               })}

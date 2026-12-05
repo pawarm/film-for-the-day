@@ -5,7 +5,6 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { DayNav } from '../DayNav';
 import { CardSkeleton, TitleCard } from '../TitleCard';
 import { addDays, fmtDmy, todayCalDate, type CalDate } from '../../engine/calendar';
-import type { NextMatch } from '../../engine/pick';
 import type { PickResult, ScoredReason } from '../../engine/types';
 import { factOrderKey } from '../../factOrder';
 import { useFilmOrder } from '../../useFilmOrder';
@@ -49,19 +48,13 @@ function nearPick(title: string, delta: number): PickResult {
   return item;
 }
 
-function laterMatch(title: string, from: CalDate, daysAhead: number): NextMatch {
-  return { date: addDays(from, daysAhead), daysAhead, pick: pick(title) };
-}
-
 function renderEmpty({
   picks = [],
-  next = null,
   selectedDate,
   isToday,
   sampleSuggestion = null,
 }: {
   picks?: PickResult[];
-  next?: NextMatch | null;
   selectedDate: CalDate;
   isToday: boolean;
   sampleSuggestion?: PickResult | null;
@@ -69,7 +62,6 @@ function renderEmpty({
   return render(
     <TitleCard
       picks={picks}
-      next={next}
       sampleSuggestion={sampleSuggestion}
       selectedDate={selectedDate}
       isToday={isToday}
@@ -90,7 +82,6 @@ function renderCard(
   return render(
     <TitleCard
       picks={picks}
-      next={null}
       selectedDate={{ year: 2026, month: 11, day: 28 }}
       isToday
       showExtras={showExtras}
@@ -115,7 +106,6 @@ function WiredCard({
     <>
       <TitleCard
         picks={ordered.picks}
-        next={null}
         selectedDate={{ year: 2026, month: 11, day: 28 }}
         isToday
         showExtras
@@ -180,7 +170,6 @@ function RememberedCard({
   return (
     <TitleCard
       picks={[twoFactPick()]}
-      next={null}
       selectedDate={{ year: 2026, month: 11, day: 28 }}
       isToday
       showExtras={showExtras}
@@ -507,10 +496,9 @@ describe('Share', () => {
 });
 
 describe('empty day', () => {
-  it('does not name a later film, and does not claim the year is empty', () => {
+  it('shows a same-day sample suggestion', () => {
     const today = todayCalDate();
     renderEmpty({
-      next: laterMatch('Network', today, 16),
       selectedDate: today,
       isToday: true,
       sampleSuggestion: pick('Heat'),
@@ -538,11 +526,10 @@ describe('empty day', () => {
     expect(screen.queryByText(/coming year/)).toBeNull();
   });
 
-  it('keeps a past neighbor and does not add a later film under it', () => {
+  it('keeps a link to yesterday’s match', () => {
     const today = todayCalDate();
     renderEmpty({
       picks: [nearPick('Godzilla Minus One', -1)],
-      next: laterMatch('Network', today, 16),
       selectedDate: today,
       isToday: true,
     });
@@ -564,14 +551,14 @@ describe('empty day', () => {
     expect(screen.queryByText(/coming year/)).toBeNull();
   });
 
-  it('keeps the day after when that day is still today', () => {
+  it('hides the day after even when it is today', () => {
     const today = todayCalDate();
     renderEmpty({
       picks: [nearPick('Heat', 1)],
       selectedDate: addDays(today, -1),
       isToday: false,
     });
-    expect(screen.getByRole('button', { name: 'Heat, the day after.' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Heat/ })).toBeNull();
   });
 
   it('does not name the day after when that day is still ahead', () => {
@@ -590,9 +577,9 @@ describe('empty day', () => {
     expect(screen.queryByText(/coming year/)).toBeNull();
   });
 
-  it('says so when the coming year really has no dates', () => {
+  it('shows the empty-day heading when no film matches', () => {
     renderEmpty({ selectedDate: todayCalDate(), isToday: true });
-    expect(screen.getByText('This list has no dates in the coming year.')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'No match today.' })).toBeTruthy();
   });
 
   it('keeps the comma with the closest film', () => {
@@ -602,7 +589,6 @@ describe('empty day', () => {
     render(
       <TitleCard
         picks={[near]}
-        next={null}
         selectedDate={{ year: 2026, month: 12, day: 2 }}
         isToday={false}
         showExtras

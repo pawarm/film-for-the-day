@@ -1467,7 +1467,6 @@ textarea {
   letter-spacing: -0.02em;
 }
 
-.section-title-note,
 .field-label,
 .dropzone-hint,
 .list-row-state {
@@ -1476,10 +1475,6 @@ textarea {
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.section-title-note {
-  color: var(--text-dim);
 }
 
 .section-lede {
@@ -1769,7 +1764,7 @@ textarea {
   color: var(--rose);
 }
 
-/* Film sheet: every date of one film, set like the list page */
+/* Film details sheet */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
@@ -1868,85 +1863,6 @@ textarea {
   color: var(--text-muted);
 }
 
-.fact-rows {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
-}
-
-.fact-row {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.8rem 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.fact-day {
-  justify-self: start;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  text-align: left;
-  white-space: nowrap;
-  color: var(--text);
-  transition: color 0.15s ease;
-}
-
-.fact-day:hover:not(:disabled),
-.fact-day:focus-visible,
-.fact-row.is-on-day .fact-day {
-  color: var(--accent);
-}
-
-.fact-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  min-width: 0;
-}
-
-.fact-main {
-  overflow-wrap: anywhere;
-}
-
-.fact-row.is-on-day .fact-main {
-  color: var(--accent);
-}
-
-.fact-detail {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.fact-row.is-hidden .fact-day,
-.fact-row.is-hidden .fact-body {
-  opacity: 0.4;
-}
-
-.fact-row.is-hidden .fact-main {
-  text-decoration: line-through;
-  text-decoration-color: var(--text-dim);
-}
-
-@media (max-width: 30rem) {
-  .fact-row {
-    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-    gap: 0.75rem;
-  }
-
-  /* "19 Feb 2027" breaks before the year rather than running into the text. */
-  .fact-day {
-    white-space: normal;
-  }
-}
-
 /* The Stop button sits beside the primary action: match its height so the labels line up. */
 .add-row > .btn,
 .add-row > .text-btn {
@@ -1999,7 +1915,7 @@ textarea {
   color: var(--text-dim);
 }
 
-/* Films tab: sort choice, and each film's next date beside it */
+/* Films tab sort controls */
 .title-sort {
   display: flex;
   flex-wrap: wrap;
@@ -2014,84 +1930,6 @@ textarea {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-dim);
-}
-
-.title-item {
-  display: flex;
-  align-items: stretch;
-  gap: 1rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.title-item .title-row {
-  flex: 1;
-  min-width: 0;
-  border-bottom: none;
-}
-
-.title-next {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 0.15rem;
-  max-width: 40%;
-  padding: 0.85rem 0;
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: right;
-  cursor: pointer;
-}
-
-.title-next-day {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  transition: color 0.15s ease;
-}
-
-.title-next-what {
-  font-size: 0.8rem;
-  color: var(--text-dim);
-}
-
-.title-next:hover:not(:disabled) .title-next-day,
-.title-next:focus-visible .title-next-day,
-.title-item.is-on-day .title-next-day {
-  color: var(--accent);
-}
-
-.fact-day:disabled,
-.title-next:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-@media (max-width: 30rem) {
-  /* No room for a second column: the next date goes under the film, on one line */
-  .title-item {
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .title-item .title-row {
-    padding-bottom: 0.35rem;
-  }
-
-  .title-next {
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: 0.6rem;
-    max-width: none;
-    padding: 0 0 0.85rem;
-    text-align: left;
-  }
 }
 
 /* A fact from a nearby day: its day leads, small, instead of trailing the sentence */
@@ -2126,40 +1964,6 @@ textarea {
 }
 
 /* All dates: where the list crosses into next year */
-.fact-year {
-  padding: 1.5rem 0 0.4rem;
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  color: var(--text-dim);
-}
-
-.fact-group {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  margin: 1.75rem 0 0;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-}
-
-.fact-row.is-quiet .fact-day,
-.fact-row.is-quiet .fact-body {
-  opacity: 0.55;
-}
-
-.fact-row.is-quiet.is-on-day .fact-day,
-.fact-row.is-quiet.is-on-day .fact-main {
-  opacity: 1;
-}
-
 /* Placeholders for a shared film's parts still loading */
 .skeleton {
   display: block;

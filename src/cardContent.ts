@@ -42,59 +42,21 @@ export function leadOf(picks: PickResult[]): PickResult | null {
   return dayFilms(picks).slice(0, MAX_FILMS)[0] ?? null;
 }
 
-interface NearbyFilm {
-  pick: PickResult;
-  delta: number;
-}
-
-/**
- * Nearby films on an empty day, best first. One film per neighboring day:
- * the first ranked pick that has a kept reason on that day.
- */
-function nearbyFilms(picks: PickResult[]): NearbyFilm[] {
-  if (dayFilms(picks).length > 0 || picks.length === 0) return [];
-  const found: NearbyFilm[] = [];
-  const seen = new Set<number>();
-  for (const pick of picks) {
-    const nearby = displayReasons(pick.reasons).filter(
-      (r) => r.delta !== 0 && isKeptDate(r, pick.film)
-    );
-    for (const reason of nearby) {
-      if (seen.has(reason.delta)) continue;
-      seen.add(reason.delta);
-      found.push({ pick, delta: reason.delta });
-    }
-  }
-  return found;
-}
-
-/** True when `selected` shifted by `delta` falls after the real today. */
-function isAfterToday(selected: CalDate, delta: number, today: CalDate): boolean {
-  return diffDays(addDays(selected, delta), today) > 0;
-}
-
-/** On a day with no film of its own, the best nearby film with a primary reason, and how far away. */
-export function closestPick(picks: PickResult[]): NearbyFilm | null {
-  return nearbyFilms(picks)[0] ?? null;
-}
-
-/**
- * The nearby film an empty day may name. A day after the real today stays
- * unnamed. When the best neighbor is still ahead, the other neighboring day
- * is used if that day is today or earlier.
- */
+/** An empty day can name a previous match that has already occurred. */
 export function closestShown(
   picks: PickResult[],
   selected: CalDate,
   today: CalDate
-): NearbyFilm | null {
-  const nearby = nearbyFilms(picks);
-  const ranked = nearby[0];
-  if (!ranked) return null;
-  if (!isAfterToday(selected, ranked.delta, today)) return ranked;
-  return (
-    nearby.find((item) => item !== ranked && !isAfterToday(selected, item.delta, today)) ?? null
-  );
+): { pick: PickResult; delta: number } | null {
+  if (dayFilms(picks).length > 0) return null;
+  for (const pick of picks) {
+    const past = pick.reasons.filter(
+      (r) => r.delta < 0 && diffDays(addDays(selected, r.delta), today) <= 0
+    );
+    const match = displayReasons(past).find((r) => isKeptDate(r, pick.film));
+    if (match) return { pick, delta: match.delta };
+  }
+  return null;
 }
 
 /** Whether the day has a film, so its links and further facts can be hidden. */

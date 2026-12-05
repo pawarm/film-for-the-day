@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import sampleDates from '../../../lists/sample/dates.json';
 import { ListView } from '../ListView';
-import { FilmDetailModal } from '../FilmDetailModal';
 import { applyDateEdits, hideDate } from '../../engine/dateEdits';
 import { dateSheetRows } from '../../engine/dateSheet';
 import type { DatesDataset, TitleRecord } from '../../engine/types';
@@ -43,35 +42,14 @@ function renderList(film: TitleRecord) {
       onListChanged={vi.fn(async () => {})}
       onInspect={vi.fn()}
       onScreen={on}
-      today={on}
-      onJumpTo={vi.fn()}
-    />
-  );
-}
-
-function renderSheet(film: TitleRecord) {
-  render(
-    <FilmDetailModal
-      film={film}
-      homeRegion="PL"
-      defaultIso="2026-12-10"
-      today={on}
-      onClose={vi.fn()}
-      onJumpTo={vi.fn()}
-      onHideDate={vi.fn()}
-      onShowDate={vi.fn()}
     />
   );
 }
 
 describe('The Green Mile date count', () => {
-  it('shows 6 dates on the list and on the sheet', () => {
+  it('counts 6 grouped dates in the list', () => {
     renderList(greenMile);
     expect(screen.getByRole('button', { name: /The Green Mile/ }).textContent).toContain('6 dates');
-    cleanup();
-    renderSheet(greenMile);
-    expect(screen.getByRole('heading', { name: /Dates/ }).textContent).toContain('6');
-    expect(screen.getByRole('heading', { name: /Dates/ }).textContent).not.toContain('hidden');
   });
 
   it('searches by the full placeholder and clears with a matching control', () => {
@@ -107,13 +85,9 @@ describe('The Green Mile date count', () => {
     }
   });
 
-  it('shows 5 dates in both places after the premiere row is hidden', () => {
+  it('excludes the hidden premiere from the count', () => {
     const hidden = hidePremiere(greenMile);
     renderList(hidden);
     expect(screen.getByRole('button', { name: /The Green Mile/ }).textContent).toContain('5 dates');
-    cleanup();
-    renderSheet(hidden);
-    expect(screen.getByRole('heading', { name: /Dates/ }).textContent).toContain('5');
-    expect(screen.getByRole('heading', { name: /Dates/ }).textContent).toContain('1 hidden');
   });
 });

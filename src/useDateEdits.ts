@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-import { hideDate, showDate, type ListDateEdits } from './engine/dateEdits';
-import { loadDateEdits, saveDateEdits } from './engine/storage';
-import type { DateEntry } from './engine/types';
+import { useEffect, useState } from 'react';
+import type { ListDateEdits } from './engine/dateEdits';
+import { loadDateEdits } from './engine/storage';
 
-/** The dates you hid for a list: loaded when the list changes, saved on every edit. */
+/** Load dates previously hidden for this list. */
 export function useDateEdits(listName: string) {
   const [dateEdits, setDateEdits] = useState<ListDateEdits>({});
 
@@ -18,29 +17,5 @@ export function useDateEdits(listName: string) {
     };
   }, [listName]);
 
-  const persist = useCallback(
-    (next: ListDateEdits) => {
-      setDateEdits(next);
-      void saveDateEdits(listName, next);
-    },
-    [listName]
-  );
-
-  return {
-    dateEdits,
-    hide: (titleId: string, item: DateEntry | DateEntry[]) =>
-      persist(
-        (Array.isArray(item) ? item : [item]).reduce(
-          (edits, d) => hideDate(edits, titleId, d),
-          dateEdits
-        )
-      ),
-    show: (titleId: string, item: DateEntry | DateEntry[]) =>
-      persist(
-        (Array.isArray(item) ? item : [item]).reduce(
-          (edits, d) => showDate(edits, titleId, d),
-          dateEdits
-        )
-      ),
-  };
+  return dateEdits;
 }

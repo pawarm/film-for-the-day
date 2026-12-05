@@ -130,6 +130,18 @@ test.describe('Card', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(SPARSE.neighbor.title);
   });
 
+  test('an empty day never names a later film', async ({ page }) => {
+    await openCard(page);
+    await importSparseList(page);
+
+    for (const date of ['2026-11-26', '2026-11-25']) {
+      await openCard(page, `?date=${date}`);
+      const card = page.getByRole('main');
+      await expect(card.getByRole('heading', { name: /^No match for/ })).toBeVisible();
+      await expect(card.locator('.card-reason')).toHaveCount(0);
+    }
+  });
+
   const themedDays: Array<{ date: string; film: string | RegExp; id: string }> = [
     { date: SAMPLE.christmasEve, film: "It's a Wonderful Life", id: 'tt0038650' },
     { date: '2026-10-31', film: 'The Batman', id: 'tt1877830' },

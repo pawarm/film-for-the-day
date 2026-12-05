@@ -35,9 +35,9 @@ One Pages workflow publishes both versions together. It runs on pushes to `main`
 
 The app opens on a single title card with one film and its reason. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top. A dot marks days that have a film. Click the date to jump to today or an earlier day.
 
-The card leads with one film and up to three facts. Click another fact to make it the main one. Also, beside the arrows, names the next film for the day and brings it forward. "Hide details" leaves the film, its main fact, and the year and director, for a clean screenshot, and hides further facts, IMDb, Letterboxd, Filmweb, and Copy link. The choice is remembered. A day with no film says so and names the closest film from the day before or after.
+The card leads with one film and up to three facts. Click another fact to make it the main one. Also, beside the arrows, names the next film for the day and brings it forward. "Hide details" leaves the film, its main fact, and the year and director, for a clean screenshot, and hides further facts, IMDb, Letterboxd, Filmweb, and Copy link. The choice is remembered. A day with no film says so and can suggest a film from the day before.
 
-The films list opens a film's credits, every date it has (next first) and links to IMDb, Letterboxd, TMDB, Filmweb (for a Polish home) and Wikipedia. You can hide a date that's wrong; it stays on that row, marked hidden. If hiding it takes the film off the day on screen, the sheet says so. Hidden dates are kept with your list and left out of its backup.
+Sort the films by list order or A–Z. The films list opens a film's credits and links to IMDb, Letterboxd, TMDB, Filmweb (for a Polish home) and Wikipedia.
 
 "Copy link" copies a link to the day, with a short fingerprint of your list's films and the film on screen. Someone who opens it with different films sees that film anyway (fetched from Wikidata). Changing the day leaves it.
 
@@ -68,7 +68,7 @@ Wikidata also supplies genres (`P136`, added to any from an IMDb CSV; they help 
 The card shows only films with a date on the day itself. Each film is scored by its reasons:
 
 - Dates on **the same calendar day** (e.g. a Polish and US premiere, or a curated holiday date and a calendar hit) count once, by the strongest; other days add 30% of their score.
-- A date on the day before or after counts at 45% of its weight. It can lift a film that already has a date on the day, and on a day with none it gives the "Closest" suggestion.
+- A date on the day before or after counts at 45% of its weight. It can lift a film that already has a date on the day, and on a day with none a match from the previous day can give the "Closest" suggestion.
 - Round anniversaries get a bonus: a larger one for 5, 10, 25, 50, 75 and 100 years, a smaller one for 20, 30, 40, 60, 80, 150 and 200.
 - Ties go to the higher IMDb rating.
 

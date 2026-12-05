@@ -4,13 +4,13 @@ import { DayStrip } from './components/DayStrip';
 import { CardSkeleton, TitleCard } from './components/TitleCard';
 import { Topbar } from './components/Topbar';
 import { addDays, type CalDate, diffDays, formatIsoDate, todayCalDate } from './engine/calendar';
-import { collect, exactMatchIndex, findNextMatch } from './engine/pick';
+import { collect, exactMatchIndex } from './engine/pick';
 import { applyDateEdits } from './engine/dateEdits';
 import { withCurrentCalendarNames } from './engine/themed';
 import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/region';
 import { listDisplayName, loadBuiltinSampleList, loadDateEdits, SAMPLE_LIST_NAME } from './engine/storage';
 import type { TitleRecord } from './engine/types';
-import { closestPick, dayFilms, hasExtras, leadOf } from './cardContent';
+import { hasExtras, leadOf } from './cardContent';
 import { factOrderKey } from './factOrder';
 import { withoutSeries } from './engine/titleTypes';
 import { isHomeScreenApp, parseBootSearch } from './urlState';
@@ -126,9 +126,9 @@ export const App: React.FC = () => {
     () =>
       applyDateEdits(
         withCurrentCalendarNames(withoutSeries(activeList.dataset?.titles || []).films),
-        dateEdits.dateEdits
+        dateEdits
       ),
-    [activeList, dateEdits.dateEdits]
+    [activeList, dateEdits]
   );
 
   const titleById = useMemo(() => new Map(titles.map((t) => [t.id, t])), [titles]);
@@ -171,12 +171,6 @@ export const App: React.FC = () => {
   const waitingForList = !ready;
 
   const hasMatch = useMemo(() => exactMatchIndex(titles, homeRegion), [titles, homeRegion]);
-
-  // Not named on the card. It only tells an empty day that the coming year still has a film.
-  const nextMatch = useMemo(() => {
-    if (dayFilms(picks).length > 0 || closestPick(picks)) return null;
-    return findNextMatch(titles, selectedDate, 366, homeRegion);
-  }, [picks, titles, selectedDate, homeRegion]);
 
   const sharedLoading = sharedHere?.status === 'loading';
   const cardPicks = showingShared ? sharedPicks : picks;
@@ -269,18 +263,6 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [view, modalOpen, shiftDay, shiftVertical]);
 
-  const handleJumpTo = (date: CalDate, filmId: string) => {
-    selectDate(date, filmId);
-    setView('card');
-  };
-
-  useEffect(() => {
-    setInspectedFilm((current) => {
-      if (!current) return current;
-      return titleById.get(current.id) ?? current;
-    });
-  }, [titleById]);
-
   const listLabel = waitingForList
     ? ''
     : activeList.isBuiltin
@@ -336,7 +318,6 @@ export const App: React.FC = () => {
             <TitleCard
               key={cardKey}
               picks={ordered.picks}
-              next={showingShared ? null : nextMatch}
               sampleSuggestion={sampleSuggestion}
               selectedDate={selectedDate}
               isToday={isToday}
@@ -376,8 +357,6 @@ export const App: React.FC = () => {
             onListChanged={refreshList}
             onInspect={setInspectedFilm}
             onScreen={selectedDate}
-            today={today}
-            onJumpTo={handleJumpTo}
           />
         </Suspense>
       )}
@@ -387,12 +366,7 @@ export const App: React.FC = () => {
           <FilmDetailModal
             film={inspectedFilm}
             homeRegion={homeRegion}
-            defaultIso={iso}
-            today={today}
             onClose={() => setInspectedFilm(null)}
-            onJumpTo={(date) => handleJumpTo(date, inspectedFilm.id)}
-            onHideDate={dateEdits.hide}
-            onShowDate={dateEdits.show}
           />
         </Suspense>
       )}
