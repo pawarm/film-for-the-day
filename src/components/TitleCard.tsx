@@ -14,6 +14,9 @@ interface TitleCardProps {
    *  a film from the day before can be offered as a suggestion. */
   picks: PickResult[];
   exhausted?: boolean;
+  completed?: boolean;
+  onWatchedToday?: () => void;
+  onUndoCompleted?: () => void;
   selectedDate: CalDate;
   isToday: boolean;
   /** When false, the card keeps the film, its main fact, and the year and director. */
@@ -237,6 +240,9 @@ function TitleWithTail({ title, tail, onClick }: { title: string; tail: string; 
 export const TitleCard: React.FC<TitleCardProps> = ({
   picks,
   exhausted = false,
+  completed = false,
+  onWatchedToday,
+  onUndoCompleted,
   selectedDate,
   isToday,
   showExtras,
@@ -354,6 +360,14 @@ export const TitleCard: React.FC<TitleCardProps> = ({
       >
         {lead.film.title}
       </h1>
+      {completed && (
+        <p className="card-completion" role="status">
+          <span>Today’s film watched. See you tomorrow.</span>
+          <button type="button" className="card-link" onClick={onUndoCompleted} aria-label="Undo watching today">
+            Undo
+          </button>
+        </p>
+      )}
       <div className="card-detail">
         <p
           className={`card-reason card-fact ${mainFact.delta === 0 ? 'is-exact' : ''}`}
@@ -399,6 +413,11 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             ))}
             <ShareLinks url={shareUrl} title={pageTitle(lead.film.title)} />
           </div>
+        )}
+        {onWatchedToday && !completed && (
+          <button type="button" className="btn btn-primary card-watch" onClick={onWatchedToday}>
+            Watched today
+          </button>
         )}
       </div>
     </main>

@@ -975,6 +975,25 @@ textarea {
 }
 
 /* A refused copy, said next to the button rather than in its label. */
+.card-watch {
+  min-height: 48px;
+  margin-top: 1.5rem;
+}
+
+.card-completion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin: 1.5rem 0 0;
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+.card-completion button {
+  min-height: 44px;
+}
+
 .card-copy-note {
   color: var(--text-muted);
 }

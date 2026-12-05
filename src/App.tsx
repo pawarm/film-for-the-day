@@ -68,7 +68,8 @@ export const App: React.FC = () => {
   const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen, today));
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
   const [includeSample, setIncludeSample] = useState(() => readPref('includeSample') !== 'no');
-  const { seenFilms, markSeen, markUnseen } = useSeenFilms();
+  const { seenFilms, watchedDays, markSeen, markUnseen, finishDay } = useSeenFilms();
+  const completedDay = watchedDays[todayIso];
   const [lastSeen, setLastSeen] = useState<{ id: string; title: string; iso: string; shared: SharedFilm | null; url: string } | null>(null);
   const [view, setView] = useState<View>('card');
   const [showImportNotice, setShowImportNotice] = useState(false);
@@ -200,14 +201,21 @@ export const App: React.FC = () => {
   }, [titles, sampleTitles, homeRegion, includeSample, activeList.isBuiltin, seenFilms]);
 
   const sharedLoading = sharedHere?.status === 'loading';
-  const cardPicks = showingShared ? sharedPicks : picks;
-  const cardKey = `${showingShared ? 'shared' : recommendationList.name}|${iso}|${homeRegion}`;
-  const shownPicks = showingShared ? sharedPicks : orderedPicks;
-  const cardLeadId = leadOf(shownPicks)?.film.id ?? null;
-  const cardFactKey = cardLeadId ? factOrderKey(recommendationList.name, iso, cardLeadId) : null;
-
+  const currentPicks = showingShared ? sharedPicks : orderedPicks;
+  const currentLead = leadOf(currentPicks);
   const linkedToday = Boolean(bootShare.film && iso === bootIso && isToday);
-  const needsReveal = isToday && !revealed && !linkedToday && Boolean(cardLeadId) && !waitingForList;
+  const browsingLinkedFilm = linkedToday && selectedFilm === bootShare.film &&
+    currentLead?.film.id === bootShare.film && bootShare.film !== completedDay?.pick.film.id;
+  const showingCompletion = Boolean(isToday && completedDay && !browsingLinkedFilm);
+  const shownPicks = showingCompletion ? [completedDay.pick] : currentPicks;
+  const cardLeadId = leadOf(shownPicks)?.film.id ?? null;
+  const cardKey = `${showingCompletion ? 'watched' : showingShared ? 'shared' : recommendationList.name}|${iso}|${homeRegion}`;
+  const factScope = showingCompletion ? `watched:${completedDay.watchedAt}` : recommendationList.name;
+  const cardFactKey = cardLeadId ? factOrderKey(factScope, iso, cardLeadId) : null;
+  const recommendationSource = !activeList.isBuiltin && !showingShared
+    ? usingSample ? 'Default collection' : listDisplayName(activeList)
+    : undefined;
+  const needsReveal = isToday && !revealed && !linkedToday && !showingCompletion && Boolean(cardLeadId) && !waitingForList;
 
   useEffect(() => {
     if (linkedToday && cardLeadId && !waitingForList && !revealed) reveal();
@@ -261,13 +269,52 @@ export const App: React.FC = () => {
 
   const handleSeen = () => {
     const lead = leadOf(shownPicks);
-    if (!lead || seenFilms[lead.film.id]) return;
+    if (!lead || showingCompletion || seenFilms[lead.film.id]) return;
     markSeen(lead.film.id, lead.film.title, (update) => {
       withViewTransition('film', () => {
         update();
         setLastSeen({ id: lead.film.id, title: lead.film.title, iso, shared: sharedHere, url: shareUrl });
         setSelectedFilm(null);
         clearShared();
+      });
+    });
+  };
+
+  const handleWatchedToday = () => {
+    const lead = leadOf(shownPicks);
+    if (!isToday || completedDay || !lead || sharedLoading || formatIsoDate(todayCalDate()) !== todayIso) return;
+    finishDay({
+      kind: 'watched-day',
+      version: 1,
+      date: todayIso,
+      watchedAt: Date.now(),
+      pick: lead,
+      source: recommendationSource,
+      factOrder: cardFactKey ? factOrders[cardFactKey] : undefined,
+      shareUrl,
+    }, (update) => {
+      withViewTransition('film', () => {
+        update();
+        setLastSeen(null);
+        setSelectedFilm(null);
+        clearShared();
+      });
+    });
+  };
+
+  const undoCompletedDay = () => {
+    if (!completedDay) return;
+    markUnseen(completedDay.pick.film.id, (update) => {
+      withViewTransition('film', () => {
+        update();
+        setSelectedFilm(completedDay.pick.film.id);
+        window.history.replaceState(null, '', completedDay.shareUrl);
+        restoreShared({
+          status: 'ready',
+          iso: todayIso,
+          film: completedDay.pick.film,
+          pending: { credits: false, facts: false },
+        });
       });
     });
   };
@@ -350,7 +397,7 @@ export const App: React.FC = () => {
         <>
           {waitingForList ? (
             <CardSkeleton />
-          ) : sharedLoading && !showingShared ? (
+          ) : sharedLoading && !showingShared && !showingCompletion ? (
             // Nothing for the day yet: the title once known, placeholders for the rest.
             <CardSkeleton title={sharedHere?.film?.title} year={sharedHere?.film?.year} />
           ) : needsReveal ? (
@@ -360,18 +407,19 @@ export const App: React.FC = () => {
               key={cardKey}
               picks={shownPicks}
               exhausted={exhausted}
-              source={
-                !activeList.isBuiltin && !showingShared
-                  ? usingSample ? 'Default collection' : listDisplayName(activeList)
-                  : undefined
+              completed={showingCompletion}
+              onUndoCompleted={undoCompletedDay}
+              onWatchedToday={
+                isToday && !completedDay && !sharedLoading ? handleWatchedToday : undefined
               }
+              source={showingCompletion ? completedDay.source : recommendationSource}
               selectedDate={selectedDate}
               isToday={isToday}
               showExtras={showExtras}
               homeRegion={homeRegion}
               pending={showingShared ? sharedHere?.pending : undefined}
-              shareUrl={shareUrl}
-              factOrder={cardFactKey ? factOrders[cardFactKey] : undefined}
+              shareUrl={showingCompletion ? completedDay.shareUrl : shareUrl}
+              factOrder={cardFactKey ? factOrders[cardFactKey] ?? (showingCompletion ? completedDay.factOrder : undefined) : undefined}
               onFactOrder={(order) => {
                 if (!cardFactKey) return;
                 setFactOrders((prev) => ({ ...prev, [cardFactKey]: order }));
@@ -382,10 +430,10 @@ export const App: React.FC = () => {
           )}
           <DayNav
             canGoForward={!isToday}
-            showExtras={!needsReveal && !waitingForList && hasExtras(cardPicks) ? showExtras : null}
+            showExtras={!needsReveal && !waitingForList && hasExtras(shownPicks) ? showExtras : null}
             onToggleExtras={toggleExtras}
             onShiftDay={shiftDay}
-            onSeen={!needsReveal && !waitingForList && !sharedLoading && cardLeadId ? handleSeen : null}
+            onSeen={!needsReveal && !showingCompletion && !waitingForList && !sharedLoading && cardLeadId ? handleSeen : null}
             seenNotice={!needsReveal && lastSeen?.iso === iso && seenFilms[lastSeen.id] ? lastSeen.title : null}
             onUndo={undoSeen}
           />

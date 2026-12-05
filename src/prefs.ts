@@ -1,3 +1,5 @@
+import { parseWatchedDay, type WatchHistory } from './watchHistory';
+
 /**
  * Small choices kept in this browser. The Pages preview has its own keys.
  * Where storage is blocked (private mode, say), reads give null and a choice
@@ -38,19 +40,33 @@ export function writePref(key: PrefKey, value: string | null): boolean {
 }
 
 /** Each film has its own key, so edits in separate tabs cannot replace other films. */
-export function readSeenFilms(): Record<string, string> {
+export function readWatchHistory(): WatchHistory {
   const films: Record<string, string> = Object.create(null);
+  const watchedDays: WatchHistory['watchedDays'] = Object.create(null);
   try {
     const seenPrefix = storageKey('seenFilm.');
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (!key?.startsWith(seenPrefix)) continue;
       const id = key.slice(seenPrefix.length);
-      const title = localStorage.getItem(key);
-      if (id && title !== null) films[id] = title || id;
+      const raw = localStorage.getItem(key);
+      if (!id || raw === null) continue;
+      const completed = parseWatchedDay(raw, id);
+      films[id] = completed ? completed.pick.film.title || id : raw || id;
+      if (!completed) continue;
+      const previous = watchedDays[completed.date];
+      // Concurrent screenings in separate tabs resolve to the latest one.
+      if (!previous || completed.watchedAt > previous.watchedAt ||
+        (completed.watchedAt === previous.watchedAt && id > previous.pick.film.id)) {
+        watchedDays[completed.date] = completed;
+      }
     }
   } catch {
     // Storage may be unavailable. The current visit can still remember films.
   }
-  return films;
+  return { seenFilms: films, watchedDays };
+}
+
+export function readSeenFilms(): Record<string, string> {
+  return readWatchHistory().seenFilms;
 }
