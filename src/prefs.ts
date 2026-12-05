@@ -8,6 +8,7 @@ export type PrefKey =
   | 'theme'
   | 'filmSort'
   | 'showExtras'
+  | 'includeSample'
   /** The list last chosen, from when a browser could hold several: picks which one stays. */
   | 'activeList';
 

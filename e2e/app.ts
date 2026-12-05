@@ -85,13 +85,19 @@ export async function importSampleList(page: Page, name = 'Friday night') {
   await waitForCard(page);
 }
 
-export async function importSparseList(page: Page, name = 'Two films') {
+export async function importSparseList(page: Page, name = 'Two films', includeSample = false) {
   await openImportForm(page);
   await page.locator('input[type=file]').setInputFiles(SPARSE_DATES);
   await expect(page.locator('.dropzone-main')).toHaveText('sparse-dates.json');
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
   await page.getByRole('button', { name: 'Restore backup' }).click();
   await waitForCard(page);
+  if (!includeSample) {
+    await openYourList(page);
+    await page.getByRole('checkbox', { name: 'Include the default collection' }).uncheck();
+    await listButton(page).click();
+    await waitForCard(page);
+  }
 }
 
 async function openImportForm(page: Page) {

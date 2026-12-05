@@ -52,17 +52,17 @@ function renderEmpty({
   picks = [],
   selectedDate,
   isToday,
-  sampleSuggestion = null,
+  source,
 }: {
   picks?: PickResult[];
   selectedDate: CalDate;
   isToday: boolean;
-  sampleSuggestion?: PickResult | null;
+  source?: string;
 }) {
   return render(
     <TitleCard
       picks={picks}
-      sampleSuggestion={sampleSuggestion}
+      source={source}
       selectedDate={selectedDate}
       isToday={isToday}
       showExtras
@@ -496,20 +496,21 @@ describe('Share', () => {
 });
 
 describe('empty day', () => {
-  it('shows a same-day sample suggestion', () => {
+  it('shows a full recommendation with its collection', () => {
     const today = todayCalDate();
     renderEmpty({
       selectedDate: today,
       isToday: true,
-      sampleSuggestion: pick('Heat'),
+      picks: [pick('Heat')],
+      source: 'Default collection',
     });
-    expect(screen.getByRole('heading', { name: 'No match today.' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Heat' })).toBeTruthy();
     expect(screen.queryByText(/Next:/)).toBeNull();
     expect(screen.queryByRole('button', { name: /Network/ })).toBeNull();
     expect(screen.queryByText(/in 16 days/)).toBeNull();
     expect(screen.queryByText(/coming year/)).toBeNull();
-    expect(screen.getByRole('region', { name: 'From the sample list' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Heat on IMDb' })).toBeTruthy();
+    expect(screen.getByText(/From Default collection/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: /IMDb/ })).toBeTruthy();
   });
 
   it('does not name tomorrow’s film', () => {

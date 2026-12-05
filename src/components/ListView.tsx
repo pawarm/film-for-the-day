@@ -13,6 +13,8 @@ interface ListViewProps {
   list: StoredList;
   titles: TitleRecord[];
   homeRegion: HomeRegion;
+  includeSample: boolean;
+  onIncludeSampleChange: (enabled: boolean) => void;
   onShowCard: () => void;
   /** A new list was saved. Open the card when there is no import summary to show. */
   onListBuilt: (showCard: boolean) => Promise<void>;
@@ -66,6 +68,8 @@ export const ListView: React.FC<ListViewProps> = ({
   list,
   titles,
   homeRegion,
+  includeSample,
+  onIncludeSampleChange,
   onShowCard,
   onListBuilt,
   onListChanged,
@@ -205,6 +209,8 @@ export const ListView: React.FC<ListViewProps> = ({
         <ListsPanel
           list={list}
           homeRegion={homeRegion}
+          includeSample={includeSample}
+          onIncludeSampleChange={onIncludeSampleChange}
           onShowCard={onShowCard}
           onListBuilt={onListBuilt}
           onListChanged={onListChanged}

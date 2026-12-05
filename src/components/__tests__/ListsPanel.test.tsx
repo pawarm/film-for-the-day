@@ -73,6 +73,8 @@ function renderPanel(
 ) {
   const props = {
     list,
+    includeSample: true,
+    onIncludeSampleChange: vi.fn(),
     homeRegion: 'PL' as const,
     onShowCard: vi.fn(),
     onListBuilt: vi.fn(async () => {}),

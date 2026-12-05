@@ -38,6 +38,8 @@ function renderList(film: TitleRecord) {
       titles={[film]}
       homeRegion="PL"
       onShowCard={vi.fn()}
+      includeSample={true}
+      onIncludeSampleChange={vi.fn()}
       onListBuilt={vi.fn(async () => {})}
       onListChanged={vi.fn(async () => {})}
       onInspect={vi.fn()}

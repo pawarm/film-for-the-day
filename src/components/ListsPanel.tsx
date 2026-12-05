@@ -198,6 +198,8 @@ interface ListsPanelProps {
   /** Your list, or the sample until you build one. */
   list: StoredList;
   homeRegion: HomeRegion;
+  includeSample: boolean;
+  onIncludeSampleChange: (enabled: boolean) => void;
   onShowCard: () => void;
   /** A new list was saved. Open the card when there is no import summary to show. */
   onListBuilt: (showCard: boolean) => Promise<void>;
@@ -213,6 +215,8 @@ interface ListsPanelProps {
 export const ListsPanel: React.FC<ListsPanelProps> = ({
   list,
   homeRegion,
+  includeSample,
+  onIncludeSampleChange,
   onShowCard,
   onListBuilt,
   onListChanged,
@@ -497,6 +501,24 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
   return (
     <div className="page-sections">
+      {yours && (
+        <section className="page-section">
+          <h3 className="section-title">Recommendations</h3>
+          <label className="recommendation-setting">
+            <input
+              type="checkbox"
+              checked={includeSample}
+              onChange={(e) => onIncludeSampleChange(e.target.checked)}
+              aria-describedby="recommendation-setting-hint"
+            />
+            Include the default collection
+          </label>
+          <p id="recommendation-setting-hint" className="section-note">
+            On days without a match from your list, show a film from the default collection.
+            Turn this off to get recommendations only from your list.
+          </p>
+        </section>
+      )}
       {yours && (
         <YourListSection
           list={yours}

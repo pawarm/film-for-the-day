@@ -8,7 +8,7 @@ import { collect, exactMatchIndex } from './engine/pick';
 import { applyDateEdits } from './engine/dateEdits';
 import { withCurrentCalendarNames } from './engine/themed';
 import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/region';
-import { listDisplayName, loadBuiltinSampleList, loadDateEdits, SAMPLE_LIST_NAME } from './engine/storage';
+import { listDisplayName, SAMPLE_LIST_NAME } from './engine/storage';
 import type { TitleRecord } from './engine/types';
 import { hasExtras, leadOf } from './cardContent';
 import { factOrderKey } from './factOrder';
@@ -67,6 +67,7 @@ export const App: React.FC = () => {
   const [homeScreen] = useState(isHomeScreenApp);
   const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen, today));
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
+  const [includeSample, setIncludeSample] = useState(() => readPref('includeSample') !== 'no');
   const [view, setView] = useState<View>('card');
   const [showImportNotice, setShowImportNotice] = useState(false);
   const [pickedDate, setSelectedDate] = useState<CalDate>(() => bootShare.date ?? today);
@@ -112,9 +113,10 @@ export const App: React.FC = () => {
     };
   }, [homeScreen, view]);
 
-  const { list: activeList, loaded, refresh: refreshList } = useYourList();
+  const { list: activeList, sample, loaded, refresh: refreshList } = useYourList(includeSample);
   const iso = formatIsoDate(selectedDate);
   const dateEdits = useDateEdits(activeList.name);
+  const sampleDateEdits = useDateEdits(SAMPLE_LIST_NAME);
 
   const selectHomeRegion = useCallback((region: HomeRegion) => {
     writeHomeRegion(region);
@@ -131,25 +133,37 @@ export const App: React.FC = () => {
     [activeList, dateEdits]
   );
 
-  const titleById = useMemo(() => new Map(titles.map((t) => [t.id, t])), [titles]);
-
-  const picks = useMemo(
+  const sampleTitles = useMemo(
+    () => applyDateEdits(
+      withCurrentCalendarNames(withoutSeries(sample?.dataset?.titles ?? []).films),
+      sampleDateEdits
+    ),
+    [sample, sampleDateEdits]
+  );
+  const ownPicks = useMemo(
     () => collect(titles, selectedDate, undefined, homeRegion),
     [titles, selectedDate, homeRegion]
   );
 
-  // Your list's order, ahead of a shared film. The address bar names this lead.
+  const usingSample = !activeList.isBuiltin && includeSample && !leadOf(ownPicks);
+  const recommendationList = usingSample && sample ? sample : activeList;
+  const picks = useMemo(
+    () => usingSample ? collect(sampleTitles, selectedDate, undefined, homeRegion) : ownPicks,
+    [usingSample, sampleTitles, selectedDate, homeRegion, ownPicks]
+  );
+
+  // The recommendation source's order, ahead of a shared film. The address bar names this lead.
   // A shared film keeps the link it arrived with, so its order stays its own.
   const ownOrdered = useFilmOrder(
     picks,
     filmSelection.id,
-    `${activeList.name}|${iso}|${homeRegion}|${filmSelection.id ?? ''}|${filmSelection.revision}`
+    `${recommendationList.name}|${iso}|${homeRegion}|${filmSelection.id ?? ''}|${filmSelection.revision}`
   );
   const { ready, sharedHere, sharedPicks, showingShared, clearShared, shareUrl } =
     useShareLink({
       boot: bootShare,
       bootIso,
-      list: activeList,
+      list: recommendationList,
       loaded,
       selectedDate,
       homeRegion,
@@ -168,46 +182,21 @@ export const App: React.FC = () => {
 
   // Lists live in IndexedDB. Until they load (and the link is read), the card
   // keeps its shape and the list name stays a placeholder.
-  const waitingForList = !ready;
+  const waitingForList = !ready || (usingSample && !sample);
 
-  const hasMatch = useMemo(() => exactMatchIndex(titles, homeRegion), [titles, homeRegion]);
+  const hasMatch = useMemo(() => {
+    const ownMatch = exactMatchIndex(titles, homeRegion);
+    if (!includeSample || activeList.isBuiltin) return ownMatch;
+    const sampleMatch = exactMatchIndex(sampleTitles, homeRegion);
+    return (date: CalDate) => ownMatch(date) || sampleMatch(date);
+  }, [titles, sampleTitles, homeRegion, includeSample, activeList.isBuiltin]);
 
   const sharedLoading = sharedHere?.status === 'loading';
   const cardPicks = showingShared ? sharedPicks : picks;
-  const cardKey = `${showingShared ? 'shared' : activeList.name}|${iso}|${homeRegion}`;
+  const cardKey = `${showingShared ? 'shared' : recommendationList.name}|${iso}|${homeRegion}`;
   const ordered = showingShared ? sharedOrdered : ownOrdered;
   const cardLeadId = leadOf(ordered.picks)?.film.id ?? null;
-  const cardFactKey = cardLeadId ? factOrderKey(activeList.name, iso, cardLeadId) : null;
-
-  const canSuggestSample =
-    view === 'card' && ready && !activeList.isBuiltin && !sharedHere && !leadOf(picks);
-  const [sampleTitles, setSampleTitles] = useState<TitleRecord[] | null>(null);
-
-  useEffect(() => {
-    if (!canSuggestSample) {
-      setSampleTitles(null);
-      return;
-    }
-
-    let cancelled = false;
-    void Promise.all([loadBuiltinSampleList(), loadDateEdits(SAMPLE_LIST_NAME)])
-      .then(([sample, edits]) => {
-        if (cancelled) return;
-        const films = withoutSeries(sample.dataset?.titles ?? []).films;
-        setSampleTitles(applyDateEdits(withCurrentCalendarNames(films), edits));
-      })
-      .catch(() => {
-        // The personal list still has its usual empty-day suggestions.
-      });
-
-    return () => { cancelled = true; };
-  }, [canSuggestSample]);
-
-  const sampleSuggestion = useMemo(() => {
-    if (!canSuggestSample || !sampleTitles) return null;
-    const otherFilms = sampleTitles.filter((film) => !titleById.has(film.id));
-    return leadOf(collect(otherFilms, selectedDate, undefined, homeRegion));
-  }, [canSuggestSample, sampleTitles, titleById, selectedDate, homeRegion]);
+  const cardFactKey = cardLeadId ? factOrderKey(recommendationList.name, iso, cardLeadId) : null;
 
   const selectDate = useCallback((date: CalDate, filmId?: string) => {
     if (diffDays(date, todayCalDate()) > 0) return;
@@ -318,7 +307,11 @@ export const App: React.FC = () => {
             <TitleCard
               key={cardKey}
               picks={ordered.picks}
-              sampleSuggestion={sampleSuggestion}
+              source={
+                !activeList.isBuiltin && !showingShared
+                  ? usingSample ? 'Default collection' : listDisplayName(activeList)
+                  : undefined
+              }
               selectedDate={selectedDate}
               isToday={isToday}
               showExtras={showExtras}
@@ -351,6 +344,11 @@ export const App: React.FC = () => {
           <ListView
             list={activeList}
             titles={titles}
+            includeSample={includeSample}
+            onIncludeSampleChange={(enabled) => {
+              writePref('includeSample', enabled ? 'yes' : 'no');
+              setIncludeSample(enabled);
+            }}
             homeRegion={homeRegion}
             onShowCard={() => setView('card')}
             onListBuilt={showNewList}

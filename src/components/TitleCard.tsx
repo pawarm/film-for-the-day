@@ -12,13 +12,12 @@ interface TitleCardProps {
   /** Ranked picks for the selected day, best first; on a day with no film of its own,
    *  a film from the day before can be offered as a suggestion. */
   picks: PickResult[];
-  /** One film from the sample with a primary reason on this day. */
-  sampleSuggestion?: PickResult | null;
   selectedDate: CalDate;
   isToday: boolean;
   /** When false, the card keeps the film, its main fact, and the year and director. */
   showExtras: boolean;
   homeRegion: HomeRegion;
+  source?: string;
   /** Parts of a shared film still loading: drawn as placeholder lines. */
   pending?: { credits: boolean; facts: boolean };
   /** Permalink for this day and list, naming the film the card leads with. */
@@ -236,38 +235,13 @@ function TitleWithTail({ title, tail, onClick }: { title: string; tail: string; 
   );
 }
 
-function SampleSuggestion({ pick, isToday, homeRegion }: {
-  pick: PickResult;
-  isToday: boolean;
-  homeRegion: HomeRegion;
-}) {
-  const [fact] = cardFacts(pick.reasons, pick.film);
-  if (!fact) return null;
-  const [imdb] = cardLinks(pick.film, homeRegion);
-  return (
-    <section className="sample-suggestion" aria-labelledby="sample-suggestion-heading">
-      <h2 id="sample-suggestion-heading">From the sample list</h2>
-      <a
-        className="card-link"
-        href={imdb.href}
-        aria-label={`${pick.film.title} on IMDb`}
-        target="_blank"
-        rel="noreferrer"
-      >
-        {pick.film.title} <span aria-hidden="true">↗</span>
-      </a>
-      <p><FactText r={fact} isToday={isToday} /></p>
-    </section>
-  );
-}
-
 export const TitleCard: React.FC<TitleCardProps> = ({
   picks,
-  sampleSuggestion,
   selectedDate,
   isToday,
   showExtras,
   homeRegion,
+  source,
   pending,
   shareUrl,
   factOrder,
@@ -356,9 +330,6 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             />
           </p>
         )}
-        {sampleSuggestion && (
-          <SampleSuggestion pick={sampleSuggestion} isToday={isToday} homeRegion={homeRegion} />
-        )}
         <div className="card-links">
           <ShareLinks url={shareUrl} title={pageTitle(null)} />
         </div>
@@ -372,6 +343,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     lead.film.year ? String(lead.film.year) : null,
     creditByline(lead.film.directors),
     lead.film.type && lead.film.type !== 'movie' ? typeLabel(lead.film.type) : null,
+    source ? `From ${source}` : null,
   ].filter((part): part is string => Boolean(part));
 
   const factStyle = (r: ScoredReason) =>
