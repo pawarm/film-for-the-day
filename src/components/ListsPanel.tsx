@@ -224,7 +224,8 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   onListBuilt,
   onListChanged,
 }) => {
-  const [targetName, setTargetName] = useState(() => importNameFor(list));
+  const defaultImportName = importNameFor(list);
+  const [targetName, setTargetName] = useState(defaultImportName);
   const [pasted, setPasted] = useState('');
   const [chosen, setChosen] = useState<ChosenFile | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -272,10 +273,9 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   // name until the person types one, or a chosen file supplies one.
   useEffect(() => {
     if (nameLocked.current) return;
-    const next = importNameFor(list);
-    targetNameRef.current = next;
-    setTargetName(next);
-  }, [list.isBuiltin, list.name, list.title]);
+    targetNameRef.current = defaultImportName;
+    setTargetName(defaultImportName);
+  }, [defaultImportName]);
 
   const handleFile = async (file: File) => {
     if (writing.current) return;
@@ -284,7 +284,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     let text: string;
     try {
       text = await readFileText(file);
-    } catch (err) {
+    } catch {
       if (ticket !== fileTicket.current) return;
       setErrorMsg('Couldn’t read this file. Choose it again or paste your list.');
       return;

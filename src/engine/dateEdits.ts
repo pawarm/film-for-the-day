@@ -86,7 +86,8 @@ export function applyDateEdits(titles: TitleRecord[], edits: ListDateEdits): Tit
 }
 
 function stripRuntimeFields(item: DateEntry): DateEntry {
-  const { hidden: _hidden, ...rest } = item;
+  const rest = { ...item };
+  delete rest.hidden;
   return rest;
 }
 

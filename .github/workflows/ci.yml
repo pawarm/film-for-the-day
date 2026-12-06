@@ -32,6 +32,9 @@ jobs:
       - name: Type-check app and tooling
         run: npm run typecheck
 
+      - name: Lint TypeScript and React Hooks
+        run: npm run lint
+
       - name: Run unit tests
         run: npm test
 
