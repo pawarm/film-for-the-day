@@ -172,15 +172,6 @@ textarea {
   align-items: center;
 }
 
-/* A flex item drops a leading space, which glued the dot to the list name. */
-.topbar-hint {
-  white-space: pre;
-}
-
-.topbar-list-compact {
-  display: none;
-}
-
 .date-label-compact {
   display: none;
 }
@@ -203,8 +194,9 @@ textarea {
     height: 2.25rem;
   }
 
-  .date-relative,
-  .topbar-hint {
+  .date-relative-when,
+  .date-relative-separator,
+  .back-to-prefix {
     display: none;
   }
 }
@@ -227,15 +219,6 @@ textarea {
     margin-left: auto;
   }
 
-  .topbar-hint,
-  .topbar-list-name {
-    display: none;
-  }
-
-  .topbar-list-compact {
-    display: block;
-  }
-
   .date-switch > .text-btn,
   .topbar-side > .text-btn {
     display: inline-flex;
@@ -253,15 +236,41 @@ textarea {
     color: var(--text-dim);
   }
 
+  .topbar .topbar-date {
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .topbar .date-relative {
+    padding-inline: 0.4rem;
+    min-height: 44px;
+  }
+
   /* The weekday is in the compact date; jump days with the calendar or the arrows. */
-  .date-label-full,
-  .date-relative {
+  .date-label-full {
     display: none;
   }
 
   .date-label-compact {
     display: inline;
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 23rem) {
+  .archive-weekday { display: none; }
+
+  .app-shell .topbar {
+    gap: 0.25rem;
+    margin-inline: -0.5rem;
+  }
+
+  .topbar .topbar-side,
+  .topbar .topbar-date {
+    gap: 0.25rem;
+  }
+
+  .view-head .view-tabs {
+    column-gap: 0.6rem;
   }
 }
 
@@ -1282,6 +1291,17 @@ textarea {
   margin: 0;
 }
 
+.view-tabs .text-btn,
+.title-sort .text-btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.view-tabs .is-active {
+  text-decoration: underline;
+  text-underline-offset: 0.45em;
+}
+
 .view-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -2063,3 +2083,34 @@ textarea {
   height: 0.65rem;
   vertical-align: middle;
 }
+
+.card-source {
+  margin: 0.75rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.search-count {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.seen-title {
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.import-help {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-block: 0.5rem 1rem;
+}
+.import-help summary { cursor: pointer; }
+.sheet-head + .sheet-links { margin-block: 1.5rem; }
+.view-title { overflow-wrap: anywhere; }

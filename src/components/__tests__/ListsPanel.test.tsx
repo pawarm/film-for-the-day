@@ -135,7 +135,7 @@ function builtDataset() {
 describe('ListsPanel', () => {
   it('on the sample, offers to add a list and has nothing to remove', () => {
     renderPanel(emptyBuiltinSample());
-    expect(screen.getByText('Add your own list')).toBeTruthy();
+    expect(screen.getByText('Add your list')).toBeTruthy();
     expect(screen.queryByText('Your list')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
     expect(nameField().value).toBe('Watchlist');
@@ -212,7 +212,7 @@ describe('ListsPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Yes, remove' }));
     await waitFor(() => expect(props.onListChanged).toHaveBeenCalled());
     props.rerender(emptyBuiltinSample());
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Add your own list' }));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Add your list' }));
   });
 
   it('asks before removing, inline, and can keep the list', () => {
@@ -278,9 +278,7 @@ describe('ListsPanel', () => {
   it('refuses to build until there is a file or some pasted text', () => {
     renderPanel(emptyBuiltinSample());
     fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
-    expect(screen.getByRole('alert').textContent).toBe(
-      'Drop a file or paste some IMDb links or IDs first.'
-    );
+    expect((screen.getByRole('button', { name: 'Build list' }) as HTMLButtonElement).disabled).toBe(true);
     expect(saveYourList).not.toHaveBeenCalled();
   });
 
@@ -314,7 +312,7 @@ describe('ListsPanel', () => {
     );
     expect(props.onListBuilt).toHaveBeenCalledWith(true);
     await waitFor(() =>
-      expect(document.querySelector('.dropzone-main')?.textContent).toBe('Drop a file here, or choose one')
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('Choose a file')
     );
     openReplacement();
     expect(pasteField().value).toBe('');
@@ -364,7 +362,7 @@ describe('ListsPanel', () => {
     );
     expect(props.onListBuilt).toHaveBeenCalledWith(true);
     await waitFor(() =>
-      expect(document.querySelector('.dropzone-main')?.textContent).toBe('Drop a file here, or choose one')
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('Choose a file')
     );
   });
 
@@ -490,7 +488,7 @@ describe('ListsPanel', () => {
     expect(screen.getByText('nonsense line')).toBeTruthy();
     expect(screen.getByText('1 line has no IMDb link or ID, so it was left out:')).toBeTruthy();
     expect(pasteField().value).toBe('');
-    expect(document.querySelector('.dropzone-main')?.textContent).toBe('Drop a file here, or choose one');
+    expect(document.querySelector('.dropzone-main')?.textContent).toBe('Choose a file');
     expect((document.querySelector('input[type="file"]') as HTMLInputElement).value).toBe('');
 
     const [saved] = saveYourList.mock.calls[0] as unknown as [StoredList];
@@ -499,7 +497,7 @@ describe('ListsPanel', () => {
     expect(screen.getByText('Added 1 film to “horror”.')).toBeTruthy();
     expect(screen.getByText('nonsense line')).toBeTruthy();
     expect(pasteField().value).toBe('');
-    expect(document.querySelector('.dropzone-main')?.textContent).toBe('Drop a file here, or choose one');
+    expect(document.querySelector('.dropzone-main')?.textContent).toBe('Choose a file');
   });
 
   it('keeps the pasted text and the chosen file when the build fails', async () => {

@@ -99,7 +99,7 @@ export async function importSparseList(page: Page, name = 'Two films', includeSa
   await waitForCard(page);
   if (!includeSample) {
     await openYourList(page);
-    await page.getByRole('checkbox', { name: 'Include the default collection' }).uncheck();
+    await page.getByRole('checkbox', { name: 'Include the Film for the Day collection' }).uncheck();
     await listButton(page).click();
     await waitForCard(page);
   }

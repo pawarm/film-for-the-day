@@ -182,13 +182,15 @@ export const DEFAULT_LIST_KEY = 'watchlist';
 /** Shown for that key when the list has no name of its own. */
 export const DEFAULT_LIST_NAME = 'Watchlist';
 
+export const COLLECTION_NAME = 'Film for the Day collection';
+
 /**
- * A list's name as shown: "Sample list" for the bundled one, yours as you typed
+ * A list's name as shown: the collection name for the bundled one, yours as you typed
  * it. The suggested list has no name of its own, so it reads "Watchlist". A
  * name already stored on the list is left as it was.
  */
 export function listDisplayName(list: Pick<StoredList, 'name' | 'title' | 'isBuiltin'>): string {
-  if (list.isBuiltin) return 'Sample list';
+  if (list.isBuiltin) return COLLECTION_NAME;
   const title = list.title?.trim();
   if (title) return title;
   if (list.name === DEFAULT_LIST_KEY) return DEFAULT_LIST_NAME;

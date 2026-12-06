@@ -47,15 +47,14 @@ function renderList(film: TitleRecord) {
       onListBuilt={vi.fn(async () => {})}
       onListChanged={vi.fn(async () => {})}
       onInspect={vi.fn()}
-      onScreen={on}
     />
   );
 }
 
-describe('The Green Mile date count', () => {
-  it('counts 6 grouped dates in the list', () => {
+describe('Film library', () => {
+  it('keeps date counts out of library rows', () => {
     renderList(greenMile);
-    expect(screen.getByRole('button', { name: /The Green Mile/ }).textContent).toContain('6 dates');
+    expect(screen.getByRole('button', { name: /The Green Mile/ }).textContent).not.toMatch(/\d+ dates?/);
   });
 
   it('searches by the full placeholder and clears with a matching control', () => {
@@ -91,9 +90,9 @@ describe('The Green Mile date count', () => {
     }
   });
 
-  it('excludes the hidden premiere from the count', () => {
+  it('keeps hidden dates private too', () => {
     const hidden = hidePremiere(greenMile);
     renderList(hidden);
-    expect(screen.getByRole('button', { name: /The Green Mile/ }).textContent).toContain('5 dates');
+    expect(screen.getByRole('button', { name: /The Green Mile/ }).textContent).not.toMatch(/\d+ dates?/);
   });
 });

@@ -6,6 +6,7 @@ import { datasetForExport } from '../engine/dateEdits';
 import { countHomePremieres, regionLabel, type HomeRegion } from '../engine/region';
 import {
   clearYourList,
+  COLLECTION_NAME,
   DEFAULT_LIST_KEY,
   DEFAULT_LIST_NAME,
   ListChangedError,
@@ -542,24 +543,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   return (
     <div className="page-sections">
       {yours && (
-        <section className="page-section">
-          <h3 className="section-title">Recommendations</h3>
-          <label className="recommendation-setting">
-            <input
-              type="checkbox"
-              checked={includeSample}
-              onChange={(e) => onIncludeSampleChange(e.target.checked)}
-              aria-describedby="recommendation-setting-hint"
-            />
-            Include the default collection
-          </label>
-          <p id="recommendation-setting-hint" className="section-note">
-            On days without a match from your list, show a film from the default collection.
-            Turn this off to get recommendations only from your list.
-          </p>
-        </section>
-      )}
-      {yours && (
         <YourListSection
           list={yours}
           homeRegion={homeRegion}
@@ -579,6 +562,24 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         />
       )}
       {yours && (
+        <section className="page-section">
+          <h3 className="section-title">Recommendations</h3>
+          <label className="recommendation-setting">
+            <input
+              type="checkbox"
+              checked={includeSample}
+              onChange={(e) => onIncludeSampleChange(e.target.checked)}
+              aria-describedby="recommendation-setting-hint"
+            />
+            Include the {COLLECTION_NAME}
+          </label>
+          <p id="recommendation-setting-hint" className="section-note">
+            On days without a match from your list, show a film from the {COLLECTION_NAME}.
+            Turn this off to get recommendations only from your list.
+          </p>
+        </section>
+      )}
+      {yours && (
         <button
           type="button"
           className="text-btn replace-list-toggle"
@@ -591,13 +592,11 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         </button>
       )}
       <section id="list-import" className="page-section" hidden={!!yours && !showReplace}>
-        <h3 ref={addHeadingRef} className="section-title" tabIndex={yours ? undefined : -1}>
-          {yours ? 'Replace your list' : 'Add your own list'}
-        </h3>
+        <h2 ref={addHeadingRef} className="section-title" tabIndex={yours ? undefined : -1}>
+          {yours ? 'Replace your list' : 'Add your list'}
+        </h2>
         <p className="section-lede">
-          Drop an export from IMDb or Letterboxd (on IMDb, choose <strong>Export</strong> on your
-          watchlist or list), or paste IMDb links. Dates are looked up on Wikidata, and the list
-          stays in this browser. TV series are left out.
+          Your list stays in this browser.
           {yours && (
             <>
               {' '}
@@ -605,6 +604,12 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             </>
           )}
         </p>
+
+        <details className="import-help">
+          <summary>Supported files and export instructions</summary>
+          <p>On IMDb, choose Export on your watchlist or list. You can also use a Letterboxd CSV,
+            a file of IMDb IDs, or a dates.json backup. New lists look up dates on Wikidata and skip TV series.</p>
+        </details>
 
         <div
           className={`dropzone ${isDragging ? 'is-dragging' : ''}`}
@@ -648,7 +653,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             }}
           />
           <span className="dropzone-main">
-            {chosen ? chosen.name : 'Drop a file here, or choose one'}
+            {chosen ? chosen.name : 'Choose a file'}
           </span>
           <span className="dropzone-hint">IMDb or Letterboxd export (.csv) · dates.json backup</span>
         </div>
@@ -689,7 +694,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           </label>
           <button
             className="btn btn-primary"
-            disabled={isBuilding}
+            disabled={isBuilding || (!chosen && !pastedText)}
             onClick={() => void handleImportAndBuild()}
           >
             {addingNew ? 'Building…' : busy === 'saving' ? 'Saving…' : failedBuild?.kind === 'new' ? 'Try again' : restoring ? 'Restore backup' : 'Build list'}
@@ -805,7 +810,6 @@ const YourListSection: React.FC<{
 
   return (
     <section className="page-section">
-      <h3 className="section-title">Your list</h3>
       <div className="list-row">
         <div className="list-row-head">
           {renaming ? (
@@ -840,8 +844,8 @@ const YourListSection: React.FC<{
               </div>
             </form>
           ) : (
-            <span className="list-row-title">
-              <span className="list-row-name">{shown}</span>
+            <div className="list-row-title">
+              <h2 className="view-title list-row-name">{shown}</h2>
               <button
                 ref={renameButtonRef}
                 type="button"
@@ -862,7 +866,7 @@ const YourListSection: React.FC<{
                   />
                 </svg>
               </button>
-            </span>
+            </div>
           )}
         </div>
         <p className="list-row-meta">
@@ -915,7 +919,7 @@ const YourListSection: React.FC<{
         {confirmingRemove && (
           <div className="delete-confirm" role="alert">
             <p>
-              Remove your list from this browser and go back to the sample? Its hidden dates go
+              Remove your list from this browser and return to the {COLLECTION_NAME}? Its hidden dates go
               with it, and it can&apos;t be undone.
             </p>
             <div className="list-row-actions">

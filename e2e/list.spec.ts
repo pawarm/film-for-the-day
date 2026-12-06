@@ -11,13 +11,13 @@ import { expect, test } from './fixtures';
 test.describe('Films list', () => {
   test('L01 sample list opens Films and offers Add yours', async ({ page }) => {
     await openCard(page);
-    await expect(listButton(page)).toContainText('Sample list');
+    await expect(listButton(page)).toContainText('Library');
     await listButton(page).click();
-    await expect(page.getByRole('heading', { name: 'Sample list' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Film for the Day collection' })).toBeVisible();
     await expect(page.getByRole('tab', { name: /^Films/ })).toHaveAttribute('aria-selected', 'true');
     await expect(filmRow(page, SAMPLE.network.title)).toBeVisible();
     await page.getByRole('tab', { name: 'Add yours' }).click();
-    await expect(page.getByRole('heading', { name: 'Add your own list' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Remove' })).toHaveCount(0);
   });
 
@@ -56,6 +56,10 @@ test.describe('Films list', () => {
     await expect(filmRow(page, 'Network')).toBeVisible();
     await search.fill('Lumet');
     await expect(filmRow(page, 'Network')).toBeVisible();
+    await search.fill('Faye Dunaway');
+    await expect(filmRow(page, 'Network')).toContainText('Faye Dunaway');
+    const count = await page.locator('.title-row').count();
+    await expect(page.locator('.search-count')).toHaveText(`${count} results`);
     await search.fill('zzzz');
     await expect(page.getByText('No films match “zzzz”.')).toBeVisible();
     await expect(filmRow(page, 'Network')).toHaveCount(0);

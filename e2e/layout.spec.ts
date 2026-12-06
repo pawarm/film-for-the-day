@@ -66,9 +66,7 @@ test.describe('Layout', () => {
 
     test('X02 phone width keeps one top-bar line', async ({ page }) => {
       await openCard(page);
-      await expect(page.locator('.topbar-hint')).toBeHidden();
-      await expect(page.locator('.topbar-list-name')).toBeHidden();
-      await expect(listButton(page)).toHaveAccessibleName('Films');
+      await expect(listButton(page)).toHaveAccessibleName('Library');
       await expect(listButton(page)).toBeVisible();
       await expect(dateButton(page)).toBeVisible();
 
@@ -79,11 +77,24 @@ test.describe('Layout', () => {
       expect(Math.abs(date!.y - appearance!.y)).toBeLessThan(10);
     });
 
+    test('library tabs and sort buttons have full touch targets', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await openCard(page);
+      await listButton(page).click();
+      const controls = page.locator('.view-tabs button, .title-sort button');
+      await expect(controls).toHaveCount(5);
+      for (const control of await controls.all()) {
+        const box = await control.boundingBox();
+        expect(box?.width).toBeGreaterThanOrEqual(44);
+        expect(box?.height).toBeGreaterThanOrEqual(44);
+      }
+    });
+
     test('X03 an empty day keeps its message inside the phone', async ({ page }) => {
       await openCard(page);
       await importSparseList(page);
       await openCard(page, `?date=${SPARSE.emptyDate}`);
-      await expect(page.locator('.card-reason')).toContainText('Look for a match in the default collection.');
+      await expect(page.getByRole('button', { name: /^See the pick for/ })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
 
@@ -101,7 +112,7 @@ test.describe('Layout', () => {
       await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
 
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
-      await expect(page.getByRole('button', { name: /Back to today/ })).toBeHidden();
+      await expect(page.locator('.date-relative')).toBeVisible();
       await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
     });
 
@@ -159,7 +170,7 @@ test.describe('Layout', () => {
             font: getComputedStyle(el).fontSize,
           };
         });
-      const today = await measure(page.getByRole('button', { name: 'Today' }));
+      const today = await measure(page.getByRole('dialog', { name: 'Choose a date' }).getByRole('button', { name: 'Today', exact: true }));
       for (const name of ['Previous month', 'Next month']) {
         const arrow = await measure(page.getByRole('button', { name }));
         expect(arrow.w / rem).toBeCloseTo(2.75, 1);
@@ -282,9 +293,7 @@ test.describe('Layout', () => {
 
     test('X09 a mid width keeps one top-bar line', async ({ page }) => {
       await openCard(page, `?date=${addLocalDays(-1)}`);
-      await expect(page.getByRole('button', { name: /Back to today/ })).toBeHidden();
-      await expect(page.locator('.topbar-hint')).toBeHidden();
-      await expect(page.locator('.topbar-list-name')).toBeVisible();
+      await expect(page.locator('.date-relative')).toBeVisible();
       await expect(page.locator('.date-label-full')).toBeVisible();
 
       const date = await dateButton(page).boundingBox();

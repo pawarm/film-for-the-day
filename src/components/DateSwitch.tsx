@@ -121,7 +121,9 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, today, onP
       >
         <span className="date-label-full">{shortDate(selectedDate)}</span>
         <span className="date-label-compact">
-          {WEEKDAYS[weekdayMon0(selectedDate)].slice(0, 3)} {shortDayMonth(selectedDate, today)}
+          <span className={selectedDate.year !== today.year ? 'archive-weekday' : undefined}>
+            {WEEKDAYS[weekdayMon0(selectedDate)].slice(0, 3)}{' '}
+          </span>{shortDayMonth(selectedDate, today)}
         </span>
       </button>
       {open && (

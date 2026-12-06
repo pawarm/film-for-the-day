@@ -4,7 +4,7 @@ A client-side film recommendation engine based on calendar dates. It works with 
 
 Runs **100% in the browser** as a static Single Page Application (Vite + React + TypeScript) designed for zero-cost hosting on **GitHub Pages**.
 
-The app starts with a bundled demo list of 560 films from 2023 or earlier (`sample`), drawn from top-rated lists on IMDb, TMDB, Letterboxd and Filmweb plus a few themed-day titles. It has a film on every day of the year. Your own list takes priority. On days without a match from it, the bundled collection supplies a recommendation. Turn off **Include the default collection** under **Your list → Recommendations** to get recommendations only from your list. It's stored in your browser's `IndexedDB` and never uploaded anywhere.
+The app starts with the Film for the Day collection of 560 films from 2023 or earlier (`sample`), drawn from top-rated lists on IMDb, TMDB, Letterboxd and Filmweb plus a few themed-day titles. It has a film on every day of the year. Your own list takes priority. On days without a match from it, the bundled collection supplies a recommendation. Turn off **Include the Film for the Day collection** under **Your list → Recommendations** to get recommendations only from your list. It's stored in your browser's `IndexedDB` and never uploaded anywhere.
 
 ## Quick start
 
@@ -35,9 +35,9 @@ One Pages workflow publishes both versions together. It runs on pushes to `main`
 
 On the first visit each local day, **Reveal today’s film** opens the recommendation with a short transition. The reveal is remembered in this browser. Later visits, archive dates and links to specific films open the full card directly. Each card shows one film and its reason. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top. A dot marks days that have a film. Click the date to jump to today or an earlier day.
 
-The card leads with one film and up to three facts. Click another fact to make it the main one. “Seen before · skip” marks the current film as seen and shows the next recommendation for the same day when one is available. Watched films are remembered in this browser and skipped on later days. Undo reverses the latest mark, and the Seen tab lets you mark any film as unseen. Once the day’s choices are exhausted, the card asks you to return another day. **Watched today** records the screening and closes the current day. Its completed card returns on later visits that day, with Undo available to reopen it. The next local day starts a new reveal. Links to other films can still be opened directly. "Hide details" leaves the film, its main fact, and the year and director, for a clean screenshot, and hides further facts, IMDb, Letterboxd, Filmweb, and Copy link. The choice is remembered. A day with no available film says so.
+The card leads with one film and up to three facts. Click another fact to make it the main one. “Seen before · skip” marks the current film as seen and shows the next recommendation for the same day when one is available. Watched films are remembered in this browser and skipped on later days. Undo reverses the latest mark, and the Seen tab lets you mark any film as unseen. Once the day’s choices are exhausted, the card asks you to return another day. **Watched today** records the screening and closes the current day. Its completed card returns on later visits that day, with Undo available to reopen it. The next local day starts a new reveal. Links to other films can still be opened directly. "Hide details" leaves the film, its main fact, and the year and director, for a clean screenshot, and hides further facts, IMDb, Letterboxd, Filmweb, and Copy link. The choice is remembered. When a personal list has no match and fallback is off, the card can take you to an earlier pick without revealing its title.
 
-Sort the films by list order or A–Z. The films list opens a film's credits and links to IMDb, Letterboxd, TMDB, Filmweb (for a Polish home) and Wikipedia.
+Sort the films by list order or A–Z. Searches show a result count and matching credits. Film rows keep recommendation dates private. The films list opens a film's credits and links to IMDb, Letterboxd, TMDB, Filmweb (for a Polish home) and Wikipedia.
 
 "Copy link" copies a link to the day, with a short fingerprint of your list's films and the film on screen. Someone who opens it with different films sees that film anyway (fetched from Wikidata). Changing the day leaves it.
 
@@ -45,7 +45,7 @@ Below the list: your home country (Poland, United States, United Kingdom or Worl
 
 ## Your list
 
-A browser holds one list. Open the library from the top-right control, labeled **Films** on phones, and choose **Add yours**. If you already have a list, open **Your list → Replace list…**. You can drop a file or paste text in any of these formats.
+A browser holds one list. Open **Library** and choose **Add yours**. If you already have a list, open **Your list → Replace list…**. You can drop a file or paste text in any of these formats.
 
 1. **IMDb CSV export** (`watchlist`, `list`, or `ratings` — columns include `Const`, `Title`, `Year`, `Title Type`, `Release Date`).
 2. **Letterboxd CSV export** (`watchlist.csv` or `films.csv` — columns `Name`, `Year`). Missing IMDb `tt…` IDs are resolved automatically via Wikidata SPARQL.

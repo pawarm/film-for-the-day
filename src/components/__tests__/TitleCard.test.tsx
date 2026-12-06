@@ -461,14 +461,14 @@ describe('empty day', () => {
       selectedDate: today,
       isToday: true,
       picks: [pick('Heat')],
-      source: 'Default collection',
+      source: 'Film for the Day collection',
     });
     expect(screen.getByRole('heading', { name: 'Heat' })).toBeTruthy();
     expect(screen.queryByText(/Next:/)).toBeNull();
     expect(screen.queryByRole('button', { name: /Network/ })).toBeNull();
     expect(screen.queryByText(/in 16 days/)).toBeNull();
     expect(screen.queryByText(/coming year/)).toBeNull();
-    expect(screen.getByText(/From Default collection/)).toBeTruthy();
+    expect(screen.getByText(/From Film for the Day collection/)).toBeTruthy();
     expect(screen.getByRole('link', { name: /IMDb/ })).toBeTruthy();
   });
 

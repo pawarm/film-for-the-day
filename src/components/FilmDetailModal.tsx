@@ -99,11 +99,6 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({ film, homeRegi
           <button type="button" className="day-arrow" aria-label="Close" onClick={onClose}>
             ←
           </button>
-          <div className="sheet-links">
-            {filmLinks(film, homeRegion).map((link) => (
-              <FilmExternalLink key={link.label} className="text-btn" {...link} />
-            ))}
-          </div>
         </div>
 
         <header className="sheet-head">
@@ -123,6 +118,11 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({ film, homeRegi
             )}
           </dl>
         </header>
+        <div className="sheet-links">
+          {filmLinks(film, homeRegion).map((link) => (
+            <FilmExternalLink key={link.label} className="text-btn" {...link} />
+          ))}
+        </div>
       </div>
     </div>
   );

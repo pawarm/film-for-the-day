@@ -9,7 +9,7 @@ test.describe('Boot', () => {
     await pending;
     await waitForCard(page);
     await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
-    await expect(listButton(page)).toContainText('Sample list');
+    await expect(listButton(page)).toContainText('Library');
   });
 
   test('B02 no query opens today', async ({ page }) => {
@@ -35,28 +35,10 @@ test.describe('Boot', () => {
     await expect(page).toHaveTitle(`${SAMPLE.network.title} — Film for the Day`);
   });
 
-  test('B05 the sample list invites you to add yours', async ({ page }) => {
+  test('B05 Library opens the built-in collection', async ({ page }) => {
     await openCard(page);
-    await expect(listButton(page)).toHaveAccessibleName('Sample list · add yours');
-    const hint = page.locator('.topbar-hint');
-    await expect(hint).toBeVisible();
-    await expect(hint).toHaveText(' · add yours');
-    const gap = await hint.evaluate((el) => {
-      const text = el.firstChild;
-      if (!text) return { before: 0, after: 0 };
-      const before = document.createRange();
-      before.setStart(text, 0);
-      before.setEnd(text, 1);
-      const after = document.createRange();
-      after.setStart(text, 2);
-      after.setEnd(text, 3);
-      return {
-        before: before.getBoundingClientRect().width,
-        after: after.getBoundingClientRect().width,
-      };
-    });
-    expect(gap.before).toBeGreaterThan(0);
-    expect(gap.before).toBeCloseTo(gap.after, 0);
+    await listButton(page).click();
+    await expect(page.getByRole('heading', { name: 'Film for the Day collection' })).toBeVisible();
   });
 
   test('B06 a home-screen app opens today, not the date in its URL', async ({ page }) => {

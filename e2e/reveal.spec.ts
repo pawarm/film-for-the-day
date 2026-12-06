@@ -117,9 +117,9 @@ test('a day without an available personal recommendation opens the empty state',
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(page.locator('.card-title')).toHaveText('No match today.');
   await expect(revealButton(page)).toHaveCount(0);
-  await page.getByRole('button', { name: 'Include the default collection', exact: true }).click();
+  await page.getByRole('button', { name: 'Include the Film for the Day collection', exact: true }).click();
   await expect(revealButton(page)).toBeFocused();
   await expect(page).toHaveTitle('Film for the Day');
   await revealButton(page).click();
-  await expect(page.locator('.card-meta')).toContainText('From Default collection');
+  await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
 });

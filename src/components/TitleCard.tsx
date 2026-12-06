@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { addDays, type CalDate, fmtDmy, formatIsoDate, todayCalDate } from '../engine/calendar';
+import { COLLECTION_NAME } from '../engine/storage';
 import { longDate } from '../engine/dateLabels';
 import { creditByline } from '../engine/credits';
 import { cardLinks } from '../engine/links';
@@ -14,6 +15,7 @@ interface TitleCardProps {
   /** Ranked picks for the selected day, best first; on a day with no film of its own,
    *  a film from the day before can be offered as a suggestion. */
   picks: PickResult[];
+  previousMatch?: CalDate | null;
   exhausted?: boolean;
   onManageSeen?: () => void;
   onEnableSample?: () => void;
@@ -245,6 +247,7 @@ function TitleWithTail({ title, tail, onClick }: { title: string; tail: string; 
 
 export const TitleCard: React.FC<TitleCardProps> = ({
   picks,
+  previousMatch,
   exhausted = false,
   onManageSeen,
   onEnableSample,
@@ -336,7 +339,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     <div className="seen-notice" role="status" aria-atomic="true" aria-hidden={!seenNotice}>
       {seenNotice && (
         <>
-          <span><span className="sr-only">{seenNotice}. </span>Marked as seen</span>
+          <span>{seenNotice} marked as seen.</span>
           <button type="button" className="text-btn" onClick={onUndoSeen} aria-label={`Undo marking ${seenNotice} as seen`}>
             Undo
           </button>
@@ -356,9 +359,9 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         {exhausted && (
           <p className="card-reason">Mark a film as unseen to include it in recommendations again.</p>
         )}
-        {!exhausted && !closest && (
+        {!exhausted && !closest && !previousMatch && (
           <p className="card-reason">
-            {onEnableSample ? 'Look for a match in the default collection.' : 'Browse earlier dates for another pick.'}
+            {onEnableSample ? `Use the ${COLLECTION_NAME} when your list has no match.` : 'Browse earlier dates for another pick.'}
           </p>
         )}
         {closest && (
@@ -371,20 +374,26 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             />
           </p>
         )}
-        {(manageSeen || onEnableSample) && (
+        {(manageSeen || onEnableSample || previousMatch) && (
           <div className="card-actions">
+            {previousMatch && (
+              <button type="button" className="btn btn-primary" onClick={() => onJumpTo(previousMatch)}>
+                See the pick for {fmtDmy(previousMatch.day, previousMatch.month, previousMatch.year !== selectedDate.year ? previousMatch.year : undefined)}
+              </button>
+            )}
             {manageSeen && (
               <button type="button" className="btn btn-primary" onClick={manageSeen}>
                 Manage seen films
               </button>
             )}
             {onEnableSample && (
-              <button type="button" className={manageSeen ? 'btn' : 'btn btn-primary'} onClick={onEnableSample}>
-                Include the default collection
+              <button type="button" className={manageSeen || previousMatch ? 'btn' : 'btn btn-primary'} onClick={onEnableSample}>
+                Include the {COLLECTION_NAME}
               </button>
             )}
           </div>
         )}
+        {onEnableSample && <p className="section-note">Enabling the collection applies to future recommendations too.</p>}
         <div className="card-links">
           <ShareLinks url={shareUrl} title={pageTitle(null)} />
         </div>
@@ -399,7 +408,6 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     lead.film.year ? String(lead.film.year) : null,
     creditByline(lead.film.directors),
     lead.film.type && lead.film.type !== 'movie' ? typeLabel(lead.film.type) : null,
-    source ? `From ${source}` : null,
   ].filter((part): part is string => Boolean(part));
 
   const factStyle = (r: ScoredReason) =>
@@ -432,6 +440,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         >
           <FactText r={mainFact} isToday={isToday} />
         </p>
+        {source && <p className="card-source">From {source}</p>}
         {extraFacts.map((r) => {
           const key = factKey(r);
           return (

@@ -6,12 +6,12 @@ test('Own matches take priority and empty days use the default collection', asyn
   await importSparseList(page, 'Two films', true);
   await openCard(page, `?date=${SPARSE.neighborDate}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(SPARSE.neighbor.title);
-  await expect(page.locator('.card-meta')).toContainText('From Two films');
+  await expect(page.locator('.card-source')).toContainText('From Two films');
   await expect(page).toHaveURL(new RegExp(`v=${SPARSE.fingerprint}`));
 
   await page.getByRole('button', { name: 'Next day', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/Nothing/);
-  await expect(page.locator('.card-meta')).toContainText('From Default collection');
+  await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
   await expect(page).toHaveURL(new RegExp(`v=${SAMPLE.fingerprint}`));
   await expect(page.locator('.strip-day.is-selected .strip-dot')).toHaveClass(/is-on/);
   await expect(page.locator('.card')).not.toContainText(/Closest:|Next:/);
@@ -26,7 +26,7 @@ test('Default recommendations can be disabled, remembered and enabled again', as
   await importSparseList(page, 'Two films', true);
   await openCard(page, `?date=${SPARSE.emptyDate}`);
   await openYourList(page);
-  const setting = page.getByRole('checkbox', { name: 'Include the default collection' });
+  const setting = page.getByRole('checkbox', { name: 'Include the Film for the Day collection' });
   await expect(setting).toBeChecked();
   await setting.uncheck();
   await page.getByTitle('Films, your list and settings').click();
@@ -38,12 +38,12 @@ test('Default recommendations can be disabled, remembered and enabled again', as
   await openYourList(page);
   await expect(setting).not.toBeChecked();
   await page.getByTitle('Films, your list and settings').click();
-  await page.getByRole('button', { name: 'Include the default collection', exact: true }).click();
-  await expect(page.locator('.card-meta')).toContainText('From Default collection');
+  await page.getByRole('button', { name: 'Include the Film for the Day collection', exact: true }).click();
+  await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
   await expect(page.locator('.card-title')).toBeFocused();
   await page.reload();
   await waitForCard(page);
-  await expect(page.locator('.card-meta')).toContainText('From Default collection');
+  await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
 });
 
 test('A default recommendation keeps its film when shared and reloaded', async ({ page }) => {
@@ -63,6 +63,6 @@ test('A default recommendation keeps its film when shared and reloaded', async (
   await page.goto(link);
   await waitForCard(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
-  await expect(page.locator('.card-meta')).toContainText('From Default collection');
+  await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
   expect(wikidataRequests).toBe(0);
 });

@@ -20,11 +20,8 @@ test.describe('Your list', () => {
   test('Y01 build with nothing pasted is refused', async ({ page }) => {
     await openCard(page);
     await openYourList(page);
-    await page.getByRole('button', { name: 'Build list' }).click();
-    await expect(page.getByRole('alert')).toHaveText(
-      'Drop a file or paste some IMDb links or IDs first.'
-    );
-    await expect(page.getByRole('heading', { name: 'Sample list' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Build list' })).toBeDisabled();
+    await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
   });
 
   test('Y02 junk paste is refused', async ({ page }) => {
@@ -33,14 +30,14 @@ test.describe('Your list', () => {
     await page.getByRole('textbox', { name: /Or paste IMDb/ }).fill('{');
     await page.getByRole('button', { name: 'Build list' }).click();
     await expect(page.getByRole('alert')).toContainText(/No films found|Couldn't read that/);
-    await expect(page.getByRole('heading', { name: 'Sample list' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
   });
 
   test('Y03 a dates.json backup imports with no network', async ({ page }) => {
     await openCard(page);
     await page.route('https://query.wikidata.org/**', (route) => route.abort());
     await importSampleList(page, 'Friday night');
-    await expect(listButton(page).locator('.topbar-list-name')).toHaveText('Friday night');
+    await expect(page.locator('.card-import-notice strong')).toHaveText('Friday night is ready');
     await openFilms(page);
     await expect(page.getByRole('tab', { name: `Films (${SAMPLE.filmCount})` })).toBeVisible();
   });
@@ -54,7 +51,7 @@ test.describe('Your list', () => {
     await importSparseList(page, 'Friday night', true);
     await expectAddressDate(page, SPARSE.emptyDate);
     await expect(notice).toBeInViewport();
-    await expect(page.locator('.card-meta')).toContainText('From Default collection');
+    await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
     await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/No match/);
     await expect(page.getByRole('link', { name: /IMDb/ })).toBeInViewport();
 
@@ -76,7 +73,7 @@ test.describe('Your list', () => {
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('sample');
     await page.getByRole('button', { name: 'Restore backup' }).click();
     await waitForCard(page);
-    await expect(listButton(page).locator('.topbar-list-name')).toHaveText('sample');
+    await expect(page.getByText('sample is ready', { exact: true })).toBeVisible();
     await openYourList(page);
     await expect(page.locator('.list-row-name')).toHaveText('sample');
     const downloadPromise = page.waitForEvent('download');
@@ -95,7 +92,7 @@ test.describe('Your list', () => {
     await expect(page.locator('.dropzone-main')).toHaveText('dates.json');
     await expect(page.getByRole('textbox', { name: /Or paste IMDb/ })).toHaveValue('');
     await expect(page.getByRole('button', { name: 'Restore backup' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Sample list' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
   });
 
   test('a chosen file stays out of the paste box, and pasted text takes over', async ({ page }) => {
@@ -106,7 +103,7 @@ test.describe('Your list', () => {
     const paste = page.getByRole('textbox', { name: /Or paste IMDb/ });
     await expect(paste).toHaveValue('');
     await expect(page.getByRole('button', { name: 'Restore backup' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Sample list' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
 
     await paste.fill('tt0133093');
     const note = page.getByText('The pasted text will be used. Clear it to use dates.json.');
@@ -117,7 +114,7 @@ test.describe('Your list', () => {
     await paste.fill('');
     await expect(note).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Restore backup' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Sample list' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
   });
 
   test('the import draft survives tab and card navigation', async ({ page }) => {
@@ -169,14 +166,15 @@ test.describe('Your list', () => {
       await other.clock.setFixedTime(new Date(2027, 1, 20, 12));
       await openCard(other);
       await importSparseList(other, 'Saturday night', true);
-      await expect(listButton(other).locator('.topbar-list-name')).toHaveText('Saturday night');
+      await expect(other.getByText('Saturday night is ready', { exact: true })).toBeVisible();
       releaseLookup();
 
       await expect(page.getByRole('alert')).toContainText('Your list changed in another tab.');
-      await expect(listButton(page).locator('.topbar-list-name')).toHaveText('Saturday night');
+      await expect(page.locator('.list-row-name')).toHaveText('Saturday night');
       await expect(page.locator('.dropzone-main')).toHaveText('friday.csv');
       await page.reload();
-      await expect(listButton(page).locator('.topbar-list-name')).toHaveText('Saturday night');
+      await openYourList(page);
+      await expect(page.locator('.list-row-name')).toHaveText('Saturday night');
     } finally {
       releaseLookup();
     }
@@ -197,7 +195,7 @@ test.describe('Your list', () => {
     await expect(page.getByRole('alert')).toHaveText(
       'Everything in there is a TV series. Only films can be added.'
     );
-    await expect(page.getByRole('heading', { name: 'Sample list' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
   });
 
   test('Y08 the current list appears first and replacement is opt-in', async ({ page }) => {
@@ -239,13 +237,13 @@ test.describe('Your list', () => {
     await expect(page.getByRole('alert')).toContainText('Couldn’t reach Wikidata. Your current list is safe.', {
       timeout: 15_000,
     });
-    await expect(listButton(page).locator('.topbar-list-name')).toHaveText('Friday night');
+    await expect(page.locator('.list-row-name')).toHaveText('Friday night');
     await expect(page.locator('.dropzone-main')).toHaveText('new-list.csv');
 
     wikidataAvailable = true;
     await page.getByRole('button', { name: 'Try again' }).click();
     await waitForCard(page);
-    await expect(listButton(page).locator('.topbar-list-name')).toHaveText('new-list');
+    await expect(page.getByText('new-list is ready', { exact: true })).toBeVisible();
   });
 
   test('Y09 rename can cancel or save', async ({ page }) => {
@@ -257,14 +255,12 @@ test.describe('Your list', () => {
     await name.fill('Saturday');
     await page.getByRole('button', { name: 'Cancel' }).click();
     await expect(page.locator('.list-row-name')).toHaveText('Friday night');
-    await expect(listButton(page).locator('.topbar-list-name')).toHaveText('Friday night');
 
     await page.getByRole('button', { name: 'Rename' }).click();
     const saved = page.getByRole('textbox', { name: 'List name' });
     await saved.fill('Saturday night');
     await saved.press('Enter');
     await expect(page.locator('.list-row-name')).toHaveText('Saturday night');
-    await expect(listButton(page).locator('.topbar-list-name')).toHaveText('Saturday night');
     await expect(page.getByRole('button', { name: 'Rename' })).toBeFocused();
 
     await page.getByRole('button', { name: 'Rename' }).click();
@@ -279,17 +275,17 @@ test.describe('Your list', () => {
     await importSampleList(page, 'Friday night');
     await openYourList(page);
     await page.getByRole('button', { name: 'Remove' }).click();
-    await expect(page.getByRole('alert')).toContainText(/go back to the sample/);
+    await expect(page.getByRole('alert')).toContainText(/return to the Film for the Day collection/);
     await expect(page.getByRole('button', { name: 'Keep it' })).toBeFocused();
     await page.getByRole('button', { name: 'Keep it' }).click();
     await expect(page.getByRole('button', { name: 'Yes, remove' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Remove' })).toBeFocused();
-    await expect(listButton(page).locator('.topbar-list-name')).toHaveText('Friday night');
+    await expect(page.locator('.list-row-name')).toHaveText('Friday night');
 
     await page.getByRole('button', { name: 'Remove' }).click();
     await page.getByRole('button', { name: 'Yes, remove' }).click();
-    await expect(listButton(page)).toContainText('Sample list');
-    await expect(page.getByRole('heading', { name: 'Add your own list' })).toBeFocused();
+    await expect(listButton(page)).toContainText('Library');
+    await expect(page.getByRole('heading', { name: 'Add your list' })).toBeFocused();
   });
 
   test('Y11 download backup restores in a fresh browser', async ({

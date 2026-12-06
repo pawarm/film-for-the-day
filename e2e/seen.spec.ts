@@ -25,7 +25,7 @@ async function importFourFilms(page: Page) {
   await page.getByRole('button', { name: 'Restore backup' }).click();
   await waitForCard(page);
   await openYourList(page);
-  await page.getByRole('checkbox', { name: 'Include the default collection' }).uncheck();
+  await page.getByRole('checkbox', { name: 'Include the Film for the Day collection' }).uncheck();
   await listButton(page).click();
   await waitForCard(page);
 }
@@ -35,6 +35,7 @@ test('seen films persist across reloads, dates and library navigation, and can b
   await expect(page.locator('h1')).toHaveText('Film 1');
   await seenButton(page).click();
   await expect(page.locator('h1')).toHaveText('Film 2');
+  await expect(page.getByText('Film 1 marked as seen.')).toBeVisible();
   await page.reload();
   await waitForCard(page);
   await expect(page.locator('h1')).toHaveText('Film 2');
@@ -42,7 +43,10 @@ test('seen films persist across reloads, dates and library navigation, and can b
   await expect(page.locator('h1')).toHaveText('Film 2');
   await listButton(page).click();
   await page.getByRole('tab', { name: 'Seen (1)', exact: true }).click();
-  await expect(page.getByText('Film 1', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Seen across all lists' })).toBeVisible();
+  await page.getByRole('button', { name: 'Film 1', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('Film 1');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: 'Mark Film 1 as unseen', exact: true }).click();
   await listButton(page).click();
   await expect(page.locator('h1')).toHaveText('Film 1');
@@ -76,12 +80,12 @@ test('watching the last personal match uses the default collection only when ena
   await importSparseList(page, 'Two films', true);
   await expect(page.locator('h1')).toHaveText(SPARSE.neighbor.title);
   await seenButton(page).click();
-  await expect(page.locator('.card-meta')).toContainText('From Default collection');
+  await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
   await expect(page.locator('h1')).not.toHaveText(SPARSE.neighbor.title);
   await page.getByRole('button', { name: /^Undo marking/ }).click();
   await expect(page.locator('h1')).toHaveText(SPARSE.neighbor.title);
   await openYourList(page);
-  await page.getByRole('checkbox', { name: 'Include the default collection' }).uncheck();
+  await page.getByRole('checkbox', { name: 'Include the Film for the Day collection' }).uncheck();
   await listButton(page).click();
   await seenButton(page).click();
   await expect(page.locator('h1')).toHaveText('You’ve seen all this day’s picks.');

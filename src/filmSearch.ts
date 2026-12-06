@@ -12,9 +12,13 @@ function normalize(text: string): string {
 export function indexFilmSearch(titles: TitleRecord[]) {
   return titles.map((film) => ({
     film,
-    fields: [film.title, film.title_pl, ...(film.directors ?? []), ...(film.cast ?? [])]
-      .filter((name): name is string => !!name)
-      .map(normalize),
+    fields: [
+      ...[film.title, film.title_pl].filter((title): title is string => !!title)
+        .map(title => ({ text: normalize(title), credit: null })),
+      ...[...(film.directors ?? []), ...(film.cast ?? [])]
+        .filter(Boolean)
+        .map(credit => ({ text: normalize(credit), credit })),
+    ],
   }));
 }
 
@@ -57,25 +61,30 @@ function phraseDistance(query: string[], field: string): number {
   return best;
 }
 
-export function searchFilms(index: ReturnType<typeof indexFilmSearch>, text: string): TitleRecord[] {
+export function searchFilms(index: ReturnType<typeof indexFilmSearch>, text: string) {
   const trimmed = text.trim();
-  if (!trimmed) return index.map(({ film }) => film);
+  if (!trimmed) return index.map(({ film }) => ({ film, credit: null }));
   const query = normalize(trimmed);
   if (!query) return [];
-  const direct = index.filter(({ film, fields }) =>
-    film.id.includes(query) || fields.some((field) => field.includes(query))
-  );
-  if (direct.length) return direct.map(({ film }) => film);
+  const direct = index.flatMap(({ film, fields }) => {
+    const field = fields.find(field => field.text.includes(query));
+    return field || film.id.includes(query) ? [{ film, credit: field?.credit ?? null }] : [];
+  });
+  if (direct.length) return direct;
   if (/^(tt)?\d+$/.test(query)) return [];
 
   const words = query.split(' ');
   if (words.every((word) => word.length < 4)) return [];
-  return index
-    .map(({ film, fields }) => ({
-      film,
-      score: Math.min(...fields.map((field) => phraseDistance(words, field))),
-    }))
-    .filter(({ score }) => Number.isFinite(score))
-    .sort((a, b) => a.score - b.score)
-    .map(({ film }) => film);
+  return index.map(({ film, fields }) => {
+    let score = Infinity;
+    let credit: string | null = null;
+    for (const field of fields) {
+      const distance = phraseDistance(words, field.text);
+      if (distance < score) {
+        score = distance;
+        credit = field.credit;
+      }
+    }
+    return { film, credit, score };
+  }).filter(result => Number.isFinite(result.score)).sort((a, b) => a.score - b.score);
 }

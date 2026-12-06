@@ -9,7 +9,7 @@ import { collect, exactMatchIndex } from './engine/pick';
 import { applyDateEdits } from './engine/dateEdits';
 import { withCurrentCalendarNames } from './engine/themed';
 import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/region';
-import { listDisplayName, SAMPLE_LIST_NAME } from './engine/storage';
+import { COLLECTION_NAME, listDisplayName, SAMPLE_LIST_NAME } from './engine/storage';
 import { dayFilms, hasExtras, leadOf } from './cardContent';
 import { factOrderKey } from './factOrder';
 import { withoutSeries } from './engine/titleTypes';
@@ -151,10 +151,6 @@ export const App: React.FC = () => {
       ),
     [activeList, dateEdits]
   );
-  const inspectedFilm = view === 'list' && inspectedId
-    ? titles.find((film) => film.id === inspectedId) ?? null
-    : null;
-
   const sampleTitles = useMemo(
     () => applyDateEdits(
       withCurrentCalendarNames(withoutSeries(sample?.dataset?.titles ?? []).films),
@@ -162,6 +158,11 @@ export const App: React.FC = () => {
     ),
     [sample, sampleDateEdits]
   );
+  const inspectedFilm = view === 'list' && inspectedId
+    ? titles.find((film) => film.id === inspectedId)
+      ?? sampleTitles.find((film) => film.id === inspectedId)
+      ?? (seenFilms[inspectedId] ? { id: inspectedId, title: seenFilms[inspectedId], dates: [] } : null)
+    : null;
   const ownPicks = useMemo(
     () => dayFilms(collect(titles, selectedDate, undefined, homeRegion)),
     [titles, selectedDate, homeRegion]
@@ -232,8 +233,17 @@ export const App: React.FC = () => {
   const factScope = showingCompletion ? `watched:${completedDay.watchedAt}` : recommendationList.name;
   const cardFactKey = cardLeadId ? factOrderKey(factScope, iso, cardLeadId) : null;
   const recommendationSource = !activeList.isBuiltin && !showingShared
-    ? usingSample ? 'Default collection' : listDisplayName(activeList)
+    ? usingSample ? COLLECTION_NAME : listDisplayName(activeList)
     : undefined;
+  const previousMatch = useMemo(() => {
+    if (cardLeadId || exhausted || waitingForList || activeList.isBuiltin || includeSample || !titles.length) return null;
+    // Search the archive only. Eight years covers leap days across a skipped century.
+    for (let days = 1; days <= 366 * 8; days++) {
+      const date = addDays(selectedDate, -days);
+      if (hasMatch(date)) return date;
+    }
+    return null;
+  }, [cardLeadId, exhausted, waitingForList, activeList.isBuiltin, includeSample, titles, selectedDate, hasMatch]);
   const needsReveal = isToday && !revealed && !linkedToday && !showingCompletion && Boolean(cardLeadId) && !waitingForList;
 
   useEffect(() => {
@@ -386,12 +396,6 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [view, modalOpen, shiftDay]);
 
-  const listLabel = waitingForList
-    ? ''
-    : activeList.isBuiltin
-    ? `${listDisplayName(activeList)} · add yours`
-    : listDisplayName(activeList);
-
   return (
     <div ref={shellRef} className={`app-shell ${view === 'card' ? 'is-card' : ''} ${isToday && revealed ? 'is-revealed' : ''}`}>
       <Topbar
@@ -399,7 +403,6 @@ export const App: React.FC = () => {
         selectedDate={selectedDate}
         today={today}
         daysFromToday={daysFromToday}
-        listLabel={listLabel}
         homeRegion={homeRegion}
         onHomeRegionChange={selectHomeRegion}
         onPickDate={selectDate}
@@ -444,6 +447,7 @@ export const App: React.FC = () => {
             <TitleCard
               key={cardKey}
               picks={shownPicks}
+              previousMatch={previousMatch}
               exhausted={exhausted}
               onManageSeen={manageSeenFilms}
               onEnableSample={!activeList.isBuiltin && !includeSample ? enableSampleFromCard : undefined}
@@ -496,8 +500,7 @@ export const App: React.FC = () => {
             onShowCard={() => setView('card')}
             onListBuilt={showNewList}
             onListChanged={refreshList}
-            onInspect={(film) => openFilmDetails(film.id)}
-            onScreen={selectedDate}
+            onInspect={openFilmDetails}
           />
         </Suspense>
       )}

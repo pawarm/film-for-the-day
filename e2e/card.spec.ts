@@ -98,7 +98,8 @@ test.describe('Card', () => {
     await openCard(page, `?date=${SPARSE.emptyDate}`);
     await expect(page.getByRole('heading', { name: 'No match for 2 December.' })).toBeVisible();
     await expect(seenButton(page)).toHaveCount(0);
-    await expect(page.locator('.card-reason')).toContainText('Look for a match in the default collection.');
+    await page.getByRole('button', { name: 'See the pick for 1 December' }).click();
+    await expect(page.locator('h1')).toHaveText(SPARSE.neighbor.title);
   });
 
   test('an empty day never names a later film', async ({ page }) => {
@@ -109,7 +110,7 @@ test.describe('Card', () => {
       await openCard(page, `?date=${date}`);
       const card = page.getByRole('main');
       await expect(card.getByRole('heading', { name: /^No match for/ })).toBeVisible();
-      await expect(card.locator('.card-reason')).toContainText('Look for a match in the default collection.');
+      await expect(card.getByRole('button', { name: /^See the pick for/ })).toBeVisible();
     }
   });
 

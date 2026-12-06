@@ -1,8 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ListsPanel } from './ListsPanel';
 import { indexFilmSearch, searchFilms } from '../filmSearch';
-import { shownDateCount } from '../engine/dateSheet';
-import type { CalDate } from '../engine/calendar';
 import { creditByline } from '../engine/credits';
 import { localTitle, type HomeRegion } from '../engine/region';
 import { listDisplayName, type StoredList } from '../engine/storage';
@@ -26,8 +24,7 @@ interface ListViewProps {
   onListBuilt: (showCard: boolean) => Promise<void>;
   /** The list was rebuilt or cleared. */
   onListChanged: () => Promise<void>;
-  onInspect: (film: TitleRecord) => void;
-  onScreen: CalDate;
+  onInspect: (id: string) => void;
 }
 
 export type ListTab = 'titles' | 'lists' | 'seen';
@@ -85,7 +82,6 @@ export const ListView: React.FC<ListViewProps> = ({
   onListBuilt,
   onListChanged,
   onInspect,
-  onScreen,
 }) => {
   const seenTabRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -143,7 +139,9 @@ export const ListView: React.FC<ListViewProps> = ({
   return (
     <div className="list-page" hidden={!visible}>
       <div className="view-head">
-        <h2 className="view-title">{listDisplayName(list)}</h2>
+        {tab !== 'lists' && (
+          <h2 className="view-title">{tab === 'seen' ? 'Seen across all lists' : listDisplayName(list)}</h2>
+        )}
         <div className="view-tabs" role="tablist" aria-label="List view">
           {tabs.map((t, index) => (
             <button
@@ -212,25 +210,25 @@ export const ListView: React.FC<ListViewProps> = ({
                   {s.label}
                 </button>
               ))}
+              <span className="search-count" role="status">{query.trim() && `${shownTitles.length} result${shownTitles.length === 1 ? '' : 's'}`}</span>
             </div>
 
             {shownTitles.length === 0 ? (
               <p className="section-lede">No films match “{query}”.</p>
             ) : (
               <ul className="title-rows">
-                {shownTitles.map((t) => {
+                {shownTitles.map(({ film: t, credit }) => {
                   const localized = localTitle(t.title, t.title_pl, homeRegion);
-                  // Count applicable dates, with corroborating premieres grouped.
-                  const dates = shownDateCount(t, onScreen, homeRegion);
+                  const byline = creditByline(t.directors);
                   const meta = [
                     localized,
-                    creditByline(t.directors),
-                    `${dates} date${dates === 1 ? '' : 's'}`,
+                    byline,
+                    credit && !byline?.split(', ').includes(credit) ? credit : null,
                     seenFilms[t.id] ? 'Seen' : null,
                   ].filter(Boolean);
                   return (
                     <li key={t.id}>
-                      <button className="title-row" onClick={() => onInspect(t)}>
+                      <button className="title-row" onClick={() => onInspect(t.id)}>
                         <span className="title-row-name">
                           {t.title}
                           {t.year && <span className="title-row-year"> {t.year}</span>}
@@ -254,7 +252,7 @@ export const ListView: React.FC<ListViewProps> = ({
             <ul className="title-rows">
               {Object.entries(seenFilms).map(([id, title]) => (
                 <li key={id} className="seen-film-row">
-                  <span className="title-row-name">{title}</span>
+                  <button className="seen-title title-row-name" onClick={() => onInspect(id)}>{title}</button>
                   <button type="button" className="text-btn" onClick={() => onMarkUnseen(id)} aria-label={`Mark ${title} as unseen`}>
                     Mark as unseen
                   </button>

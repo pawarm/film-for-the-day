@@ -134,6 +134,6 @@ describe('listDisplayName', () => {
     expect(listDisplayName({ name: 'watchlist', title: 'Friday night' })).toBe('Friday night');
     expect(listDisplayName({ name: 'watchlist', title: 'watchlist' })).toBe('watchlist');
     expect(listDisplayName({ name: 'horror' })).toBe('horror');
-    expect(listDisplayName({ name: 'sample', title: 'x', isBuiltin: true })).toBe('Sample list');
+    expect(listDisplayName({ name: 'sample', title: 'x', isBuiltin: true })).toBe('Film for the Day collection');
   });
 });

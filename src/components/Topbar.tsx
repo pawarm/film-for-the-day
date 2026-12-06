@@ -22,8 +22,6 @@ interface TopbarProps {
   selectedDate: CalDate;
   today: CalDate;
   daysFromToday: number;
-  /** The list's name for the right-hand button; empty while lists load. */
-  listLabel: string;
   homeRegion: HomeRegion;
   onHomeRegionChange: (region: HomeRegion) => void;
   onPickDate: (date: CalDate) => void;
@@ -41,7 +39,6 @@ export const Topbar: React.FC<TopbarProps> = ({
   selectedDate,
   today,
   daysFromToday,
-  listLabel,
   homeRegion,
   onHomeRegionChange,
   onPickDate,
@@ -50,20 +47,16 @@ export const Topbar: React.FC<TopbarProps> = ({
   onToggleView,
   onShowCard,
 }) => {
-  const addYours = ' · add yours';
-  const hasHint = listLabel.endsWith(addYours);
-  const listName = hasHint ? listLabel.slice(0, -addYours.length) : listLabel;
-
   return (
     <header className="topbar">
       {view === 'card' ? (
         <div className="topbar-date">
           <DateSwitch selectedDate={selectedDate} today={today} onPickDate={onPickDate} hasMatch={hasMatch} />
           {daysFromToday !== 0 && (
-            <button type="button" className="date-relative" onClick={onBackToToday}>
+            <button type="button" className="date-relative" aria-label={`${relativeDay(daysFromToday)} · Back to today`} onClick={onBackToToday}>
               <span className="date-relative-when">{relativeDay(daysFromToday)}</span>
-              {' · '}
-              <span className="date-relative-back">Back to today</span>
+              <span className="date-relative-separator"> · </span>
+              <span className="date-relative-back"><span className="back-to-prefix">Back to </span>today</span>
             </button>
           )}
         </div>
@@ -76,16 +69,11 @@ export const Topbar: React.FC<TopbarProps> = ({
       <div className="topbar-side">
         <button
           className={`text-btn topbar-list ${view === 'list' ? 'is-active' : ''}`}
+          aria-pressed={view === 'list'}
           onClick={onToggleView}
           title="Films, your list and settings"
         >
-          {listName ? (
-            <span className="topbar-list-name">{listName}</span>
-          ) : (
-            <span className="skeleton skeleton-list topbar-list-name" aria-hidden="true" />
-          )}
-          {hasHint && <span className="topbar-hint">{addYours}</span>}
-          <span className="topbar-list-compact">Films</span>
+          Library
         </button>
         <HomeSwitch homeRegion={homeRegion} onChange={onHomeRegionChange} />
         <ThemeSwitch />
