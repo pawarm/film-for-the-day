@@ -11,6 +11,7 @@ The app starts with the Film for the Day collection of 560 films from 2023 or ea
 ```bash
 npm install
 npm run dev      # start local dev server
+npm run typecheck  # check app, scripts, and test tooling
 npm test         # run engine unit tests (Vitest)
 npm run build    # build static bundle into dist/
 

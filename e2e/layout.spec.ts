@@ -10,7 +10,6 @@ import {
   openYourList,
   SAMPLE,
   SPARSE,
-  swipeCard,
   waitForCard,
 } from './app';
 import { expect, test } from './fixtures';

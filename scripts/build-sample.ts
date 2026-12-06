@@ -148,7 +148,7 @@ async function main(): Promise<void> {
   const halloween = collect(records, { year, month: 10, day: 31 }).map((p) => p.film.title);
   const today = collect(records, { year, month: 11, day: 27 });
   const rounds = today.filter((p) =>
-    p.reasons.some((r) => r.delta === 0 && r.age !== null && STRONG_ROUNDS.has(r.age))
+    p.reasons.some((r) => r.delta === 0 && typeof r.age === 'number' && STRONG_ROUNDS.has(r.age))
   );
 
   console.log(`Wrote ${records.length} titles (${stats.with_any_date} with dates).`);
