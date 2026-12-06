@@ -34,6 +34,8 @@ function hidePremiere(film: TitleRecord): TitleRecord {
 function renderList(film: TitleRecord) {
   render(
     <ListView
+      tab="titles"
+      onTabChange={vi.fn()}
       list={list}
       titles={[film]}
       seenFilms={{}}

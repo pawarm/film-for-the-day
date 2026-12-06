@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ListTab } from './components/ListView';
 import { DayNav } from './components/DayNav';
 import { DayStrip } from './components/DayStrip';
 import { CardSkeleton, DailyReveal, TitleCard } from './components/TitleCard';
@@ -68,10 +69,15 @@ export const App: React.FC = () => {
   const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen, today));
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
   const [includeSample, setIncludeSample] = useState(() => readPref('includeSample') !== 'no');
+  const changeIncludeSample = (enabled: boolean) => {
+    writePref('includeSample', enabled ? 'yes' : 'no');
+    setIncludeSample(enabled);
+  };
   const { seenFilms, watchedDays, markSeen, markUnseen, finishDay } = useSeenFilms();
   const completedDay = watchedDays[todayIso];
   const [lastSeen, setLastSeen] = useState<{ id: string; title: string; iso: string; shared: SharedFilm | null; url: string } | null>(null);
   const [view, setView] = useState<View>('card');
+  const [libraryTab, setLibraryTab] = useState<ListTab>('titles');
   // Load the library on first visit, then keep its draft and active import mounted.
   const [libraryOpened, setLibraryOpened] = useState(false);
   const showLibrary = useCallback(() => {
@@ -95,6 +101,7 @@ export const App: React.FC = () => {
   const [homeRegion, setHomeRegion] = useState<HomeRegion>(() => readHomeRegion());
   const shellRef = useRef<HTMLDivElement>(null);
   const previousDate = useRef(selectedDate);
+  const focusAfterEnablingSample = useRef(false);
 
   useLayoutEffect(() => {
     const delta = diffDays(selectedDate, previousDate.current);
@@ -236,6 +243,24 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (!pickedDate && iso !== bootIso) setSelectedFilm(null);
   }, [pickedDate, iso, bootIso]);
+
+  useEffect(() => {
+    if (!focusAfterEnablingSample.current || waitingForList || view !== 'card') return;
+    focusAfterEnablingSample.current = false;
+    shellRef.current
+      ?.querySelector<HTMLElement>('main.card .daily-reveal-button, main.card .card-title')
+      ?.focus({ preventScroll: true });
+  }, [includeSample, waitingForList, view]);
+
+  const enableSampleFromCard = () => {
+    focusAfterEnablingSample.current = true;
+    changeIncludeSample(true);
+  };
+
+  const manageSeenFilms = () => {
+    setLibraryTab('seen');
+    showLibrary();
+  };
 
   const revealFilm = () => {
     reveal((update) => withViewTransition('reveal', () => {
@@ -420,6 +445,8 @@ export const App: React.FC = () => {
               key={cardKey}
               picks={shownPicks}
               exhausted={exhausted}
+              onManageSeen={manageSeenFilms}
+              onEnableSample={!activeList.isBuiltin && !includeSample ? enableSampleFromCard : undefined}
               completed={showingCompletion}
               onUndoCompleted={undoCompletedDay}
               onWatchedToday={
@@ -457,15 +484,14 @@ export const App: React.FC = () => {
         <Suspense fallback={null}>
           <ListView
             visible={view === 'list'}
+            tab={libraryTab}
+            onTabChange={setLibraryTab}
             list={activeList}
             titles={titles}
             seenFilms={seenFilms}
             onMarkUnseen={markUnseen}
             includeSample={includeSample}
-            onIncludeSampleChange={(enabled) => {
-              writePref('includeSample', enabled ? 'yes' : 'no');
-              setIncludeSample(enabled);
-            }}
+            onIncludeSampleChange={changeIncludeSample}
             homeRegion={homeRegion}
             onShowCard={() => setView('card')}
             onListBuilt={showNewList}

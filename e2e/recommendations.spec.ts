@@ -37,9 +37,10 @@ test('Default recommendations can be disabled, remembered and enabled again', as
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('No match for 2 December.');
   await openYourList(page);
   await expect(setting).not.toBeChecked();
-  await setting.check();
   await page.getByTitle('Films, your list and settings').click();
+  await page.getByRole('button', { name: 'Include the default collection', exact: true }).click();
   await expect(page.locator('.card-meta')).toContainText('From Default collection');
+  await expect(page.locator('.card-title')).toBeFocused();
   await page.reload();
   await waitForCard(page);
   await expect(page.locator('.card-meta')).toContainText('From Default collection');

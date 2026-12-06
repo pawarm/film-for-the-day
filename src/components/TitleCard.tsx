@@ -15,6 +15,8 @@ interface TitleCardProps {
    *  a film from the day before can be offered as a suggestion. */
   picks: PickResult[];
   exhausted?: boolean;
+  onManageSeen?: () => void;
+  onEnableSample?: () => void;
   completed?: boolean;
   onWatchedToday?: () => void;
   onSeen?: () => void;
@@ -244,6 +246,8 @@ function TitleWithTail({ title, tail, onClick }: { title: string; tail: string; 
 export const TitleCard: React.FC<TitleCardProps> = ({
   picks,
   exhausted = false,
+  onManageSeen,
+  onEnableSample,
   completed = false,
   onWatchedToday,
   onSeen,
@@ -343,13 +347,19 @@ export const TitleCard: React.FC<TitleCardProps> = ({
 
   if (!lead) {
     const closest = exhausted ? null : closestShown(picks, selectedDate, todayCalDate());
+    const manageSeen = exhausted ? onManageSeen : undefined;
     return (
       <main className="card" {...swipeHandlers}>
-        <h1 className="card-title is-empty" data-size="sm">
+        <h1 className="card-title is-empty" data-size="sm" tabIndex={-1}>
           {exhausted ? 'You’ve seen all this day’s picks.' : isToday ? 'No match today.' : `No match for ${fmtDmy(selectedDate.day, selectedDate.month)}.`}
         </h1>
-        {(exhausted || !closest) && (
-          <p className="card-reason">{isToday ? 'Come back tomorrow for a new recommendation.' : 'A new recommendation arrives each day.'}</p>
+        {exhausted && (
+          <p className="card-reason">Mark a film as unseen to include it in recommendations again.</p>
+        )}
+        {!exhausted && !closest && (
+          <p className="card-reason">
+            {onEnableSample ? 'Look for a match in the default collection.' : 'Browse earlier dates for another pick.'}
+          </p>
         )}
         {closest && (
           <p className="card-reason">
@@ -360,6 +370,20 @@ export const TitleCard: React.FC<TitleCardProps> = ({
               onClick={() => onJumpTo(addDays(selectedDate, closest.delta))}
             />
           </p>
+        )}
+        {(manageSeen || onEnableSample) && (
+          <div className="card-actions">
+            {manageSeen && (
+              <button type="button" className="btn btn-primary" onClick={manageSeen}>
+                Manage seen films
+              </button>
+            )}
+            {onEnableSample && (
+              <button type="button" className={manageSeen ? 'btn' : 'btn btn-primary'} onClick={onEnableSample}>
+                Include the default collection
+              </button>
+            )}
+          </div>
         )}
         <div className="card-links">
           <ShareLinks url={shareUrl} title={pageTitle(null)} />

@@ -481,7 +481,7 @@ describe('empty day', () => {
     });
     expect(screen.getByRole('heading', { name: 'No match today.' })).toBeTruthy();
     expect(screen.queryByText(/Closest:/)).toBeNull();
-    expect(screen.getByText('Come back tomorrow for a new recommendation.')).toBeTruthy();
+    expect(screen.getByText('Browse earlier dates for another pick.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Network/ })).toBeNull();
     expect(screen.queryByText(/coming year/)).toBeNull();
   });

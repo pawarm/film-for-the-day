@@ -92,13 +92,13 @@ test.describe('Card', () => {
     await expect(heading).toHaveText(first);
   });
 
-  test('an empty personal-list day waits for another day', async ({ page }) => {
+  test('an empty personal-list day offers the default collection', async ({ page }) => {
     await openCard(page);
     await importSparseList(page);
     await openCard(page, `?date=${SPARSE.emptyDate}`);
     await expect(page.getByRole('heading', { name: 'No match for 2 December.' })).toBeVisible();
     await expect(seenButton(page)).toHaveCount(0);
-    await expect(page.locator('.card-reason')).toContainText('A new recommendation arrives each day.');
+    await expect(page.locator('.card-reason')).toContainText('Look for a match in the default collection.');
   });
 
   test('an empty day never names a later film', async ({ page }) => {
@@ -109,7 +109,7 @@ test.describe('Card', () => {
       await openCard(page, `?date=${date}`);
       const card = page.getByRole('main');
       await expect(card.getByRole('heading', { name: /^No match for/ })).toBeVisible();
-      await expect(card.locator('.card-reason')).toContainText('A new recommendation arrives each day.');
+      await expect(card.locator('.card-reason')).toContainText('Look for a match in the default collection.');
     }
   });
 

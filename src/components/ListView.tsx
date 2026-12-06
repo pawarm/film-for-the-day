@@ -11,6 +11,8 @@ import { readPref, writePref } from '../prefs';
 
 interface ListViewProps {
   visible?: boolean;
+  tab: ListTab;
+  onTabChange: (tab: ListTab) => void;
   /** Your list, or the sample until you build one. */
   list: StoredList;
   titles: TitleRecord[];
@@ -28,7 +30,7 @@ interface ListViewProps {
   onScreen: CalDate;
 }
 
-type ListTab = 'titles' | 'lists' | 'seen';
+export type ListTab = 'titles' | 'lists' | 'seen';
 
 type FilmSort = 'list' | 'title';
 
@@ -70,6 +72,8 @@ const byTitle = (a: TitleRecord, b: TitleRecord) =>
 
 export const ListView: React.FC<ListViewProps> = ({
   visible = true,
+  tab,
+  onTabChange,
   list,
   titles,
   seenFilms,
@@ -83,7 +87,10 @@ export const ListView: React.FC<ListViewProps> = ({
   onInspect,
   onScreen,
 }) => {
-  const [tab, setTab] = useState<ListTab>('titles');
+  const seenTabRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (visible && tab === 'seen') seenTabRef.current?.focus();
+  }, [visible, tab]);
   const tabsId = useId();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<FilmSort>(readFilmSort);
@@ -129,7 +136,7 @@ export const ListView: React.FC<ListViewProps> = ({
     }
     event.preventDefault();
     const id = tabs[next].id;
-    setTab(id);
+    onTabChange(id);
     document.getElementById(tabId(id))?.focus();
   };
 
@@ -142,13 +149,14 @@ export const ListView: React.FC<ListViewProps> = ({
             <button
               key={t.id}
               id={tabId(t.id)}
+              ref={t.id === 'seen' ? seenTabRef : undefined}
               type="button"
               role="tab"
               tabIndex={tab === t.id ? 0 : -1}
               aria-selected={tab === t.id}
               aria-controls={panelId(t.id)}
               className={`text-btn ${tab === t.id ? 'is-active' : ''}`}
-              onClick={() => setTab(t.id)}
+              onClick={() => onTabChange(t.id)}
               onKeyDown={(event) => onTabKeyDown(event, index)}
             >
               {t.label}
@@ -267,7 +275,7 @@ export const ListView: React.FC<ListViewProps> = ({
           onListBuilt={async (showCard) => {
             await onListBuilt(showCard);
             if (showCard) {
-              setTab('titles');
+              onTabChange('titles');
               setQuery('');
             }
           }}

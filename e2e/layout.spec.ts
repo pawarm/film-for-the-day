@@ -83,7 +83,7 @@ test.describe('Layout', () => {
       await openCard(page);
       await importSparseList(page);
       await openCard(page, `?date=${SPARSE.emptyDate}`);
-      await expect(page.locator('.card-reason')).toContainText('A new recommendation arrives each day.');
+      await expect(page.locator('.card-reason')).toContainText('Look for a match in the default collection.');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
 

@@ -62,6 +62,13 @@ test('all matching films are available and exhaustion never loops back', async (
   await page.reload();
   await waitForCard(page);
   await expect(page.locator('h1')).toHaveText('You’ve seen all this day’s picks.');
+  await page.getByRole('button', { name: 'Manage seen films' }).click();
+  const seenTab = page.getByRole('tab', { name: 'Seen (4)' });
+  await expect(seenTab).toHaveAttribute('aria-selected', 'true');
+  await expect(seenTab).toBeFocused();
+  await page.getByRole('button', { name: 'Mark Film 4 as unseen', exact: true }).click();
+  await listButton(page).click();
+  await expect(page.locator('h1')).toHaveText('Film 4');
 });
 
 test('watching the last personal match uses the default collection only when enabled', async ({ page }) => {
