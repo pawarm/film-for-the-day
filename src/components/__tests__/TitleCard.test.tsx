@@ -286,7 +286,7 @@ describe('page title', () => {
     expect(screen.queryByRole('link', { name: /IMDb/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /Letterboxd/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /Filmweb/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Heat' })).toBeTruthy();
     expect(screen.getByText('1995')).toBeTruthy();
   });
@@ -435,11 +435,11 @@ describe('Share', () => {
     expect(writeText).toHaveBeenCalledWith('https://example.test');
   });
 
-  it('hides Share with the other details', () => {
+  it('keeps sharing available in compact mode', () => {
     allowShare(vi.fn());
     renderCard([pick('Heat')], false);
-    expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Share' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
   });
 });
 

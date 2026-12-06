@@ -146,6 +146,12 @@ function ShareLinks({ url, title }: { url: string; title: string }) {
       {copyFailed && (
         <span className="card-copy-note" role="status">
           Couldn't copy
+          <input
+            aria-label="Film link"
+            readOnly
+            value={url}
+            onFocus={(event) => event.target.select()}
+          />
         </span>
       )}
     </>
@@ -510,29 +516,35 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             {pending?.credits && <span className="skeleton skeleton-meta" aria-hidden="true" />}
           </p>
         )}
-        {showExtras && (
-          <div className="card-links">
-            {cardLinks(lead.film, homeRegion).map((link) => (
-              <FilmExternalLink key={link.label} className="card-link" {...link} />
-            ))}
-            {onInspect && (
-              <button type="button" className="card-link" onClick={() => onInspect(lead.film.id)}>
-                Film details
-              </button>
-            )}
-            <ShareLinks url={shareUrl} title={pageTitle(lead.film.title)} />
-          </div>
-        )}
+        <div className="card-links film-tools">
+          {showExtras && onInspect && (
+            <button
+              type="button"
+              className="card-link film-inspect"
+              onClick={() => onInspect(lead.film.id)}
+            >
+              Film details <span aria-hidden="true">→</span>
+            </button>
+          )}
+          <ShareLinks key={shareUrl} url={shareUrl} title={pageTitle(lead.film.title)} />
+          {showExtras && (
+            <div className="film-references">
+              {cardLinks(lead.film, homeRegion).map((link) => (
+                <FilmExternalLink key={link.label} className="card-link" {...link} />
+              ))}
+            </div>
+          )}
+        </div>
         {!completed && (onWatchedToday || onSeen) && (
           <div className="card-actions">
             {onWatchedToday && (
-              <button type="button" className="btn btn-primary" onClick={onWatchedToday}>
-                Watched today
+              <button type="button" className="watch-entry" onClick={onWatchedToday}>
+                <span aria-hidden="true">✓</span> Watched today
               </button>
             )}
             {onSeen && (
-              <button type="button" className="btn" onClick={onSeen}>
-                Seen before · skip
+              <button type="button" className="watch-entry" onClick={onSeen}>
+                Seen before · skip <span aria-hidden="true">→</span>
               </button>
             )}
           </div>

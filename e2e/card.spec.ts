@@ -54,7 +54,7 @@ test.describe('Card', () => {
     await expect(page.locator('.card-meta')).toContainText('1976');
     await expect(page.getByRole('link', { name: /IMDb/ })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Letterboxd/ })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Copy link' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
     await expect(page.locator('.card-reason-extra')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Show details' })).toBeVisible();
 

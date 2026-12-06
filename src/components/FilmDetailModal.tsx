@@ -99,6 +99,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({ film, homeRegi
           <button type="button" className="day-arrow" aria-label="Close" onClick={onClose}>
             ←
           </button>
+          <span className="sheet-caption">Film details</span>
         </div>
 
         <header className="sheet-head">

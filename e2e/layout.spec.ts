@@ -141,7 +141,7 @@ test.describe('Layout', () => {
       const prev = page.getByRole('button', { name: 'Previous day' });
       const next = page.getByRole('button', { name: 'Next day' });
       const label = page.locator('.day-nav-toggle-label');
-      const icon = page.locator('.day-nav-toggle-icon');
+      const icon = page.locator('.details-indicator');
       const navBox = await nav.boundingBox();
       const prevBox = await prev.boundingBox();
       const nextBox = await next.boundingBox();
@@ -151,7 +151,7 @@ test.describe('Layout', () => {
       expect(prevBox!.x).toBeLessThan(navBox!.x + 16);
       expect(nextBox!.x + nextBox!.width).toBeGreaterThan(navBox!.x + navBox!.width - 16);
       await expect(label).toBeVisible();
-      await expect(label).toHaveText('Hide details');
+      await expect(label).toHaveText('Details');
       await expect(icon).toBeVisible();
       const labelBox = await label.boundingBox();
       const iconBox = await icon.boundingBox();
@@ -167,7 +167,7 @@ test.describe('Layout', () => {
       const details = page.getByRole('button', { name: 'Hide details' });
       await expect(details).toBeVisible();
       await expect(seenButton(page)).toBeVisible();
-      await expect(page.locator('.day-nav-toggle-icon')).toBeVisible();
+      await expect(page.locator('.details-indicator')).toBeVisible();
       await expectDayBarFits(page);
     });
 
@@ -300,8 +300,8 @@ test.describe('Layout', () => {
     test('details words stay beside the icon at a mid width', async ({ page }) => {
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
       await expect(page.locator('.day-nav-toggle-label')).toBeVisible();
-      await expect(page.locator('.day-nav-toggle-label')).toHaveText('Hide details');
-      await expect(page.locator('.day-nav-toggle-icon')).toBeVisible();
+      await expect(page.locator('.day-nav-toggle-label')).toHaveText('Details');
+      await expect(page.locator('.details-indicator')).toBeVisible();
       await expectDayBarFits(page);
     });
 
@@ -340,10 +340,10 @@ test.describe('Layout', () => {
   test('X08 details words sit beside the icon in both states', async ({ page }) => {
     await openCard(page, `?date=${SAMPLE.christmasEve}`);
     const label = page.locator('.day-nav-toggle-label');
-    const icon = page.locator('.day-nav-toggle-icon');
+    const icon = page.locator('.details-indicator');
     await expect(seenButton(page)).toBeVisible();
     await expect(label).toBeVisible();
-    await expect(label).toHaveText('Hide details');
+    await expect(label).toHaveText('Details');
     await expect(icon).toBeVisible();
     const labelBox = await label.boundingBox();
     const iconBox = await icon.boundingBox();
@@ -354,7 +354,7 @@ test.describe('Layout', () => {
     await expectDayBarFits(page);
 
     await page.getByRole('button', { name: 'Hide details' }).click();
-    await expect(label).toHaveText('Show details');
+    await expect(label).toHaveText('Details');
     await expect(label).toBeVisible();
     await expect(icon).toBeVisible();
     await expectDayBarFits(page);
