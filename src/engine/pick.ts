@@ -56,8 +56,7 @@ export function collect(
       const [month, day] = parseMmdd(item.date);
       if (!month || !day) continue;
 
-      const isLeapDateOnNonLeapYear =
-        month === 2 && day === 29 && !isLeapYear(on.year);
+      const isLeapDateOnNonLeapYear = month === 2 && day === 29 && !isLeapYear(on.year);
 
       const candidates: CalDate[] = [];
       for (const y of [on.year, on.year - 1, on.year + 1]) {
@@ -187,4 +186,3 @@ export function exactMatchIndex(
     });
   };
 }
-

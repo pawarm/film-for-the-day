@@ -1,4 +1,12 @@
-import { importSparseList, openCard, openFilms, openYourList, SAMPLE, SPARSE, waitForCard } from './app';
+import {
+  importSparseList,
+  openCard,
+  openFilms,
+  openYourList,
+  SAMPLE,
+  SPARSE,
+  waitForCard,
+} from './app';
 import { expect, test } from './fixtures';
 
 test('Own matches take priority and empty days use the default collection', async ({ page }) => {
@@ -38,7 +46,9 @@ test('Default recommendations can be disabled, remembered and enabled again', as
   await openYourList(page);
   await expect(setting).not.toBeChecked();
   await page.getByTitle('Films, your list and settings').click();
-  await page.getByRole('button', { name: 'Include the Film for the Day collection', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Include the Film for the Day collection', exact: true })
+    .click();
   await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
   await expect(page.locator('.card-title')).toBeFocused();
   await page.reload();

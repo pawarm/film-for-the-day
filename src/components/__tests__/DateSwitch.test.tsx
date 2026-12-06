@@ -24,9 +24,7 @@ describe('DateSwitch', () => {
   it('shows the day, and a month grid in the page rather than a system calendar', () => {
     const { button } = renderSwitch();
     expect(button.querySelector('.date-label-full')?.textContent).toBe('Sat 28 Nov 2026');
-    expect(button.querySelector('.date-label-compact')?.textContent).toBe(
-      'Sat 28 Nov'
-    );
+    expect(button.querySelector('.date-label-compact')?.textContent).toBe('Sat 28 Nov');
     expect(button.getAttribute('aria-expanded')).toBe('false');
 
     fireEvent.click(button);
@@ -34,7 +32,9 @@ describe('DateSwitch', () => {
     expect(screen.getByText('November 2026')).toBeTruthy();
     expect(screen.getByRole('grid', { name: 'November 2026' })).toBeTruthy();
     expect(
-      screen.getByRole('gridcell', { name: /^Saturday 28 November 2026/ }).getAttribute('aria-selected')
+      screen
+        .getByRole('gridcell', { name: /^Saturday 28 November 2026/ })
+        .getAttribute('aria-selected')
     ).toBe('true');
   });
 
@@ -100,7 +100,12 @@ describe('DateSwitch', () => {
 
   it('marks a day that has a film', () => {
     render(
-      <DateSwitch selectedDate={november} today={today} onPickDate={() => {}} hasMatch={(d) => d.day === 15} />
+      <DateSwitch
+        selectedDate={november}
+        today={today}
+        onPickDate={() => {}}
+        hasMatch={(d) => d.day === 15}
+      />
     );
     fireEvent.click(screen.getByRole('button', { name: /^Choose a date/ }));
     const withFilm = screen.getByRole('gridcell', { name: /15 November 2026, has a film$/ });

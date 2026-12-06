@@ -74,11 +74,7 @@ function renderEmpty({
   );
 }
 
-function renderCard(
-  picks: PickResult[],
-  showExtras = true,
-  homeRegion: 'WORLD' | 'PL' = 'WORLD'
-) {
+function renderCard(picks: PickResult[], showExtras = true, homeRegion: 'WORLD' | 'PL' = 'WORLD') {
   return render(
     <TitleCard
       picks={picks}
@@ -94,13 +90,7 @@ function renderCard(
 }
 
 /** The card plus the day bar, as the app wires them. */
-function WiredCard({
-  picks,
-  lead = null,
-}: {
-  picks: PickResult[];
-  lead?: string | null;
-}) {
+function WiredCard({ picks, lead = null }: { picks: PickResult[]; lead?: string | null }) {
   const [seen, setSeen] = useState<string[]>([]);
   const available = dayFilms(picks).filter((pick) => !seen.includes(pick.film.id));
   const named = available.find((pick) => pick.film.id === lead);
@@ -116,14 +106,11 @@ function WiredCard({
         shareUrl="https://example.test"
         onShiftDay={() => {}}
         onJumpTo={() => {}}
-        onSeen={orderedPicks[0] ? () => setSeen((ids) => [...ids, orderedPicks[0].film.id]) : undefined}
+        onSeen={
+          orderedPicks[0] ? () => setSeen((ids) => [...ids, orderedPicks[0].film.id]) : undefined
+        }
       />
-      <DayNav
-        canGoForward
-        showExtras
-        onToggleExtras={() => {}}
-        onShiftDay={() => {}}
-      />
+      <DayNav canGoForward showExtras onToggleExtras={() => {}} onShiftDay={() => {}} />
     </>
   );
 }
@@ -425,7 +412,9 @@ describe('Share', () => {
   it('says so next to Copy link when the clipboard refuses', async () => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
-      value: { writeText: vi.fn().mockRejectedValue(new DOMException('denied', 'NotAllowedError')) },
+      value: {
+        writeText: vi.fn().mockRejectedValue(new DOMException('denied', 'NotAllowedError')),
+      },
     });
     renderCard([pick('Heat')]);
     fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));

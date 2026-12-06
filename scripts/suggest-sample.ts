@@ -14,7 +14,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { FilmCacheRecord, ImportedTitle, PersonCacheRecord, ThemedDay, TitleRecord } from '../src/engine/types';
+import type {
+  FilmCacheRecord,
+  ImportedTitle,
+  PersonCacheRecord,
+  ThemedDay,
+  TitleRecord,
+} from '../src/engine/types';
 import { filmCoverage, keyPeople, listCoverage, themedDaysIn } from './sample-coverage';
 import type { HomeRegion } from '../src/engine/region';
 import { SAMPLE } from './sample-films';
@@ -158,7 +164,8 @@ async function fetchMissing(
   for (const [i, batch] of nBatches.entries()) {
     console.log(`People: batch ${i + 1}/${nBatches.length}`);
     Object.assign(people, await wd.fetchPeople(batch));
-    for (const n of batch) people[n] ??= { nconst: n, qid: null, name: null, birth: null, death: null, unmatched: true };
+    for (const n of batch)
+      people[n] ??= { nconst: n, qid: null, name: null, birth: null, death: null, unmatched: true };
     writeJson('people.json', people);
     await wd.sleep(800);
   }
@@ -166,7 +173,8 @@ async function fetchMissing(
   for (const [i, batch] of qBatches.entries()) {
     console.log(`People by Q-id: batch ${i + 1}/${qBatches.length}`);
     Object.assign(people, await wd.fetchPeopleByQid(batch));
-    for (const q of batch) people[q] ??= { qid: q, nconst: null, name: null, birth: null, death: null, unmatched: true };
+    for (const q of batch)
+      people[q] ??= { qid: q, nconst: null, name: null, birth: null, death: null, unmatched: true };
     writeJson('people.json', people);
     await wd.sleep(800);
   }
@@ -201,7 +209,8 @@ async function main(): Promise<void> {
     candidates = [...byId.values()];
     writeJson('pool.json', candidates);
   }
-  for (const id of EXTRA_CANDIDATES) if (!candidates.some((c) => c.id === id)) candidates.push({ id, links: 0 });
+  for (const id of EXTRA_CANDIDATES)
+    if (!candidates.some((c) => c.id === id)) candidates.push({ id, links: 0 });
   candidates = candidates.filter((c) => !inSample.has(c.id));
   console.log(`${candidates.length} candidates.`);
 
@@ -223,7 +232,9 @@ async function main(): Promise<void> {
   });
 
   // The sample as it is, with every person's dates it holds.
-  const sampleData = JSON.parse(readFileSync(join(root, 'lists/sample/dates.json'), 'utf8')) as { titles: TitleRecord[] };
+  const sampleData = JSON.parse(readFileSync(join(root, 'lists/sample/dates.json'), 'utf8')) as {
+    titles: TitleRecord[];
+  };
   const { strong: covered, themed: themedCovered } = listCoverage(sampleData.titles, YEAR, region);
   const before = covered.size;
 
@@ -231,7 +242,11 @@ async function main(): Promise<void> {
     const film = films[c.id];
     const rec = buildOneRecord(toTitle(c), film, people);
     // The built record names its directors and cast as the card does, in Wikidata's order.
-    return { c, rec, ...filmCoverage(rec, keyPeople(rec.directors ?? [], rec.cast ?? []), YEAR, region, themedOn) };
+    return {
+      c,
+      rec,
+      ...filmCoverage(rec, keyPeople(rec.directors ?? [], rec.cast ?? []), YEAR, region, themedOn),
+    };
   });
 
   const picks: Array<{ entry: (typeof scored)[number]; gained: number; why: string }> = [];
@@ -241,7 +256,8 @@ async function main(): Promise<void> {
     entry.themed.forEach((d) => themedCovered.add(d));
     picks.push({ entry, gained, why });
   };
-  const newDays = (e: (typeof scored)[number]) => [...e.strong].filter((d) => !covered.has(d)).length;
+  const newDays = (e: (typeof scored)[number]) =>
+    [...e.strong].filter((d) => !covered.has(d)).length;
   const byValue = (a: (typeof scored)[number], b: (typeof scored)[number]) =>
     newDays(b) - newDays(a) || b.c.links - a.c.links;
 
@@ -251,7 +267,9 @@ async function main(): Promise<void> {
   // Themed days first, in calendar order, each with the best-known film for it.
   for (const [iso, day] of [...themedOn.entries()].sort()) {
     if (themedCovered.has(iso) || picks.length >= add) continue;
-    const options = scored.filter((e) => e.themed.has(iso) && !picks.some((p) => p.entry === e)).sort(byFame);
+    const options = scored
+      .filter((e) => e.themed.has(iso) && !picks.some((p) => p.entry === e))
+      .sort(byFame);
     if (options[0]) take(options[0], `${day.name}`);
   }
   // Then, among well-known films, whatever fills the most empty days.
@@ -263,20 +281,33 @@ async function main(): Promise<void> {
     take(best, 'fills empty days');
   }
 
-  console.log(`\nStrong days in ${YEAR} (${region} home): ${before} now, ${covered.size} with ${picks.length} more films.\n`);
+  console.log(
+    `\nStrong days in ${YEAR} (${region} home): ${before} now, ${covered.size} with ${picks.length} more films.\n`
+  );
   for (const { entry, gained, why } of picks) {
     const { c } = entry;
     const { title, year } = entry.rec;
-    console.log(`+${String(gained).padStart(3)}  ${title} (${year ?? '?'})  ${c.id}  ${c.links ? `${c.links} wikis` : 'hand-picked'}  — ${why}`);
+    console.log(
+      `+${String(gained).padStart(3)}  ${title} (${year ?? '?'})  ${c.id}  ${c.links ? `${c.links} wikis` : 'hand-picked'}  — ${why}`
+    );
   }
-  const missingThemed = [...themedOn.entries()].filter(([iso]) => !themedCovered.has(iso)).map(([, d]) => d.name);
-  console.log(`\nThemed days still without a film: ${missingThemed.length ? missingThemed.join(', ') : 'none'}`);
+  const missingThemed = [...themedOn.entries()]
+    .filter(([iso]) => !themedCovered.has(iso))
+    .map(([, d]) => d.name);
+  console.log(
+    `\nThemed days still without a film: ${missingThemed.length ? missingThemed.join(', ') : 'none'}`
+  );
   console.log('\nFor scripts/sample-films.ts:');
-  const slugs = await letterboxdSlugs(wd, picks.map((p) => p.entry.c.id));
+  const slugs = await letterboxdSlugs(
+    wd,
+    picks.map((p) => p.entry.c.id)
+  );
   for (const { entry } of picks) {
     const { c, rec } = entry;
     const lb = slugs[c.id] ? `, letterboxd: '${slugs[c.id]}'` : '';
-    console.log(`  { id: '${c.id}', title: ${JSON.stringify(rec.title)}, year: ${rec.year}${lb} },`);
+    console.log(
+      `  { id: '${c.id}', title: ${JSON.stringify(rec.title)}, year: ${rec.year}${lb} },`
+    );
   }
 }
 

@@ -1,4 +1,12 @@
-import { dateButton, listButton, localIso, openCard, SAMPLE, shortDateLabel, waitForCard } from './app';
+import {
+  dateButton,
+  listButton,
+  localIso,
+  openCard,
+  SAMPLE,
+  shortDateLabel,
+  waitForCard,
+} from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Boot', () => {
@@ -16,7 +24,10 @@ test.describe('Boot', () => {
     await page.goto('/');
     await waitForCard(page);
     const today = shortDateLabel(localIso());
-    await expect(dateButton(page)).toHaveAttribute('aria-label', `Choose a date, currently ${today}`);
+    await expect(dateButton(page)).toHaveAttribute(
+      'aria-label',
+      `Choose a date, currently ${today}`
+    );
     await expect(page.getByRole('button', { name: /Back to today/ })).toHaveCount(0);
     await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
     await expect(page).not.toHaveURL(/[?&]date=/);
@@ -26,7 +37,10 @@ test.describe('Boot', () => {
     await page.goto('/?date=not-a-date');
     await waitForCard(page);
     const today = shortDateLabel(localIso());
-    await expect(dateButton(page)).toHaveAttribute('aria-label', `Choose a date, currently ${today}`);
+    await expect(dateButton(page)).toHaveAttribute(
+      'aria-label',
+      `Choose a date, currently ${today}`
+    );
     await expect(page).not.toHaveURL(/[?&]date=/);
   });
 
@@ -51,7 +65,10 @@ test.describe('Boot', () => {
     await page.goto(`/?date=${SAMPLE.networkDate}&film=${SAMPLE.network.id}`);
     await waitForCard(page);
     const today = shortDateLabel(localIso());
-    await expect(dateButton(page)).toHaveAttribute('aria-label', `Choose a date, currently ${today}`);
+    await expect(dateButton(page)).toHaveAttribute(
+      'aria-label',
+      `Choose a date, currently ${today}`
+    );
     await expect(page.getByRole('button', { name: /Back to today/ })).toHaveCount(0);
     await expect(page).not.toHaveURL(/[?&]date=/);
   });

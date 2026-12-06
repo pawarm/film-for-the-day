@@ -10,14 +10,32 @@ interface DayNavProps {
 
 function DetailsIcon({ expanded }: { expanded: boolean }) {
   return (
-    <svg className="day-nav-toggle-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <svg
+      className="day-nav-toggle-icon"
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      aria-hidden="true"
+    >
       {expanded ? (
         <>
-          <path d="M3 5.5h10M3 8h10M3 10.5h6" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+          <path
+            d="M3 5.5h10M3 8h10M3 10.5h6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
         </>
       ) : (
         <>
-          <path d="M3 4.5h10M3 8h10M3 11.5h10" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+          <path
+            d="M3 4.5h10M3 8h10M3 11.5h10"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
         </>
       )}
     </svg>

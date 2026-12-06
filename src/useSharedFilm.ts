@@ -44,7 +44,9 @@ export function useSharedFilm(iso: string) {
       .catch(() => null)
       .then((film) =>
         setShared((current) =>
-          stillHere(current) ? { ...current, status: 'ready', film, pending: NOTHING_PENDING } : current
+          stillHere(current)
+            ? { ...current, status: 'ready', film, pending: NOTHING_PENDING }
+            : current
         )
       );
   }, []);

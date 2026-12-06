@@ -66,13 +66,19 @@ describe('TV series are left out', () => {
     expect(parsed.prebuiltDataset?.titles.map((t) => t.id)).toEqual(['tt0133093']);
     expect(parsed.prebuiltDataset?.meta.title_count).toBe(1);
     expect(parsed.skippedSeries).toBe(1);
-    expect(isDatesBackup(JSON.stringify({
-      meta: { list: 'x', title_count: 1 },
-      titles: [{ id: 'tt0133093', title: 'The Matrix', type: 'movie', dates: [] }],
-    }))).toBe(true);
+    expect(
+      isDatesBackup(
+        JSON.stringify({
+          meta: { list: 'x', title_count: 1 },
+          titles: [{ id: 'tt0133093', title: 'The Matrix', type: 'movie', dates: [] }],
+        })
+      )
+    ).toBe(true);
     expect(isDatesBackup(IMDB_CSV)).toBe(false);
     expect(isDatesBackup('tt0133093\n')).toBe(false);
-    expect(isDatesBackup(JSON.stringify({ titles: [{ id: 'tt0133093', title: 'The Matrix' }] }))).toBe(false);
+    expect(
+      isDatesBackup(JSON.stringify({ titles: [{ id: 'tt0133093', title: 'The Matrix' }] }))
+    ).toBe(false);
   });
 
   it('flags a title Wikidata calls a series', async () => {

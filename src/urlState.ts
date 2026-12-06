@@ -1,4 +1,10 @@
-import { type CalDate, diffDays, formatIsoDate, parseIsoDateString, todayCalDate } from './engine/calendar';
+import {
+  type CalDate,
+  diffDays,
+  formatIsoDate,
+  parseIsoDateString,
+  todayCalDate,
+} from './engine/calendar';
 
 const LIST_NAME_RE = /^[a-z0-9][a-z0-9_-]*$/i;
 const FINGERPRINT_RE = /^[a-z0-9]{1,12}$/;
@@ -75,7 +81,11 @@ function homeScreenEnv(): { standalone?: boolean; displayStandalone?: boolean } 
  * starts on today. Future links also open on today and discard the linked
  * film. A film without a date is ignored.
  */
-export function parseBootSearch(search: string, homeScreen = false, today = todayCalDate()): ShareState {
+export function parseBootSearch(
+  search: string,
+  homeScreen = false,
+  today = todayCalDate()
+): ShareState {
   const share = parseShareSearch(search);
   if (homeScreen || (share.date && diffDays(share.date, today) > 0)) {
     return { date: null, list: null, fingerprint: null, film: null };

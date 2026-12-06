@@ -63,7 +63,8 @@ beforeEach(() => {
 
 describe('loadSharedFilm', () => {
   it('reports the film part by part, then saves the whole of it', async () => {
-    const steps: Array<{ title: string | null; credits: boolean; facts: boolean; dates: number }> = [];
+    const steps: Array<{ title: string | null; credits: boolean; facts: boolean; dates: number }> =
+      [];
     const film = await loadSharedFilm('tt0245429', ({ film, pending }) =>
       steps.push({
         title: film?.title ?? null,
@@ -75,10 +76,14 @@ describe('loadSharedFilm', () => {
 
     // Nothing known at first; the title and premiere arrive while credits are still on their way.
     expect(steps[0]).toEqual({ title: null, credits: true, facts: true, dates: 0 });
-    expect(steps).toContainEqual(expect.objectContaining({ title: 'Spirited Away', credits: true }));
+    expect(steps).toContainEqual(
+      expect.objectContaining({ title: 'Spirited Away', credits: true })
+    );
     // The last report has nothing pending, and the director's birthday has joined the dates.
     expect(steps.at(-1)).toMatchObject({ credits: false, facts: false });
-    expect(film?.dates?.some((d) => d.kind === 'birth' && d.person === 'Hayao Miyazaki')).toBe(true);
+    expect(film?.dates?.some((d) => d.kind === 'birth' && d.person === 'Hayao Miyazaki')).toBe(
+      true
+    );
     expect(cache.films.tt0245429?.label_en).toBe('Spirited Away');
     expect(cache.save).toHaveBeenCalledTimes(1);
   });

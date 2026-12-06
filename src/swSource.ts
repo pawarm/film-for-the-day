@@ -26,7 +26,11 @@ export function shellCachePrefix(mode: string): string {
  * updates. A new worker waits until this page is gone before it takes over,
  * so a deploy cannot pull a file out from under the open tab.
  */
-export function serviceWorkerSource(cacheName: string, prefix: string, files: readonly string[]): string {
+export function serviceWorkerSource(
+  cacheName: string,
+  prefix: string,
+  files: readonly string[]
+): string {
   const precache = JSON.stringify(files);
   return `const CACHE = ${JSON.stringify(cacheName)};
 const PREFIX = ${JSON.stringify(prefix)};

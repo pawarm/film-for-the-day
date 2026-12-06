@@ -50,7 +50,10 @@ test.describe('Accessibility', () => {
     await expect(addYours).toBeFocused();
     await expect(addYours).toHaveAttribute('aria-selected', 'true');
     const importPanel = page.getByRole('tabpanel', { name: 'Add yours' });
-    await expect(importPanel).toHaveAttribute('id', (await addYours.getAttribute('aria-controls'))!);
+    await expect(importPanel).toHaveAttribute(
+      'id',
+      (await addYours.getAttribute('aria-controls'))!
+    );
 
     await page.keyboard.press('End');
     await expect(seen).toBeFocused();

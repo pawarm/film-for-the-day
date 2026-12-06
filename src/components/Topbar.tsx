@@ -51,12 +51,24 @@ export const Topbar: React.FC<TopbarProps> = ({
     <header className="topbar">
       {view === 'card' ? (
         <div className="topbar-date">
-          <DateSwitch selectedDate={selectedDate} today={today} onPickDate={onPickDate} hasMatch={hasMatch} />
+          <DateSwitch
+            selectedDate={selectedDate}
+            today={today}
+            onPickDate={onPickDate}
+            hasMatch={hasMatch}
+          />
           {daysFromToday !== 0 && (
-            <button type="button" className="date-relative" aria-label={`${relativeDay(daysFromToday)} · Back to today`} onClick={onBackToToday}>
+            <button
+              type="button"
+              className="date-relative"
+              aria-label={`${relativeDay(daysFromToday)} · Back to today`}
+              onClick={onBackToToday}
+            >
               <span className="date-relative-when">{relativeDay(daysFromToday)}</span>
               <span className="date-relative-separator"> · </span>
-              <span className="date-relative-back"><span className="back-to-prefix">Back to </span>today</span>
+              <span className="date-relative-back">
+                <span className="back-to-prefix">Back to </span>today
+              </span>
             </button>
           )}
         </div>

@@ -11,13 +11,14 @@ export function useDailyReveal(todayIso: string) {
     return () => window.removeEventListener('storage', sync);
   }, []);
 
-  const reveal = useCallback((
-    applyUpdate: (update: () => void) => void = (update) => update()
-  ) => {
-    // Save before animating, so reloading immediately keeps the reveal.
-    writePref('revealedDay', todayIso);
-    applyUpdate(() => setRevealedDay(todayIso));
-  }, [todayIso]);
+  const reveal = useCallback(
+    (applyUpdate: (update: () => void) => void = (update) => update()) => {
+      // Save before animating, so reloading immediately keeps the reveal.
+      writePref('revealedDay', todayIso);
+      applyUpdate(() => setRevealedDay(todayIso));
+    },
+    [todayIso]
+  );
 
   return { revealed: revealedDay === todayIso, reveal };
 }

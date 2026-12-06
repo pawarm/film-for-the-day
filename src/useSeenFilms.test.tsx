@@ -17,7 +17,11 @@ describe('watched films', () => {
     writePref('seenFilm.constructor', 'Legacy film');
     writePref('seenFilm.tt123', '');
     writePref('theme', 'dark');
-    expect(readSeenFilms()).toEqual({ tt0113277: 'Heat', tt123: 'tt123', constructor: 'Legacy film' });
+    expect(readSeenFilms()).toEqual({
+      tt0113277: 'Heat',
+      tt123: 'tt123',
+      constructor: 'Legacy film',
+    });
   });
 
   it('persists individual marks and reverses one without losing other films', () => {
@@ -33,7 +37,11 @@ describe('watched films', () => {
   it('persists before a delayed visual update', () => {
     const { result } = renderHook(useSeenFilms);
     let pendingUpdate: (() => void) | undefined;
-    act(() => result.current.markSeen('tt0113277', 'Heat', (update) => { pendingUpdate = update; }));
+    act(() =>
+      result.current.markSeen('tt0113277', 'Heat', (update) => {
+        pendingUpdate = update;
+      })
+    );
     expect(readSeenFilms()).toEqual({ tt0113277: 'Heat' });
     expect(result.current.seenFilms).toEqual({});
     act(() => pendingUpdate?.());
@@ -43,7 +51,11 @@ describe('watched films', () => {
   it('respects a later edit from another tab while a transition is pending', () => {
     const { result } = renderHook(useSeenFilms);
     let pendingUpdate: (() => void) | undefined;
-    act(() => result.current.markSeen('tt0113277', 'Heat', (update) => { pendingUpdate = update; }));
+    act(() =>
+      result.current.markSeen('tt0113277', 'Heat', (update) => {
+        pendingUpdate = update;
+      })
+    );
     writePref('seenFilm.tt0113277', null);
     writePref('seenFilm.tt0110912', 'Pulp Fiction');
     act(() => pendingUpdate?.());
@@ -61,8 +73,12 @@ describe('watched films', () => {
   });
 
   it('keeps marks reversible for the current visit when storage is blocked', () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
-    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => { throw new Error('blocked'); });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
     const { result } = renderHook(useSeenFilms);
     act(() => result.current.markSeen('tt0113277', 'Heat'));
     expect(result.current.seenFilms).toEqual({ tt0113277: 'Heat' });

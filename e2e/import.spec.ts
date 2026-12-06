@@ -42,7 +42,9 @@ test.describe('Your list', () => {
     await expect(page.getByRole('tab', { name: `Films (${SAMPLE.filmCount})` })).toBeVisible();
   });
 
-  test('a mobile import confirms the list and shows a full daily recommendation', async ({ page }) => {
+  test('a mobile import confirms the list and shows a full daily recommendation', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openCard(page, `?date=${SPARSE.emptyDate}`);
     const notice = page.getByText('Friday night is ready · 2 films');
@@ -133,7 +135,10 @@ test.describe('Your list', () => {
     await expect(page.locator('.dropzone-main')).toHaveText('sparse-dates.json');
   });
 
-  test('an import stays stoppable across navigation and cannot overwrite a newer collection', async ({ page, context }) => {
+  test('an import stays stoppable across navigation and cannot overwrite a newer collection', async ({
+    page,
+    context,
+  }) => {
     await openCard(page);
     await openYourList(page);
     await page.locator('input[type=file]').setInputFiles({
@@ -143,7 +148,9 @@ test.describe('Your list', () => {
     });
 
     let releaseLookup!: () => void;
-    const lookupPaused = new Promise<void>((resolve) => { releaseLookup = resolve; });
+    const lookupPaused = new Promise<void>((resolve) => {
+      releaseLookup = resolve;
+    });
     await page.route('https://query.wikidata.org/**', async (route) => {
       await lookupPaused;
       const query = new URLSearchParams(route.request().postData() ?? '').get('query');
@@ -210,10 +217,14 @@ test.describe('Your list', () => {
     await replace.click();
     await expect(page.getByRole('heading', { name: 'Replace your list' })).toBeVisible();
     await expect(page.getByText(/takes the place of “Friday night”/)).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Friday night');
+    await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue(
+      'Friday night'
+    );
   });
 
-  test('a failed Letterboxd lookup keeps the current list and retries the selected file', async ({ page }) => {
+  test('a failed Letterboxd lookup keeps the current list and retries the selected file', async ({
+    page,
+  }) => {
     await openCard(page);
     await importSparseList(page, 'Friday night');
     await openYourList(page);
@@ -234,9 +245,12 @@ test.describe('Your list', () => {
     });
     await page.getByRole('button', { name: 'Build list' }).click();
     await expect(page.getByText('Retrying the Wikidata request…')).toBeVisible();
-    await expect(page.getByRole('alert')).toContainText('Couldn’t reach Wikidata. Your current list is safe.', {
-      timeout: 15_000,
-    });
+    await expect(page.getByRole('alert')).toContainText(
+      'Couldn’t reach Wikidata. Your current list is safe.',
+      {
+        timeout: 15_000,
+      }
+    );
     await expect(page.locator('.list-row-name')).toHaveText('Friday night');
     await expect(page.locator('.dropzone-main')).toHaveText('new-list.csv');
 
@@ -275,7 +289,9 @@ test.describe('Your list', () => {
     await importSampleList(page, 'Friday night');
     await openYourList(page);
     await page.getByRole('button', { name: 'Remove' }).click();
-    await expect(page.getByRole('alert')).toContainText(/return to the Film for the Day collection/);
+    await expect(page.getByRole('alert')).toContainText(
+      /return to the Film for the Day collection/
+    );
     await expect(page.getByRole('button', { name: 'Keep it' })).toBeFocused();
     await page.getByRole('button', { name: 'Keep it' }).click();
     await expect(page.getByRole('button', { name: 'Yes, remove' })).toHaveCount(0);
@@ -288,10 +304,7 @@ test.describe('Your list', () => {
     await expect(page.getByRole('heading', { name: 'Add your list' })).toBeFocused();
   });
 
-  test('Y11 download backup restores in a fresh browser', async ({
-    page,
-    browser,
-  }) => {
+  test('Y11 download backup restores in a fresh browser', async ({ page, browser }) => {
     await openCard(page);
     await importSampleList(page, 'Friday night');
     await openYourList(page);

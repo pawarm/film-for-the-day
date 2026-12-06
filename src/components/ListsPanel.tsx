@@ -65,7 +65,10 @@ interface ChosenFile {
  * because that is the text on screen; clearing it falls back to the file.
  * The two are never joined into one import.
  */
-function importSource(pasted: string, chosen: ChosenFile | null): { raw: string; file: string | null } {
+function importSource(
+  pasted: string,
+  chosen: ChosenFile | null
+): { raw: string; file: string | null } {
   if (pasted.trim()) return { raw: pasted, file: null };
   if (chosen) return { raw: chosen.text, file: chosen.name };
   return { raw: '', file: null };
@@ -101,7 +104,10 @@ function listFacts(list: StoredList, homeRegion: HomeRegion): string[] {
   return facts;
 }
 
-const ProgressLine: React.FC<{ progress: BuildProgress; retrying: boolean }> = ({ progress, retrying }) => {
+const ProgressLine: React.FC<{ progress: BuildProgress; retrying: boolean }> = ({
+  progress,
+  retrying,
+}) => {
   const pct =
     progress.total > 0 ? Math.min(100, Math.round((progress.current / progress.total) * 100)) : 100;
   return (
@@ -233,7 +239,10 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const [retrying, setRetrying] = useState(false);
   const [busy, setBusy] = useState<'reading' | 'new' | 'rebuild' | 'saving' | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [failedBuild, setFailedBuild] = useState<{ kind: 'new' | 'rebuild'; message: string } | null>(null);
+  const [failedBuild, setFailedBuild] = useState<{
+    kind: 'new' | 'rebuild';
+    message: string;
+  } | null>(null);
   const [showReplace, setShowReplace] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [summary, setSummary] = useState<BuildSummary | null>(null);
@@ -395,17 +404,20 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       controller?.signal.throwIfAborted();
       abortRef.current = null;
       setBusy('saving');
-      await saveYourList({
-        name: cleanName,
-        ...(title ? { title } : {}),
-        titles: resolvedTitles,
-        dataset,
-        source: {
-          kind: parsed.kind,
-          file: sourceFile || 'browser-import',
+      await saveYourList(
+        {
+          name: cleanName,
+          ...(title ? { title } : {}),
+          titles: resolvedTitles,
+          dataset,
+          source: {
+            kind: parsed.kind,
+            file: sourceFile || 'browser-import',
+          },
+          updatedAt: new Date().toISOString().slice(0, 10),
         },
-        updatedAt: new Date().toISOString().slice(0, 10),
-      }, revision);
+        revision
+      );
 
       const unmatched = resolvedTitles
         .filter((t) => !t.id)
@@ -432,11 +444,12 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       } else {
         setFailedBuild({
           kind: 'new',
-          message: err instanceof ListChangedError
-            ? 'Your list changed in another tab. The newer list is safe. Review it before trying again.'
-            : err instanceof WikidataRequestError
-            ? 'Couldn’t reach Wikidata. Your current list is safe. You can try again with the same import.'
-            : 'Couldn’t save the list. Try again with the same import.',
+          message:
+            err instanceof ListChangedError
+              ? 'Your list changed in another tab. The newer list is safe. Review it before trying again.'
+              : err instanceof WikidataRequestError
+                ? 'Couldn’t reach Wikidata. Your current list is safe. You can try again with the same import.'
+                : 'Couldn’t save the list. Try again with the same import.',
         });
         if (err instanceof ListChangedError) await onListChanged();
       }
@@ -472,22 +485,26 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       controller.signal.throwIfAborted();
       abortRef.current = null;
       setBusy('saving');
-      await saveYourList({
-        ...list,
-        titles: resolvedTitles,
-        dataset,
-        updatedAt: new Date().toISOString().slice(0, 10),
-      }, revision);
+      await saveYourList(
+        {
+          ...list,
+          titles: resolvedTitles,
+          dataset,
+          updatedAt: new Date().toISOString().slice(0, 10),
+        },
+        revision
+      );
       await onListChanged();
     } catch (err) {
       if ((err as Error)?.name !== 'AbortError') {
         setFailedBuild({
           kind: 'rebuild',
-          message: err instanceof ListChangedError
-            ? 'Your list changed in another tab. The newer list is safe. Review it before rebuilding.'
-            : err instanceof WikidataRequestError
-            ? 'Couldn’t reach Wikidata. Your current list is safe. Try rebuilding again.'
-            : 'Couldn’t update the list. Try rebuilding again.',
+          message:
+            err instanceof ListChangedError
+              ? 'Your list changed in another tab. The newer list is safe. Review it before rebuilding.'
+              : err instanceof WikidataRequestError
+                ? 'Couldn’t reach Wikidata. Your current list is safe. Try rebuilding again.'
+                : 'Couldn’t update the list. Try rebuilding again.',
         });
         if (err instanceof ListChangedError) await onListChanged();
       }
@@ -574,8 +591,8 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             Include the {COLLECTION_NAME}
           </label>
           <p id="recommendation-setting-hint" className="section-note">
-            On days without a match from your list, show a film from the {COLLECTION_NAME}.
-            Turn this off to get recommendations only from your list.
+            On days without a match from your list, show a film from the {COLLECTION_NAME}. Turn
+            this off to get recommendations only from your list.
           </p>
         </section>
       )}
@@ -598,17 +615,17 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         <p className="section-lede">
           Your list stays in this browser.
           {yours && (
-            <>
-              {' '}
-              The new list takes the place of “{listDisplayName(yours)}” and its hidden dates.
-            </>
+            <> The new list takes the place of “{listDisplayName(yours)}” and its hidden dates.</>
           )}
         </p>
 
         <details className="import-help">
           <summary>Supported files and export instructions</summary>
-          <p>On IMDb, choose Export on your watchlist or list. You can also use a Letterboxd CSV,
-            a file of IMDb IDs, or a dates.json backup. New lists look up dates on Wikidata and skip TV series.</p>
+          <p>
+            On IMDb, choose Export on your watchlist or list. You can also use a Letterboxd CSV, a
+            file of IMDb IDs, or a dates.json backup. New lists look up dates on Wikidata and skip
+            TV series.
+          </p>
         </details>
 
         <div
@@ -652,10 +669,10 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
               if (f) void handleFile(f);
             }}
           />
-          <span className="dropzone-main">
-            {chosen ? chosen.name : 'Choose a file'}
+          <span className="dropzone-main">{chosen ? chosen.name : 'Choose a file'}</span>
+          <span className="dropzone-hint">
+            IMDb or Letterboxd export (.csv) · dates.json backup
           </span>
-          <span className="dropzone-hint">IMDb or Letterboxd export (.csv) · dates.json backup</span>
         </div>
 
         <label className="field">
@@ -697,7 +714,15 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             disabled={isBuilding || (!chosen && !pastedText)}
             onClick={() => void handleImportAndBuild()}
           >
-            {addingNew ? 'Building…' : busy === 'saving' ? 'Saving…' : failedBuild?.kind === 'new' ? 'Try again' : restoring ? 'Restore backup' : 'Build list'}
+            {addingNew
+              ? 'Building…'
+              : busy === 'saving'
+                ? 'Saving…'
+                : failedBuild?.kind === 'new'
+                  ? 'Try again'
+                  : restoring
+                    ? 'Restore backup'
+                    : 'Build list'}
           </button>
           {addingNew && abortRef.current && (
             <button className="text-btn" onClick={() => abortRef.current?.abort()}>
@@ -707,9 +732,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         </div>
 
         {addingNew && progress && <ProgressLine progress={progress} retrying={retrying} />}
-        {summary && !isBuilding && (
-          <BuildSummaryNote summary={summary} onShowCard={onShowCard} />
-        )}
+        {summary && !isBuilding && <BuildSummaryNote summary={summary} onShowCard={onShowCard} />}
         {(errorMsg || failedBuild?.kind === 'new') && (
           <p className="form-error" role="alert">
             {errorMsg ?? failedBuild?.message}
@@ -835,7 +858,11 @@ const YourListSection: React.FC<{
                 }}
               />
               <div className="rename-actions">
-                <button type="submit" className="text-btn is-strong" disabled={!draft.trim() || isBuilding}>
+                <button
+                  type="submit"
+                  className="text-btn is-strong"
+                  disabled={!draft.trim() || isBuilding}
+                >
                   Save
                 </button>
                 <button type="button" className="text-btn" onClick={closeRename}>
@@ -915,15 +942,23 @@ const YourListSection: React.FC<{
             </span>
           </div>
         )}
-        {rebuildError && <p className="form-error" role="alert">{rebuildError}</p>}
+        {rebuildError && (
+          <p className="form-error" role="alert">
+            {rebuildError}
+          </p>
+        )}
         {confirmingRemove && (
           <div className="delete-confirm" role="alert">
             <p>
-              Remove your list from this browser and return to the {COLLECTION_NAME}? Its hidden dates go
-              with it, and it can&apos;t be undone.
+              Remove your list from this browser and return to the {COLLECTION_NAME}? Its hidden
+              dates go with it, and it can&apos;t be undone.
             </p>
             <div className="list-row-actions">
-              <button className="text-btn is-danger is-strong" disabled={isBuilding} onClick={onRemove}>
+              <button
+                className="text-btn is-danger is-strong"
+                disabled={isBuilding}
+                onClick={onRemove}
+              >
                 Yes, remove
               </button>
               <button
@@ -942,7 +977,8 @@ const YourListSection: React.FC<{
         )}
       </div>
       <p className="section-note">
-        To restore a <code>dates.json</code> backup here, open Replace list. You can also import it on another device.
+        To restore a <code>dates.json</code> backup here, open Replace list. You can also import it
+        on another device.
       </p>
     </section>
   );

@@ -54,7 +54,9 @@ function renderList(film: TitleRecord) {
 describe('Film library', () => {
   it('keeps date counts out of library rows', () => {
     renderList(greenMile);
-    expect(screen.getByRole('button', { name: /The Green Mile/ }).textContent).not.toMatch(/\d+ dates?/);
+    expect(screen.getByRole('button', { name: /The Green Mile/ }).textContent).not.toMatch(
+      /\d+ dates?/
+    );
   });
 
   it('searches by the full placeholder and clears with a matching control', () => {
@@ -93,6 +95,8 @@ describe('Film library', () => {
   it('keeps hidden dates private too', () => {
     const hidden = hidePremiere(greenMile);
     renderList(hidden);
-    expect(screen.getByRole('button', { name: /The Green Mile/ }).textContent).not.toMatch(/\d+ dates?/);
+    expect(screen.getByRole('button', { name: /The Green Mile/ }).textContent).not.toMatch(
+      /\d+ dates?/
+    );
   });
 });

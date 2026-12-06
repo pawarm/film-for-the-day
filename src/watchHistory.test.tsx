@@ -7,13 +7,28 @@ import { useSeenFilms } from './useSeenFilms';
 import { parseWatchedDay, type WatchedDay } from './watchHistory';
 
 function screening(id = 'tt0113277', title = 'Heat', watchedAt = 1): WatchedDay {
-  const pick = collect([{
-    id, title, year: 1995, type: 'movie',
-    dates: [{ kind: 'premiere', date: '11-27', year: 1995, confidence: 'high' }],
-  }], { year: 2026, month: 11, day: 27 }, 0, 'WORLD')[0];
+  const pick = collect(
+    [
+      {
+        id,
+        title,
+        year: 1995,
+        type: 'movie',
+        dates: [{ kind: 'premiere', date: '11-27', year: 1995, confidence: 'high' }],
+      },
+    ],
+    { year: 2026, month: 11, day: 27 },
+    0,
+    'WORLD'
+  )[0];
   return {
-    kind: 'watched-day', version: 1, date: '2026-11-27', watchedAt, pick,
-    source: 'My films', shareUrl: `https://example.test/?date=2026-11-27&film=${id}`,
+    kind: 'watched-day',
+    version: 1,
+    date: '2026-11-27',
+    watchedAt,
+    pick,
+    source: 'My films',
+    shareUrl: `https://example.test/?date=2026-11-27&film=${id}`,
   };
 }
 
@@ -29,7 +44,11 @@ describe('completed screenings', () => {
     const save = vi.spyOn(Storage.prototype, 'setItem');
     let update: (() => void) | undefined;
     const day = screening();
-    act(() => result.current.finishDay(day, (apply) => { update = apply; }));
+    act(() =>
+      result.current.finishDay(day, (apply) => {
+        update = apply;
+      })
+    );
     expect(save).toHaveBeenCalledTimes(1);
     expect(readWatchHistory().seenFilms).toEqual({ tt0113277: 'Heat' });
     expect(readWatchHistory().watchedDays[day.date]).toEqual(day);
@@ -53,7 +72,11 @@ describe('completed screenings', () => {
     const { result } = renderHook(useSeenFilms);
     const day = screening();
     let update: (() => void) | undefined;
-    act(() => result.current.finishDay(day, (apply) => { update = apply; }));
+    act(() =>
+      result.current.finishDay(day, (apply) => {
+        update = apply;
+      })
+    );
     act(() => result.current.markSeen(day.pick.film.id, day.pick.film.title));
     act(() => update?.());
     expect(parseWatchedDay(readPref('seenFilm.tt0113277')!, 'tt0113277')).toEqual(day);
@@ -83,8 +106,12 @@ describe('completed screenings', () => {
   });
 
   it('keeps completion reversible for the current visit when storage is blocked', () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
-    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => { throw new Error('blocked'); });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
     const { result } = renderHook(useSeenFilms);
     const day = screening();
     act(() => result.current.finishDay(day));
@@ -99,7 +126,11 @@ describe('completed screenings', () => {
     const { result } = renderHook(useSeenFilms);
     const day = screening();
     let update: (() => void) | undefined;
-    act(() => result.current.finishDay(day, (apply) => { update = apply; }));
+    act(() =>
+      result.current.finishDay(day, (apply) => {
+        update = apply;
+      })
+    );
     writePref('seenFilm.tt0113277', null);
     act(() => update?.());
     expect(result.current.watchedDays[day.date]).toBeUndefined();
@@ -112,6 +143,8 @@ describe('completed screenings', () => {
     expect(readWatchHistory().seenFilms).toEqual({ tt0113277: 'Heat', tt8579674: '1917' });
     expect(parseWatchedDay('null', 'tt0113277')).toBeNull();
     expect(parseWatchedDay('{', 'tt0113277')).toBeNull();
-    expect(parseWatchedDay(JSON.stringify({ kind: 'watched-day', version: 1 }), 'tt0113277')).toBeNull();
+    expect(
+      parseWatchedDay(JSON.stringify({ kind: 'watched-day', version: 1 }), 'tt0113277')
+    ).toBeNull();
   });
 });

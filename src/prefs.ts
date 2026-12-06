@@ -56,8 +56,11 @@ export function readWatchHistory(): WatchHistory {
       if (!completed) continue;
       const previous = watchedDays[completed.date];
       // Concurrent screenings in separate tabs resolve to the latest one.
-      if (!previous || completed.watchedAt > previous.watchedAt ||
-        (completed.watchedAt === previous.watchedAt && id > previous.pick.film.id)) {
+      if (
+        !previous ||
+        completed.watchedAt > previous.watchedAt ||
+        (completed.watchedAt === previous.watchedAt && id > previous.pick.film.id)
+      ) {
         watchedDays[completed.date] = completed;
       }
     }

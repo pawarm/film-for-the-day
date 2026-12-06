@@ -70,10 +70,7 @@ export function regionCode(region: HomeRegion): string {
   return HOME_REGION_OPTIONS.find((o) => o.id === region)?.code || region;
 }
 
-export function countryFromRelease(item: {
-  kind: string;
-  country?: string | null;
-}): string | null {
+export function countryFromRelease(item: { kind: string; country?: string | null }): string | null {
   if (item.country) return item.country.toUpperCase();
   if (item.kind === 'release_pl') return 'PL';
   if (item.kind === 'release_us') return 'US';

@@ -33,10 +33,7 @@ test.describe('Share and URL', () => {
   });
 
   test('U04 a link to another film of the day leads with it', async ({ page }) => {
-    await openCard(
-      page,
-      `?date=${SAMPLE.christmasEve}&v=${SAMPLE.fingerprint}&film=tt0319343`
-    );
+    await openCard(page, `?date=${SAMPLE.christmasEve}&v=${SAMPLE.fingerprint}&film=tt0319343`);
     await expect(page.getByRole('heading', { name: 'Elf' })).toBeVisible();
     await expect(page).toHaveURL(/film=tt0319343/);
   });

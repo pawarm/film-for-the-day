@@ -278,7 +278,9 @@ describe('ListsPanel', () => {
   it('refuses to build until there is a file or some pasted text', () => {
     renderPanel(emptyBuiltinSample());
     fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
-    expect((screen.getByRole('button', { name: 'Build list' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Build list' }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
     expect(saveYourList).not.toHaveBeenCalled();
   });
 
@@ -292,7 +294,9 @@ describe('ListsPanel', () => {
     });
     openReplacement();
     chooseFile('dates.json', BACKUP);
-    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('dates.json'));
+    await waitFor(() =>
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('dates.json')
+    );
     expect(pasteField().value).toBe('');
     expect(nameField().value).toBe('Friday night');
     expect(screen.getByRole('button', { name: 'Restore backup' })).toBeTruthy();
@@ -321,7 +325,9 @@ describe('ListsPanel', () => {
   it('takes the list name after a dates.json backup if the list arrives later', async () => {
     const props = renderPanel(emptyBuiltinSample());
     chooseFile('dates.json', BACKUP);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Restore backup' })).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Restore backup' })).toBeTruthy()
+    );
     expect(nameField().value).toBe('Watchlist');
     expect(pasteField().value).toBe('');
     props.rerender({
@@ -339,7 +345,9 @@ describe('ListsPanel', () => {
     buildDatasetInBrowser.mockResolvedValue(builtDataset());
     const props = renderPanel(emptyBuiltinSample());
     chooseFile('horror.csv', CSV, 'text/csv');
-    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv'));
+    await waitFor(() =>
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv')
+    );
     expect(pasteField().value).toBe('');
     expect(nameField().value).toBe('horror');
     expect(screen.getByRole('button', { name: 'Build list' })).toBeTruthy();
@@ -383,8 +391,13 @@ describe('ListsPanel', () => {
 
   it('does not take a list name from titles.json, and still says Build list', async () => {
     renderPanel(emptyBuiltinSample());
-    chooseFile('titles.json', JSON.stringify({ titles: [{ id: 'tt0133093', title: 'The Matrix' }] }));
-    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('titles.json'));
+    chooseFile(
+      'titles.json',
+      JSON.stringify({ titles: [{ id: 'tt0133093', title: 'The Matrix' }] })
+    );
+    await waitFor(() =>
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('titles.json')
+    );
     expect(pasteField().value).toBe('');
     expect(nameField().value).toBe('Watchlist');
     expect(screen.getByRole('button', { name: 'Build list' })).toBeTruthy();
@@ -394,7 +407,9 @@ describe('ListsPanel', () => {
   it('uses pasted text instead of a chosen file, and says so', async () => {
     renderPanel(emptyBuiltinSample());
     chooseFile('dates.json', BACKUP);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Restore backup' })).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Restore backup' })).toBeTruthy()
+    );
 
     fireEvent.change(pasteField(), { target: { value: '   \n' } });
     expect(screen.getByRole('button', { name: 'Restore backup' })).toBeTruthy();
@@ -447,7 +462,11 @@ describe('ListsPanel', () => {
 
   it('does not save a stopped import even if the build returns a result', async () => {
     let finishBuild!: (result: ReturnType<typeof builtDataset>) => void;
-    buildDatasetInBrowser.mockReturnValue(new Promise((resolve) => { finishBuild = resolve; }));
+    buildDatasetInBrowser.mockReturnValue(
+      new Promise((resolve) => {
+        finishBuild = resolve;
+      })
+    );
     const props = renderPanel(emptyBuiltinSample());
     fireEvent.change(pasteField(), { target: { value: 'tt0133093' } });
     fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
@@ -481,7 +500,9 @@ describe('ListsPanel', () => {
     buildDatasetInBrowser.mockResolvedValue(builtDataset());
     const props = renderPanel(emptyBuiltinSample());
     chooseFile('horror.csv', CSV, 'text/csv');
-    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv'));
+    await waitFor(() =>
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv')
+    );
     fireEvent.change(pasteField(), { target: { value: 'tt0133093\nnonsense line' } });
     fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
     await waitFor(() => expect(screen.getByText('Added 1 film to “horror”.')).toBeTruthy());
@@ -504,10 +525,14 @@ describe('ListsPanel', () => {
     buildDatasetInBrowser.mockRejectedValue(new Error('offline'));
     renderPanel(emptyBuiltinSample());
     chooseFile('horror.csv', CSV, 'text/csv');
-    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv'));
+    await waitFor(() =>
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv')
+    );
     fireEvent.change(pasteField(), { target: { value: 'tt0133093\nnonsense line' } });
     fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Couldn’t save the list/));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toMatch(/Couldn’t save the list/)
+    );
     expect(saveYourList).not.toHaveBeenCalled();
     expect(pasteField().value).toBe('tt0133093\nnonsense line');
     expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv');
@@ -518,12 +543,16 @@ describe('ListsPanel', () => {
     renderPanel(emptyBuiltinSample());
     fireEvent.change(nameField(), { target: { value: 'Moja lista' } });
     chooseFile('sparse-dates.json', BACKUP);
-    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('sparse-dates.json'));
+    await waitFor(() =>
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('sparse-dates.json')
+    );
     expect(pasteField().value).toBe('');
     expect(nameField().value).toBe('Moja lista');
 
     chooseFile('horror.csv', CSV, 'text/csv');
-    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv'));
+    await waitFor(() =>
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv')
+    );
     expect(nameField().value).toBe('Moja lista');
   });
 
@@ -532,7 +561,9 @@ describe('ListsPanel', () => {
     fireEvent.change(nameField(), { target: { value: 'watch' } });
     fireEvent.change(nameField(), { target: { value: 'watchlist' } });
     chooseFile('horror.csv', CSV, 'text/csv');
-    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv'));
+    await waitFor(() =>
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv')
+    );
     expect(nameField().value).toBe('watchlist');
   });
 
@@ -577,8 +608,13 @@ describe('ListsPanel', () => {
   it('keeps a typed name when the chosen backup carries a display name', async () => {
     renderPanel(emptyBuiltinSample());
     fireEvent.change(nameField(), { target: { value: 'Moja lista' } });
-    chooseFile('two-films-dates.json', backupFile({ list: 'two-films', title: 'Filmy na zimę', title_count: 1 }));
-    await waitFor(() => expect(document.querySelector('.dropzone-main')?.textContent).toBe('two-films-dates.json'));
+    chooseFile(
+      'two-films-dates.json',
+      backupFile({ list: 'two-films', title: 'Filmy na zimę', title_count: 1 })
+    );
+    await waitFor(() =>
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('two-films-dates.json')
+    );
     expect(nameField().value).toBe('Moja lista');
   });
 

@@ -1,11 +1,6 @@
 import type { ListDateEdits } from './dateEdits';
 import { LABELS_VERSION } from './labelsVersion';
-import type {
-  DatesDataset,
-  FilmCacheRecord,
-  ImportedTitle,
-  PersonCacheRecord,
-} from './types';
+import type { DatesDataset, FilmCacheRecord, ImportedTitle, PersonCacheRecord } from './types';
 
 export interface StoredList {
   /** The key: lowercase letters, digits, - and _, as used in links. */
@@ -72,9 +67,10 @@ async function idbPut<T>(storeName: string, value: T, key?: string): Promise<voi
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, 'readwrite');
-    const req = key !== undefined
-      ? tx.objectStore(storeName).put(value, key)
-      : tx.objectStore(storeName).put(value);
+    const req =
+      key !== undefined
+        ? tx.objectStore(storeName).put(value, key)
+        : tx.objectStore(storeName).put(value);
     req.onsuccess = () => resolve();
     req.onerror = () => reject(req.error);
   });
@@ -221,10 +217,7 @@ export function emptyBuiltinSample(): StoredList {
   };
 }
 
-function builtinSampleFrom(
-  sampleDatesJson: unknown,
-  sampleTitlesJson: unknown
-): StoredList {
+function builtinSampleFrom(sampleDatesJson: unknown, sampleTitlesJson: unknown): StoredList {
   const dataset = sampleDatesJson as DatesDataset;
   const rawTitles = (sampleTitlesJson as { titles?: ImportedTitle[] }).titles || [];
   return {

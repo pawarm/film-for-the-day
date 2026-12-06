@@ -42,23 +42,32 @@ describe('Genres and ratings from Wikidata', () => {
   it('keeps every genre once, sorted, and the latest IMDb rating', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () =>
-        new Response(
-          JSON.stringify({
-            results: {
-              bindings: [
-                { imdb: { value: 'tt0319343' }, genreLabel: { value: 'family film' } },
-                { imdb: { value: 'tt0319343' }, genreLabel: { value: 'Christmas film' } },
-                { imdb: { value: 'tt0319343' }, genreLabel: { value: 'Q12345' } },
-                { imdb: { value: 'tt0319343' }, score: { value: '6.9/10' }, when: { value: '2026-02-01T00:00:00Z' } },
-                { imdb: { value: 'tt0319343' }, score: { value: '7.1/10' }, when: { value: '2024-05-01T00:00:00Z' } },
-                { imdb: { value: 'tt0319343' }, score: { value: '7.0/10' } },
-                { imdb: { value: 'tt0319343' }, genreLabel: { value: 'family film' } },
-              ],
-            },
-          }),
-          { status: 200 }
-        )
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              results: {
+                bindings: [
+                  { imdb: { value: 'tt0319343' }, genreLabel: { value: 'family film' } },
+                  { imdb: { value: 'tt0319343' }, genreLabel: { value: 'Christmas film' } },
+                  { imdb: { value: 'tt0319343' }, genreLabel: { value: 'Q12345' } },
+                  {
+                    imdb: { value: 'tt0319343' },
+                    score: { value: '6.9/10' },
+                    when: { value: '2026-02-01T00:00:00Z' },
+                  },
+                  {
+                    imdb: { value: 'tt0319343' },
+                    score: { value: '7.1/10' },
+                    when: { value: '2024-05-01T00:00:00Z' },
+                  },
+                  { imdb: { value: 'tt0319343' }, score: { value: '7.0/10' } },
+                  { imdb: { value: 'tt0319343' }, genreLabel: { value: 'family film' } },
+                ],
+              },
+            }),
+            { status: 200 }
+          )
       )
     );
     const out = { tt0319343: emptyFilmRecord('tt0319343') };
@@ -77,7 +86,11 @@ describe('Genres and ratings from Wikidata', () => {
   });
 
   it('fills genres and rating from Wikidata when the list has none', () => {
-    const rec = buildOneRecord(title(), film({ genres: ['Christmas', 'Comedy'], imdb_rating: 7 }), {});
+    const rec = buildOneRecord(
+      title(),
+      film({ genres: ['Christmas', 'Comedy'], imdb_rating: 7 }),
+      {}
+    );
     expect(rec.genres).toEqual(['Christmas', 'Comedy']);
     expect(rec.imdb_rating).toBe(7);
   });
@@ -94,7 +107,13 @@ describe('Genres and ratings from Wikidata', () => {
 
   it('lets a Wikidata genre match a themed day', () => {
     const calendar = [
-      { id: 'christmas', name: 'Christmas', date: '12-25', kind: 'holiday', keywords: ['christmas'] },
+      {
+        id: 'christmas',
+        name: 'Christmas',
+        date: '12-25',
+        kind: 'holiday',
+        keywords: ['christmas'],
+      },
     ];
     const without = buildOneRecord(title(), film(), {}, undefined, undefined, {}, {}, calendar);
     const withGenre = buildOneRecord(

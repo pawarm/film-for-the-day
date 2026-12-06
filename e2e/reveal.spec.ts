@@ -53,7 +53,9 @@ test('a link to today’s film opens it directly and counts as revealed', async 
   await page.goto(`/?date=${SAMPLE.networkDate}&v=${SAMPLE.fingerprint}&film=${SAMPLE.network.id}`);
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
   await expect(revealButton(page)).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('fftd.revealedDay'))).toBe(SAMPLE.networkDate);
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('fftd.revealedDay')))
+    .toBe(SAMPLE.networkDate);
   await page.reload();
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
   await expect(revealButton(page)).toHaveCount(0);
@@ -84,7 +86,9 @@ test('a new local day presents a fresh reveal in the open daily view', async ({ 
   await expect(page).toHaveTitle('Film for the Day');
   await revealButton(page).click();
   await expect(page.locator('.card-title')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('fftd.revealedDay'))).toBe('2026-11-28');
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('fftd.revealedDay')))
+    .toBe('2026-11-28');
 });
 
 test('a local day change keeps an archive date pinned', async ({ page }) => {
@@ -110,14 +114,18 @@ test('reduced motion supports keyboard reveal and focuses the film', async ({ pa
   await expect(page.locator('main.card')).toHaveCSS('animation-name', 'none');
 });
 
-test('a day without an available personal recommendation opens the empty state', async ({ page }) => {
+test('a day without an available personal recommendation opens the empty state', async ({
+  page,
+}) => {
   await openToday(page);
   await importSparseList(page);
   await page.clock.setFixedTime(new Date(2026, 11, 2, 12));
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(page.locator('.card-title')).toHaveText('No match today.');
   await expect(revealButton(page)).toHaveCount(0);
-  await page.getByRole('button', { name: 'Include the Film for the Day collection', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Include the Film for the Day collection', exact: true })
+    .click();
   await expect(revealButton(page)).toBeFocused();
   await expect(page).toHaveTitle('Film for the Day');
   await revealButton(page).click();

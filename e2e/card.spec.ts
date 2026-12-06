@@ -1,11 +1,4 @@
-import {
-  seenButton,
-  importSparseList,
-  openCard,
-  SAMPLE,
-  SPARSE,
-  waitForCard,
-} from './app';
+import { seenButton, importSparseList, openCard, SAMPLE, SPARSE, waitForCard } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Card', () => {
@@ -20,7 +13,10 @@ test.describe('Card', () => {
     const imdb = page.getByRole('link', { name: /IMDb/ });
     const letterboxd = page.getByRole('link', { name: /Letterboxd/ });
     await expect(imdb).toHaveAttribute('href', `https://www.imdb.com/title/${SAMPLE.network.id}/`);
-    await expect(letterboxd).toHaveAttribute('href', `https://letterboxd.com/imdb/${SAMPLE.network.id}/`);
+    await expect(letterboxd).toHaveAttribute(
+      'href',
+      `https://letterboxd.com/imdb/${SAMPLE.network.id}/`
+    );
     await expect(imdb).toHaveAttribute('target', '_blank');
     await expect(imdb.locator('svg.external-link-icon')).toBeVisible();
     await expect(letterboxd).toHaveAttribute('rel', 'noreferrer');

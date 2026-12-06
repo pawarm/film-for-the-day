@@ -1,11 +1,4 @@
-import {
-  filmRow,
-  importSampleList,
-  listButton,
-  openCard,
-  openFilms,
-  SAMPLE,
-} from './app';
+import { filmRow, importSampleList, listButton, openCard, openFilms, SAMPLE } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Films list', () => {
@@ -14,7 +7,10 @@ test.describe('Films list', () => {
     await expect(listButton(page)).toContainText('Library');
     await listButton(page).click();
     await expect(page.getByRole('heading', { name: 'Film for the Day collection' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: /^Films/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: /^Films/ })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
     await expect(filmRow(page, SAMPLE.network.title)).toBeVisible();
     await page.getByRole('tab', { name: 'Add yours' }).click();
     await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
@@ -24,8 +20,14 @@ test.describe('Films list', () => {
   test('L02 films tab lists the sample', async ({ page }) => {
     await openCard(page);
     await openFilms(page);
-    await expect(page.getByRole('tab', { name: `Films (${SAMPLE.filmCount})` })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('button', { name: 'List order' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('tab', { name: `Films (${SAMPLE.filmCount})` })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    await expect(page.getByRole('button', { name: 'List order' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
     await expect(page.getByRole('button', { name: 'Next date' })).toHaveCount(0);
     await expect(filmRow(page, 'Network')).toBeVisible();
   });
@@ -71,9 +73,9 @@ test.describe('Films list', () => {
 
     await page.getByRole('button', { name: 'A–Z' }).click();
     await expect(page.getByRole('button', { name: 'A–Z' })).toHaveAttribute('aria-pressed', 'true');
-    const az = await page.locator('.title-row-name').evaluateAll((els) =>
-      els.map((el) => (el.childNodes[0].textContent ?? '').trim())
-    );
+    const az = await page
+      .locator('.title-row-name')
+      .evaluateAll((els) => els.map((el) => (el.childNodes[0].textContent ?? '').trim()));
     expect(az.length).toBe(SAMPLE.filmCount);
     expect(az).toEqual(
       [...az].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true }))
@@ -89,7 +91,9 @@ test.describe('Films list', () => {
     expect(await page.evaluate(() => localStorage.getItem('fftd.filmSort'))).toBe('title');
   });
 
-  test('search finds accent-free titles and tolerates transposed letters in titles and credits', async ({ page }) => {
+  test('search finds accent-free titles and tolerates transposed letters in titles and credits', async ({
+    page,
+  }) => {
     await openCard(page);
     await openFilms(page);
     const search = page.getByLabel('Search films');
@@ -104,11 +108,16 @@ test.describe('Films list', () => {
     await expect(filmRow(page, 'Network')).toBeVisible();
   });
 
-  test('L06 film rows omit dates and a saved next-date sort falls back to list order', async ({ page }) => {
+  test('L06 film rows omit dates and a saved next-date sort falls back to list order', async ({
+    page,
+  }) => {
     await page.addInitScript(() => localStorage.setItem('fftd.filmSort', 'next'));
     await openCard(page);
     await openFilms(page);
-    await expect(page.getByRole('button', { name: 'List order' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'List order' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
     await expect(page.locator('.title-row-name').first()).toContainText(SAMPLE.firstTitle);
     await page.getByLabel('Search films').fill('Grinch');
     await expect(filmRow(page, 'Grinch')).toBeVisible();

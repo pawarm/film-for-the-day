@@ -1,6 +1,14 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { importSparseList, listButton, openCard, openYourList, seenButton, SPARSE, waitForCard } from './app';
+import {
+  importSparseList,
+  listButton,
+  openCard,
+  openYourList,
+  seenButton,
+  SPARSE,
+  waitForCard,
+} from './app';
 import { expect, test } from './fixtures';
 
 async function importFourFilms(page: Page) {
@@ -18,7 +26,9 @@ async function importFourFilms(page: Page) {
   }));
   dataset.meta.title_count = 4;
   await page.locator('input[type=file]').setInputFiles({
-    name: 'four-dates.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(dataset)),
+    name: 'four-dates.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(dataset)),
   });
   await expect(page.locator('.dropzone-main')).toHaveText('four-dates.json');
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Four films');
@@ -30,7 +40,9 @@ async function importFourFilms(page: Page) {
   await waitForCard(page);
 }
 
-test('seen films persist across reloads, dates and library navigation, and can be restored', async ({ page }) => {
+test('seen films persist across reloads, dates and library navigation, and can be restored', async ({
+  page,
+}) => {
   await importFourFilms(page);
   await expect(page.locator('h1')).toHaveText('Film 1');
   await seenButton(page).click();
@@ -75,7 +87,9 @@ test('all matching films are available and exhaustion never loops back', async (
   await expect(page.locator('h1')).toHaveText('Film 4');
 });
 
-test('watching the last personal match uses the default collection only when enabled', async ({ page }) => {
+test('watching the last personal match uses the default collection only when enabled', async ({
+  page,
+}) => {
   await openCard(page, `?date=${SPARSE.neighborDate}`);
   await importSparseList(page, 'Two films', true);
   await expect(page.locator('h1')).toHaveText(SPARSE.neighbor.title);
@@ -91,7 +105,10 @@ test('watching the last personal match uses the default collection only when ena
   await expect(page.locator('h1')).toHaveText('You’ve seen all this day’s picks.');
 });
 
-test('watch history synchronizes between tabs without losing other films', async ({ page, context }) => {
+test('watch history synchronizes between tabs without losing other films', async ({
+  page,
+  context,
+}) => {
   await importFourFilms(page);
   const other = await context.newPage();
   await openCard(other, `?date=${SPARSE.neighborDate}`);

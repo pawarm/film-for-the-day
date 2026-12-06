@@ -257,10 +257,7 @@ export function expandHolidayDates(
     const d = holidayOn(name, y);
     if (!d) continue;
     if (Math.abs(diffDays(d, on)) <= 2) {
-      return [
-        `${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`,
-        d.year,
-      ];
+      return [`${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`, d.year];
     }
   }
   return [null, null];

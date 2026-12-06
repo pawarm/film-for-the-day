@@ -61,7 +61,9 @@ export function matchDay(
   subjects?: SubjectFact[] | null
 ): ThemedMatch | null {
   const titlesExact = (day.titles || []).map((x) => norm(x));
-  const filmTitles = [norm(title.title), norm(title.title_pl), norm(title.original_title)].filter(Boolean);
+  const filmTitles = [norm(title.title), norm(title.title_pl), norm(title.original_title)].filter(
+    Boolean
+  );
   if (titlesExact.length > 0 && filmTitles.some((t) => titlesExact.includes(t))) {
     return { by: 'listed' };
   }
@@ -136,7 +138,9 @@ function calendarDayFor(item: DateEntry): ThemedDay | undefined {
     if (byHoliday) return byHoliday;
   }
   if (!item.date) return undefined;
-  return cal.find((d) => d.date === item.date && (d.kind || 'thematic') === (item.kind || 'thematic'));
+  return cal.find(
+    (d) => d.date === item.date && (d.kind || 'thematic') === (item.kind || 'thematic')
+  );
 }
 
 /**

@@ -227,7 +227,15 @@ const FactText: React.FC<{ r: ScoredReason; isToday: boolean }> = ({ r, isToday 
  * a wrap breaks before that word instead of leaving the comma at the start of
  * the next line.
  */
-function TitleWithTail({ title, tail, onClick }: { title: string; tail: string; onClick: () => void }) {
+function TitleWithTail({
+  title,
+  tail,
+  onClick,
+}: {
+  title: string;
+  tail: string;
+  onClick: () => void;
+}) {
   const trimmed = title.trim();
   const split = trimmed.lastIndexOf(' ');
   const head = split === -1 ? '' : trimmed.slice(0, split);
@@ -315,9 +323,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   const swipeHandlers = {
     onTouchStart: (e: React.TouchEvent) => {
       const t = e.touches[0];
-      touchStart.current = e.touches.length === 1
-        ? { x: t.clientX, y: t.clientY }
-        : null;
+      touchStart.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
     },
     onTouchCancel: () => {
       touchStart.current = null;
@@ -333,7 +339,6 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         onShiftDay(dx < 0 ? 1 : -1);
         return;
       }
-
     },
   };
 
@@ -342,7 +347,12 @@ export const TitleCard: React.FC<TitleCardProps> = ({
       {seenNotice && (
         <>
           <span>{seenNotice} marked as seen.</span>
-          <button type="button" className="text-btn" onClick={onUndoSeen} aria-label={`Undo marking ${seenNotice} as seen`}>
+          <button
+            type="button"
+            className="text-btn"
+            onClick={onUndoSeen}
+            aria-label={`Undo marking ${seenNotice} as seen`}
+          >
             Undo
           </button>
         </>
@@ -356,14 +366,22 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     return (
       <main className="card" {...swipeHandlers}>
         <h1 className="card-title is-empty" data-size="sm" tabIndex={-1}>
-          {exhausted ? 'You’ve seen all this day’s picks.' : isToday ? 'No match today.' : `No match for ${fmtDmy(selectedDate.day, selectedDate.month)}.`}
+          {exhausted
+            ? 'You’ve seen all this day’s picks.'
+            : isToday
+              ? 'No match today.'
+              : `No match for ${fmtDmy(selectedDate.day, selectedDate.month)}.`}
         </h1>
         {exhausted && (
-          <p className="card-reason">Mark a film as unseen to include it in recommendations again.</p>
+          <p className="card-reason">
+            Mark a film as unseen to include it in recommendations again.
+          </p>
         )}
         {!exhausted && !closest && !previousMatch && (
           <p className="card-reason">
-            {onEnableSample ? `Use the ${COLLECTION_NAME} when your list has no match.` : 'Browse earlier dates for another pick.'}
+            {onEnableSample
+              ? `Use the ${COLLECTION_NAME} when your list has no match.`
+              : 'Browse earlier dates for another pick.'}
           </p>
         )}
         {closest && (
@@ -379,8 +397,17 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         {(manageSeen || onEnableSample || previousMatch) && (
           <div className="card-actions">
             {previousMatch && (
-              <button type="button" className="btn btn-primary" onClick={() => onJumpTo(previousMatch)}>
-                See the pick for {fmtDmy(previousMatch.day, previousMatch.month, previousMatch.year !== selectedDate.year ? previousMatch.year : undefined)}
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => onJumpTo(previousMatch)}
+              >
+                See the pick for{' '}
+                {fmtDmy(
+                  previousMatch.day,
+                  previousMatch.month,
+                  previousMatch.year !== selectedDate.year ? previousMatch.year : undefined
+                )}
               </button>
             )}
             {manageSeen && (
@@ -389,13 +416,21 @@ export const TitleCard: React.FC<TitleCardProps> = ({
               </button>
             )}
             {onEnableSample && (
-              <button type="button" className={manageSeen || previousMatch ? 'btn' : 'btn btn-primary'} onClick={onEnableSample}>
+              <button
+                type="button"
+                className={manageSeen || previousMatch ? 'btn' : 'btn btn-primary'}
+                onClick={onEnableSample}
+              >
                 Include the {COLLECTION_NAME}
               </button>
             )}
           </div>
         )}
-        {onEnableSample && <p className="section-note">Enabling the collection applies to future recommendations too.</p>}
+        {onEnableSample && (
+          <p className="section-note">
+            Enabling the collection applies to future recommendations too.
+          </p>
+        )}
         <div className="card-links">
           <ShareLinks url={shareUrl} title={pageTitle(null)} />
         </div>
@@ -416,7 +451,11 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     ({ '--vt-name': factTransitionName(factKey(r)) }) as React.CSSProperties;
 
   return (
-    <main className="card" aria-busy={pending?.facts || pending?.credits || undefined} {...swipeHandlers}>
+    <main
+      className="card"
+      aria-busy={pending?.facts || pending?.credits || undefined}
+      {...swipeHandlers}
+    >
       <h1
         tabIndex={-1}
         className="card-title"
@@ -428,7 +467,12 @@ export const TitleCard: React.FC<TitleCardProps> = ({
       {completed && (
         <p className="card-completion" role="status">
           <span>Today’s film watched. See you tomorrow.</span>
-          <button type="button" className="card-link" onClick={onUndoCompleted} aria-label="Undo watching today">
+          <button
+            type="button"
+            className="card-link"
+            onClick={onUndoCompleted}
+            aria-label="Undo watching today"
+          >
             Undo
           </button>
         </p>
@@ -500,7 +544,10 @@ export const TitleCard: React.FC<TitleCardProps> = ({
 };
 
 /** The film stays out of the DOM and browser title until the reveal. */
-export const DailyReveal: React.FC<{ date: CalDate; onReveal: () => void }> = ({ date, onReveal }) => {
+export const DailyReveal: React.FC<{ date: CalDate; onReveal: () => void }> = ({
+  date,
+  onReveal,
+}) => {
   usePageTitle(null);
   return (
     <main className="card daily-reveal">

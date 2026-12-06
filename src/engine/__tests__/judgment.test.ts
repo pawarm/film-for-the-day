@@ -22,18 +22,18 @@ describe('isPrimaryDate', () => {
     expect(
       isPrimaryDate({ kind: 'birth', person: 'Wilfred Jackson', role: 'director' }, cinderella)
     ).toBe(true);
-    expect(
-      isPrimaryDate({ kind: 'birth', person: 'Ilene Woods', role: 'voice' }, cinderella)
-    ).toBe(true);
+    expect(isPrimaryDate({ kind: 'birth', person: 'Ilene Woods', role: 'voice' }, cinderella)).toBe(
+      true
+    );
     expect(
       isPrimaryDate({ kind: 'birth', person: 'Luis van Rooten', role: 'voice' }, cinderella)
     ).toBe(false);
     expect(
       isPrimaryDate({ kind: 'death', person: 'Mack David', role: 'composer' }, cinderella)
     ).toBe(false);
-    expect(
-      isPrimaryDate({ kind: 'birth', person: 'Don Barclay', role: 'voice' }, cinderella)
-    ).toBe(false);
+    expect(isPrimaryDate({ kind: 'birth', person: 'Don Barclay', role: 'voice' }, cinderella)).toBe(
+      false
+    );
   });
 
   it('counts on-screen leads, not the fifth-billed actor', () => {
@@ -44,9 +44,9 @@ describe('isPrimaryDate', () => {
       directors: ['Denis Villeneuve'],
       cast: ['Hugh Jackman', 'Jake Gyllenhaal', 'Viola Davis', 'Melissa Leo', 'Dylan Minnette'],
     };
-    expect(
-      isPrimaryDate({ kind: 'birth', person: 'Hugh Jackman', role: 'cast' }, prisoners)
-    ).toBe(true);
+    expect(isPrimaryDate({ kind: 'birth', person: 'Hugh Jackman', role: 'cast' }, prisoners)).toBe(
+      true
+    );
     expect(
       isPrimaryDate({ kind: 'birth', person: 'Jake Gyllenhaal', role: 'cast' }, prisoners)
     ).toBe(true);
@@ -104,9 +104,9 @@ describe('isKeptDate', () => {
         cinderella
       )
     ).toBe(true);
-    expect(
-      isKeptDate({ kind: 'birth', person: 'Mack David', role: 'composer' }, cinderella)
-    ).toBe(false);
+    expect(isKeptDate({ kind: 'birth', person: 'Mack David', role: 'composer' }, cinderella)).toBe(
+      false
+    );
   });
 
   it('lets a hand-added date occupy the day', () => {

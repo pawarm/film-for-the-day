@@ -15,7 +15,13 @@ function stubSparql(bindings: Array<Record<string, { value: string }>>) {
   );
 }
 
-const person = (qid: string, name: string, month: number, day: number, year: number): PersonCacheRecord => ({
+const person = (
+  qid: string,
+  name: string,
+  month: number,
+  day: number,
+  year: number
+): PersonCacheRecord => ({
   qid,
   nconst: null,
   name,
@@ -24,7 +30,11 @@ const person = (qid: string, name: string, month: number, day: number, year: num
   death: null,
 });
 
-const shining: ImportedTitle & { id: string } = { id: 'tt0081505', title: 'The Shining', year: 1980 };
+const shining: ImportedTitle & { id: string } = {
+  id: 'tt0081505',
+  title: 'The Shining',
+  year: 1980,
+};
 
 const shiningFilm = (extra: Partial<FilmCacheRecord> = {}): FilmCacheRecord => ({
   ...emptyFilmRecord('tt0081505'),
@@ -70,10 +80,14 @@ describe('Crew and source authors', () => {
     expect(rec.cinematographers?.map((p) => p.name)).toEqual(['John Alcott']);
     expect(rec.editors?.map((p) => p.name)).toEqual(['Ray Lovejoy']);
     // Best known first, and no more than three.
-    expect(rec.producers?.map((p) => p.name)).toEqual(['Stanley Kubrick', 'Producer One', 'Producer Two']);
+    expect(rec.producers?.map((p) => p.name)).toEqual([
+      'Stanley Kubrick',
+      'Producer One',
+      'Producer Two',
+    ]);
   });
 
-  it('adds the director\'s birthday, not the rest of the crew\'s', () => {
+  it("adds the director's birthday, not the rest of the crew's", () => {
     const rec = buildOneRecord(shining, shiningFilm(), people);
     const births = rec.dates.filter((d) => d.kind === 'birth').map((d) => [d.person, d.role]);
     expect(births).toEqual([['Stanley Kubrick', 'director']]);
@@ -84,7 +98,11 @@ describe('Crew and source authors', () => {
   });
 
   it('leaves out crew lists a film has none of', () => {
-    const rec = buildOneRecord(shining, { ...emptyFilmRecord('tt0081505'), label_en: 'The Shining' }, {});
+    const rec = buildOneRecord(
+      shining,
+      { ...emptyFilmRecord('tt0081505'), label_en: 'The Shining' },
+      {}
+    );
     expect(rec).not.toHaveProperty('authors');
     expect(rec).not.toHaveProperty('producers');
     expect(rec).not.toHaveProperty('links');
@@ -159,7 +177,9 @@ describe('Links to other services', () => {
 
   it('falls back to English Wikipedia, and to just IMDb and Letterboxd', () => {
     expect(
-      filmLinks({ id: 'tt1', links: { wikipedia_en: 'https://en.wikipedia.org/wiki/X' } }, 'PL').at(-1)?.href
+      filmLinks({ id: 'tt1', links: { wikipedia_en: 'https://en.wikipedia.org/wiki/X' } }, 'PL').at(
+        -1
+      )?.href
     ).toBe('https://en.wikipedia.org/wiki/X');
     expect(filmLinks({ id: 'tt1' }, 'WORLD').map((l) => l.label)).toEqual(['IMDb', 'Letterboxd']);
   });

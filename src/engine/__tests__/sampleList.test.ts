@@ -38,9 +38,11 @@ describe('bundled sample list', () => {
   it('keeps Godzilla Minus One as an exact match for Godzilla Day', () => {
     const picks = collect(titles, { year: 2026, month: 11, day: 3 }, 0);
     const godzilla = picks.find((pick) => pick.film.title === 'Godzilla Minus One');
-    expect(godzilla?.reasons.some((reason) =>
-      reason.kind === 'thematic' && reason.description?.includes('Godzilla Day')
-    )).toBe(true);
+    expect(
+      godzilla?.reasons.some(
+        (reason) => reason.kind === 'thematic' && reason.description?.includes('Godzilla Day')
+      )
+    ).toBe(true);
   });
 
   it("names Cinderella's soonest kept date, not a supporting voice birthday", () => {
@@ -77,7 +79,8 @@ describe('bundled sample list', () => {
     expect(
       picks.some((p) =>
         p.reasons.some(
-          (r) => r.delta === 0 && (r.kind === 'story' || r.kind === 'thematic' || r.kind === 'holiday')
+          (r) =>
+            r.delta === 0 && (r.kind === 'story' || r.kind === 'thematic' || r.kind === 'holiday')
         )
       )
     ).toBe(true);
@@ -114,9 +117,9 @@ describe('bundled sample list', () => {
   it('leads Star Wars Day with a Star Wars film', () => {
     const [lead] = collect(titles, { year: 2026, month: 5, day: 4 });
     expect(lead.film.title).toMatch(/Star Wars|Empire Strikes Back|Return of the Jedi/i);
-    expect(lead.reasons.some((r) => r.delta === 0 && /Star Wars Day/i.test(r.description || ''))).toBe(
-      true
-    );
+    expect(
+      lead.reasons.some((r) => r.delta === 0 && /Star Wars Day/i.test(r.description || ''))
+    ).toBe(true);
   });
 
   // A full year of the sample is more than Vitest's 5s default on GitHub's runners.

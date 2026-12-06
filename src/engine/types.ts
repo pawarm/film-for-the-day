@@ -39,7 +39,8 @@ type ConfidenceLevel = 'high' | 'medium' | 'low';
  * the story is set then (P2408), it's about the day (P921), it shows it
  * (P180, P793), or the day's word is in its genres, titles or plot.
  */
-export type ThemedMatchBy = 'listed' | 'setting' | 'about' | 'features' | 'genre' | 'title' | 'plot';
+export type ThemedMatchBy =
+  'listed' | 'setting' | 'about' | 'features' | 'genre' | 'title' | 'plot';
 
 export interface ThemedMatch {
   by: ThemedMatchBy;

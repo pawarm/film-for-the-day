@@ -49,7 +49,9 @@ describe('the film in the address bar', () => {
     const expected = `?date=2026-11-28&v=${FINGERPRINT}&film=tt0113277`;
     expect(window.location.search).toBe(expected);
     expect(window.location.hash).toBe('#card');
-    expect(searchOf(screen.getByRole('link', { name: 'Copy link' }).getAttribute('href')!)).toBe(expected);
+    expect(searchOf(screen.getByRole('link', { name: 'Copy link' }).getAttribute('href')!)).toBe(
+      expected
+    );
   });
 
   it('follows the film the card changes to', () => {
@@ -57,9 +59,9 @@ describe('the film in the address bar', () => {
     const view = render(<Harness lead="tt0113277" />);
     view.rerender(<Harness lead="tt0110912" />);
     expect(window.location.search).toBe(`?date=2026-11-28&v=${FINGERPRINT}&film=tt0110912`);
-    expect(searchOf(screen.getByRole('link', { name: 'Copy link' }).getAttribute('href')!)).toContain(
-      'film=tt0110912'
-    );
+    expect(
+      searchOf(screen.getByRole('link', { name: 'Copy link' }).getAttribute('href')!)
+    ).toContain('film=tt0110912');
   });
 
   it('drops the film on a day with none, and follows the day', () => {
@@ -80,11 +82,11 @@ describe('the film in the address bar', () => {
 
   it('leaves a shared film’s link as it arrived', () => {
     window.history.replaceState(null, '', '/?date=2026-11-28&list=theirs&v=abc&film=tt0468569');
-    render(
-      <SharedHarness />
-    );
+    render(<SharedHarness />);
     expect(window.location.search).toBe('?date=2026-11-28&list=theirs&v=abc&film=tt0468569');
-    expect(screen.getByRole('link', { name: 'Copy link' }).getAttribute('href')).toBe(window.location.href);
+    expect(screen.getByRole('link', { name: 'Copy link' }).getAttribute('href')).toBe(
+      window.location.href
+    );
   });
 
   it('writes your list back when the shared film never takes the card', async () => {

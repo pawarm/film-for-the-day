@@ -70,7 +70,9 @@ test.describe('Navigation', () => {
       await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
     });
 
-    test('today caps the day strip, calendar, keyboard, swipes and direct links', async ({ page }) => {
+    test('today caps the day strip, calendar, keyboard, swipes and direct links', async ({
+      page,
+    }) => {
       await page.clock.setFixedTime(new Date(2026, 11, 3, 12));
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await openCard(page, '?date=2026-12-02');
@@ -87,7 +89,9 @@ test.describe('Navigation', () => {
       await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled();
       await page.keyboard.press('ArrowRight');
       await page.keyboard.press('ArrowRight');
-      await expect(page.getByRole('gridcell', { name: /^Thursday 3 December 2026, today/ })).toBeFocused();
+      await expect(
+        page.getByRole('gridcell', { name: /^Thursday 3 December 2026, today/ })
+      ).toBeFocused();
       await page.keyboard.press('Escape');
 
       await swipeCard(page, -80);
@@ -127,7 +131,9 @@ test.describe('Navigation', () => {
     test('an installed app flick keeps the film without scrolling the card', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.clock.setFixedTime(new Date(2026, 11, 24, 12));
-      await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+      await page.addInitScript(() =>
+        Object.defineProperty(navigator, 'standalone', { value: true })
+      );
       await openCard(page, '');
 
       const card = page.locator('main.card');
@@ -179,9 +185,9 @@ test.describe('Navigation', () => {
     const selected = page.locator('.strip-day.is-selected');
     await expect(selected).toHaveAttribute('aria-current', 'date');
     await expect(selected).toHaveAttribute('tabindex', '0');
-    const otherStops = await page.locator('.strip-day:not(.is-selected)').evaluateAll((els) =>
-      els.map((el) => el.getAttribute('tabindex'))
-    );
+    const otherStops = await page
+      .locator('.strip-day:not(.is-selected)')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('tabindex')));
     expect(otherStops.length).toBeGreaterThan(0);
     expect(otherStops.every((value) => value === '-1')).toBe(true);
     const ring = await selected.evaluate((el) => {
@@ -211,10 +217,14 @@ test.describe('Navigation', () => {
     await openCard(page, `?date=${SPARSE.emptyDate}`);
     await expect(page.locator('.strip-day.is-selected .strip-dot')).not.toHaveClass(/is-on/);
     await expect(
-      page.getByRole('button', { name: 'Tuesday 1 December 2026, has a film', exact: true }).locator('.strip-dot')
+      page
+        .getByRole('button', { name: 'Tuesday 1 December 2026, has a film', exact: true })
+        .locator('.strip-dot')
     ).toHaveClass(/is-on/);
     await expect(
-      page.getByRole('button', { name: 'Thursday 3 December 2026', exact: true }).locator('.strip-dot')
+      page
+        .getByRole('button', { name: 'Thursday 3 December 2026', exact: true })
+        .locator('.strip-dot')
     ).not.toHaveClass(/is-on/);
   });
 

@@ -1,7 +1,11 @@
 import { SAMPLE } from './app';
 import { expect, test } from './fixtures';
 
-test('the development PWA loads its manifest and reopens offline', async ({ baseURL, context, page }) => {
+test('the development PWA loads its manifest and reopens offline', async ({
+  baseURL,
+  context,
+  page,
+}) => {
   const development = new URL('/development/', baseURL);
   await page.goto(`/development/?date=${SAMPLE.networkDate}`);
   const film = page.getByRole('heading', { name: SAMPLE.network.title, exact: true });
@@ -26,9 +30,9 @@ test('the development PWA loads its manifest and reopens offline', async ({ base
   await expect(icon).toBeOK();
   expect(icon.headers()['content-type']).toContain('image/png');
 
-  await expect.poll(() =>
-    page.evaluate(() => navigator.serviceWorker.controller?.scriptURL)
-  ).toBe(new URL('sw.js', development).href);
+  await expect
+    .poll(() => page.evaluate(() => navigator.serviceWorker.controller?.scriptURL))
+    .toBe(new URL('sw.js', development).href);
 
   await context.setOffline(true);
   const navigation = await page.reload();

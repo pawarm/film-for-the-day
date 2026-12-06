@@ -45,9 +45,7 @@ describe('share URL state', () => {
   });
 
   it('opens a home-screen app on today, even if the icon still holds a date', () => {
-    expect(
-      parseBootSearch('?date=2026-11-27&v=aqhg11&film=tt0074958', true)
-    ).toEqual({
+    expect(parseBootSearch('?date=2026-11-27&v=aqhg11&film=tt0074958', true)).toEqual({
       date: null,
       list: null,
       fingerprint: null,
@@ -65,7 +63,9 @@ describe('share URL state', () => {
   });
 
   it('keeps a dated link’s film in a browser tab', () => {
-    expect(parseBootSearch('?date=2026-11-27&film=tt0074958', false, { year: 2026, month: 12, day: 3 })).toMatchObject({
+    expect(
+      parseBootSearch('?date=2026-11-27&film=tt0074958', false, { year: 2026, month: 12, day: 3 })
+    ).toMatchObject({
       date: { year: 2026, month: 11, day: 27 },
       film: 'tt0074958',
     });
@@ -78,10 +78,12 @@ describe('share URL state', () => {
   });
 
   it('reads the list fingerprint and the film, and drops malformed ones', () => {
-    expect(parseShareSearch('?date=2026-11-28&list=watchlist&v=3F9A&film=tt4686844')).toMatchObject({
-      fingerprint: '3f9a',
-      film: 'tt4686844',
-    });
+    expect(parseShareSearch('?date=2026-11-28&list=watchlist&v=3F9A&film=tt4686844')).toMatchObject(
+      {
+        fingerprint: '3f9a',
+        film: 'tt4686844',
+      }
+    );
     expect(parseShareSearch('?list=watchlist&v=<b>&film=nm0000001')).toMatchObject({
       fingerprint: null,
       film: null,
@@ -90,10 +92,13 @@ describe('share URL state', () => {
 
   it('adds the fingerprint and film after the day, and leaves the list name out', () => {
     expect(
-      buildShareSearch({ year: 2026, month: 11, day: 28 }, {
-        fingerprint: '3f9a',
-        film: 'tt4686844',
-      })
+      buildShareSearch(
+        { year: 2026, month: 11, day: 28 },
+        {
+          fingerprint: '3f9a',
+          film: 'tt4686844',
+        }
+      )
     ).toBe('?date=2026-11-28&v=3f9a&film=tt4686844');
     expect(buildShareSearch({ year: 2026, month: 11, day: 28 }, { film: null })).toBe(
       '?date=2026-11-28'
@@ -106,9 +111,7 @@ describe('share URL state', () => {
 
   it('leaves the date out of the address bar on today', () => {
     const today = { year: 2026, month: 12, day: 1 };
-    expect(
-      liveShareSearch(today, today, { fingerprint: 'aqhg11', film: 'tt0074958' })
-    ).toBe('');
+    expect(liveShareSearch(today, today, { fingerprint: 'aqhg11', film: 'tt0074958' })).toBe('');
     expect(
       liveShareSearch({ year: 2026, month: 11, day: 27 }, today, {
         fingerprint: 'aqhg11',

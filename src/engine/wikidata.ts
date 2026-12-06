@@ -1,12 +1,7 @@
 import { CREDIT_FIELDS, type CreditField } from './creditFields';
 
 export { CREDIT_FIELDS, type CreditField };
-import type {
-  FilmCacheRecord,
-  ParsedIsoDate,
-  PersonCacheRecord,
-  PersonCredit,
-} from './types';
+import type { FilmCacheRecord, ParsedIsoDate, PersonCacheRecord, PersonCredit } from './types';
 import { LABELS_VERSION } from './labelsVersion';
 import { cleanCharacterLabel } from './titleLabels';
 
@@ -133,7 +128,6 @@ function val(row: SparqlBinding, key: string): string | null {
  * come before the Polish fallback.
  */
 const LABEL_LANGUAGES = 'en,mul,pl';
-
 
 /** Wikidata classes for TV series, miniseries, episodes and web series. */
 const SERIES_CLASSES = 'wd:Q5398426 wd:Q1259759 wd:Q21191270 wd:Q526877';
@@ -287,7 +281,7 @@ function byCreditOrder(
   credits: PersonCredit[],
   prominence: Map<string, number> = new Map()
 ): PersonCredit[] {
-  const known = (c: PersonCredit) => (c.qid ? prominence.get(c.qid) ?? 0 : 0);
+  const known = (c: PersonCredit) => (c.qid ? (prominence.get(c.qid) ?? 0) : 0);
   return [...credits].sort((a, b) => {
     const aNull = a.order === null || a.order === undefined ? 1 : 0;
     const bNull = b.order === null || b.order === undefined ? 1 : 0;
@@ -476,7 +470,9 @@ WHERE {
     const links = Number(val(row, 'links'));
     if (qid && Number.isFinite(links)) prominence.set(qid, links);
     const character =
-      rel === 'cast' || rel === 'voice' ? cleanCharacterLabel(labelVal(row, 'characterLabel')) : null;
+      rel === 'cast' || rel === 'voice'
+        ? cleanCharacterLabel(labelVal(row, 'characterLabel'))
+        : null;
     const credit: PersonCredit = {
       qid,
       name: labelVal(row, 'personLabel'),
@@ -586,7 +582,10 @@ const IMDB_QID = 'Q37312';
  * "Horror", "science fiction film" becomes "Science fiction".
  */
 export function genreName(label: string | null): string | null {
-  const s = (label || '').trim().replace(/\s+film$/i, '').trim();
+  const s = (label || '')
+    .trim()
+    .replace(/\s+film$/i, '')
+    .trim();
   if (!s) return null;
   return s.charAt(0).toUpperCase() + s.slice(1);
 }

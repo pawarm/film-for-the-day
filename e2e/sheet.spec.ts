@@ -16,7 +16,9 @@ test.describe('Film sheet', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toHaveAttribute('aria-modal', 'true');
     await expect(dialog.getByRole('definition').filter({ hasText: 'Sidney Lumet' })).toBeVisible();
-    await expect(dialog.getByRole('link', { name: 'IMDb', exact: true }).locator('svg.external-link-icon')).toBeVisible();
+    await expect(
+      dialog.getByRole('link', { name: 'IMDb', exact: true }).locator('svg.external-link-icon')
+    ).toBeVisible();
     await expect(dialog.getByRole('link', { name: /Letterboxd/ })).toBeVisible();
     await expect(dialog.getByRole('link', { name: /TMDB/ })).toBeVisible();
     await expect(dialog.getByRole('link', { name: /Wikipedia/ })).toBeVisible();
@@ -43,7 +45,9 @@ test.describe('Film sheet', () => {
     await expect(row).toBeFocused();
   });
 
-  test('the revealed card opens the same sheet without leaving the selected day', async ({ page }) => {
+  test('the revealed card opens the same sheet without leaving the selected day', async ({
+    page,
+  }) => {
     await openCard(page);
     const cardUrl = page.url();
     const details = page.getByRole('button', { name: 'Film details', exact: true });
@@ -66,7 +70,9 @@ test.describe('Film sheet', () => {
     await expect(page.getByRole('tablist', { name: 'List view' })).toHaveCount(0);
   });
 
-  test('Back closes the sheet at the same search result and Forward reopens it', async ({ page }) => {
+  test('Back closes the sheet at the same search result and Forward reopens it', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openCard(page);
     await openFilms(page);

@@ -32,13 +32,20 @@ describe('suggestedImportName', () => {
     expect(suggestedImportName('sparse-dates.json', backup({ list: 'x', title_count: 1 }))).toBe(
       'sparse-dates'
     );
-    expect(suggestedImportName('oscar-dates.csv', 'Name,Year\nThe Matrix,1999\n')).toBe('oscar-dates');
+    expect(suggestedImportName('oscar-dates.csv', 'Name,Year\nThe Matrix,1999\n')).toBe(
+      'oscar-dates'
+    );
   });
 
   it('offers nothing for a dates.json or titles.json that has no stored title', () => {
-    expect(suggestedImportName('dates.json', backup({ list: 'sample', title_count: 1 }))).toBeNull();
     expect(
-      suggestedImportName('titles.json', JSON.stringify({ titles: [{ id: 'tt0133093', title: 'The Matrix' }] }))
+      suggestedImportName('dates.json', backup({ list: 'sample', title_count: 1 }))
+    ).toBeNull();
+    expect(
+      suggestedImportName(
+        'titles.json',
+        JSON.stringify({ titles: [{ id: 'tt0133093', title: 'The Matrix' }] })
+      )
     ).toBeNull();
   });
 

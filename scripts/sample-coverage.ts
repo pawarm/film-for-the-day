@@ -7,13 +7,29 @@
  * top three actors. Crew birthdays are true but make a weak first impression,
  * and a film with a dozen directors (Fantasia) shouldn't count a dozen times.
  */
-import { addDays, formatIsoDate, holidayOn, nextFriday13th, parseMmdd, type CalDate } from '../src/engine/calendar';
+import {
+  addDays,
+  formatIsoDate,
+  holidayOn,
+  nextFriday13th,
+  parseMmdd,
+  type CalDate,
+} from '../src/engine/calendar';
 import { collect } from '../src/engine/pick';
 import { dateVisibleInRegion, type HomeRegion } from '../src/engine/region';
 import { loadDefaultCalendar } from '../src/engine/themed';
 import type { ScoredReason, ThemedDay, TitleRecord } from '../src/engine/types';
 
-const STRONG_KINDS = new Set(['premiere', 'release_pl', 'release_us', 'release_gb', 'story', 'event', 'thematic', 'holiday']);
+const STRONG_KINDS = new Set([
+  'premiere',
+  'release_pl',
+  'release_us',
+  'release_gb',
+  'story',
+  'event',
+  'thematic',
+  'holiday',
+]);
 
 /** Directors and actors whose birth or death counts as a strong reason. */
 const KEY_DIRECTORS = 2;
@@ -70,7 +86,8 @@ export function filmCoverage(
     if (good.length === 0) continue;
     const iso = formatIsoDate(d);
     strong.add(iso);
-    if (themedOn.has(iso) && good.some((r) => r.kind === 'thematic' || r.kind === 'holiday')) themed.add(iso);
+    if (themedOn.has(iso) && good.some((r) => r.kind === 'thematic' || r.kind === 'holiday'))
+      themed.add(iso);
   }
   return { strong, themed };
 }
@@ -81,7 +98,13 @@ export function listCoverage(records: TitleRecord[], year: number, region: HomeR
   const strong = new Set<string>();
   const themed = new Set<string>();
   for (const rec of records) {
-    const c = filmCoverage(rec, keyPeople(rec.directors ?? [], rec.cast ?? []), year, region, themedOn);
+    const c = filmCoverage(
+      rec,
+      keyPeople(rec.directors ?? [], rec.cast ?? []),
+      year,
+      region,
+      themedOn
+    );
     c.strong.forEach((d) => strong.add(d));
     c.themed.forEach((d) => themed.add(d));
   }

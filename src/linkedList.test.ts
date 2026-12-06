@@ -5,7 +5,9 @@ const ids = (...list: string[]) => list.map((id) => ({ id }));
 
 describe('listFingerprint', () => {
   it('depends on which films, not their order', () => {
-    expect(listFingerprint(ids('tt1', 'tt2', 'tt3'))).toBe(listFingerprint(ids('tt3', 'tt1', 'tt2')));
+    expect(listFingerprint(ids('tt1', 'tt2', 'tt3'))).toBe(
+      listFingerprint(ids('tt3', 'tt1', 'tt2'))
+    );
     expect(listFingerprint(ids('tt1', 'tt2'))).not.toBe(listFingerprint(ids('tt1', 'tt3')));
     // Joined ids can't collide by shifting characters between them.
     expect(listFingerprint(ids('tt12', 'tt3'))).not.toBe(listFingerprint(ids('tt1', 'tt23')));
@@ -45,6 +47,8 @@ describe('missingLinkedList', () => {
 
   it('uses the films alone when a link names no list', () => {
     expect(missingLinkedList({ list: null, fingerprint: 'w1' }, onHand)).toBeNull();
-    expect(missingLinkedList({ list: null, fingerprint: 'theirs' }, onHand)).toEqual({ name: null });
+    expect(missingLinkedList({ list: null, fingerprint: 'theirs' }, onHand)).toEqual({
+      name: null,
+    });
   });
 });

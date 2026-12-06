@@ -75,7 +75,13 @@ async function main(): Promise<void> {
   }
   const filmsOnly = imported.filter((t) => !cache.films[t.id!]?.is_series);
   const records = filmsOnly.map((t) =>
-    buildOneRecord(t as ImportedTitle & { id: string }, cache.films[t.id!], cache.people, looked, matched)
+    buildOneRecord(
+      t as ImportedTitle & { id: string },
+      cache.films[t.id!],
+      cache.people,
+      looked,
+      matched
+    )
   );
 
   const stats = coverageStats(records);

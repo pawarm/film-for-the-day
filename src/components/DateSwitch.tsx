@@ -49,14 +49,19 @@ interface DateSwitchProps {
  * The day in the top bar. Opening it shows a month in the page's own type,
  * rather than the browser's calendar.
  */
-export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, today, onPickDate, hasMatch }) => {
+export const DateSwitch: React.FC<DateSwitchProps> = ({
+  selectedDate,
+  today,
+  onPickDate,
+  hasMatch,
+}) => {
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(selectedDate);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogId = useId();
   const canAdvanceMonth = diffDays({ ...shiftMonth(cursor, 1), day: 1 }, today) <= 0;
-  const throughToday = (date: CalDate) => diffDays(date, today) > 0 ? today : date;
+  const throughToday = (date: CalDate) => (diffDays(date, today) > 0 ? today : date);
 
   useEffect(() => {
     if (!open) return;
@@ -96,7 +101,15 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, today, onP
       return;
     }
     const step =
-      e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' ? -7 : e.key === 'ArrowDown' ? 7 : 0;
+      e.key === 'ArrowLeft'
+        ? -1
+        : e.key === 'ArrowRight'
+          ? 1
+          : e.key === 'ArrowUp'
+            ? -7
+            : e.key === 'ArrowDown'
+              ? 7
+              : 0;
     if (step !== 0) {
       e.preventDefault();
       e.stopPropagation();
@@ -123,7 +136,8 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, today, onP
         <span className="date-label-compact">
           <span className={selectedDate.year !== today.year ? 'archive-weekday' : undefined}>
             {WEEKDAYS[weekdayMon0(selectedDate)].slice(0, 3)}{' '}
-          </span>{shortDayMonth(selectedDate, today)}
+          </span>
+          {shortDayMonth(selectedDate, today)}
         </span>
       </button>
       {open && (
@@ -150,7 +164,11 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, today, onP
               →
             </button>
           </div>
-          <div className="date-grid" role="grid" aria-label={`${MONTHS[cursor.month]} ${cursor.year}`}>
+          <div
+            className="date-grid"
+            role="grid"
+            aria-label={`${MONTHS[cursor.month]} ${cursor.year}`}
+          >
             <div className="date-weekdays" role="row">
               {WEEKDAYS.map((name) => (
                 <span key={name} role="columnheader" className="date-weekday">

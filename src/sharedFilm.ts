@@ -14,7 +14,10 @@ export interface SharedFilmProgress {
 }
 
 /** People in the credits whose birth and death dates aren't saved yet. */
-function missingPeople(rec: FilmCacheRecord, cache: SharedCache): { nconsts: string[]; qids: string[] } {
+function missingPeople(
+  rec: FilmCacheRecord,
+  cache: SharedCache
+): { nconsts: string[]; qids: string[] } {
   const nconsts = new Set<string>();
   const qids = new Set<string>();
   for (const p of CREDIT_FIELDS.flatMap((f) => rec[f] || [])) {
@@ -77,14 +80,28 @@ export async function loadSharedFilm(
         wikidata.fetchPeople(nconsts, signal, true).then((part) => {
           Object.assign(cache.people, part);
           for (const n of nconsts) {
-            cache.people[n] ??= { nconst: n, qid: null, name: null, birth: null, death: null, unmatched: true };
+            cache.people[n] ??= {
+              nconst: n,
+              qid: null,
+              name: null,
+              birth: null,
+              death: null,
+              unmatched: true,
+            };
           }
         }),
       qids.length > 0 &&
         wikidata.fetchPeopleByQid(qids, signal, true).then((part) => {
           Object.assign(cache.people, part);
           for (const q of qids) {
-            cache.people[q] ??= { qid: q, nconst: null, name: null, birth: null, death: null, unmatched: true };
+            cache.people[q] ??= {
+              qid: q,
+              nconst: null,
+              name: null,
+              birth: null,
+              death: null,
+              unmatched: true,
+            };
           }
         }),
     ]);

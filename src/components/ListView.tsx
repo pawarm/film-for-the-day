@@ -124,11 +124,20 @@ export const ListView: React.FC<ListViewProps> = ({
   const onTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
     let next: number;
     switch (event.key) {
-      case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
-      case 'ArrowRight': next = (index + 1) % tabs.length; break;
-      case 'Home': next = 0; break;
-      case 'End': next = tabs.length - 1; break;
-      default: return;
+      case 'ArrowLeft':
+        next = (index + tabs.length - 1) % tabs.length;
+        break;
+      case 'ArrowRight':
+        next = (index + 1) % tabs.length;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = tabs.length - 1;
+        break;
+      default:
+        return;
     }
     event.preventDefault();
     const id = tabs[next].id;
@@ -140,7 +149,9 @@ export const ListView: React.FC<ListViewProps> = ({
     <div className="list-page" hidden={!visible}>
       <div className="view-head">
         {tab !== 'lists' && (
-          <h2 className="view-title">{tab === 'seen' ? 'Seen across all lists' : listDisplayName(list)}</h2>
+          <h2 className="view-title">
+            {tab === 'seen' ? 'Seen across all lists' : listDisplayName(list)}
+          </h2>
         )}
         <div className="view-tabs" role="tablist" aria-label="List view">
           {tabs.map((t, index) => (
@@ -210,7 +221,10 @@ export const ListView: React.FC<ListViewProps> = ({
                   {s.label}
                 </button>
               ))}
-              <span className="search-count" role="status">{query.trim() && `${shownTitles.length} result${shownTitles.length === 1 ? '' : 's'}`}</span>
+              <span className="search-count" role="status">
+                {query.trim() &&
+                  `${shownTitles.length} result${shownTitles.length === 1 ? '' : 's'}`}
+              </span>
             </div>
 
             {shownTitles.length === 0 ? (
@@ -245,22 +259,29 @@ export const ListView: React.FC<ListViewProps> = ({
       </div>
 
       <div {...panelProps('seen')} tabIndex={0}>
-        {visible && tab === 'seen' && (
-          Object.keys(seenFilms).length === 0 ? (
+        {visible &&
+          tab === 'seen' &&
+          (Object.keys(seenFilms).length === 0 ? (
             <p className="section-lede">You haven’t marked any films as seen.</p>
           ) : (
             <ul className="title-rows">
               {Object.entries(seenFilms).map(([id, title]) => (
                 <li key={id} className="seen-film-row">
-                  <button className="seen-title title-row-name" onClick={() => onInspect(id)}>{title}</button>
-                  <button type="button" className="text-btn" onClick={() => onMarkUnseen(id)} aria-label={`Mark ${title} as unseen`}>
+                  <button className="seen-title title-row-name" onClick={() => onInspect(id)}>
+                    {title}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-btn"
+                    onClick={() => onMarkUnseen(id)}
+                    aria-label={`Mark ${title} as unseen`}
+                  >
                     Mark as unseen
                   </button>
                 </li>
               ))}
             </ul>
-          )
-        )}
+          ))}
       </div>
 
       <div {...panelProps('lists')} tabIndex={0}>

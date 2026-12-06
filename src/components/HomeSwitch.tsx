@@ -1,10 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import {
-  HOME_REGION_OPTIONS,
-  regionCode,
-  regionLabel,
-  type HomeRegion,
-} from '../engine/region';
+import { HOME_REGION_OPTIONS, regionCode, regionLabel, type HomeRegion } from '../engine/region';
 import { listenForMenuDismiss } from './menuDismiss';
 
 /** What the current home changes, shown when the code in the bar is hovered. */
@@ -47,9 +42,7 @@ export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange }) 
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const options = () => [
-      ...rootRef.current!.querySelectorAll<HTMLElement>('[role="option"]'),
-    ];
+    const options = () => [...rootRef.current!.querySelectorAll<HTMLElement>('[role="option"]')];
     if (!open) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();

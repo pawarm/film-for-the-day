@@ -194,7 +194,10 @@ function agoPhrase(age: number, delta: number, isToday: boolean): string {
  * "the day before" would leave you asking "before what?". Null for a fact on
  * the day on screen.
  */
-export function nearDayTag(r: ScoredReason, { isToday = true }: { isToday?: boolean } = {}): string | null {
+export function nearDayTag(
+  r: ScoredReason,
+  { isToday = true }: { isToday?: boolean } = {}
+): string | null {
   const delta = r.delta;
   if (delta === 0) return null;
   if (isToday) {

@@ -1,6 +1,12 @@
 import { addDate, isDay, mmdd } from './dateEntry';
 import { fmtDmy } from './calendar';
-import type { DateEntry, ParsedIsoDate, PersonCacheRecord, PersonCredit, PersonRole } from './types';
+import type {
+  DateEntry,
+  ParsedIsoDate,
+  PersonCacheRecord,
+  PersonCredit,
+  PersonRole,
+} from './types';
 
 /** Cast and crew: their names, and the birth and death dates a film gets from them. */
 
@@ -159,7 +165,9 @@ export function mergePeople(
 }
 
 /** The same display name once, in first-seen order. */
-export function uniqueNames(names: readonly (string | null | undefined)[] | null | undefined): string[] {
+export function uniqueNames(
+  names: readonly (string | null | undefined)[] | null | undefined
+): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const name of names || []) {

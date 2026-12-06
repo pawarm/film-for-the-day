@@ -30,9 +30,11 @@ export function kindLabel(kind: string): string {
 }
 
 /** Places named with "the": "in the United States", not "in United States". */
-const THE_PLACES = /^(united states|united kingdom|soviet union|netherlands|czech republic|philippines|united arab emirates)$/i;
+const THE_PLACES =
+  /^(united states|united kingdom|soviet union|netherlands|czech republic|philippines|united arab emirates)$/i;
 /** Festivals, cinemas and conventions: you premiere "at" them, not "in". */
-const VENUE = /festival|biennale|berlinale|theatre|theater|cinema|imax|odeon|expo\b|comic-con|awards/i;
+const VENUE =
+  /festival|biennale|berlinale|theatre|theater|cinema|imax|odeon|expo\b|comic-con|awards/i;
 
 /**
  * "World premiere (2017 Toronto International Film Festival)" → "World premiere
@@ -53,7 +55,10 @@ export function premierePhrase(text: string): string {
 
 /** Country codes named in a premiere line, so a world premiere in the US is the US one. */
 const MARKET_IN_TEXT: Array<[RegExp, string]> = [
-  [/united states|\bUSA\b|\bU\.S\.A\.?\b|\bU\.S\.?\b|new york|los angeles|hollywood|beverly hills/i, 'US'],
+  [
+    /united states|\bUSA\b|\bU\.S\.A\.?\b|\bU\.S\.?\b|new york|los angeles|hollywood|beverly hills/i,
+    'US',
+  ],
   [/united kingdom|\bUK\b|great britain|england|scotland|wales|\blondon\b/i, 'GB'],
   [/poland|polska|warsaw|warszawa/i, 'PL'],
 ];

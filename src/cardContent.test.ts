@@ -113,8 +113,16 @@ describe('daily candidates', () => {
     pulp.reasons[0].kind = 'premiere';
     const cinderella = film('Cinderella', [0]);
     cinderella.film.cast = ['Ilene Woods', 'Luis van Rooten'];
-    cinderella.reasons[0] = { ...cinderella.reasons[0], kind: 'birth', role: 'voice', person: 'Luis van Rooten' };
-    expect(dayFilms([heat, pulp, cinderella]).map((p) => p.film.id)).toEqual(['Heat', 'Pulp Fiction']);
+    cinderella.reasons[0] = {
+      ...cinderella.reasons[0],
+      kind: 'birth',
+      role: 'voice',
+      person: 'Luis van Rooten',
+    };
+    expect(dayFilms([heat, pulp, cinderella]).map((p) => p.film.id)).toEqual([
+      'Heat',
+      'Pulp Fiction',
+    ]);
   });
 
   it('does not put a supporting voice birthday on the card even when it is the only match', () => {

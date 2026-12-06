@@ -82,7 +82,10 @@ export const DayStrip: React.FC<DayStripProps> = ({
 
   return (
     <div className={`day-strip ${shown ? 'is-active' : ''}`} inert={!shown}>
-      <div className="day-strip-track" style={{ '--strip-center': SPAN + 0.5 } as React.CSSProperties}>
+      <div
+        className="day-strip-track"
+        style={{ '--strip-center': SPAN + 0.5 } as React.CSSProperties}
+      >
         <div className="day-strip-row" ref={rowRef}>
           {days.map((d, i) => {
             const iso = formatIsoDate(d);

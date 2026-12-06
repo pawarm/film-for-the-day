@@ -60,17 +60,13 @@ describe('Anniversary & New Year boundary tests', () => {
       kind: 'premiere',
       description: 'P',
     };
-    expect(scoreItem(item, { year: 2026, month: 12, day: 31 }, 1)).toBeCloseTo(
-      42.75
-    );
+    expect(scoreItem(item, { year: 2026, month: 12, day: 31 }, 1)).toBeCloseTo(42.75);
     const sameYear: DateEntry = {
       date: '12-31',
       year: 1976,
       kind: 'premiere',
     };
-    expect(
-      scoreItem(sameYear, { year: 2026, month: 12, day: 30 }, 1)
-    ).toBeCloseTo(42.75);
+    expect(scoreItem(sameYear, { year: 2026, month: 12, day: 30 }, 1)).toBeCloseTo(42.75);
   });
 
   it('handles Feb 29 (leap day) in non-leap years as a nearby match around Feb 28 / Mar 1', () => {
@@ -220,7 +216,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
     expect(on(28).length).toBe(0);
   });
 
-  it('leaves out a birth or death already told by that person\'s story', () => {
+  it("leaves out a birth or death already told by that person's story", () => {
     const t = makeTitle('tt0086879', 'Amadeus', [
       {
         date: '12-05',
@@ -263,9 +259,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
     // A nearby day isn't in the sentence; the card tags it ("Yesterday").
     expect(reasonSentence(displayReasons(near.reasons)[0])).toBe('Premiered 84 years ago.');
     const [exact] = collect([casablanca], { year: 2026, month: 11, day: 26 });
-    expect(reasonSentence(displayReasons(exact.reasons)[0])).toBe(
-      'Premiered 84 years ago today.'
-    );
+    expect(reasonSentence(displayReasons(exact.reasons)[0])).toBe('Premiered 84 years ago today.');
   });
 
   it('writes people and story dates as sentences', () => {
@@ -294,9 +288,7 @@ describe('Title card: display reasons, sentences, and next match', () => {
     const sentenceOn = (month: number, day: number) =>
       reasonSentence(collect([t], { year: 2026, month, day })[0].reasons[0]);
 
-    expect(sentenceOn(6, 21)).toBe(
-      'Lana Wachowski, who directed it, was born 61 years ago today.'
-    );
+    expect(sentenceOn(6, 21)).toBe('Lana Wachowski, who directed it, was born 61 years ago today.');
     expect(sentenceOn(12, 24)).toBe(
       'The story takes place on Christmas Eve 1945 in Bedford Falls.'
     );
@@ -325,7 +317,11 @@ describe('Title card: display reasons, sentences, and next match', () => {
 
   it('keeps a nearby story date to its description, without a trailing day', () => {
     const grinch = makeTitle('g', 'Grinch', [
-      { date: '12-24', kind: 'story', description: 'On Christmas Eve the Grinch steals Christmas.' },
+      {
+        date: '12-24',
+        kind: 'story',
+        description: 'On Christmas Eve the Grinch steals Christmas.',
+      },
     ]);
     const [pick] = collect([grinch], { year: 2026, month: 12, day: 25 });
     expect(reasonSentence(pick.reasons[0], { isToday: false })).toBe(
@@ -488,12 +484,10 @@ describe('Movable holidays & calendar matching', () => {
       date: '05-08',
       keywords: ['ve day'],
     };
-    expect(
-      matchesDay(veDay, { title: 'Five Days in Summer', plot: 'Five days' }, [])
-    ).toBe(false);
-    expect(
-      matchesDay(veDay, { title: 'A Royal Night Out', plot: 'Set on VE Day 1945' }, [])
-    ).toBe(true);
+    expect(matchesDay(veDay, { title: 'Five Days in Summer', plot: 'Five days' }, [])).toBe(false);
+    expect(matchesDay(veDay, { title: 'A Royal Night Out', plot: 'Set on VE Day 1945' }, [])).toBe(
+      true
+    );
   });
 });
 
@@ -619,7 +613,13 @@ describe('US premieres', () => {
 });
 
 describe('World premiere', () => {
-  type Rel = { iso: string; place?: string; place_qid?: string; country?: string; precision?: number };
+  type Rel = {
+    iso: string;
+    place?: string;
+    place_qid?: string;
+    country?: string;
+    precision?: number;
+  };
   const premieres = (releases: Rel[], id = 'tt9999999') =>
     buildOneRecord(
       { id, title: 'Film', year: 2024 },
@@ -648,9 +648,12 @@ describe('World premiere', () => {
     premieres(releases).find((d) => d.kind === 'premiere')?.description ?? null;
 
   it('names the place of a lone first release', () => {
-    expect(world([{ iso: '2001-07-20', place: 'Japan' }, { iso: '2002-03-28', place: 'Poland' }])).toBe(
-      'World premiere (Japan) 20 July 2001'
-    );
+    expect(
+      world([
+        { iso: '2001-07-20', place: 'Japan' },
+        { iso: '2002-03-28', place: 'Poland' },
+      ])
+    ).toBe('World premiere (Japan) 20 July 2001');
   });
 
   it('names no place when several countries open the same day', () => {
@@ -658,7 +661,12 @@ describe('World premiere', () => {
       world([
         { iso: '2024-08-15', place: 'Hungary' },
         { iso: '2024-08-15', place: 'Denmark' },
-        { iso: '2024-08-15', place: 'Hong Kong', place_qid: 'Q8646', country: "People's Republic of China" },
+        {
+          iso: '2024-08-15',
+          place: 'Hong Kong',
+          place_qid: 'Q8646',
+          country: "People's Republic of China",
+        },
       ])
     ).toBe('World premiere 15 August 2024');
   });
@@ -686,9 +694,12 @@ describe('World premiere', () => {
     ]);
     expect(dates.map((d) => d.description)).toEqual(['US premiere 10 July 1998']);
     // A year-only date in the same year says nothing about which came first.
-    expect(world([{ iso: '2001-01-01', precision: 9 }, { iso: '2001-04-25', place: 'France' }])).toBe(
-      'World premiere (France) 25 April 2001'
-    );
+    expect(
+      world([
+        { iso: '2001-01-01', precision: 9 },
+        { iso: '2001-04-25', place: 'France' },
+      ])
+    ).toBe('World premiere (France) 25 April 2001');
   });
 
   it('uses the hand-checked dates where Wikidata has the premiere wrong', () => {

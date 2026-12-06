@@ -86,7 +86,9 @@ describe('dateSheetRows', () => {
 
     const hidden = hideRow(film, rows[0].items);
     expect(shownDateCount(hidden, on, 'PL')).toBe(shownDateCount(film, on, 'PL') - 1);
-    expect(dateSheetRows(hidden, on, 'PL').find((row) => row.item.date === '11-27')?.hidden).toBe(true);
+    expect(dateSheetRows(hidden, on, 'PL').find((row) => row.item.date === '11-27')?.hidden).toBe(
+      true
+    );
   });
 
   it('keeps an unplaced IMDb date separate when the full date has multiple markets or a venue', () => {
@@ -100,7 +102,11 @@ describe('dateSheetRows', () => {
     };
 
     // The UK date is invisible in Poland, but still makes the IMDb match ambiguous.
-    for (const dates of [[imdb, us, uk], [imdb, festival], [imdb, { ...us, year: 1951 }]]) {
+    for (const dates of [
+      [imdb, us, uk],
+      [imdb, festival],
+      [imdb, { ...us, year: 1951 }],
+    ]) {
       expect(dateSheetRows({ ...cinderella, dates }, on, 'PL')).toHaveLength(2);
     }
   });
@@ -159,10 +165,14 @@ describe('films list date count', () => {
     const angry = sampleFilm('tt0050083');
     expect(visibleDates(angry.dates).some((item) => item.kind === 'release_gb')).toBe(true);
     expect(
-      dateSheetRows(angry, on, 'PL').some((row) => row.items.some((item) => item.kind === 'release_gb'))
+      dateSheetRows(angry, on, 'PL').some((row) =>
+        row.items.some((item) => item.kind === 'release_gb')
+      )
     ).toBe(false);
     expect(
-      dateSheetRows(angry, on, 'GB').some((row) => row.items.some((item) => item.kind === 'release_gb'))
+      dateSheetRows(angry, on, 'GB').some((row) =>
+        row.items.some((item) => item.kind === 'release_gb')
+      )
     ).toBe(true);
 
     expect(shownDateCount(angry, on, 'PL')).toBe(sheetShown(angry, 'PL'));

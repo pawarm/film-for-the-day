@@ -15,7 +15,11 @@ describe('daily reveal', () => {
     const { result } = renderHook(() => useDailyReveal('2026-12-05'));
     let update: (() => void) | undefined;
     expect(result.current.revealed).toBe(false);
-    act(() => result.current.reveal((apply) => { update = apply; }));
+    act(() =>
+      result.current.reveal((apply) => {
+        update = apply;
+      })
+    );
     expect(readPref('revealedDay')).toBe('2026-12-05');
     expect(result.current.revealed).toBe(false);
     act(() => update?.());
@@ -24,14 +28,18 @@ describe('daily reveal', () => {
 
   it('opens a new reveal for the next local date', () => {
     writePref('revealedDay', '2026-12-05');
-    const { result, rerender } = renderHook(({ day }) => useDailyReveal(day), { initialProps: { day: '2026-12-05' } });
+    const { result, rerender } = renderHook(({ day }) => useDailyReveal(day), {
+      initialProps: { day: '2026-12-05' },
+    });
     expect(result.current.revealed).toBe(true);
     rerender({ day: '2026-12-06' });
     expect(result.current.revealed).toBe(false);
   });
 
   it('remembers the reveal in memory when storage is blocked', () => {
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
     const { result } = renderHook(() => useDailyReveal('2026-12-05'));
     act(() => result.current.reveal());
     expect(result.current.revealed).toBe(true);

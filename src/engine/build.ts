@@ -55,12 +55,8 @@ export function buildOneRecord(
   const composers = mergePeople([t.composers, film.composers]);
   const listCast = t.cast || [];
   const wdCast = film.cast || [];
-  const cast =
-    listCast.length > 0
-      ? mergePeople([listCast, wdCast], 5)
-      : mergePeople([wdCast], 5);
-  const names = (list: PersonCredit[]) =>
-    uniqueNames(list.map((p) => creditName(p, peopleMap)));
+  const cast = listCast.length > 0 ? mergePeople([listCast, wdCast], 5) : mergePeople([wdCast], 5);
+  const names = (list: PersonCredit[]) => uniqueNames(list.map((p) => creditName(p, peopleMap)));
   const filmNames = { directors: names(directors), cast: names(cast) };
 
   for (const d of directors) emitPerson(dates, d, 'director', peopleMap, looked, matched);
@@ -148,10 +144,7 @@ export function buildOneRecord(
 }
 
 /** The list's own genres first, then Wikidata's, each name once whatever its case. */
-export function mergeGenres(
-  listGenres?: string[] | null,
-  wdGenres?: string[] | null
-): string[] {
+export function mergeGenres(listGenres?: string[] | null, wdGenres?: string[] | null): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const g of [...(listGenres || []), ...(wdGenres || [])]) {
@@ -352,7 +345,14 @@ export async function buildDatasetInBrowser(
     }
     for (const n of batch) {
       if (!cache.people[n]) {
-        cache.people[n] = { nconst: n, qid: null, name: null, birth: null, death: null, unmatched: true };
+        cache.people[n] = {
+          nconst: n,
+          qid: null,
+          name: null,
+          birth: null,
+          death: null,
+          unmatched: true,
+        };
       }
     }
     await cache.save();
@@ -373,7 +373,14 @@ export async function buildDatasetInBrowser(
     }
     for (const q of batch) {
       if (!cache.people[q]) {
-        cache.people[q] = { qid: q, nconst: null, name: null, birth: null, death: null, unmatched: true };
+        cache.people[q] = {
+          qid: q,
+          nconst: null,
+          name: null,
+          birth: null,
+          death: null,
+          unmatched: true,
+        };
       }
     }
     await cache.save();

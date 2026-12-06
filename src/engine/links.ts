@@ -22,8 +22,7 @@ export function filmLinks(
   ];
   if (links.tmdb) out.push({ label: 'TMDB', href: links.tmdb });
   if (homeRegion === 'PL' && links.filmweb) out.push({ label: 'Filmweb', href: links.filmweb });
-  const wiki =
-    homeRegion === 'PL' ? links.wikipedia_pl || links.wikipedia_en : links.wikipedia_en;
+  const wiki = homeRegion === 'PL' ? links.wikipedia_pl || links.wikipedia_en : links.wikipedia_en;
   if (wiki) out.push({ label: 'Wikipedia', href: wiki });
   return out;
 }

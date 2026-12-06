@@ -88,9 +88,9 @@ describe('occasionSentence', () => {
     expect(occasionSentence('Bastille Day', { by: 'about', on: 'French Revolution' })).toBe(
       "It's Bastille Day, and the film is about the French Revolution."
     );
-    expect(occasionSentence('Bastille Day', { by: 'features', on: 'Storming of the Bastille' })).toBe(
-      "It's Bastille Day, and the film features the Storming of the Bastille."
-    );
+    expect(
+      occasionSentence('Bastille Day', { by: 'features', on: 'Storming of the Bastille' })
+    ).toBe("It's Bastille Day, and the film features the Storming of the Bastille.");
   });
 });
 
@@ -120,8 +120,18 @@ describe('withCurrentCalendarNames', () => {
   it("gives an older list's calendar dates the day's name, not the old note", () => {
     const old = {
       dates: [
-        { date: '02-14', kind: 'holiday', source: 'calendar', description: "Valentine's Day — a film clearly tied to the lovers' holiday." },
-        { date: '02-14', kind: 'story', source: 'wikipedia', description: 'They meet on Valentine\'s Day.' },
+        {
+          date: '02-14',
+          kind: 'holiday',
+          source: 'calendar',
+          description: "Valentine's Day — a film clearly tied to the lovers' holiday.",
+        },
+        {
+          date: '02-14',
+          kind: 'story',
+          source: 'wikipedia',
+          description: "They meet on Valentine's Day.",
+        },
       ],
     };
     const [fixed] = withCurrentCalendarNames([old]);
@@ -132,7 +142,17 @@ describe('withCurrentCalendarNames', () => {
   });
 
   it('leaves lists built with matches as they are', () => {
-    const fresh = { dates: [{ date: '12-25', kind: 'holiday', source: 'calendar', description: 'Christmas', match: { by: 'genre' as const } }] };
+    const fresh = {
+      dates: [
+        {
+          date: '12-25',
+          kind: 'holiday',
+          source: 'calendar',
+          description: 'Christmas',
+          match: { by: 'genre' as const },
+        },
+      ],
+    };
     expect(withCurrentCalendarNames([fresh])[0]).toBe(fresh);
   });
 });
@@ -140,7 +160,9 @@ describe('withCurrentCalendarNames', () => {
 describe('the new themed days', () => {
   it('match by title, by listing and for a US home only', () => {
     expect(matchDay(day('groundhog_day'), { title: 'Groundhog Day' })).toEqual({ by: 'title' });
-    expect(matchDay(day('back_to_the_future_day'), { title: 'Back to the Future Part II' })).toEqual({
+    expect(
+      matchDay(day('back_to_the_future_day'), { title: 'Back to the Future Part II' })
+    ).toEqual({
       by: 'listed',
     });
     expect(day('independence_us').regions).toEqual(['US']);
@@ -148,7 +170,9 @@ describe('the new themed days', () => {
 
   it('tie Bastille Day to the Revolution, and Bloomsday to Joyce but not Odysseus', () => {
     expect(
-      matchDay(day('bastille_day'), { title: 'Marie Antoinette' }, [subject('main_subject', 'French Revolution')])
+      matchDay(day('bastille_day'), { title: 'Marie Antoinette' }, [
+        subject('main_subject', 'French Revolution'),
+      ])
     ).toEqual({ by: 'about', on: 'French Revolution' });
     expect(matchDay(day('bloomsday'), { title: 'Ulysses', genres: ['Adventure'] })).toBeNull();
   });
@@ -164,8 +188,16 @@ describe('Friday the 13th', () => {
 
   it('knows when the next one is', () => {
     const entry = { kind: 'thematic', holiday_name: 'friday_13th' };
-    expect(nextOccurrence(entry, { year: 2026, month: 11, day: 14 })).toEqual({ year: 2027, month: 8, day: 13 });
-    expect(nextOccurrence(entry, { year: 2026, month: 11, day: 13 })).toEqual({ year: 2026, month: 11, day: 13 });
+    expect(nextOccurrence(entry, { year: 2026, month: 11, day: 14 })).toEqual({
+      year: 2027,
+      month: 8,
+      day: 13,
+    });
+    expect(nextOccurrence(entry, { year: 2026, month: 11, day: 13 })).toEqual({
+      year: 2026,
+      month: 11,
+      day: 13,
+    });
     expect(holidayLabel('friday_13th')).toBe('Friday the 13th');
   });
 });

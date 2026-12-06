@@ -1,7 +1,9 @@
 import type { TitleRecord } from './engine/types';
 
 function normalize(text: string): string {
-  return text.toLowerCase().normalize('NFD')
+  return text
+    .toLowerCase()
+    .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .replace(/ł/g, 'l')
     .replace(/['’]/g, '')
@@ -13,11 +15,12 @@ export function indexFilmSearch(titles: TitleRecord[]) {
   return titles.map((film) => ({
     film,
     fields: [
-      ...[film.title, film.title_pl].filter((title): title is string => !!title)
-        .map(title => ({ text: normalize(title), credit: null })),
+      ...[film.title, film.title_pl]
+        .filter((title): title is string => !!title)
+        .map((title) => ({ text: normalize(title), credit: null })),
       ...[...(film.directors ?? []), ...(film.cast ?? [])]
         .filter(Boolean)
-        .map(credit => ({ text: normalize(credit), credit })),
+        .map((credit) => ({ text: normalize(credit), credit })),
     ],
   }));
 }
@@ -29,7 +32,11 @@ function typoDistance(query: string, word: string): number {
   for (let i = 1; i <= query.length; i++) {
     const row = [i];
     for (let j = 1; j <= word.length; j++) {
-      row[j] = Math.min(row[j - 1] + 1, previous[j] + 1, previous[j - 1] + Number(query[i - 1] !== word[j - 1]));
+      row[j] = Math.min(
+        row[j - 1] + 1,
+        previous[j] + 1,
+        previous[j - 1] + Number(query[i - 1] !== word[j - 1])
+      );
       if (i > 1 && j > 1 && query[i - 1] === word[j - 2] && query[i - 2] === word[j - 1]) {
         row[j] = Math.min(row[j], beforePrevious[j - 2] + 1);
       }
@@ -67,7 +74,7 @@ export function searchFilms(index: ReturnType<typeof indexFilmSearch>, text: str
   const query = normalize(trimmed);
   if (!query) return [];
   const direct = index.flatMap(({ film, fields }) => {
-    const field = fields.find(field => field.text.includes(query));
+    const field = fields.find((field) => field.text.includes(query));
     return field || film.id.includes(query) ? [{ film, credit: field?.credit ?? null }] : [];
   });
   if (direct.length) return direct;
@@ -75,16 +82,19 @@ export function searchFilms(index: ReturnType<typeof indexFilmSearch>, text: str
 
   const words = query.split(' ');
   if (words.every((word) => word.length < 4)) return [];
-  return index.map(({ film, fields }) => {
-    let score = Infinity;
-    let credit: string | null = null;
-    for (const field of fields) {
-      const distance = phraseDistance(words, field.text);
-      if (distance < score) {
-        score = distance;
-        credit = field.credit;
+  return index
+    .map(({ film, fields }) => {
+      let score = Infinity;
+      let credit: string | null = null;
+      for (const field of fields) {
+        const distance = phraseDistance(words, field.text);
+        if (distance < score) {
+          score = distance;
+          credit = field.credit;
+        }
       }
-    }
-    return { film, credit, score };
-  }).filter(result => Number.isFinite(result.score)).sort((a, b) => a.score - b.score);
+      return { film, credit, score };
+    })
+    .filter((result) => Number.isFinite(result.score))
+    .sort((a, b) => a.score - b.score);
 }

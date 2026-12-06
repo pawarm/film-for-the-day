@@ -171,7 +171,20 @@ export async function swipeCard(page: Page, dx: number, dy = 0) {
 export function shortDateLabel(iso: string): string {
   const [year, month, day] = iso.split('-').map(Number);
   const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
   const jsDay = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
   const mon0 = (jsDay + 6) % 7;
   return `${weekdays[mon0]} ${day} ${months[month - 1]} ${year}`;

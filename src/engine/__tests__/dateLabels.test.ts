@@ -10,7 +10,6 @@ import {
 } from '../dateLabels';
 import type { DateEntry } from '../types';
 
-
 const fixed = (date: string): DateEntry => ({ date, kind: 'premiere' });
 const holiday = (holiday_name: string): DateEntry => ({ kind: 'holiday', holiday_name });
 
@@ -83,8 +82,12 @@ describe('premierePhrase', () => {
 
   it('premieres "in" a place, with "the" where it belongs', () => {
     expect(premierePhrase('World premiere (Japan)')).toBe('World premiere in Japan');
-    expect(premierePhrase('World premiere (New York City)')).toBe('World premiere in New York City');
-    expect(premierePhrase('World premiere (United States)')).toBe('World premiere in the United States');
+    expect(premierePhrase('World premiere (New York City)')).toBe(
+      'World premiere in New York City'
+    );
+    expect(premierePhrase('World premiere (United States)')).toBe(
+      'World premiere in the United States'
+    );
   });
 
   it('leaves other text alone', () => {
@@ -129,11 +132,15 @@ describe('premierePhrase', () => {
 describe('listDisplayName', () => {
   it('shows the name as typed, or Watchlist for the suggested list', async () => {
     const { listDisplayName } = await import('../storage');
-    expect(listDisplayName({ name: 'oscar-winners', title: 'Oscar winners' })).toBe('Oscar winners');
+    expect(listDisplayName({ name: 'oscar-winners', title: 'Oscar winners' })).toBe(
+      'Oscar winners'
+    );
     expect(listDisplayName({ name: 'watchlist' })).toBe('Watchlist');
     expect(listDisplayName({ name: 'watchlist', title: 'Friday night' })).toBe('Friday night');
     expect(listDisplayName({ name: 'watchlist', title: 'watchlist' })).toBe('watchlist');
     expect(listDisplayName({ name: 'horror' })).toBe('horror');
-    expect(listDisplayName({ name: 'sample', title: 'x', isBuiltin: true })).toBe('Film for the Day collection');
+    expect(listDisplayName({ name: 'sample', title: 'x', isBuiltin: true })).toBe(
+      'Film for the Day collection'
+    );
   });
 });

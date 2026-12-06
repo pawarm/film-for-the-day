@@ -26,8 +26,12 @@ function releaseDayKey(item: DateEntry): string | null {
 function isUnplacedImdbDate(item: DateEntry): boolean {
   if (item.kind !== 'release_imdb' || item.country) return false;
   const description = item.description?.trim();
-  return !description ||
-    /^(?:nationwide )?premiere date according to IMDb(?: \d{1,2} [a-z]+ \d{4})?\.?$/i.test(description);
+  return (
+    !description ||
+    /^(?:nationwide )?premiere date according to IMDb(?: \d{1,2} [a-z]+ \d{4})?\.?$/i.test(
+      description
+    )
+  );
 }
 
 function collapseDates(dates: DateEntry[]): DateEntry[][] {

@@ -36,9 +36,7 @@ describe('date fingerprints and overlay', () => {
     expect(dateFingerprint({ ...usPremiere, description: 'other wording' })).toBe(
       'release_us|11-27|1976||'
     );
-    expect(
-      dateFingerprint({ ...story, id: 'abc', source: 'user' })
-    ).toBe('user:abc');
+    expect(dateFingerprint({ ...story, id: 'abc', source: 'user' })).toBe('user:abc');
   });
 
   it('hides an engine date so collect and the day-strip ignore it', () => {

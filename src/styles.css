@@ -257,7 +257,9 @@ textarea {
 }
 
 @media (max-width: 23rem) {
-  .archive-weekday { display: none; }
+  .archive-weekday {
+    display: none;
+  }
 
   .app-shell .topbar {
     gap: 0.25rem;
@@ -579,7 +581,9 @@ textarea {
   width: 100vw;
   opacity: 0;
   transform: translateX(-50%) translateY(-0.4rem);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
@@ -904,7 +908,9 @@ textarea {
   text-decoration: underline;
   text-decoration-color: var(--border-strong);
   text-underline-offset: 0.22em;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
 }
 
 .card-reason-extra:hover,
@@ -958,7 +964,9 @@ textarea {
   text-decoration: underline;
   text-decoration-color: var(--border-strong);
   text-underline-offset: 0.25em;
-  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+  transition:
+    text-decoration-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .card-link:hover,
@@ -1248,8 +1256,8 @@ textarea {
     width: 100vw;
     margin-left: calc(50% - 50vw);
     column-gap: 0.15rem;
-    padding: 0.55rem max(0.1rem, env(safe-area-inset-right)) max(0.85rem, env(safe-area-inset-bottom))
-      max(0.1rem, env(safe-area-inset-left));
+    padding: 0.55rem max(0.1rem, env(safe-area-inset-right))
+      max(0.85rem, env(safe-area-inset-bottom)) max(0.1rem, env(safe-area-inset-left));
   }
 
   .day-arrow {
@@ -1559,7 +1567,9 @@ textarea {
   border-radius: 10px;
   text-align: center;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 
 .dropzone:hover,
@@ -1796,7 +1806,6 @@ textarea {
 .text-btn.is-danger:hover:not(:disabled) {
   color: var(--rose);
 }
-
 
 .delete-confirm {
   margin-top: 0.85rem;
@@ -2111,6 +2120,12 @@ textarea {
   font-size: 0.9rem;
   margin-block: 0.5rem 1rem;
 }
-.import-help summary { cursor: pointer; }
-.sheet-head + .sheet-links { margin-block: 1.5rem; }
-.view-title { overflow-wrap: anywhere; }
+.import-help summary {
+  cursor: pointer;
+}
+.sheet-head + .sheet-links {
+  margin-block: 1.5rem;
+}
+.view-title {
+  overflow-wrap: anywhere;
+}

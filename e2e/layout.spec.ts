@@ -49,7 +49,10 @@ async function expectDayBarFits(page: Page) {
       if (x > 1 && y > 1) hits.push(`${a}/${b}`);
     }
     const off = Object.entries(boxes)
-      .filter((entry): entry is [string, { x: number; y: number; w: number; h: number }] => entry[1] !== null)
+      .filter(
+        (entry): entry is [string, { x: number; y: number; w: number; h: number }] =>
+          entry[1] !== null
+      )
       .filter(([, box]) => box.x < -1 || box.x + box.w > vw + 1)
       .map(([name]) => name);
     return { overflow, hits, off };
@@ -94,14 +97,31 @@ test.describe('Layout', () => {
       await importSparseList(page);
       await openCard(page, `?date=${SPARSE.emptyDate}`);
       await expect(page.getByRole('button', { name: /^See the pick for/ })).toBeVisible();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true
+      );
     });
 
-    test('X05 the date is weekday, day and month, and the week strip stays off', async ({ page }) => {
+    test('X05 the date is weekday, day and month, and the week strip stays off', async ({
+      page,
+    }) => {
       await page.goto('/');
       await waitForCard(page);
       const [year, month, day] = localIso().split('-').map(Number);
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ];
       const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const weekday = weekdays[new Date(year, month - 1, day).getDay()];
       await expect(page.locator('.date-label-compact')).toHaveText(
@@ -151,10 +171,14 @@ test.describe('Layout', () => {
       await expectDayBarFits(page);
     });
 
-    test('month arrows and the home country have a 44px tap and a small glyph', async ({ page }) => {
+    test('month arrows and the home country have a 44px tap and a small glyph', async ({
+      page,
+    }) => {
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
       await dateButton(page).click();
-      const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+      const rem = await page.evaluate(() =>
+        parseFloat(getComputedStyle(document.documentElement).fontSize)
+      );
       const measure = async (locator: ReturnType<Page['locator']>) =>
         locator.evaluate((el) => {
           const box = el.getBoundingClientRect();
@@ -169,7 +193,11 @@ test.describe('Layout', () => {
             font: getComputedStyle(el).fontSize,
           };
         });
-      const today = await measure(page.getByRole('dialog', { name: 'Choose a date' }).getByRole('button', { name: 'Today', exact: true }));
+      const today = await measure(
+        page
+          .getByRole('dialog', { name: 'Choose a date' })
+          .getByRole('button', { name: 'Today', exact: true })
+      );
       for (const name of ['Previous month', 'Next month']) {
         const arrow = await measure(page.getByRole('button', { name }));
         expect(arrow.w / rem).toBeCloseTo(2.75, 1);
@@ -198,7 +226,9 @@ test.describe('Layout', () => {
       expect(menu).toBeTruthy();
       expect(menu!.x).toBeGreaterThanOrEqual(-1);
       expect(menu!.x + menu!.width).toBeLessThanOrEqual(321);
-      const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+      const rem = await page.evaluate(() =>
+        parseFloat(getComputedStyle(document.documentElement).fontSize)
+      );
       expect(menu!.width).toBeGreaterThan(17.5 * rem);
     });
 
@@ -253,7 +283,10 @@ test.describe('Layout', () => {
     await expect(page).toHaveURL(/date=2026-11-26/);
     await expect(strip).toBeVisible();
     await expect(strip).toHaveCSS('opacity', '1');
-    await expect(strip.getByRole('button', { name: /26 November/ })).toHaveAttribute('aria-current', 'date');
+    await expect(strip.getByRole('button', { name: /26 November/ })).toHaveAttribute(
+      'aria-current',
+      'date'
+    );
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
 
     await strip.getByRole('button', { name: /, today/ }).click();
@@ -366,15 +399,20 @@ test.describe('Layout', () => {
     expect(day).toBeTruthy();
     expect(menu!.y).toBeLessThan(strip!.y);
     expect(menu!.y + menu!.height).toBeGreaterThan(strip!.y + strip!.height);
-    const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    const rem = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize)
+    );
     expect(menu!.width).toBeGreaterThan(17.5 * rem);
     expect(menu!.width).toBeLessThanOrEqual(21.5 * rem + 1);
     expect(day!.width).toBeGreaterThan(40);
     expect(day!.height).toBeGreaterThan(40);
-    const dot = await page.locator('.date-dot').first().evaluate((el) => {
-      const style = getComputedStyle(el);
-      return { w: style.width, h: style.height };
-    });
+    const dot = await page
+      .locator('.date-dot')
+      .first()
+      .evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { w: style.width, h: style.height };
+      });
     expect(dot).toEqual({ w: '3px', h: '3px' });
   });
 });

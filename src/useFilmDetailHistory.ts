@@ -10,7 +10,10 @@ interface FilmDetailEntry {
 }
 
 /** Give a film sheet its own Back step while keeping the daily card’s URL. */
-export function useFilmDetailHistory(view: FilmDetailView, showView: (view: FilmDetailView) => void) {
+export function useFilmDetailHistory(
+  view: FilmDetailView,
+  showView: (view: FilmDetailView) => void
+) {
   const [entry, setEntry] = useState<FilmDetailEntry | null>(null);
   const scrollY = useRef<number | null>(null);
   const closing = useRef(false);

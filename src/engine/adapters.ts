@@ -6,12 +6,7 @@ const TT_RE = /(tt\d{7,})/;
 const TT_FULL_RE = /^tt\d{7,}$/;
 const YEAR_RE = /(19\d{2}|20\d{2})/;
 
-type ImportFormat =
-  | 'dates_json'
-  | 'titles_json'
-  | 'imdb_csv'
-  | 'letterboxd_csv'
-  | 'text_ids';
+type ImportFormat = 'dates_json' | 'titles_json' | 'imdb_csv' | 'letterboxd_csv' | 'text_ids';
 
 export interface ParsedImport {
   kind: ImportFormat;
@@ -125,7 +120,10 @@ function sniffFormat(raw: string): ImportFormat {
   const first = head[0] || '';
   const low = first.toLowerCase();
 
-  if (low.includes('const') && (low.includes('title') || low.includes('url') || low.includes('title type'))) {
+  if (
+    low.includes('const') &&
+    (low.includes('title') || low.includes('url') || low.includes('title type'))
+  ) {
     return 'imdb_csv';
   }
   if (
@@ -208,8 +206,7 @@ function parseRelease(
   const str = s.trim();
   const dmy = /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/.exec(str);
   if (dmy) {
-    const mon =
-      MONTH_MAP[dmy[2].toLowerCase()] || MONTH_MAP[dmy[2].slice(0, 3).toLowerCase()];
+    const mon = MONTH_MAP[dmy[2].toLowerCase()] || MONTH_MAP[dmy[2].slice(0, 3).toLowerCase()];
     if (mon) {
       return { year: Number(dmy[3]), month: mon, day: Number(dmy[1]) };
     }

@@ -15,20 +15,28 @@ export function useSeenFilms() {
   }, []);
 
   // Persist before scheduling a visual transition, so an immediate reload keeps the change.
-  const markSeen = useCallback((id: string, title: string, applyUpdate: ApplyUpdate = applyImmediately) => {
-    const displayTitle = title || id;
-    const current = readPref(`seenFilm.${id}`);
-    // A repeat mark keeps the completed card stored with this film.
-    const saved = current && parseWatchedDay(current, id)
-      ? true
-      : writePref(`seenFilm.${id}`, displayTitle);
-    applyUpdate(() => {
-      setHistory((previous) => saved ? readWatchHistory() : {
-        ...previous,
-        seenFilms: Object.assign(Object.create(null), previous.seenFilms, { [id]: displayTitle }),
+  const markSeen = useCallback(
+    (id: string, title: string, applyUpdate: ApplyUpdate = applyImmediately) => {
+      const displayTitle = title || id;
+      const current = readPref(`seenFilm.${id}`);
+      // A repeat mark keeps the completed card stored with this film.
+      const saved =
+        current && parseWatchedDay(current, id) ? true : writePref(`seenFilm.${id}`, displayTitle);
+      applyUpdate(() => {
+        setHistory((previous) =>
+          saved
+            ? readWatchHistory()
+            : {
+                ...previous,
+                seenFilms: Object.assign(Object.create(null), previous.seenFilms, {
+                  [id]: displayTitle,
+                }),
+              }
+        );
       });
-    });
-  }, []);
+    },
+    []
+  );
 
   const markUnseen = useCallback((id: string, applyUpdate: ApplyUpdate = applyImmediately) => {
     const saved = writePref(`seenFilm.${id}`, null);
@@ -50,10 +58,16 @@ export function useSeenFilms() {
     // One record makes the film seen and closes the day atomically.
     const saved = writePref(`seenFilm.${id}`, JSON.stringify(day));
     applyUpdate(() => {
-      setHistory((previous) => saved ? readWatchHistory() : {
-        seenFilms: Object.assign(Object.create(null), previous.seenFilms, { [id]: day.pick.film.title || id }),
-        watchedDays: { ...previous.watchedDays, [day.date]: day },
-      });
+      setHistory((previous) =>
+        saved
+          ? readWatchHistory()
+          : {
+              seenFilms: Object.assign(Object.create(null), previous.seenFilms, {
+                [id]: day.pick.film.title || id,
+              }),
+              watchedDays: { ...previous.watchedDays, [day.date]: day },
+            }
+      );
     });
   }, []);
 
