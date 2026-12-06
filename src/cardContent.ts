@@ -4,7 +4,7 @@ import { displayReasons } from './engine/wording';
 import type { PickResult, ScoredReason, TitleRecord } from './engine/types';
 
 /** At most this many facts per film, the first one leading. */
-export const MAX_FACTS = 3;
+const MAX_FACTS = 3;
 
 /**
  * Facts for the card: primary reasons only. Once the day itself has a fact,

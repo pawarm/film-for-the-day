@@ -1,7 +1,7 @@
 import { normalizeListTitle } from './storage';
 import type { DateEntry, DatesDataset, TitleRecord } from './types';
 
-export interface TitleDateEdits {
+interface TitleDateEdits {
   hidden: string[];
   /** Dates typed in by hand, from when the film panel had an "Add a date" form: still shown. */
   added: DateEntry[];

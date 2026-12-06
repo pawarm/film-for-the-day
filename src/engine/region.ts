@@ -17,11 +17,11 @@ export const HOME_REGION_OPTIONS: Array<{ id: HomeRegion; label: string; code: s
 const REGION_IDS = new Set<HomeRegion>(HOME_REGION_OPTIONS.map((o) => o.id));
 
 /** Home national premiere — same weight `release_pl` used to have. */
-export const HOME_RELEASE_WEIGHT = 50;
+const HOME_RELEASE_WEIGHT = 50;
 /** US as a major market when it is not home. */
-export const MAJOR_MARKET_WEIGHT = 42;
+const MAJOR_MARKET_WEIGHT = 42;
 /** Other national premieres, and every national date when home is World. */
-export const OTHER_RELEASE_WEIGHT = 36;
+const OTHER_RELEASE_WEIGHT = 36;
 
 export function parseHomeRegion(raw?: string | null): HomeRegion | null {
   const v = (raw || '').trim().toUpperCase();
@@ -100,7 +100,7 @@ export function nationalReleaseWeight(
   return OTHER_RELEASE_WEIGHT;
 }
 
-export function regionIncludes(home: HomeRegion, tags: string[]): boolean {
+function regionIncludes(home: HomeRegion, tags: string[]): boolean {
   if (tags.includes('*')) return true;
   if (home === 'WORLD') return false;
   return tags.includes(home);

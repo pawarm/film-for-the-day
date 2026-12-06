@@ -54,11 +54,11 @@ export function isValidCalDate(year: number, month: number, day: number): boolea
   return true;
 }
 
-export function toUtcMs(d: CalDate): number {
+function toUtcMs(d: CalDate): number {
   return Date.UTC(d.year, d.month - 1, d.day);
 }
 
-export function fromUtcMs(ms: number): CalDate {
+function fromUtcMs(ms: number): CalDate {
   const dt = new Date(ms);
   return {
     year: dt.getUTCFullYear(),
@@ -163,7 +163,7 @@ export function easterDate(year: number): CalDate {
   return { year, month, day };
 }
 
-export function isFriday13th(d: CalDate): boolean {
+function isFriday13th(d: CalDate): boolean {
   return d.day === 13 && weekdayMon0(d) === 4;
 }
 

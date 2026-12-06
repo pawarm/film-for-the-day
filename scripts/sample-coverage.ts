@@ -16,14 +16,14 @@ import type { ScoredReason, ThemedDay, TitleRecord } from '../src/engine/types';
 const STRONG_KINDS = new Set(['premiere', 'release_pl', 'release_us', 'release_gb', 'story', 'event', 'thematic', 'holiday']);
 
 /** Directors and actors whose birth or death counts as a strong reason. */
-export const KEY_DIRECTORS = 2;
-export const KEY_ACTORS = 3;
+const KEY_DIRECTORS = 2;
+const KEY_ACTORS = 3;
 
 export function keyPeople(directors: readonly string[], cast: readonly string[]): Set<string> {
   return new Set([...directors.slice(0, KEY_DIRECTORS), ...cast.slice(0, KEY_ACTORS)]);
 }
 
-export function isStrong(r: ScoredReason, key: ReadonlySet<string>): boolean {
+function isStrong(r: ScoredReason, key: ReadonlySet<string>): boolean {
   if (STRONG_KINDS.has(r.kind)) return true;
   return (r.kind === 'birth' || r.kind === 'death') && !!r.person && key.has(r.person);
 }

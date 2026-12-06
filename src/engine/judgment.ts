@@ -6,7 +6,7 @@ import { isReleaseKind } from './region';
 import type { DateEntry, PickResult, TitleRecord } from './types';
 
 /** Kinds that are a reason to watch, without a person attached. */
-export const PRIMARY_KINDS = new Set([
+const PRIMARY_KINDS = new Set([
   'premiere',
   'release_pl',
   'release_us',

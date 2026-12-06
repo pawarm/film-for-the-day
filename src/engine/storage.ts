@@ -80,17 +80,6 @@ async function idbPut<T>(storeName: string, value: T, key?: string): Promise<voi
   });
 }
 
-async function idbDelete(storeName: string, key: string): Promise<void> {
-  if (!hasIndexedDb()) return;
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readwrite');
-    const req = tx.objectStore(storeName).delete(key);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-  });
-}
-
 const BARE_QID_RE = /^Q\d+$/;
 
 /**
@@ -354,13 +343,4 @@ export async function loadDateEdits(listName: string): Promise<ListDateEdits> {
     // private mode or missing store
   }
   return {};
-}
-
-export async function saveDateEdits(listName: string, edits: ListDateEdits): Promise<void> {
-  const key = dateEditsKey(listName);
-  if (Object.keys(edits).length === 0) {
-    await idbDelete(STORE_CACHE, key);
-    return;
-  }
-  await idbPut(STORE_CACHE, edits, key);
 }

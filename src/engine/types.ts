@@ -1,4 +1,4 @@
-export type DateKind =
+type DateKind =
   | 'premiere'
   | 'release_pl'
   | 'release_us'
@@ -25,7 +25,7 @@ export type PersonRole =
   | null;
 
 /** A film's pages elsewhere, as full URLs. */
-export interface FilmLinks {
+interface FilmLinks {
   filmweb?: string;
   tmdb?: string;
   wikipedia_en?: string;

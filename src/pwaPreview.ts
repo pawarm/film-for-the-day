@@ -8,7 +8,7 @@ export const PREVIEW_ICONS = new Map<string, string>([
   ['icon-maskable-512.png', 'icon-maskable-512-dev.png'],
 ]);
 
-export interface ManifestIcon {
+interface ManifestIcon {
   src: string;
   sizes?: string;
   type?: string;

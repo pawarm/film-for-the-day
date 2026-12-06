@@ -13,6 +13,7 @@ npm install
 npm run dev      # start local dev server
 npm run typecheck  # check app, scripts, and test tooling
 npm run lint       # lint TypeScript and React Hooks
+npm run knip       # find unused files, exports, and dependencies
 npm test         # run engine unit tests (Vitest)
 npm run build    # build static bundle into dist/
 
