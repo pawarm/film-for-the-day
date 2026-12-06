@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+type FilmDetailView = 'card' | 'list';
+
 interface FilmDetailEntry {
   visit: number;
   filmId: string;
+  view: FilmDetailView;
   scrollY: number;
 }
 
 /** Give a film sheet its own Back step while keeping the daily card’s URL. */
-export function useFilmDetailHistory(libraryVisible: boolean, showLibrary: () => void) {
-  const [filmId, setFilmId] = useState<string | null>(null);
+export function useFilmDetailHistory(view: FilmDetailView, showView: (view: FilmDetailView) => void) {
+  const [entry, setEntry] = useState<FilmDetailEntry | null>(null);
   const scrollY = useRef<number | null>(null);
   const closing = useRef(false);
   // A reload starts on the daily card, even if the entry previously showed a sheet.
@@ -20,28 +23,28 @@ export function useFilmDetailHistory(libraryVisible: boolean, showLibrary: () =>
       closing.current = false;
       if (entry?.visit === visit) {
         scrollY.current = entry.scrollY;
-        showLibrary();
-        setFilmId(entry.filmId);
+        showView(entry.view);
+        setEntry(entry);
       } else {
-        setFilmId(null);
+        setEntry(null);
       }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [showLibrary, visit]);
+  }, [showView, visit]);
 
   useLayoutEffect(() => {
-    if (filmId !== null || scrollY.current === null) return;
-    if (libraryVisible) window.scrollTo({ top: scrollY.current, behavior: 'instant' });
+    if (entry !== null || scrollY.current === null) return;
+    window.scrollTo({ top: scrollY.current, behavior: 'instant' });
     scrollY.current = null;
-  }, [filmId, libraryVisible]);
+  }, [entry]);
 
   const openFilmDetails = (id: string) => {
     if (window.history.state?.filmDetail?.visit === visit) return;
     scrollY.current = window.scrollY;
-    const entry: FilmDetailEntry = { visit, filmId: id, scrollY: scrollY.current };
+    const entry: FilmDetailEntry = { visit, filmId: id, view, scrollY: scrollY.current };
     window.history.pushState({ ...window.history.state, filmDetail: entry }, '');
-    setFilmId(id);
+    setEntry(entry);
   };
 
   const closeFilmDetails = useCallback(() => {
@@ -50,5 +53,5 @@ export function useFilmDetailHistory(libraryVisible: boolean, showLibrary: () =>
     window.history.back();
   }, [visit]);
 
-  return { filmId, openFilmDetails, closeFilmDetails };
+  return { filmId: entry?.view === view ? entry.filmId : null, openFilmDetails, closeFilmDetails };
 }

@@ -41,6 +41,7 @@ interface TitleCardProps {
   onFactOrder?: (order: string[]) => void;
   onShiftDay: (delta: number) => void;
   onJumpTo: (date: CalDate) => void;
+  onInspect?: (id: string) => void;
 }
 
 async function copyText(text: string): Promise<boolean> {
@@ -268,6 +269,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   onFactOrder,
   onShiftDay,
   onJumpTo,
+  onInspect,
 }) => {
   // Used only when the card is shown on its own. The app keeps the order outside,
   // so leaving for the list and coming back, or hiding details, restores it.
@@ -469,6 +471,11 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             {cardLinks(lead.film, homeRegion).map((link) => (
               <FilmExternalLink key={link.label} className="card-link" {...link} />
             ))}
+            {onInspect && (
+              <button type="button" className="card-link" onClick={() => onInspect(lead.film.id)}>
+                Film details
+              </button>
+            )}
             <ShareLinks url={shareUrl} title={pageTitle(lead.film.title)} />
           </div>
         )}

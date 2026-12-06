@@ -80,11 +80,12 @@ export const App: React.FC = () => {
   const [libraryTab, setLibraryTab] = useState<ListTab>('titles');
   // Load the library on first visit, then keep its draft and active import mounted.
   const [libraryOpened, setLibraryOpened] = useState(false);
-  const showLibrary = useCallback(() => {
-    setLibraryOpened(true);
-    setView('list');
+  const showView = useCallback((next: View) => {
+    if (next === 'list') setLibraryOpened(true);
+    setView(next);
   }, []);
-  const { filmId: inspectedId, openFilmDetails, closeFilmDetails } = useFilmDetailHistory(view === 'list', showLibrary);
+  const showLibrary = () => showView('list');
+  const { filmId: inspectedId, openFilmDetails, closeFilmDetails } = useFilmDetailHistory(view, showView);
   const [showImportNotice, setShowImportNotice] = useState(false);
   // Null follows today when the date rolls over. Archive dates stay pinned.
   const [pickedDate, setSelectedDate] = useState<CalDate | null>(() =>
@@ -158,7 +159,7 @@ export const App: React.FC = () => {
     ),
     [sample, sampleDateEdits]
   );
-  const inspectedFilm = view === 'list' && inspectedId
+  const inspectedLibraryFilm = view === 'list' && inspectedId
     ? titles.find((film) => film.id === inspectedId)
       ?? sampleTitles.find((film) => film.id === inspectedId)
       ?? (seenFilms[inspectedId] ? { id: inspectedId, title: seenFilms[inspectedId], dates: [] } : null)
@@ -228,7 +229,9 @@ export const App: React.FC = () => {
     currentLead?.film.id === bootShare.film && bootShare.film !== completedDay?.pick.film.id;
   const showingCompletion = Boolean(isToday && completedDay && !browsingLinkedFilm);
   const shownPicks = showingCompletion ? [completedDay.pick] : currentPicks;
-  const cardLeadId = leadOf(shownPicks)?.film.id ?? null;
+  const cardFilm = leadOf(shownPicks)?.film;
+  const cardLeadId = cardFilm?.id ?? null;
+  const inspectedFilm = view === 'card' && cardFilm?.id === inspectedId ? cardFilm : inspectedLibraryFilm;
   const cardKey = `${showingCompletion ? 'watched' : showingShared ? 'shared' : recommendationList.name}|${iso}|${homeRegion}`;
   const factScope = showingCompletion ? `watched:${completedDay.watchedAt}` : recommendationList.name;
   const cardFactKey = cardLeadId ? factOrderKey(factScope, iso, cardLeadId) : null;
@@ -383,6 +386,11 @@ export const App: React.FC = () => {
 
   const modalOpen = inspectedFilm !== null;
   useEffect(() => {
+    // The card can change while the sheet is open, including at midnight.
+    if (inspectedId && !modalOpen) closeFilmDetails();
+  }, [inspectedId, modalOpen, closeFilmDetails]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (modalOpen || e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
       if (view !== 'card') {
@@ -473,6 +481,7 @@ export const App: React.FC = () => {
               }}
               onShiftDay={shiftDay}
               onJumpTo={selectDate}
+              onInspect={openFilmDetails}
             />
           )}
           <DayNav

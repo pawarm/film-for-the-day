@@ -43,6 +43,29 @@ test.describe('Film sheet', () => {
     await expect(row).toBeFocused();
   });
 
+  test('the revealed card opens the same sheet without leaving the selected day', async ({ page }) => {
+    await openCard(page);
+    const cardUrl = page.url();
+    const details = page.getByRole('button', { name: 'Film details', exact: true });
+    const dialog = page.getByRole('dialog', { name: /Network/ });
+
+    await details.click();
+    await expect(dialog.getByText('Sidney Lumet')).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: /Dates/ })).toHaveCount(0);
+    await expect(page).toHaveURL(cardUrl);
+
+    await page.goBack();
+    await expect(dialog).toHaveCount(0);
+    await expect(details).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Network');
+
+    await page.goForward();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('tablist', { name: 'List view' })).toHaveCount(0);
+  });
+
   test('Back closes the sheet at the same search result and Forward reopens it', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openCard(page);
