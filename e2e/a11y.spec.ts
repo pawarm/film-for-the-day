@@ -14,7 +14,7 @@ test.describe('Accessibility', () => {
   test('A02 the top bar names the date, list, home, and appearance', async ({ page }) => {
     await openCard(page);
     await expect(dateButton(page)).toHaveAttribute('aria-label', /^Choose a date, currently /);
-    await expect(listButton(page)).toHaveAttribute('aria-label', /Sample list/);
+    await expect(listButton(page)).toHaveAccessibleName(/Sample list/);
     await expect(page.getByRole('button', { name: /^Home country/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Appearance/ })).toBeVisible();
   });
@@ -36,15 +36,32 @@ test.describe('Accessibility', () => {
     );
   });
 
-  test('A04 the list is a tablist', async ({ page }) => {
+  test('A04 library tabs use arrow keys and a single Tab stop', async ({ page }) => {
     await openCard(page);
     await openList(page);
     const tabs = page.getByRole('tablist', { name: 'List view' });
-    await expect(tabs).toBeVisible();
-    await expect(page.getByRole('tab', { name: /^Films/ })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Add yours' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
+    const films = tabs.getByRole('tab', { name: /^Films/ });
+    const addYours = tabs.getByRole('tab', { name: 'Add yours' });
+    const seen = tabs.getByRole('tab', { name: /^Seen/ });
+    await expect(tabs.locator('[tabindex="0"]')).toHaveCount(1);
+    await films.focus();
+
+    await page.keyboard.press('ArrowRight');
+    await expect(addYours).toBeFocused();
+    await expect(addYours).toHaveAttribute('aria-selected', 'true');
+    const importPanel = page.getByRole('tabpanel', { name: 'Add yours' });
+    await expect(importPanel).toHaveAttribute('id', (await addYours.getAttribute('aria-controls'))!);
+
+    await page.keyboard.press('End');
+    await expect(seen).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(films).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(seen).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(films).toBeFocused();
+    await expect(tabs.locator('[tabindex="0"]')).toHaveCount(1);
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('searchbox', { name: 'Search films' })).toBeFocused();
   });
 });

@@ -49,7 +49,7 @@ describe('Topbar', () => {
     const hint = document.querySelector('.topbar-hint');
     // A regular space, the dot, then the same space. The hint's white-space keeps the first one.
     expect(hint?.textContent).toBe(' · add yours');
-    const list = screen.getByRole('button', { name: 'Sample list · add yours' });
+    const list = screen.getByRole('button', { name: /Sample list · add yours/ });
     expect(list.querySelector('.topbar-list-name')?.textContent).toBe('Sample list');
   });
 });

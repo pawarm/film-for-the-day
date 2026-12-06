@@ -116,9 +116,9 @@ export function liveShareSearch(date: CalDate, today: CalDate, extras: ShareExtr
 /** Keeps the address bar in sync without adding a history entry per day. */
 export function replaceShareSearch(
   location: { pathname: string; search: string; hash: string },
-  history: { replaceState(data: unknown, unused: string, url: string): void },
+  history: { state?: unknown; replaceState(data: unknown, unused: string, url: string): void },
   search: string
 ): void {
   if (location.search === search) return;
-  history.replaceState(null, '', `${location.pathname}${search}${location.hash}`);
+  history.replaceState(history.state ?? null, '', `${location.pathname}${search}${location.hash}`);
 }

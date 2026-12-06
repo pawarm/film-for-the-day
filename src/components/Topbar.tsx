@@ -5,33 +5,10 @@ import { DateSwitch } from './DateSwitch';
 import { HomeSwitch } from './HomeSwitch';
 import { ThemeSwitch } from './ThemeSwitch';
 
-function shortDate(d: CalDate): string {
+function shortDate(d: CalDate, withYear = true): string {
   const weekday = WEEKDAYS[weekdayMon0(d)].slice(0, 3);
-  return `${weekday} ${d.day} ${MONTHS[d.month].slice(0, 3)} ${d.year}`;
-}
-
-function ListIcon() {
-  return (
-    <svg className="topbar-list-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-      <rect
-        x="2.4"
-        y="2.8"
-        width="4.4"
-        height="10.4"
-        rx="0.7"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-      />
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        d="M8.8 5h4.8M8.8 8h4.8M8.8 11h3.2"
-      />
-    </svg>
-  );
+  const date = `${weekday} ${d.day} ${MONTHS[d.month].slice(0, 3)}`;
+  return withYear ? `${date} ${d.year}` : date;
 }
 
 /** How far back the selected day is. */
@@ -92,14 +69,14 @@ export const Topbar: React.FC<TopbarProps> = ({
         </div>
       ) : (
         <button className="text-btn is-strong" onClick={onShowCard}>
-          ← {shortDate(selectedDate)}
+          <span className="date-label-full">← {shortDate(selectedDate)}</span>
+          <span className="date-label-compact">← {shortDate(selectedDate, false)}</span>
         </button>
       )}
       <div className="topbar-side">
         <button
           className={`text-btn topbar-list ${view === 'list' ? 'is-active' : ''}`}
           onClick={onToggleView}
-          aria-label={listLabel || 'Films, your list and settings'}
           title="Films, your list and settings"
         >
           {listName ? (
@@ -108,7 +85,7 @@ export const Topbar: React.FC<TopbarProps> = ({
             <span className="skeleton skeleton-list topbar-list-name" aria-hidden="true" />
           )}
           {hasHint && <span className="topbar-hint">{addYours}</span>}
-          <ListIcon />
+          <span className="topbar-list-compact">Films</span>
         </button>
         <HomeSwitch homeRegion={homeRegion} onChange={onHomeRegionChange} />
         <ThemeSwitch />

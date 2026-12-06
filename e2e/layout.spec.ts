@@ -68,7 +68,7 @@ test.describe('Layout', () => {
       await openCard(page);
       await expect(page.locator('.topbar-hint')).toBeHidden();
       await expect(page.locator('.topbar-list-name')).toBeHidden();
-      await expect(page.locator('.topbar-list-icon')).toBeVisible();
+      await expect(listButton(page)).toHaveAccessibleName('Films');
       await expect(listButton(page)).toBeVisible();
       await expect(dateButton(page)).toBeVisible();
 

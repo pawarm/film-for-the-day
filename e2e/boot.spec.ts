@@ -37,7 +37,7 @@ test.describe('Boot', () => {
 
   test('B05 the sample list invites you to add yours', async ({ page }) => {
     await openCard(page);
-    await expect(listButton(page)).toHaveAttribute('aria-label', 'Sample list · add yours');
+    await expect(listButton(page)).toHaveAccessibleName('Sample list · add yours');
     const hint = page.locator('.topbar-hint');
     await expect(hint).toBeVisible();
     await expect(hint).toHaveText(' · add yours');

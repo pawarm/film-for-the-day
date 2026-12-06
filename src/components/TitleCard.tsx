@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { addDays, type CalDate, fmtDmy, formatIsoDate, todayCalDate } from '../engine/calendar';
 import { longDate } from '../engine/dateLabels';
 import { creditByline } from '../engine/credits';
@@ -8,6 +8,7 @@ import { localTitle, type HomeRegion } from '../engine/region';
 import type { PickResult, ScoredReason } from '../engine/types';
 import { cardFacts, closestShown, leadOf } from '../cardContent';
 import { filmTransitionName, withViewTransition } from '../viewTransition';
+import { FilmExternalLink } from './FilmExternalLink';
 
 interface TitleCardProps {
   /** Ranked picks for the selected day, best first; on a day with no film of its own,
@@ -266,6 +267,8 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   const [localOrders, setLocalOrders] = useState<Record<string, string[]>>({});
   // What led before the last swap; it shrinks back into a link instead of fading.
   const [outgoingFact, setOutgoingFact] = useState<string | null>(null);
+  const mainFactRef = useRef<HTMLParagraphElement>(null);
+  const pendingFactFocus = useRef<string | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const lead = useMemo(() => leadOf(picks), [picks]);
@@ -277,15 +280,23 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     [lead, remembered]
   );
   const facts = showExtras ? allFacts : allFacts.slice(0, 1);
+  const mainFactKey = facts[0] ? factKey(facts[0]) : null;
+
+  useLayoutEffect(() => {
+    if (!mainFactKey || pendingFactFocus.current !== mainFactKey) return;
+    pendingFactFocus.current = null;
+    mainFactRef.current?.focus({ preventScroll: true });
+  }, [mainFactKey]);
 
   /** The chosen fact leads; the leading one takes its line. */
-  const swapFact = (key: string) => {
+  const swapFact = (key: string, focusPromotedFact: boolean) => {
     if (!lead) return;
     const keys = allFacts.map(factKey);
     const index = keys.indexOf(key);
     if (index <= 0) return;
     const swapped = tradeWithFirst(keys, index);
     withViewTransition('fact', () => {
+      pendingFactFocus.current = focusPromotedFact ? key : null;
       if (onFactOrder) onFactOrder(swapped);
       else setLocalOrders((prev) => ({ ...prev, [lead.film.id]: swapped }));
       setOutgoingFact(swapped[index]);
@@ -390,6 +401,8 @@ export const TitleCard: React.FC<TitleCardProps> = ({
       )}
       <div className="card-detail">
         <p
+          ref={mainFactRef}
+          tabIndex={-1}
           className={`card-reason card-fact ${mainFact.delta === 0 ? 'is-exact' : ''}`}
           style={factStyle(mainFact)}
         >
@@ -402,7 +415,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
               key={key}
               className={`card-reason-extra card-fact ${key === outgoingFact ? 'was-main' : ''}`}
               style={factStyle(r)}
-              onClick={() => swapFact(key)}
+              onClick={(event) => swapFact(key, event.detail === 0)}
             >
               <FactText r={r} isToday={isToday} />
             </button>
@@ -421,15 +434,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         {showExtras && (
           <div className="card-links">
             {cardLinks(lead.film, homeRegion).map((link) => (
-              <a
-                key={link.label}
-                className="card-link"
-                href={link.href}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {link.label} ↗
-              </a>
+              <FilmExternalLink key={link.label} className="card-link" {...link} />
             ))}
             <ShareLinks url={shareUrl} title={pageTitle(lead.film.title)} />
           </div>

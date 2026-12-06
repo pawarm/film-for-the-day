@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ListsPanel } from './ListsPanel';
 import { indexFilmSearch, searchFilms } from '../filmSearch';
 import { shownDateCount } from '../engine/dateSheet';
@@ -83,8 +83,8 @@ export const ListView: React.FC<ListViewProps> = ({
   onInspect,
   onScreen,
 }) => {
-  // Someone still on the bundled sample most likely came here to add their own list.
-  const [tab, setTab] = useState<ListTab>(list.isBuiltin ? 'lists' : 'titles');
+  const [tab, setTab] = useState<ListTab>('titles');
+  const tabsId = useId();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<FilmSort>(readFilmSort);
   const narrowSearch = useNarrowSearch();
@@ -109,18 +109,47 @@ export const ListView: React.FC<ListViewProps> = ({
     { id: 'seen', label: `Seen (${Object.keys(seenFilms).length})` },
   ];
 
+  const tabId = (id: ListTab) => `${tabsId}-tab-${id}`;
+  const panelId = (id: ListTab) => `${tabsId}-panel-${id}`;
+  const panelProps = (id: ListTab) => ({
+    role: 'tabpanel',
+    id: panelId(id),
+    'aria-labelledby': tabId(id),
+    hidden: tab !== id,
+  });
+
+  const onTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next: number;
+    switch (event.key) {
+      case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+      case 'ArrowRight': next = (index + 1) % tabs.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = tabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    const id = tabs[next].id;
+    setTab(id);
+    document.getElementById(tabId(id))?.focus();
+  };
+
   return (
     <div className="list-page" hidden={!visible}>
       <div className="view-head">
         <h2 className="view-title">{listDisplayName(list)}</h2>
         <div className="view-tabs" role="tablist" aria-label="List view">
-          {tabs.map((t) => (
+          {tabs.map((t, index) => (
             <button
               key={t.id}
+              id={tabId(t.id)}
+              type="button"
               role="tab"
+              tabIndex={tab === t.id ? 0 : -1}
               aria-selected={tab === t.id}
+              aria-controls={panelId(t.id)}
               className={`text-btn ${tab === t.id ? 'is-active' : ''}`}
               onClick={() => setTab(t.id)}
+              onKeyDown={(event) => onTabKeyDown(event, index)}
             >
               {t.label}
             </button>
@@ -128,103 +157,107 @@ export const ListView: React.FC<ListViewProps> = ({
         </div>
       </div>
 
-      {visible && tab === 'titles' && (
-        <>
-          <div className="title-search-field">
-            <input
-              ref={searchRef}
-              type="search"
-              className={`title-search${query ? ' has-clear' : ''}`}
-              aria-label="Search films"
-              placeholder={searchPlaceholder(homeRegion, narrowSearch)}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            {query && (
-              <button
-                type="button"
-                className="title-search-clear"
-                aria-label="Clear search"
-                onClick={() => {
-                  setQuery('');
-                  searchRef.current?.focus();
-                }}
-              >
-                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                  <path
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    d="M4 4l8 8M12 4l-8 8"
-                  />
-                </svg>
-              </button>
-            )}
-          </div>
-          <div className="title-sort" role="group" aria-label="Sort films">
-            <span className="title-sort-label">Sort</span>
-            {FILM_SORTS.map((s) => (
-              <button
-                key={s.id}
-                className={`text-btn ${sort === s.id ? 'is-active' : ''}`}
-                aria-pressed={sort === s.id}
-                onClick={() => chooseSort(s.id)}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
+      <div {...panelProps('titles')}>
+        {visible && tab === 'titles' && (
+          <>
+            <div className="title-search-field">
+              <input
+                ref={searchRef}
+                type="search"
+                className={`title-search${query ? ' has-clear' : ''}`}
+                aria-label="Search films"
+                placeholder={searchPlaceholder(homeRegion, narrowSearch)}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              {query && (
+                <button
+                  type="button"
+                  className="title-search-clear"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setQuery('');
+                    searchRef.current?.focus();
+                  }}
+                >
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                    <path
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      d="M4 4l8 8M12 4l-8 8"
+                    />
+                  </svg>
+                </button>
+              )}
+            </div>
+            <div className="title-sort" role="group" aria-label="Sort films">
+              <span className="title-sort-label">Sort</span>
+              {FILM_SORTS.map((s) => (
+                <button
+                  key={s.id}
+                  className={`text-btn ${sort === s.id ? 'is-active' : ''}`}
+                  aria-pressed={sort === s.id}
+                  onClick={() => chooseSort(s.id)}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
 
-          {shownTitles.length === 0 ? (
-            <p className="section-lede">No films match “{query}”.</p>
+            {shownTitles.length === 0 ? (
+              <p className="section-lede">No films match “{query}”.</p>
+            ) : (
+              <ul className="title-rows">
+                {shownTitles.map((t) => {
+                  const localized = localTitle(t.title, t.title_pl, homeRegion);
+                  // Count applicable dates, with corroborating premieres grouped.
+                  const dates = shownDateCount(t, onScreen, homeRegion);
+                  const meta = [
+                    localized,
+                    creditByline(t.directors),
+                    `${dates} date${dates === 1 ? '' : 's'}`,
+                    seenFilms[t.id] ? 'Seen' : null,
+                  ].filter(Boolean);
+                  return (
+                    <li key={t.id}>
+                      <button className="title-row" onClick={() => onInspect(t)}>
+                        <span className="title-row-name">
+                          {t.title}
+                          {t.year && <span className="title-row-year"> {t.year}</span>}
+                        </span>
+                        <span className="title-row-meta">{meta.join(' · ')}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </>
+        )}
+      </div>
+
+      <div {...panelProps('seen')} tabIndex={0}>
+        {visible && tab === 'seen' && (
+          Object.keys(seenFilms).length === 0 ? (
+            <p className="section-lede">You haven’t marked any films as seen.</p>
           ) : (
             <ul className="title-rows">
-              {shownTitles.map((t) => {
-                const localized = localTitle(t.title, t.title_pl, homeRegion);
-                // Count applicable dates, with corroborating premieres grouped.
-                const dates = shownDateCount(t, onScreen, homeRegion);
-                const meta = [
-                  localized,
-                  creditByline(t.directors),
-                  `${dates} date${dates === 1 ? '' : 's'}`,
-                  seenFilms[t.id] ? 'Seen' : null,
-                ].filter(Boolean);
-                return (
-                  <li key={t.id}>
-                    <button className="title-row" onClick={() => onInspect(t)}>
-                      <span className="title-row-name">
-                        {t.title}
-                        {t.year && <span className="title-row-year"> {t.year}</span>}
-                      </span>
-                      <span className="title-row-meta">{meta.join(' · ')}</span>
-                    </button>
-                  </li>
-                );
-              })}
+              {Object.entries(seenFilms).map(([id, title]) => (
+                <li key={id} className="seen-film-row">
+                  <span className="title-row-name">{title}</span>
+                  <button type="button" className="text-btn" onClick={() => onMarkUnseen(id)} aria-label={`Mark ${title} as unseen`}>
+                    Mark as unseen
+                  </button>
+                </li>
+              ))}
             </ul>
-          )}
-        </>
-      )}
+          )
+        )}
+      </div>
 
-      {visible && tab === 'seen' && (
-        Object.keys(seenFilms).length === 0 ? (
-          <p className="section-lede">You haven’t marked any films as seen.</p>
-        ) : (
-          <ul className="title-rows">
-            {Object.entries(seenFilms).map(([id, title]) => (
-              <li key={id} className="seen-film-row">
-                <span className="title-row-name">{title}</span>
-                <button type="button" className="text-btn" onClick={() => onMarkUnseen(id)} aria-label={`Mark ${title} as unseen`}>
-                  Mark as unseen
-                </button>
-              </li>
-            ))}
-          </ul>
-        )
-      )}
-
-      <div hidden={tab !== 'lists'}>
+      <div {...panelProps('lists')} tabIndex={0}>
         <ListsPanel
           list={list}
           homeRegion={homeRegion}

@@ -177,7 +177,7 @@ textarea {
   white-space: pre;
 }
 
-.topbar-list-icon {
+.topbar-list-compact {
   display: none;
 }
 
@@ -232,7 +232,7 @@ textarea {
     display: none;
   }
 
-  .topbar-list-icon {
+  .topbar-list-compact {
     display: block;
   }
 
@@ -245,7 +245,7 @@ textarea {
   }
 
   .topbar-side > .topbar-list {
-    width: 2.25rem;
+    min-width: 2.75rem;
     justify-content: center;
     overflow: visible;
     letter-spacing: 0;
@@ -956,6 +956,17 @@ textarea {
 .card-link:focus-visible {
   color: var(--accent);
   text-decoration-color: var(--accent);
+}
+
+.film-external-link {
+  white-space: nowrap;
+}
+
+.external-link-icon {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  vertical-align: -0.08em;
 }
 
 .card-link.is-accent {

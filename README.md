@@ -45,7 +45,7 @@ Below the list: your home country (Poland, United States, United Kingdom or Worl
 
 ## Your list
 
-A browser holds one list. Click the list name in the top-right corner and open **Add yours**. If you already have a list, open **Your list → Replace list…**. You can drop a file or paste text in any of these formats.
+A browser holds one list. Open the library from the top-right control, labeled **Films** on phones, and choose **Add yours**. If you already have a list, open **Your list → Replace list…**. You can drop a file or paste text in any of these formats.
 
 1. **IMDb CSV export** (`watchlist`, `list`, or `ratings` — columns include `Const`, `Title`, `Year`, `Title Type`, `Release Date`).
 2. **Letterboxd CSV export** (`watchlist.csv` or `films.csv` — columns `Name`, `Year`). Missing IMDb `tt…` IDs are resolved automatically via Wikidata SPARQL.

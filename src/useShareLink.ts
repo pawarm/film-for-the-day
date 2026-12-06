@@ -65,11 +65,16 @@ export function useShareLink({
   // the link as it came, so a reload opens it again.
   useEffect(() => {
     if (!ready || sharedHere) return;
-    replaceShareSearch(
-      window.location,
-      window.history,
-      liveShareSearch(selectedDate, todayCalDate(), { fingerprint, film: leadFilm })
-    );
+    const syncAddress = () => {
+      replaceShareSearch(
+        window.location,
+        window.history,
+        liveShareSearch(selectedDate, todayCalDate(), { fingerprint, film: leadFilm })
+      );
+    };
+    syncAddress();
+    window.addEventListener('popstate', syncAddress);
+    return () => window.removeEventListener('popstate', syncAddress);
   }, [ready, sharedHere, selectedDate, fingerprint, leadFilm]);
 
   const sharedPicks = useMemo(

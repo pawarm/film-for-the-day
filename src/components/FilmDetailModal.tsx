@@ -3,6 +3,7 @@ import { uniqueNames } from '../engine/credits';
 import { filmLinks } from '../engine/links';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { TitleRecord } from '../engine/types';
+import { FilmExternalLink } from './FilmExternalLink';
 
 interface FilmDetailModalProps {
   film: TitleRecord | null;
@@ -25,7 +26,7 @@ function useDialogFocus(open: boolean, onClose: () => void) {
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
-    dialogRef.current?.focus();
+    dialogRef.current?.focus({ preventScroll: true });
 
     const onKeyDown = (e: KeyboardEvent) => {
       const dialog = dialogRef.current;
@@ -56,7 +57,7 @@ function useDialogFocus(open: boolean, onClose: () => void) {
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      if (previous && document.contains(previous)) previous.focus();
+      if (previous && document.contains(previous)) previous.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -100,9 +101,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({ film, homeRegi
           </button>
           <div className="sheet-links">
             {filmLinks(film, homeRegion).map((link) => (
-              <a key={link.label} className="text-btn" href={link.href} target="_blank" rel="noreferrer">
-                {link.label} ↗
-              </a>
+              <FilmExternalLink key={link.label} className="text-btn" {...link} />
             ))}
           </div>
         </div>

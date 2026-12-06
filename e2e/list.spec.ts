@@ -9,12 +9,14 @@ import {
 import { expect, test } from './fixtures';
 
 test.describe('Films list', () => {
-  test('L01 sample list opens Add yours', async ({ page }) => {
+  test('L01 sample list opens Films and offers Add yours', async ({ page }) => {
     await openCard(page);
     await expect(listButton(page)).toContainText('Sample list');
     await listButton(page).click();
     await expect(page.getByRole('heading', { name: 'Sample list' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Add yours' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: /^Films/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(filmRow(page, SAMPLE.network.title)).toBeVisible();
+    await page.getByRole('tab', { name: 'Add yours' }).click();
     await expect(page.getByRole('heading', { name: 'Add your own list' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Remove' })).toHaveCount(0);
   });

@@ -9,7 +9,6 @@ import { applyDateEdits } from './engine/dateEdits';
 import { withCurrentCalendarNames } from './engine/themed';
 import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/region';
 import { listDisplayName, SAMPLE_LIST_NAME } from './engine/storage';
-import type { TitleRecord } from './engine/types';
 import { dayFilms, hasExtras, leadOf } from './cardContent';
 import { factOrderKey } from './factOrder';
 import { withoutSeries } from './engine/titleTypes';
@@ -21,6 +20,7 @@ import { useYourList } from './useYourList';
 import { readPref, writePref } from './prefs';
 import { useSeenFilms } from './useSeenFilms';
 import { useDailyReveal } from './useDailyReveal';
+import { useFilmDetailHistory } from './useFilmDetailHistory';
 import type { SharedFilm } from './useSharedFilm';
 
 // The list page carries the list builder (CSV parsing, Wikidata): load it
@@ -74,6 +74,11 @@ export const App: React.FC = () => {
   const [view, setView] = useState<View>('card');
   // Load the library on first visit, then keep its draft and active import mounted.
   const [libraryOpened, setLibraryOpened] = useState(false);
+  const showLibrary = useCallback(() => {
+    setLibraryOpened(true);
+    setView('list');
+  }, []);
+  const { filmId: inspectedId, openFilmDetails, closeFilmDetails } = useFilmDetailHistory(view === 'list', showLibrary);
   const [showImportNotice, setShowImportNotice] = useState(false);
   // Null follows today when the date rolls over. Archive dates stay pinned.
   const [pickedDate, setSelectedDate] = useState<CalDate | null>(() =>
@@ -87,7 +92,6 @@ export const App: React.FC = () => {
   const [factOrders, setFactOrders] = useState<Record<string, string[]>>({});
   /** The day the page opened on: the link's film leads only there. */
   const [bootIso] = useState(() => formatIsoDate(bootShare.date ?? today));
-  const [inspectedFilm, setInspectedFilm] = useState<TitleRecord | null>(null);
   const [homeRegion, setHomeRegion] = useState<HomeRegion>(() => readHomeRegion());
   const shellRef = useRef<HTMLDivElement>(null);
   const previousDate = useRef(selectedDate);
@@ -140,6 +144,9 @@ export const App: React.FC = () => {
       ),
     [activeList, dateEdits]
   );
+  const inspectedFilm = view === 'list' && inspectedId
+    ? titles.find((film) => film.id === inspectedId) ?? null
+    : null;
 
   const sampleTitles = useMemo(
     () => applyDateEdits(
@@ -188,8 +195,11 @@ export const App: React.FC = () => {
     clearShared();
     setSelectedFilm(null);
     setShowImportNotice(showCard);
-    if (showCard) setView('card');
-  }, [refreshList, clearShared]);
+    if (showCard) {
+      closeFilmDetails();
+      setView('card');
+    }
+  }, [refreshList, clearShared, closeFilmDetails]);
 
   // Lists live in IndexedDB. Until they load (and the link is read), the card
   // keeps its shape and the list name stays a placeholder.
@@ -372,8 +382,8 @@ export const App: React.FC = () => {
         onBackToToday={() => selectDate(todayCalDate())}
         onToggleView={() => {
           setShowImportNotice(false);
-          if (view === 'card') setLibraryOpened(true);
-          setView(view === 'list' ? 'card' : 'list');
+          if (view === 'card') showLibrary();
+          else setView('card');
         }}
         onShowCard={() => setView('card')}
       />
@@ -460,7 +470,7 @@ export const App: React.FC = () => {
             onShowCard={() => setView('card')}
             onListBuilt={showNewList}
             onListChanged={refreshList}
-            onInspect={setInspectedFilm}
+            onInspect={(film) => openFilmDetails(film.id)}
             onScreen={selectedDate}
           />
         </Suspense>
@@ -471,7 +481,7 @@ export const App: React.FC = () => {
           <FilmDetailModal
             film={inspectedFilm}
             homeRegion={homeRegion}
-            onClose={() => setInspectedFilm(null)}
+            onClose={closeFilmDetails}
           />
         </Suspense>
       )}

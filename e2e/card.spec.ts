@@ -22,6 +22,7 @@ test.describe('Card', () => {
     await expect(imdb).toHaveAttribute('href', `https://www.imdb.com/title/${SAMPLE.network.id}/`);
     await expect(letterboxd).toHaveAttribute('href', `https://letterboxd.com/imdb/${SAMPLE.network.id}/`);
     await expect(imdb).toHaveAttribute('target', '_blank');
+    await expect(imdb.locator('svg.external-link-icon')).toBeVisible();
     await expect(letterboxd).toHaveAttribute('rel', 'noreferrer');
     await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
   });
@@ -36,14 +37,17 @@ test.describe('Card', () => {
     await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
   });
 
-  test('C05 an extra fact can become the main line', async ({ page }) => {
+  test('C05 the keyboard can promote and focus an extra fact', async ({ page }) => {
     await openCard(page, `?date=${SAMPLE.extrasDate}`);
     const extra = page.locator('.card-reason-extra').first();
     await expect(extra).toBeVisible();
     const text = ((await extra.textContent()) ?? '').replace(/\s+/g, ' ').trim();
     expect(text).not.toBe('');
-    await extra.click();
-    await expect(page.locator('.card-reason')).toHaveText(text);
+    await extra.focus();
+    await page.keyboard.press('Enter');
+    const main = page.locator('.card-reason');
+    await expect(main).toHaveText(text);
+    await expect(main).toBeFocused();
   });
 
   test('C06 C07 hide details leaves a clean card, show restores it', async ({ page }) => {

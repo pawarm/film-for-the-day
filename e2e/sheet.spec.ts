@@ -16,7 +16,7 @@ test.describe('Film sheet', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toHaveAttribute('aria-modal', 'true');
     await expect(dialog.getByRole('definition').filter({ hasText: 'Sidney Lumet' })).toBeVisible();
-    await expect(dialog.getByRole('link', { name: /IMDb/ })).toBeVisible();
+    await expect(dialog.getByRole('link', { name: 'IMDb', exact: true }).locator('svg.external-link-icon')).toBeVisible();
     await expect(dialog.getByRole('link', { name: /Letterboxd/ })).toBeVisible();
     await expect(dialog.getByRole('link', { name: /TMDB/ })).toBeVisible();
     await expect(dialog.getByRole('link', { name: /Wikipedia/ })).toBeVisible();
@@ -41,5 +41,34 @@ test.describe('Film sheet', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(row).toBeFocused();
+  });
+
+  test('Back closes the sheet at the same search result and Forward reopens it', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openCard(page);
+    await openFilms(page);
+    const search = page.getByLabel('Search films');
+    await search.fill('a');
+    const row = page.locator('.title-row').nth(40);
+    await row.scrollIntoViewIfNeeded();
+    const scrollY = await page.evaluate(() => window.scrollY);
+    expect(scrollY).toBeGreaterThan(0);
+    const cardUrl = page.url();
+
+    await row.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveURL(cardUrl);
+    await page.goBack();
+    await expect(dialog).toHaveCount(0);
+    await expect(search).toHaveValue('a');
+    await expect(row).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollY);
+
+    await page.goForward();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(search).toHaveValue('a');
   });
 });
