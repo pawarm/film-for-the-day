@@ -16,6 +16,9 @@ interface TitleCardProps {
   exhausted?: boolean;
   completed?: boolean;
   onWatchedToday?: () => void;
+  onSeen?: () => void;
+  seenNotice?: string | null;
+  onUndoSeen?: () => void;
   onUndoCompleted?: () => void;
   selectedDate: CalDate;
   isToday: boolean;
@@ -242,6 +245,9 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   exhausted = false,
   completed = false,
   onWatchedToday,
+  onSeen,
+  seenNotice,
+  onUndoSeen,
   onUndoCompleted,
   selectedDate,
   isToday,
@@ -311,6 +317,19 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     },
   };
 
+  const seenStatus = (
+    <div className="seen-notice" role="status" aria-atomic="true" aria-hidden={!seenNotice}>
+      {seenNotice && (
+        <>
+          <span><span className="sr-only">{seenNotice}. </span>Marked as seen</span>
+          <button type="button" className="text-btn" onClick={onUndoSeen} aria-label={`Undo marking ${seenNotice} as seen`}>
+            Undo
+          </button>
+        </>
+      )}
+    </div>
+  );
+
   if (!lead) {
     const closest = exhausted ? null : closestShown(picks, selectedDate, todayCalDate());
     return (
@@ -334,6 +353,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         <div className="card-links">
           <ShareLinks url={shareUrl} title={pageTitle(null)} />
         </div>
+        {seenStatus}
       </main>
     );
   }
@@ -414,11 +434,21 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             <ShareLinks url={shareUrl} title={pageTitle(lead.film.title)} />
           </div>
         )}
-        {onWatchedToday && !completed && (
-          <button type="button" className="btn btn-primary card-watch" onClick={onWatchedToday}>
-            Watched today
-          </button>
+        {!completed && (onWatchedToday || onSeen) && (
+          <div className="card-actions">
+            {onWatchedToday && (
+              <button type="button" className="btn btn-primary" onClick={onWatchedToday}>
+                Watched today
+              </button>
+            )}
+            {onSeen && (
+              <button type="button" className="btn" onClick={onSeen}>
+                Seen before · skip
+              </button>
+            )}
+          </div>
         )}
+        {seenStatus}
       </div>
     </main>
   );

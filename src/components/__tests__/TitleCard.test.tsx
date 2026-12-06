@@ -116,15 +116,13 @@ function WiredCard({
         shareUrl="https://example.test"
         onShiftDay={() => {}}
         onJumpTo={() => {}}
+        onSeen={orderedPicks[0] ? () => setSeen((ids) => [...ids, orderedPicks[0].film.id]) : undefined}
       />
       <DayNav
         canGoForward
         showExtras
         onToggleExtras={() => {}}
         onShiftDay={() => {}}
-        onSeen={orderedPicks[0] ? () => setSeen((ids) => [...ids, orderedPicks[0].film.id]) : null}
-        seenNotice={null}
-        onUndo={() => {}}
       />
     </>
   );
@@ -231,7 +229,7 @@ describe('page title', () => {
   it('follows the film the user brings to the front', () => {
     window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     render(<WiredCard picks={[pick('Heat'), pick('Pulp Fiction')]} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Already seen it' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Seen before · skip' }));
     expect(document.title).toBe('Pulp Fiction — Film for the Day');
   });
 
@@ -247,13 +245,13 @@ describe('page title', () => {
     render(<WiredCard picks={[pick('Heat'), pick('Pulp Fiction'), pick('Fargo')]} />);
     expect(screen.queryByText('Or')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Pulp Fiction' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Already seen it' })).toBeTruthy();
-    const another = screen.getByRole('button', { name: 'Already seen it' });
+    expect(screen.getByRole('button', { name: 'Seen before · skip' })).toBeTruthy();
+    const another = screen.getByRole('button', { name: 'Seen before · skip' });
     fireEvent.click(another);
     expect(document.title).toBe('Pulp Fiction — Film for the Day');
-    fireEvent.click(screen.getByRole('button', { name: 'Already seen it' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Seen before · skip' }));
     expect(document.title).toBe('Fargo — Film for the Day');
-    fireEvent.click(screen.getByRole('button', { name: 'Already seen it' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Seen before · skip' }));
     expect(document.title).toBe('Film for the Day');
   });
 

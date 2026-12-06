@@ -72,6 +72,8 @@ export const App: React.FC = () => {
   const completedDay = watchedDays[todayIso];
   const [lastSeen, setLastSeen] = useState<{ id: string; title: string; iso: string; shared: SharedFilm | null; url: string } | null>(null);
   const [view, setView] = useState<View>('card');
+  // Load the library on first visit, then keep its draft and active import mounted.
+  const [libraryOpened, setLibraryOpened] = useState(false);
   const [showImportNotice, setShowImportNotice] = useState(false);
   // Null follows today when the date rolls over. Archive dates stay pinned.
   const [pickedDate, setSelectedDate] = useState<CalDate | null>(() =>
@@ -370,6 +372,7 @@ export const App: React.FC = () => {
         onBackToToday={() => selectDate(todayCalDate())}
         onToggleView={() => {
           setShowImportNotice(false);
+          if (view === 'card') setLibraryOpened(true);
           setView(view === 'list' ? 'card' : 'list');
         }}
         onShowCard={() => setView('card')}
@@ -412,6 +415,9 @@ export const App: React.FC = () => {
               onWatchedToday={
                 isToday && !completedDay && !sharedLoading ? handleWatchedToday : undefined
               }
+              onSeen={!showingCompletion && !sharedLoading && cardLeadId ? handleSeen : undefined}
+              seenNotice={lastSeen?.iso === iso && seenFilms[lastSeen.id] ? lastSeen.title : null}
+              onUndoSeen={undoSeen}
               source={showingCompletion ? completedDay.source : recommendationSource}
               selectedDate={selectedDate}
               isToday={isToday}
@@ -433,16 +439,14 @@ export const App: React.FC = () => {
             showExtras={!needsReveal && !waitingForList && hasExtras(shownPicks) ? showExtras : null}
             onToggleExtras={toggleExtras}
             onShiftDay={shiftDay}
-            onSeen={!needsReveal && !showingCompletion && !waitingForList && !sharedLoading && cardLeadId ? handleSeen : null}
-            seenNotice={!needsReveal && lastSeen?.iso === iso && seenFilms[lastSeen.id] ? lastSeen.title : null}
-            onUndo={undoSeen}
           />
         </>
       )}
 
-      {view === 'list' && (
+      {libraryOpened && (
         <Suspense fallback={null}>
           <ListView
+            visible={view === 'list'}
             list={activeList}
             titles={titles}
             seenFilms={seenFilms}

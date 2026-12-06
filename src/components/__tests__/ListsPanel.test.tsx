@@ -316,6 +316,7 @@ describe('ListsPanel', () => {
     await waitFor(() =>
       expect(document.querySelector('.dropzone-main')?.textContent).toBe('Drop a file here, or choose one')
     );
+    openReplacement();
     expect(pasteField().value).toBe('');
   });
 
@@ -358,7 +359,8 @@ describe('ListsPanel', () => {
       expect.objectContaining({
         name: 'horror',
         source: { kind: 'imdb_csv', file: 'horror.csv' },
-      })
+      }),
+      0
     );
     expect(props.onListBuilt).toHaveBeenCalledWith(true);
     await waitFor(() =>
@@ -439,9 +441,26 @@ describe('ListsPanel', () => {
       expect.objectContaining({ id: 'tt0133093' }),
     ]);
     expect(saveYourList).toHaveBeenCalledWith(
-      expect.objectContaining({ source: { kind: 'text_ids', file: 'browser-import' } })
+      expect.objectContaining({ source: { kind: 'text_ids', file: 'browser-import' } }),
+      0
     );
     await waitFor(() => expect(pasteField().value).toBe(''));
+  });
+
+  it('does not save a stopped import even if the build returns a result', async () => {
+    let finishBuild!: (result: ReturnType<typeof builtDataset>) => void;
+    buildDatasetInBrowser.mockReturnValue(new Promise((resolve) => { finishBuild = resolve; }));
+    const props = renderPanel(emptyBuiltinSample());
+    fireEvent.change(pasteField(), { target: { value: 'tt0133093' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
+    await waitFor(() => expect(buildDatasetInBrowser).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    finishBuild(builtDataset());
+    await screen.findByText('Stopped. Nothing was saved.');
+    expect(saveYourList).not.toHaveBeenCalled();
+    expect(props.onListBuilt).not.toHaveBeenCalled();
+    expect(pasteField().value).toBe('tt0133093');
   });
 
   it('restores a backup pasted into the box, and still says Build list', async () => {
@@ -714,7 +733,8 @@ describe('ListsPanel', () => {
       expect.any(Object)
     );
     expect(saveYourList).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'watchlist', title: 'Watchlist' })
+      expect.objectContaining({ name: 'watchlist', title: 'Watchlist' }),
+      0
     );
   });
 

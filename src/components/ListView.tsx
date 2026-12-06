@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ListsPanel } from './ListsPanel';
+import { indexFilmSearch, searchFilms } from '../filmSearch';
 import { shownDateCount } from '../engine/dateSheet';
 import type { CalDate } from '../engine/calendar';
 import { creditByline } from '../engine/credits';
@@ -9,6 +10,7 @@ import type { TitleRecord } from '../engine/types';
 import { readPref, writePref } from '../prefs';
 
 interface ListViewProps {
+  visible?: boolean;
   /** Your list, or the sample until you build one. */
   list: StoredList;
   titles: TitleRecord[];
@@ -67,6 +69,7 @@ const byTitle = (a: TitleRecord, b: TitleRecord) =>
   a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true });
 
 export const ListView: React.FC<ListViewProps> = ({
+  visible = true,
   list,
   titles,
   seenFilms,
@@ -92,15 +95,8 @@ export const ListView: React.FC<ListViewProps> = ({
     [titles, sort]
   );
 
-  const q = query.trim().toLowerCase();
-  const shownTitles = q
-    ? sortedTitles.filter((t) =>
-        [t.title, t.title_pl, t.id, ...(t.directors || []), ...(t.cast || [])]
-          .join(' ')
-          .toLowerCase()
-          .includes(q)
-      )
-    : sortedTitles;
+  const searchIndex = useMemo(() => indexFilmSearch(sortedTitles), [sortedTitles]);
+  const shownTitles = useMemo(() => searchFilms(searchIndex, query), [searchIndex, query]);
 
   const chooseSort = (next: FilmSort) => {
     setSort(next);
@@ -114,7 +110,7 @@ export const ListView: React.FC<ListViewProps> = ({
   ];
 
   return (
-    <div className="list-page">
+    <div className="list-page" hidden={!visible}>
       <div className="view-head">
         <h2 className="view-title">{listDisplayName(list)}</h2>
         <div className="view-tabs" role="tablist" aria-label="List view">
@@ -132,7 +128,7 @@ export const ListView: React.FC<ListViewProps> = ({
         </div>
       </div>
 
-      {tab === 'titles' && (
+      {visible && tab === 'titles' && (
         <>
           <div className="title-search-field">
             <input
@@ -211,7 +207,7 @@ export const ListView: React.FC<ListViewProps> = ({
         </>
       )}
 
-      {tab === 'seen' && (
+      {visible && tab === 'seen' && (
         Object.keys(seenFilms).length === 0 ? (
           <p className="section-lede">You haven’t marked any films as seen.</p>
         ) : (
@@ -228,17 +224,23 @@ export const ListView: React.FC<ListViewProps> = ({
         )
       )}
 
-      {tab === 'lists' && (
+      <div hidden={tab !== 'lists'}>
         <ListsPanel
           list={list}
           homeRegion={homeRegion}
           includeSample={includeSample}
           onIncludeSampleChange={onIncludeSampleChange}
           onShowCard={onShowCard}
-          onListBuilt={onListBuilt}
+          onListBuilt={async (showCard) => {
+            await onListBuilt(showCard);
+            if (showCard) {
+              setTab('titles');
+              setQuery('');
+            }
+          }}
           onListChanged={onListChanged}
         />
-      )}
+      </div>
     </div>
   );
 };

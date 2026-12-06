@@ -6,9 +6,6 @@ interface DayNavProps {
   showExtras: boolean | null;
   onToggleExtras: () => void;
   onShiftDay: (delta: number) => void;
-  onSeen: (() => void) | null;
-  seenNotice: string | null;
-  onUndo: () => void;
 }
 
 function DetailsIcon({ expanded }: { expanded: boolean }) {
@@ -27,15 +24,12 @@ function DetailsIcon({ expanded }: { expanded: boolean }) {
   );
 }
 
-/** The bottom bar: seen status, hide or show details, and the day arrows. */
+/** The bottom bar: hide or show details, and move between days. */
 export const DayNav: React.FC<DayNavProps> = ({
   canGoForward,
   showExtras,
   onToggleExtras,
   onShiftDay,
-  onSeen,
-  seenNotice,
-  onUndo,
 }) => (
   <nav className="day-nav" aria-label="Day">
     <button
@@ -47,23 +41,6 @@ export const DayNav: React.FC<DayNavProps> = ({
       ←
     </button>
     <div className="day-nav-mid">
-      <div className="day-nav-seen">
-        {onSeen && (
-          <button type="button" className="text-btn day-nav-seen-button" onClick={onSeen}>
-            Already seen it
-          </button>
-        )}
-        <div className="seen-notice" role="status" aria-atomic="true">
-          {seenNotice && (
-            <>
-              <span><span className="sr-only">{seenNotice}. </span>Marked as seen</span>
-              <button type="button" className="text-btn" onClick={onUndo} aria-label={`Undo marking ${seenNotice} as seen`}>
-                Undo
-              </button>
-            </>
-          )}
-        </div>
-      </div>
       {showExtras !== null && (
         <button
           type="button"

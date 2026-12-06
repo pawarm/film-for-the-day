@@ -286,22 +286,44 @@ export async function loadYourList(remembered: string | null = null): Promise<St
   }
 }
 
+const LIST_REVISION_KEY = 'yourListRevision';
+
+export async function readYourListRevision(): Promise<number> {
+  return (await idbGet<number>(STORE_CACHE, LIST_REVISION_KEY)) ?? 0;
+}
+
+export class ListChangedError extends Error {}
+
 /** Saves your list in place of any other, with the other lists' hidden and added dates. */
-export async function saveYourList(list: StoredList): Promise<void> {
+export function saveYourList(list: StoredList, expectedRevision?: number): Promise<void> {
+  return writeYourList(list, expectedRevision);
+}
+
+async function writeYourList(list: StoredList | null, expectedRevision?: number): Promise<void> {
   const db = await openDb();
   try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction([STORE_LISTS, STORE_CACHE], 'readwrite');
       const lists = tx.objectStore(STORE_LISTS);
       const cache = tx.objectStore(STORE_CACHE);
+      let conflict = false;
       tx.oncomplete = () => resolve();
-      tx.onabort = () => reject(tx.error);
+      tx.onabort = () => reject(conflict ? new ListChangedError() : tx.error);
 
       const keys = lists.getAllKeys();
-      lists.put(list);
-      keys.onsuccess = () => {
+      // Check and advance the revision in the same transaction as the list write.
+      const revision = cache.get(LIST_REVISION_KEY);
+      revision.onsuccess = () => {
+        const current = revision.result ?? 0;
+        if (expectedRevision !== undefined && expectedRevision !== current) {
+          conflict = true;
+          tx.abort();
+          return;
+        }
+        cache.put(current + 1, LIST_REVISION_KEY);
+        if (list) lists.put(list);
         for (const key of keys.result) {
-          if (typeof key === 'string' && key !== list.name) {
+          if (typeof key === 'string' && key !== list?.name) {
             lists.delete(key);
             cache.delete(dateEditsKey(key));
           }
@@ -314,14 +336,8 @@ export async function saveYourList(list: StoredList): Promise<void> {
 }
 
 /** Forgets your list and its date edits: the sample shows again. */
-export async function clearYourList(): Promise<void> {
-  const stored = await idbGetAll<StoredList>(STORE_LISTS);
-  for (const list of stored) await removeList(list.name);
-}
-
-async function removeList(name: string): Promise<void> {
-  await idbDelete(STORE_LISTS, name);
-  await idbDelete(STORE_CACHE, dateEditsKey(name));
+export function clearYourList(): Promise<void> {
+  return writeYourList(null);
 }
 
 function dateEditsKey(listName: string): string {

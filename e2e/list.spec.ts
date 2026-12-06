@@ -83,6 +83,21 @@ test.describe('Films list', () => {
     expect(await page.evaluate(() => localStorage.getItem('fftd.filmSort'))).toBe('title');
   });
 
+  test('search finds accent-free titles and tolerates transposed letters in titles and credits', async ({ page }) => {
+    await openCard(page);
+    await openFilms(page);
+    const search = page.getByLabel('Search films');
+    await search.fill('amelie');
+    await expect(filmRow(page, 'Amélie')).toBeVisible();
+    await search.fill('Netwrok');
+    await expect(filmRow(page, 'Network')).toBeVisible();
+    await search.fill('Sidney Luemt');
+    await expect(filmRow(page, 'Network')).toBeVisible();
+    await search.fill(SAMPLE.network.id);
+    await expect(page.locator('.title-row')).toHaveCount(1);
+    await expect(filmRow(page, 'Network')).toBeVisible();
+  });
+
   test('L06 film rows omit dates and a saved next-date sort falls back to list order', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('fftd.filmSort', 'next'));
     await openCard(page);

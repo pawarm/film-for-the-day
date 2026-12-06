@@ -8,9 +8,11 @@ import {
   clearYourList,
   DEFAULT_LIST_KEY,
   DEFAULT_LIST_NAME,
+  ListChangedError,
   listDisplayName,
   loadDateEdits,
   normalizeListTitle,
+  readYourListRevision,
   SAMPLE_LIST_NAME,
   saveYourList,
   SharedCache,
@@ -227,7 +229,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [progress, setProgress] = useState<BuildProgress | null>(null);
   const [retrying, setRetrying] = useState(false);
-  const [busy, setBusy] = useState<'reading' | 'new' | 'rebuild' | null>(null);
+  const [busy, setBusy] = useState<'reading' | 'new' | 'rebuild' | 'saving' | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [failedBuild, setFailedBuild] = useState<{ kind: 'new' | 'rebuild'; message: string } | null>(null);
   const [showReplace, setShowReplace] = useState(false);
@@ -235,6 +237,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const [summary, setSummary] = useState<BuildSummary | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+  const writing = useRef(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const fileTicket = useRef(0);
   const addHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -274,6 +277,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   }, [list.isBuiltin, list.name, list.title]);
 
   const handleFile = async (file: File) => {
+    if (writing.current) return;
     const ticket = ++fileTicket.current;
     setBusy('reading');
     let text: string;
@@ -307,9 +311,12 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     setPasted('');
     setChosen(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
+    nameLocked.current = false;
+    nameTyped.current = false;
   };
 
   const handleImportAndBuild = async () => {
+    if (isBuilding || writing.current) return;
     const typedName = normalizeListTitle(targetName);
     const keyed = typedName.toLowerCase().replace(/[^a-z0-9_-]/g, '-') || DEFAULT_LIST_KEY;
     // The sample's key stays the sample's, so a link to it never means yours.
@@ -343,6 +350,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     }
 
     setShowReplace(true);
+    writing.current = true;
     setBusy('new');
     setProgress(null);
     const controller = parsed.prebuiltDataset ? null : new AbortController();
@@ -367,11 +375,13 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           source: { kind: 'dates_json', file: sourceFile || 'pasted.json' },
           updatedAt: new Date().toISOString().slice(0, 10),
         });
-        await onListBuilt(true);
         clearImportDraft();
+        setShowReplace(false);
+        await onListBuilt(true);
         return;
       }
 
+      const revision = await readYourListRevision();
       const cache = await SharedCache.load();
       const { dataset, resolvedTitles } = await buildDatasetInBrowser(cleanName, parsed.titles, {
         cache,
@@ -381,6 +391,9 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         skippedSeries: parsed.skippedSeries,
       });
 
+      controller?.signal.throwIfAborted();
+      abortRef.current = null;
+      setBusy('saving');
       await saveYourList({
         name: cleanName,
         ...(title ? { title } : {}),
@@ -391,13 +404,15 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           file: sourceFile || 'browser-import',
         },
         updatedAt: new Date().toISOString().slice(0, 10),
-      });
+      }, revision);
 
       const unmatched = resolvedTitles
         .filter((t) => !t.id)
         .map((t) => (t.year ? `${t.title} (${t.year})` : t.title));
       const series = dataset.meta.skipped_series ?? 0;
       const hasOmissions = parsed.dropped.length > 0 || unmatched.length > 0 || series > 0;
+      clearImportDraft();
+      if (!hasOmissions) setShowReplace(false);
       await onListBuilt(!hasOmissions);
       if (hasOmissions) {
         // Something was left out: stay here and say what, rather than hide it behind the card.
@@ -410,19 +425,22 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           series,
         });
       }
-      clearImportDraft();
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') {
         setErrorMsg('Stopped. Nothing was saved.');
       } else {
         setFailedBuild({
           kind: 'new',
-          message: err instanceof WikidataRequestError
+          message: err instanceof ListChangedError
+            ? 'Your list changed in another tab. The newer list is safe. Review it before trying again.'
+            : err instanceof WikidataRequestError
             ? 'Couldn’t reach Wikidata. Your current list is safe. You can try again with the same import.'
             : 'Couldn’t save the list. Try again with the same import.',
         });
+        if (err instanceof ListChangedError) await onListChanged();
       }
     } finally {
+      writing.current = false;
       setBusy(null);
       setProgress(null);
       abortRef.current = null;
@@ -430,6 +448,8 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   };
 
   const handleRebuild = async (list: StoredList) => {
+    if (isBuilding || writing.current) return;
+    writing.current = true;
     setFailedBuild(null);
     setBusy('rebuild');
     setProgress(null);
@@ -437,6 +457,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     abortRef.current = controller;
 
     try {
+      const revision = await readYourListRevision();
       // Rebuilding fetches everything again, so a fix on Wikidata shows up.
       const cache = await SharedCache.load();
       await cache.clear();
@@ -447,23 +468,30 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         signal: controller.signal,
         skippedSeries: list.dataset?.meta.skipped_series,
       });
+      controller.signal.throwIfAborted();
+      abortRef.current = null;
+      setBusy('saving');
       await saveYourList({
         ...list,
         titles: resolvedTitles,
         dataset,
         updatedAt: new Date().toISOString().slice(0, 10),
-      });
+      }, revision);
       await onListChanged();
     } catch (err) {
       if ((err as Error)?.name !== 'AbortError') {
         setFailedBuild({
           kind: 'rebuild',
-          message: err instanceof WikidataRequestError
+          message: err instanceof ListChangedError
+            ? 'Your list changed in another tab. The newer list is safe. Review it before rebuilding.'
+            : err instanceof WikidataRequestError
             ? 'Couldn’t reach Wikidata. Your current list is safe. Try rebuilding again.'
             : 'Couldn’t update the list. Try rebuilding again.',
         });
+        if (err instanceof ListChangedError) await onListChanged();
       }
     } finally {
+      writing.current = false;
       setBusy(null);
       setProgress(null);
       abortRef.current = null;
@@ -471,18 +499,30 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   };
 
   const handleRename = async (next: StoredList) => {
-    await saveYourList(next);
-    await onListChanged();
+    if (isBuilding || writing.current) return;
+    writing.current = true;
+    try {
+      await saveYourList(next);
+      await onListChanged();
+    } finally {
+      writing.current = false;
+    }
   };
 
   const handleRemove = async () => {
+    if (isBuilding || writing.current) return;
+    writing.current = true;
     setConfirmingRemove(false);
     setFailedBuild(null);
     setErrorMsg(null);
     setSummary(null);
     setShowReplace(false);
-    await clearYourList();
-    await onListChanged();
+    try {
+      await clearYourList();
+      await onListChanged();
+    } finally {
+      writing.current = false;
+    }
   };
 
   const handleDownload = async (list: StoredList) => {
@@ -652,7 +692,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             disabled={isBuilding}
             onClick={() => void handleImportAndBuild()}
           >
-            {addingNew ? 'Building…' : failedBuild?.kind === 'new' ? 'Try again' : restoring ? 'Restore backup' : 'Build list'}
+            {addingNew ? 'Building…' : busy === 'saving' ? 'Saving…' : failedBuild?.kind === 'new' ? 'Try again' : restoring ? 'Restore backup' : 'Build list'}
           </button>
           {addingNew && abortRef.current && (
             <button className="text-btn" onClick={() => abortRef.current?.abort()}>
@@ -879,7 +919,7 @@ const YourListSection: React.FC<{
               with it, and it can&apos;t be undone.
             </p>
             <div className="list-row-actions">
-              <button className="text-btn is-danger is-strong" onClick={onRemove}>
+              <button className="text-btn is-danger is-strong" disabled={isBuilding} onClick={onRemove}>
                 Yes, remove
               </button>
               <button

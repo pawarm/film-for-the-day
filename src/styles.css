@@ -974,10 +974,16 @@ textarea {
   margin-block: -0.75rem;
 }
 
-/* A refused copy, said next to the button rather than in its label. */
-.card-watch {
-  min-height: 48px;
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
   margin-top: 1.5rem;
+}
+
+.card-actions button {
+  min-height: 48px;
 }
 
 .card-completion {
@@ -1160,22 +1166,9 @@ textarea {
   flex: none;
 }
 
-.day-nav-seen {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-}
-
-.day-nav-seen-button {
-  min-height: 44px;
-  padding: 0.4rem;
-}
-
 .seen-notice {
   display: flex;
   align-items: center;
-  justify-content: center;
   flex-wrap: wrap;
   gap: 0.35rem 0.65rem;
   color: var(--text-muted);
@@ -1257,12 +1250,6 @@ textarea {
   .day-nav-toggle {
     min-width: 2.75rem;
     height: 2.75rem;
-  }
-}
-
-@media (max-width: 23rem) {
-  .day-nav-mid:has(.day-nav-seen-button) .day-nav-toggle-label {
-    display: none;
   }
 }
 

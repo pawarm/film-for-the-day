@@ -12,6 +12,7 @@ import {
   openYourList,
   SAMPLE,
   SPARSE,
+  SPARSE_DATES,
   waitForCard,
 } from './app';
 import { expect, test } from './fixtures';
@@ -118,6 +119,68 @@ test.describe('Your list', () => {
     await expect(note).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Restore backup' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Sample list' })).toBeVisible();
+  });
+
+  test('the import draft survives tab and card navigation', async ({ page }) => {
+    await openCard(page);
+    await openYourList(page);
+    await page.locator('input[type=file]').setInputFiles(SPARSE_DATES);
+    const paste = page.getByRole('textbox', { name: /Or paste IMDb/ });
+    const name = page.getByRole('textbox', { name: 'Name', exact: true });
+    await paste.fill('tt0133093');
+    await name.fill('Saturday night');
+    await openFilms(page);
+    await listButton(page).click();
+    await openYourList(page);
+    await expect(paste).toHaveValue('tt0133093');
+    await expect(name).toHaveValue('Saturday night');
+    await expect(page.locator('.dropzone-main')).toHaveText('sparse-dates.json');
+  });
+
+  test('an import stays stoppable across navigation and cannot overwrite a newer collection', async ({ page, context }) => {
+    await openCard(page);
+    await openYourList(page);
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'friday.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('Name,Year\nThe Shawshank Redemption,1994\n'),
+    });
+
+    let releaseLookup!: () => void;
+    const lookupPaused = new Promise<void>((resolve) => { releaseLookup = resolve; });
+    await page.route('https://query.wikidata.org/**', async (route) => {
+      await lookupPaused;
+      const query = new URLSearchParams(route.request().postData() ?? '').get('query');
+      const bindings = query?.includes('EntitySearch') ? [{ imdb: { value: 'tt0111161' } }] : [];
+      await route.fulfill({ json: { results: { bindings } } });
+    });
+
+    try {
+      const lookupStarted = page.waitForRequest('https://query.wikidata.org/**');
+      await page.getByRole('button', { name: 'Build list' }).click();
+      await lookupStarted;
+      await openFilms(page);
+      await listButton(page).click();
+      await openYourList(page);
+      await expect(page.getByRole('button', { name: 'Building…' })).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeEnabled();
+      await expect(page.locator('input[type=file]')).toBeDisabled();
+
+      const other = await context.newPage();
+      await other.clock.setFixedTime(new Date(2027, 1, 20, 12));
+      await openCard(other);
+      await importSparseList(other, 'Saturday night', true);
+      await expect(listButton(other)).toHaveText('Saturday night');
+      releaseLookup();
+
+      await expect(page.getByRole('alert')).toContainText('Your list changed in another tab.');
+      await expect(listButton(page)).toHaveText('Saturday night');
+      await expect(page.locator('.dropzone-main')).toHaveText('friday.csv');
+      await page.reload();
+      await expect(listButton(page)).toHaveText('Saturday night');
+    } finally {
+      releaseLookup();
+    }
   });
 
   test('Y06 a TV-only CSV is refused', async ({ page }) => {

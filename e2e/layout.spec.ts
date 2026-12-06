@@ -27,7 +27,7 @@ async function expectDayBarFits(page: Page) {
     };
     const boxes = {
       prev: rect('.day-arrow-prev'),
-      seen: rect('.day-nav-seen'),
+      seen: rect('.card-actions'),
       toggle: rect('.day-nav-toggle'),
       next: rect('.day-arrow-next'),
     };
@@ -131,13 +131,13 @@ test.describe('Layout', () => {
       await expectDayBarFits(page);
     });
 
-    test('a very narrow phone keeps the details icon beside the seen action', async ({ page }) => {
+    test('a very narrow phone fits the screening actions and details control', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 700 });
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
       const details = page.getByRole('button', { name: 'Hide details' });
-      await expect(page.locator('.day-nav-toggle-label')).toBeHidden();
+      await expect(details).toBeVisible();
+      await expect(seenButton(page)).toBeVisible();
       await expect(page.locator('.day-nav-toggle-icon')).toBeVisible();
-      expect((await details.boundingBox())!.width).toBeLessThan(60);
       await expectDayBarFits(page);
     });
 
@@ -217,11 +217,16 @@ test.describe('Layout', () => {
       await expect(page.getByRole('button', { name: 'Rename' })).toBeFocused();
     });
 
-    test('the seen action has a full touch target', async ({ page }) => {
-      await openCard(page, `?date=${SAMPLE.christmasEve}`);
-      await expect(seenButton(page)).toBeVisible();
-      const box = await seenButton(page).boundingBox();
-      expect(box!.height).toBeGreaterThanOrEqual(44);
+    test('today’s screening actions sit together and have full touch targets', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.clock.setFixedTime(new Date(2026, 10, 27, 12));
+      await openCard(page, '');
+      const actions = page.locator('.card-actions');
+      const watched = actions.getByRole('button', { name: 'Watched today' });
+      await expect(watched).toBeVisible();
+      await expect(actions.getByRole('button', { name: 'Seen before · skip' })).toBeVisible();
+      expect((await watched.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect((await seenButton(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await expectDayBarFits(page);
     });
   });
@@ -291,7 +296,7 @@ test.describe('Layout', () => {
     });
   });
 
-  test('X08 details words sit beside the icon and the seen action', async ({ page }) => {
+  test('X08 details words sit beside the icon in both states', async ({ page }) => {
     await openCard(page, `?date=${SAMPLE.christmasEve}`);
     const label = page.locator('.day-nav-toggle-label');
     const icon = page.locator('.day-nav-toggle-icon');

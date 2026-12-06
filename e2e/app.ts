@@ -41,7 +41,7 @@ export function filmRow(page: Page, title: string) {
 }
 
 export function seenButton(page: Page) {
-  return page.getByRole('button', { name: 'Already seen it', exact: true });
+  return page.getByRole('button', { name: 'Seen before · skip', exact: true });
 }
 
 export async function waitForCard(page: Page) {
