@@ -34,6 +34,8 @@ Production is at [Film for the Day](https://pawarm.github.io/film-for-the-day/).
 
 One Pages workflow publishes both versions together. It runs on pushes to `main`, after successful CI for pushes to `development`, and on manual runs from `main`. It builds production from `main` and the preview from the latest successful development push.
 
+Run `npm run test:pwa` to build the preview and check its manifest and offline reload at `/development/`. The smoke test uses Playwright Chromium (`npx playwright install chromium`).
+
 ## Using the app
 
 On the first visit each local day, **Reveal today’s film** opens the recommendation with a short transition. The reveal is remembered in this browser. Later visits, archive dates and links to specific films open the full card directly. Each card shows one film and its reason. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top. A dot marks days that have a film. Click the date to jump to today or an earlier day.

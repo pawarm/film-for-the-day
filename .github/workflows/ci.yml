@@ -50,9 +50,8 @@ jobs:
       - name: Run Playwright tests
         run: npm run test:e2e
 
-      - name: Build the development PWA
-        if: github.event_name == 'push' && github.ref == 'refs/heads/development'
-        run: npm run build:pages-preview
+      - name: Smoke-test the development PWA
+        run: npm run test:pwa
 
       - name: Prepare Playwright HTML report
         if: ${{ !cancelled() }}
