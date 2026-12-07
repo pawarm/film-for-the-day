@@ -2,13 +2,13 @@ import { importSparseList, listButton, openYourList, SAMPLE, seenButton, waitFor
 import { expect, test } from './fixtures';
 
 const ticketButton = (page: import('@playwright/test').Page) =>
-  page.getByRole('button', { name: 'Tear the stub', exact: true });
+  page.getByRole('button', { name: 'Read the clue', exact: true });
 
 const skipButton = (page: import('@playwright/test').Page) =>
   page.getByRole('button', { name: 'Just show me', exact: true });
 
 const turnButton = (page: import('@playwright/test').Page) =>
-  page.getByRole('button', { name: 'Turn it over', exact: true });
+  page.getByRole('button', { name: 'Reveal the film', exact: true });
 
 async function openToday(page: import('@playwright/test').Page) {
   await page.clock.setFixedTime(new Date(2026, 10, 27, 12));

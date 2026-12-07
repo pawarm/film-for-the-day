@@ -20,7 +20,7 @@ export function nextTheme(choice: ThemeChoice): ThemeChoice {
  * The manifest can store only one colour, so it keeps the light splash.
  * This meta is what the installed bar follows, and it changes with the theme.
  */
-const THEME_COLORS = { light: '#f7f5f0', dark: '#0f1115' } as const;
+const THEME_COLORS = { light: '#faf4e3', dark: '#0b2533' } as const;
 
 function systemIsLight(): boolean {
   try {

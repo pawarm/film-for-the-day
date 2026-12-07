@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { shareText, welcomeText } from '../interfaceText';
+import { shareText } from '../interfaceText';
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -56,7 +56,7 @@ export function ShareLinks({
     ? { text: message, url }
     : sealed
       ? { url }
-      : { title: welcomeText.title, url };
+      : { title: shareText.appTitle, url };
   const copyLabel = sealed
     ? shareText.copyTicket
     : message

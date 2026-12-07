@@ -35,6 +35,7 @@ interface TitleCardProps {
   homeRegion: HomeRegion;
   source?: string;
   ticketAction?: { label: string; onClick: () => void };
+  onDismissWelcome?: () => void;
   shared?: boolean;
   /** Permalink naming the film the card leads with. */
   shareUrl: string;
@@ -140,12 +141,14 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   homeRegion,
   source,
   ticketAction,
+  onDismissWelcome,
   shared,
   shareUrl,
   onShiftDay,
   onJumpTo,
   onInspect,
 }) => {
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const lead = useMemo(() => leadOf(picks), [picks]);
@@ -284,10 +287,11 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     <main className="card" {...swipeHandlers}>
       {isToday && (
         <div className="ticket-admitted">
-          <TicketFace opened />
+          <TicketFace />
         </div>
       )}
       <h1
+        ref={titleRef}
         tabIndex={-1}
         className="card-title"
         data-size={titleSize(lead.film.title)}
@@ -384,6 +388,21 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           </div>
         )}
         {seenStatus}
+        {onDismissWelcome && (
+          <aside className="card-welcome-note" aria-label="Getting started">
+            <span>Change your home country above or add your own film list in Library.</span>
+            <button
+              type="button"
+              className="card-link"
+              onClick={() => {
+                onDismissWelcome();
+                titleRef.current?.focus({ preventScroll: true });
+              }}
+            >
+              Dismiss
+            </button>
+          </aside>
+        )}
       </div>
     </main>
   );

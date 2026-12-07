@@ -7,10 +7,10 @@ import { reasonClue, WILDCARD_REASON } from '../engine/wording';
 import { revealText } from '../interfaceText';
 import { ShareLinks } from './ShareLinks';
 
-export function TicketFace({ opened = false }: { opened?: boolean }) {
+export function TicketFace() {
   return (
     <span className="ticket-face" aria-hidden="true">
-      <span>{opened ? revealText.admitted : revealText.admitOne}</span>
+      <span>{revealText.admitted}</span>
     </span>
   );
 }
@@ -52,10 +52,6 @@ export function DailyReveal({
 
   return (
     <main className="card daily-reveal" data-clues={showingClues}>
-      <div className="admission-ticket" aria-hidden="true">
-        <TicketFace />
-        <span className="ticket-stub">{shortDayMonth(date)}</span>
-      </div>
       {showingClues ? (
         <p className="ticket-date">{dateLabel}</p>
       ) : (
@@ -78,7 +74,7 @@ export function DailyReveal({
       <div className="ticket-actions">
         <button
           type="button"
-          className="btn btn-primary daily-reveal-button"
+          className="admission-ticket daily-reveal-button"
           onClick={
             showingClues
               ? onReveal
@@ -88,7 +84,12 @@ export function DailyReveal({
                 }
           }
         >
-          {showingClues ? revealText.turnOver : revealText.tearStub}
+          <span className="ticket-face">
+            {showingClues ? revealText.revealFilm : revealText.readClue}
+          </span>
+          <span className="ticket-stub" aria-hidden="true">
+            {showingClues ? '→' : shortDayMonth(date)}
+          </span>
         </button>
         <button type="button" className="card-link is-dim" onClick={onReveal}>
           {revealText.skip}

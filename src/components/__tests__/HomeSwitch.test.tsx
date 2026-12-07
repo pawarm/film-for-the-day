@@ -18,7 +18,7 @@ function renderSwitch(homeRegion: HomeRegion = 'PL') {
 }
 
 describe('HomeSwitch', () => {
-  it('shows a code in the bar and only codes in its own menu', () => {
+  it('shows a code in the bar and full names in the menu', () => {
     const { button } = renderSwitch('GB');
     expect(button.textContent).toBe('UK');
     expect(button.getAttribute('aria-label')).toBe('Home country, United Kingdom');
@@ -27,10 +27,10 @@ describe('HomeSwitch', () => {
 
     fireEvent.click(button);
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByRole('option', { name: 'Poland' }).textContent).toBe('PL');
-    expect(screen.getByRole('option', { name: 'United States' }).textContent).toBe('US');
+    expect(screen.getByRole('option', { name: 'Poland' }).textContent).toBe('Poland');
+    expect(screen.getByRole('option', { name: 'United States' }).textContent).toBe('United States');
     const uk = screen.getByRole('option', { name: 'United Kingdom' });
-    expect(uk.textContent).toBe('UK');
+    expect(uk.textContent).toBe('United Kingdom');
     expect(uk.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('option', { name: 'World' }).textContent).toBe('World');
   });

@@ -1,4 +1,4 @@
-import { openCard, SAMPLE, waitForCard } from './app';
+import { openCard, SAMPLE } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Home and theme', () => {
@@ -12,14 +12,14 @@ test.describe('Home and theme', () => {
     ]) {
       test.describe(locale, () => {
         test.use({ locale });
-        test(`H01 suggests ${country}`, async ({ page }) => {
+        test(`H01 defaults to ${country}`, async ({ page }) => {
           await page.goto('/');
-          await expect(page.getByRole('radio', { name: country, exact: true })).toBeChecked();
-          await page.getByRole('button', { name: 'Start', exact: true }).click();
-          await waitForCard(page);
-          await expect(
-            page.getByRole('button', { name: `Home country, ${country}` })
-          ).toBeVisible();
+          await expect(page.getByRole('button', { name: 'Read the clue' })).toBeVisible();
+          await page.getByRole('button', { name: `Home country, ${country}` }).click();
+          await expect(page.getByRole('option', { name: country })).toHaveAttribute(
+            'aria-selected',
+            'true'
+          );
         });
       });
     }
@@ -86,7 +86,7 @@ test.describe('Home and theme', () => {
       .poll(async () =>
         page.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--bg').trim())
       )
-      .toBe('#f7f5f0');
+      .toBe('#faf4e3');
     await expect(page.getByRole('button', { name: /^Appearance/ })).toHaveAttribute(
       'aria-label',
       /which is light/
@@ -97,7 +97,7 @@ test.describe('Home and theme', () => {
       .poll(async () =>
         page.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--bg').trim())
       )
-      .toBe('#0f1115');
+      .toBe('#0b2533');
     await expect(page.getByRole('button', { name: /^Appearance/ })).toHaveAttribute(
       'aria-label',
       /which is dark/

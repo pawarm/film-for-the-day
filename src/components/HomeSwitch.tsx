@@ -15,10 +15,6 @@ interface HomeSwitchProps {
   onChange: (region: HomeRegion) => void;
 }
 
-/**
- * Home country in the top bar. The bar and its menu show a code. The name is
- * there for someone who can't see the code, and on hover.
- */
 export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange }) => {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -92,7 +88,9 @@ export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange }) 
         title={HOME_HINTS[homeRegion]}
         onClick={() => setOpen((current) => !current)}
       >
+        <span aria-hidden="true" className="region-flag" data-region={homeRegion} />
         {regionCode(homeRegion)}
+        <span className="home-chevron" aria-hidden="true" />
       </button>
       {open && (
         <ul id={listId} className="home-menu" role="listbox" aria-label="Home country">
@@ -107,10 +105,11 @@ export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange }) 
                 tabIndex={selected ? 0 : -1}
                 className={`home-option ${selected ? 'is-active' : ''}`}
                 aria-label={opt.label}
-                title={opt.label}
                 onClick={() => choose(opt.id)}
               >
-                {opt.code}
+                <span aria-hidden="true" className="region-flag" data-region={opt.id} />
+                <span>{opt.label}</span>
+                <span className="home-check" aria-hidden="true" />
               </li>
             );
           })}

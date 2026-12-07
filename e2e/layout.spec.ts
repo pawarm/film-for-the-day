@@ -170,9 +170,7 @@ test.describe('Layout', () => {
       await expectDayBarFits(page);
     });
 
-    test('month arrows and the home country have a 44px tap and a small glyph', async ({
-      page,
-    }) => {
+    test('month arrows and the country picker have comfortable tap targets', async ({ page }) => {
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
       await dateButton(page).click();
       const rem = await page.evaluate(() =>
@@ -207,7 +205,7 @@ test.describe('Layout', () => {
       }
       const home = await measure(page.getByRole('button', { name: /^Home country/ }));
       const theme = await page.getByRole('button', { name: /^Appearance/ }).boundingBox();
-      expect(home.w / rem).toBeCloseTo(2.75, 1);
+      expect(home.w / rem).toBeGreaterThanOrEqual(2.75);
       expect(home.h / rem).toBeCloseTo(2.75, 1);
       expect(home.font).toBe(today.font);
       expect(home.gw).toBeLessThan(home.w - 8);

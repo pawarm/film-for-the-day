@@ -1,18 +1,17 @@
 :root {
-  --bg: #0f1115;
-  --bg-elevated: #171a21;
-  --bg-card: #1d212a;
-  --bg-card-hover: #232834;
-  --bg-subtle: #13161c;
-  --border: #2b313f;
-  --border-strong: #3b4356;
-  --text: #f3f4f6;
-  --text-muted: #9ca3af;
-  /* On #0f1115, #6b7280 is about 3.9:1. #80868f is about 5.2:1. */
-  --text-dim: #80868f;
-  --accent: #f59e0b;
-  --accent-soft: rgba(245, 158, 11, 0.14);
-  --accent-border: rgba(245, 158, 11, 0.4);
+  --bg: #0b2533;
+  --bg-elevated: #123444;
+  --bg-card: #183d4c;
+  --bg-card-hover: #244958;
+  --bg-subtle: #102c3a;
+  --border: #335360;
+  --border-strong: #59727c;
+  --text: #fff4d8;
+  --text-muted: #bdc9c6;
+  --text-dim: #a0b2b4;
+  --accent: #fcbf49;
+  --accent-soft: rgba(252, 191, 73, 0.14);
+  --accent-border: rgba(252, 191, 73, 0.4);
   --emerald: #10b981;
   --emerald-soft: rgba(16, 185, 129, 0.14);
   --blue: #60a5fa;
@@ -22,8 +21,8 @@
   --rose: #fb7185;
   --rose-soft: rgba(251, 113, 133, 0.14);
   /* Filled buttons and bars: bright amber in both themes, with dark text on it. */
-  --accent-fill: #f59e0b;
-  --accent-fill-hover: #fbbf24;
+  --accent-fill: #fcbf49;
+  --accent-fill-hover: #ffd279;
   --on-accent: #111318;
   --font-serif: 'Fraunces', Georgia, serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -38,19 +37,19 @@
  */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
-    --bg: #f7f5f0;
-    --bg-elevated: #ffffff;
-    --bg-card: #ffffff;
-    --bg-card-hover: #efebe3;
-    --bg-subtle: #efece5;
-    --border: #dcd7cc;
-    --border-strong: #c3bdb0;
-    --text: #16181d;
-    --text-muted: #4b5260;
-    --text-dim: #6b6f78;
-    --accent: #b45309;
-    --accent-soft: rgba(180, 83, 9, 0.1);
-    --accent-border: rgba(180, 83, 9, 0.35);
+    --bg: #faf4e3;
+    --bg-elevated: #fffaf0;
+    --bg-card: #fffaf0;
+    --bg-card-hover: #f2e7cb;
+    --bg-subtle: #f5ecd5;
+    --border: #ded3b6;
+    --border-strong: #bbad8a;
+    --text: #003049;
+    --text-muted: #435966;
+    --text-dim: #5f6b6b;
+    --accent: #a32a25;
+    --accent-soft: rgba(163, 42, 37, 0.1);
+    --accent-border: rgba(163, 42, 37, 0.35);
     --emerald: #047857;
     --emerald-soft: rgba(4, 120, 87, 0.1);
     --blue: #1d4ed8;
@@ -59,25 +58,25 @@
     --purple-soft: rgba(126, 34, 206, 0.1);
     --rose: #be123c;
     --rose-soft: rgba(190, 18, 60, 0.1);
-    --accent-fill-hover: #d97706;
+    --accent-fill-hover: #f6ac30;
     color-scheme: light;
   }
 }
 
 :root[data-theme='light'] {
-  --bg: #f7f5f0;
-  --bg-elevated: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-hover: #efebe3;
-  --bg-subtle: #efece5;
-  --border: #dcd7cc;
-  --border-strong: #c3bdb0;
-  --text: #16181d;
-  --text-muted: #4b5260;
-  --text-dim: #6b6f78;
-  --accent: #b45309;
-  --accent-soft: rgba(180, 83, 9, 0.1);
-  --accent-border: rgba(180, 83, 9, 0.35);
+  --bg: #faf4e3;
+  --bg-elevated: #fffaf0;
+  --bg-card: #fffaf0;
+  --bg-card-hover: #f2e7cb;
+  --bg-subtle: #f5ecd5;
+  --border: #ded3b6;
+  --border-strong: #bbad8a;
+  --text: #003049;
+  --text-muted: #435966;
+  --text-dim: #5f6b6b;
+  --accent: #a32a25;
+  --accent-soft: rgba(163, 42, 37, 0.1);
+  --accent-border: rgba(163, 42, 37, 0.35);
   --emerald: #047857;
   --emerald-soft: rgba(4, 120, 87, 0.1);
   --blue: #1d4ed8;
@@ -86,7 +85,7 @@
   --purple-soft: rgba(126, 34, 206, 0.1);
   --rose: #be123c;
   --rose-soft: rgba(190, 18, 60, 0.1);
-  --accent-fill-hover: #d97706;
+  --accent-fill-hover: #f6ac30;
   color-scheme: light;
 }
 
@@ -134,83 +133,6 @@ textarea {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-}
-
-.welcome-page {
-  width: min(100% - 2.5rem, 26rem);
-  margin-inline: auto;
-  padding-block: clamp(2.5rem, 12vh, 7rem) 2.5rem;
-}
-
-.welcome-page h1 {
-  margin: 0 0 0.8rem;
-  font: 600 clamp(2.5rem, 9vw, 3.75rem) / 1.05 var(--font-serif);
-  letter-spacing: -0.035em;
-}
-
-.welcome-introduction {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 1.05rem;
-}
-
-.welcome-countries {
-  min-width: 0;
-  margin: 2rem 0 0;
-  padding: 0;
-  border: 0;
-}
-
-.welcome-countries legend {
-  padding: 0;
-  font-weight: 650;
-}
-
-.welcome-countries p {
-  margin: 0.3rem 0 0.85rem;
-  color: var(--text-muted);
-  font-size: 0.875rem;
-}
-
-.welcome-country-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
-}
-
-.welcome-country-options label {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 48px;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  background: var(--bg-card);
-  cursor: pointer;
-}
-
-.welcome-country-options label:has(input:checked) {
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
-}
-
-.welcome-country-options input {
-  flex: 0 0 auto;
-  margin: 0;
-  accent-color: var(--accent);
-}
-
-.welcome-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.35rem;
-  margin-top: 1.5rem;
-}
-
-.welcome-actions button {
-  min-height: 44px;
 }
 
 .app-shell {
@@ -282,7 +204,7 @@ textarea {
 @media (max-width: 30rem) {
   .topbar {
     flex-wrap: nowrap;
-    gap: 0.5rem 0.65rem;
+    gap: 0.5rem 0.45rem;
     padding: 0.85rem 0 0.65rem;
   }
 
@@ -291,7 +213,7 @@ textarea {
   }
 
   .topbar-side {
-    gap: 0.7rem;
+    gap: 0.35rem;
     min-width: 0;
     margin-left: auto;
   }
@@ -561,9 +483,6 @@ textarea {
   transition: color 0.15s ease;
 }
 
-/* A country code in the bar. The menu is the page's own type, not the system picker.
-   The button is a 44px tap; the code stays the small text-btn size. Negative margin
-   keeps the bar's 36px row, so the menu still opens over the day strip. */
 .home-switch {
   position: relative;
   display: inline-flex;
@@ -576,8 +495,44 @@ textarea {
   align-items: center;
   justify-content: center;
   min-width: 2.75rem;
-  height: 2.75rem;
+  min-height: 2.75rem;
   margin-block: -0.25rem;
+  padding-inline: 0.3rem;
+  border-radius: 0.5rem;
+  color: var(--text);
+}
+
+.home-switch > .text-btn:hover,
+.home-switch > .text-btn.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.home-chevron {
+  width: 0.35rem;
+  height: 0.35rem;
+  margin-inline-start: 0.45rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-0.1rem) rotate(45deg);
+}
+
+.region-flag {
+  margin-inline-end: 0.35em;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+  letter-spacing: normal;
+}
+.region-flag[data-region='PL']::before {
+  content: '🇵🇱';
+}
+.region-flag[data-region='GB']::before {
+  content: '🇬🇧';
+}
+.region-flag[data-region='US']::before {
+  content: '🇺🇸';
+}
+.region-flag[data-region='WORLD']::before {
+  content: '🌍';
 }
 
 .home-menu {
@@ -588,12 +543,13 @@ textarea {
   top: calc(100% + 0.1rem);
   right: 0;
   margin: 0;
-  padding: 0.3rem 0;
+  min-width: 11.5rem;
+  padding: 0.35rem;
   list-style: none;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
+  border-radius: 0.7rem;
+  box-shadow: 0 0.6rem 1.5rem #0003;
   animation: home-menu-in 0.15s ease-out;
 }
 
@@ -612,27 +568,48 @@ textarea {
 }
 
 .home-option {
-  padding: 0.42rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.4rem;
   cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-align: right;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  font-size: 0.875rem;
   white-space: nowrap;
+}
+
+.home-option .region-flag {
+  min-width: 1.25rem;
+  font-size: 1rem;
 }
 
 .home-option:hover,
 .home-option:focus-visible {
-  color: var(--accent);
   background: var(--bg-card-hover);
-  outline: none;
+}
+
+.home-option:focus-visible {
+  outline-offset: -2px;
 }
 
 .home-option.is-active {
   color: var(--accent);
   background: var(--accent-soft);
+}
+
+.home-check {
+  width: 0.4rem;
+  height: 0.65rem;
+  margin-inline-start: auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  visibility: hidden;
+}
+
+.home-option.is-active .home-check {
+  visibility: visible;
 }
 
 .theme-switch-btn:hover,
@@ -863,6 +840,11 @@ p.ticket-date {
 .admission-ticket {
   display: inline-flex;
   max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  cursor: pointer;
   transform: rotate(-2deg);
 }
 
@@ -871,8 +853,8 @@ p.ticket-date {
   display: grid;
   place-items: center;
   border: 1px solid var(--accent-border);
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: #fcbf49;
+  color: #003049;
   text-transform: uppercase;
 }
 
@@ -892,34 +874,55 @@ p.ticket-date {
 }
 
 .ticket-stub {
+  color: #fffaf0;
+  background: #ae302a;
   border-inline-start: 0;
   border-radius: 0 0.4rem 0.4rem 0;
   padding: 0.5rem 0.7rem;
   font: 500 0.6875rem/1 var(--font-mono);
   letter-spacing: 0.08em;
-  transition:
-    transform 420ms ease-out,
-    opacity 420ms ease-out;
+  transition: transform 420ms ease-out;
 }
 
 .admission-ticket .ticket-face {
-  border-inline-end: 1px dashed var(--accent);
+  border-inline-end: 1px dashed #003049;
 }
 
 .daily-reveal[data-clues='true'] .ticket-stub {
   transform: translate(12%, 8%) rotate(9deg);
-  opacity: 0.6;
+}
+
+.admission-ticket:is(:hover, :focus-visible) .ticket-face {
+  background: #ffd279;
 }
 
 .ticket-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1.15rem;
+  gap: 0.5rem 1.4rem;
 }
 
 .ticket-actions button {
   min-height: 48px;
+}
+
+.card-welcome-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
+  width: fit-content;
+  margin-top: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 2px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.card-welcome-note button {
+  min-height: 2.75rem;
 }
 
 .ticket-admitted {
@@ -1166,6 +1169,27 @@ p.ticket-date {
   white-space: nowrap;
 }
 
+.service-label[data-service='IMDb'] {
+  padding: 0.08em 0.28em;
+  border-radius: 0.2em;
+  background: #f5c518;
+  color: #141414;
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+.service-label[data-service='Letterboxd']::before {
+  content: '';
+  display: inline-block;
+  vertical-align: 0.02em;
+  width: 0.65em;
+  height: 0.65em;
+  margin-inline-end: 1.4em;
+  border-radius: 50%;
+  background: #ff8000;
+  box-shadow:
+    0.52em 0 #00c030,
+    1.04em 0 #40bcf4;
+}
 .external-link-icon {
   display: inline-block;
   width: 0.9em;

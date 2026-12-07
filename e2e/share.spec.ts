@@ -98,23 +98,22 @@ test('a ticket has no spoilers and a new visitor can keep the matching reveal', 
     viewport: { width: 375, height: 812 },
     isMobile: true,
     hasTouch: true,
+    timezoneId: 'Europe/Warsaw',
   });
   try {
     const phone = await receiver.newPage();
     await phone.clock.setFixedTime(now);
     await phone.goto(link);
-    const ticket = phone.getByRole('button', { name: 'Tear the stub' });
+    const ticket = phone.getByRole('button', { name: 'Read the clue' });
     await expect(ticket).toBeVisible();
     await expect(phone.getByRole('button', { name: 'Start', exact: true })).toHaveCount(0);
     await expect(phone.getByText(SAMPLE.network.title, { exact: true })).toHaveCount(0);
     await ticket.tap();
     await expect(phone.getByRole('heading', { name: 'Why today?' })).toBeFocused();
-    await expect(phone.getByRole('button', { name: 'Set up Film for the Day' })).toHaveCount(0);
-    await phone.getByRole('button', { name: 'Turn it over' }).tap();
+    await expect(phone.getByRole('button', { name: 'Go to Tonight' })).toHaveCount(0);
+    await phone.getByRole('button', { name: 'Reveal the film' }).tap();
     await expect(phone.getByRole('heading', { name: SAMPLE.network.title })).toBeFocused();
-    await phone.getByRole('button', { name: 'Set up Film for the Day' }).tap();
-    await expect(phone.getByRole('radio', { name: 'Poland' })).toBeChecked();
-    await phone.getByRole('button', { name: 'Start', exact: true }).tap();
+    await phone.getByRole('button', { name: 'Go to Tonight' }).tap();
     await expect(phone.getByRole('heading', { name: SAMPLE.network.title })).toBeFocused();
     await expect(phone.getByRole('button', { name: 'Watched today' })).toBeVisible();
     await phone.reload();
@@ -134,7 +133,7 @@ test('a shared ticket uses the sender’s home and leaves a different Today film
   await expect(page.getByRole('heading', { name: 'Fargo' })).toBeVisible();
   await page.getByRole('button', { name: 'Go to Tonight' }).click();
   await expect(page.getByRole('button', { name: 'Home country, Poland' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Tear the stub' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Read the clue' })).toBeVisible();
   await page.getByRole('button', { name: 'Just show me' }).click();
   await expect(page.getByRole('heading', { name: 'Big', exact: true })).toBeVisible();
 });
@@ -188,7 +187,7 @@ test('a personal film can be shared by name and opened without Wikidata', async 
     ),
   });
   await page.getByRole('button', { name: 'Restore backup' }).click();
-  await expect(page.getByRole('button', { name: 'Tear the stub' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Read the clue' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copy ticket link' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Just show me' }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();

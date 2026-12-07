@@ -194,7 +194,6 @@ export const BuildSummaryNote: React.FC<{
 interface ListsPanelProps {
   /** Your list, or the collection until you build one. */
   list: StoredList;
-  openImportOnMount?: boolean;
   history?: WatchHistory;
   onHistoryRestored?: () => void;
   homeRegion: HomeRegion;
@@ -214,7 +213,6 @@ interface ListsPanelProps {
  */
 export const ListsPanel: React.FC<ListsPanelProps> = ({
   list,
-  openImportOnMount = false,
   history,
   onHistoryRestored,
   homeRegion,
@@ -235,7 +233,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     kind: 'new' | 'rebuild';
     message: string;
   } | null>(null);
-  const [showReplace, setShowReplace] = useState(openImportOnMount);
+  const [showReplace, setShowReplace] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [summary, setSummary] = useState<BuildSummary | null>(null);
 
@@ -244,7 +242,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const fileTicket = useRef(0);
   const addHeadingRef = useRef<HTMLHeadingElement>(null);
-  const focusImport = useRef(openImportOnMount);
+  const focusImport = useRef(false);
   /**
    * After a list is removed, the section that held it is gone. Focus moves to
    * the heading that takes its place, so the keyboard does not fall back to the page.

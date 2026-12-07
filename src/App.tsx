@@ -15,7 +15,6 @@ import { DayStrip } from './components/DayStrip';
 import { TicketCountdown } from './components/TicketCountdown';
 import { CardSkeleton, TitleCard } from './components/TitleCard';
 import { Topbar } from './components/Topbar';
-import { WelcomePage } from './components/WelcomePage';
 import {
   addDays,
   type CalDate,
@@ -30,7 +29,6 @@ import { createSchedule, schedulePicks } from './engine/schedule';
 import { withCurrentCalendarNames } from './engine/themed';
 import {
   collectionFilmsInRegion,
-  parseHomeRegion,
   readHomeRegion,
   writeHomeRegion,
   type HomeRegion,
@@ -44,7 +42,6 @@ import {
   liveShareSearch,
   replaceShareSearch,
   ticketSearch,
-  type ShareState,
 } from './urlState';
 import { withViewTransition } from './viewTransition';
 import { useYourList } from './useYourList';
@@ -92,88 +89,20 @@ function useToday() {
   return today;
 }
 
-interface OpenedTicket {
-  date: string;
-  home: HomeRegion;
-  filmId: string;
-}
-
 function absoluteShareUrl(search: string): string {
   return `${window.location.origin}${window.location.pathname}${search}`;
 }
 
 export const App: React.FC = () => {
   const today = useToday();
-  const { complete, completeWelcome } = useWelcomeProgress(formatIsoDate(today));
   const [homeScreen] = useState(isHomeScreenApp);
   const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen, today));
-  const [storedHome] = useState(() => parseHomeRegion(readPref('homeRegion')));
-  const [launch, setLaunch] = useState<{ home: HomeRegion; view: View } | null>(null);
-  const [setupTicket, setSetupTicket] = useState<OpenedTicket | null>(null);
-  const needsSetup = !complete && !storedHome;
-  const setupOpen = setupTicket !== null && launch === null;
-
-  const startTicketSetup = (ticket: OpenedTicket) => {
-    replaceShareSearch(window.location, window.history, '');
-    setSetupTicket(ticket);
-  };
-
-  const finishWelcome = (home: HomeRegion, view: View) => {
-    writeHomeRegion(home);
-    setLaunch({ home, view });
-    completeWelcome();
-  };
-
-  // Existing dated links still open their card directly. Visiting one does not complete setup.
-  if (setupOpen || (needsSetup && !bootShare.date)) {
-    return (
-      <WelcomePage
-        initialHome={setupTicket?.home ?? readHomeRegion()}
-        focusHeading={setupOpen}
-        onStart={(home) => finishWelcome(home, 'card')}
-        onImportList={(home) => finishWelcome(home, 'list')}
-      />
-    );
-  }
-
-  return (
-    <FilmApp
-      today={today}
-      homeScreen={homeScreen}
-      bootShare={setupTicket ? parseBootSearch('', homeScreen, today) : bootShare}
-      initialHome={launch?.home ?? readHomeRegion()}
-      welcomeTarget={launch?.view}
-      welcomeTicket={setupTicket}
-      onSetupTicket={needsSetup ? startTicketSetup : undefined}
-    />
-  );
-};
-
-interface FilmAppProps {
-  today: CalDate;
-  homeScreen: boolean;
-  bootShare: ShareState;
-  initialHome: HomeRegion;
-  welcomeTarget?: View;
-  welcomeTicket: OpenedTicket | null;
-  onSetupTicket?: (ticket: OpenedTicket) => void;
-}
-
-const FilmApp: React.FC<FilmAppProps> = ({
-  today,
-  homeScreen,
-  bootShare,
-  initialHome,
-  welcomeTarget,
-  welcomeTicket,
-  onSetupTicket,
-}) => {
   const todayIso = formatIsoDate(today);
+  const { firstVisit, complete, completeWelcome } = useWelcomeProgress(todayIso);
   const { revealed, openedFilm, remember, reveal } = useDailyReveal(todayIso);
   const [clueTicket, setClueTicket] = useState<string | null>(null);
   const [visitingTicket, setVisitingTicket] = useState(bootShare.sealed);
   const [ticketOpened, setTicketOpened] = useState(false);
-  const [adoption, setAdoption] = useState(welcomeTicket);
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
   const [includeCollection, setIncludeCollection] = useState(
     () => readPref('includeSample') !== 'no'
@@ -190,12 +119,10 @@ const FilmApp: React.FC<FilmAppProps> = ({
     iso: string;
     opened?: OpenedFilm;
   } | null>(null);
-  const [view, setView] = useState<View>(welcomeTarget ?? 'card');
-  const [libraryTab, setLibraryTab] = useState<ListTab>(
-    welcomeTarget === 'list' ? 'lists' : 'titles'
-  );
+  const [view, setView] = useState<View>('card');
+  const [libraryTab, setLibraryTab] = useState<ListTab>('titles');
   // Load the library on first visit, then keep its draft and active import mounted.
-  const [libraryOpened, setLibraryOpened] = useState(welcomeTarget === 'list');
+  const [libraryOpened, setLibraryOpened] = useState(false);
   const showView = useCallback((next: View) => {
     if (next === 'list') setLibraryOpened(true);
     setView(next);
@@ -220,14 +147,13 @@ const FilmApp: React.FC<FilmAppProps> = ({
   const [selectedFilm, setSelectedFilm] = useState(bootShare.film);
   /** The day the page opened on: the link's film leads only there. */
   const [bootIso] = useState(() => formatIsoDate(bootShare.date ?? today));
-  const [homeRegion, setHomeRegion] = useState(initialHome);
+  const [homeRegion, setHomeRegion] = useState(readHomeRegion);
   const iso = formatIsoDate(selectedDate);
   const sharedTicketHome = visitingTicket && iso === bootIso ? bootShare.home : null;
   const displayHome = sharedTicketHome ?? homeRegion;
   const shellRef = useRef<HTMLDivElement>(null);
   const previousDate = useRef(selectedDate);
   const focusAfterEnablingSample = useRef(false);
-  const focusAfterWelcome = useRef(welcomeTarget === 'card');
 
   useLayoutEffect(() => {
     const delta = diffDays(selectedDate, previousDate.current);
@@ -405,7 +331,7 @@ const FilmApp: React.FC<FilmAppProps> = ({
   );
 
   const loadingLists = !loaded || ((usingCollection || sharedTicketHome) && !collection);
-  const waitingForList = loadingLists || adoption !== null;
+  const waitingForList = loadingLists;
 
   const hasMatch = useCallback(
     (date: CalDate) =>
@@ -509,34 +435,6 @@ const FilmApp: React.FC<FilmAppProps> = ({
   const ticketKey = `${iso}|${displayHome}|${cardLeadId}`;
 
   useEffect(() => {
-    if (!adoption || loadingLists) return;
-    if (
-      adoption.date === todayIso &&
-      !revealed &&
-      !completedDay &&
-      ownLead?.film.id === adoption.filmId
-    ) {
-      reveal({
-        pick: ownLead,
-        source: ownSource,
-        shareUrl: absoluteShareUrl(ticketSearch(today, homeRegion, ownLead)),
-      });
-    }
-    setAdoption(null);
-  }, [
-    adoption,
-    loadingLists,
-    today,
-    todayIso,
-    revealed,
-    completedDay,
-    ownLead,
-    homeRegion,
-    ownSource,
-    reveal,
-  ]);
-
-  useEffect(() => {
     if (
       !isToday ||
       view !== 'card' ||
@@ -576,14 +474,8 @@ const FilmApp: React.FC<FilmAppProps> = ({
   }, [archiveDate, pickedDate, iso, bootIso]);
 
   useEffect(() => {
-    if (
-      (!focusAfterEnablingSample.current && !focusAfterWelcome.current) ||
-      waitingForList ||
-      view !== 'card'
-    )
-      return;
+    if (!focusAfterEnablingSample.current || waitingForList || view !== 'card') return;
     focusAfterEnablingSample.current = false;
-    focusAfterWelcome.current = false;
     shellRef.current
       ?.querySelector<HTMLElement>('main.card .daily-reveal-button, main.card .card-title')
       ?.focus({ preventScroll: true });
@@ -616,14 +508,7 @@ const FilmApp: React.FC<FilmAppProps> = ({
     const film = { pick: cardLead, source: recommendationSource, shareUrl: recommendationUrl };
     if (sharedTicketHome) {
       const openTicket = () => setTicketOpened(true);
-      if (
-        isToday &&
-        !onSetupTicket &&
-        !revealed &&
-        !completedDay &&
-        ownLead &&
-        ownLead.film.id === cardLeadId
-      ) {
+      if (isToday && !revealed && !completedDay && ownLead && ownLead.film.id === cardLeadId) {
         reveal(
           {
             pick: ownLead,
@@ -852,20 +737,24 @@ const FilmApp: React.FC<FilmAppProps> = ({
               }
               ticketAction={
                 sharedTicketHome && cardLead
-                  ? onSetupTicket
-                    ? {
-                        label: shareText.setup,
-                        onClick: () =>
-                          onSetupTicket({
-                            date: iso,
-                            home: sharedTicketHome,
-                            filmId: cardLead.film.id,
-                          }),
-                      }
-                    : {
-                        label: shareText.goToTonight,
-                        onClick: () => selectDate(todayCalDate()),
-                      }
+                  ? {
+                      label: shareText.goToTonight,
+                      onClick: () => {
+                        selectDate(todayCalDate());
+                        window.requestAnimationFrame(() => {
+                          shellRef.current
+                            ?.querySelector<HTMLElement>(
+                              'main.card .daily-reveal-button, main.card .card-title'
+                            )
+                            ?.focus({ preventScroll: true });
+                        });
+                      },
+                    }
+                  : undefined
+              }
+              onDismissWelcome={
+                isToday && revealed && !sharedTicketHome && !complete && firstVisit === todayIso
+                  ? completeWelcome
                   : undefined
               }
               seenNotice={lastSeen?.iso === iso && seenFilms[lastSeen.id] ? lastSeen.title : null}
@@ -908,7 +797,6 @@ const FilmApp: React.FC<FilmAppProps> = ({
             seenFilms={seenFilms}
             watchedDays={watchedDays}
             onHistoryRestored={refreshHistory}
-            openImportOnMount={welcomeTarget === 'list'}
             onMarkUnseen={markUnseen}
             includeCollection={includeCollection}
             onIncludeCollectionChange={changeIncludeCollection}

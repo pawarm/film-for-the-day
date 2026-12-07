@@ -7,8 +7,8 @@ const manifest = JSON.parse(raw) as WebManifest;
 describe('web manifests', () => {
   it('keeps the production id, and the light splash colour the manifest can store', () => {
     expect(manifest.id).toBe('./');
-    expect(manifest.theme_color).toBe('#f7f5f0');
-    expect(manifest.background_color).toBe('#f7f5f0');
+    expect(manifest.theme_color).toBe('#faf4e3');
+    expect(manifest.background_color).toBe('#faf4e3');
     const icons = manifest.icons ?? [];
     expect(icons.map((icon) => icon.src)).toEqual([
       'favicon.svg',
@@ -36,6 +36,6 @@ describe('web manifests', () => {
       'icon-maskable-192-dev.png',
       'icon-maskable-512-dev.png',
     ]);
-    expect(preview.theme_color).toBe('#f7f5f0');
+    expect(preview.theme_color).toBe('#faf4e3');
   });
 });
