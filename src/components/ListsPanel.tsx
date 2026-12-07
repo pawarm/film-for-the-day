@@ -194,6 +194,7 @@ export const BuildSummaryNote: React.FC<{
 interface ListsPanelProps {
   /** Your list, or the collection until you build one. */
   list: StoredList;
+  openImportOnMount?: boolean;
   history?: WatchHistory;
   onHistoryRestored?: () => void;
   homeRegion: HomeRegion;
@@ -213,6 +214,7 @@ interface ListsPanelProps {
  */
 export const ListsPanel: React.FC<ListsPanelProps> = ({
   list,
+  openImportOnMount = false,
   history,
   onHistoryRestored,
   homeRegion,
@@ -233,7 +235,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     kind: 'new' | 'rebuild';
     message: string;
   } | null>(null);
-  const [showReplace, setShowReplace] = useState(false);
+  const [showReplace, setShowReplace] = useState(openImportOnMount);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [summary, setSummary] = useState<BuildSummary | null>(null);
 
@@ -242,6 +244,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const fileTicket = useRef(0);
   const addHeadingRef = useRef<HTMLHeadingElement>(null);
+  const focusImport = useRef(openImportOnMount);
   /**
    * After a list is removed, the section that held it is gone. Focus moves to
    * the heading that takes its place, so the keyboard does not fall back to the page.
@@ -256,7 +259,10 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
   useLayoutEffect(() => {
     const hasYourList = !list.isBuiltin;
-    if (hadYourList.current && !hasYourList) focusControl(addHeadingRef.current);
+    if (focusImport.current || (hadYourList.current && !hasYourList)) {
+      focusImport.current = false;
+      focusControl(addHeadingRef.current);
+    }
     hadYourList.current = hasYourList;
   }, [list.isBuiltin]);
 
@@ -569,7 +575,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         </button>
       )}
       <section id="list-import" className="page-section" hidden={!!yours && !showReplace}>
-        <h2 ref={addHeadingRef} className="section-title" tabIndex={yours ? undefined : -1}>
+        <h2 ref={addHeadingRef} className="section-title" tabIndex={-1}>
           {yours ? 'Replace your list' : 'Add your list'}
         </h2>
         <p className="section-lede">

@@ -10,6 +10,7 @@ import type { WatchHistory } from '../watchHistory';
 
 interface ListViewProps {
   visible?: boolean;
+  openImportOnMount?: boolean;
   tab: ListTab;
   onTabChange: (tab: ListTab) => void;
   /** Your list, or the collection until you build one. */
@@ -72,6 +73,7 @@ const byTitle = (a: TitleRecord, b: TitleRecord) =>
 
 export const ListView: React.FC<ListViewProps> = ({
   visible = true,
+  openImportOnMount,
   tab,
   onTabChange,
   list,
@@ -296,6 +298,7 @@ export const ListView: React.FC<ListViewProps> = ({
       <div {...panelProps('lists')} tabIndex={0}>
         <ListsPanel
           list={list}
+          openImportOnMount={openImportOnMount}
           history={{ seenFilms, watchedDays: watchedDays ?? {} }}
           onHistoryRestored={onHistoryRestored}
           homeRegion={homeRegion}

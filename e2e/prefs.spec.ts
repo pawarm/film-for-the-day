@@ -3,43 +3,26 @@ import { expect, test } from './fixtures';
 
 test.describe('Home and theme', () => {
   test.describe('first-visit home from the browser language', () => {
-    test.use({ home: null });
+    test.use({ home: null, timezoneId: 'UTC' });
 
-    test.describe('en-US', () => {
-      test.use({ locale: 'en-US' });
-      test('H01 English (US) guesses the United States', async ({ page }) => {
-        await page.goto('/');
-        await waitForCard(page);
-        await expect(page.getByRole('button', { name: /^Home country/ })).toHaveAttribute(
-          'aria-label',
-          'Home country, United States'
-        );
+    for (const [locale, country] of [
+      ['en-US', 'United States'],
+      ['pl-PL', 'Poland'],
+      ['de-DE', 'World'],
+    ]) {
+      test.describe(locale, () => {
+        test.use({ locale });
+        test(`H01 suggests ${country}`, async ({ page }) => {
+          await page.goto('/');
+          await expect(page.getByRole('radio', { name: country, exact: true })).toBeChecked();
+          await page.getByRole('button', { name: 'Start', exact: true }).click();
+          await waitForCard(page);
+          await expect(
+            page.getByRole('button', { name: `Home country, ${country}` })
+          ).toBeVisible();
+        });
       });
-    });
-
-    test.describe('pl', () => {
-      test.use({ locale: 'pl-PL' });
-      test('H01 Polish guesses Poland', async ({ page }) => {
-        await page.goto('/');
-        await waitForCard(page);
-        await expect(page.getByRole('button', { name: /^Home country/ })).toHaveAttribute(
-          'aria-label',
-          'Home country, Poland'
-        );
-      });
-    });
-
-    test.describe('de', () => {
-      test.use({ locale: 'de-DE' });
-      test('H01 an unknown language guesses World', async ({ page }) => {
-        await page.goto('/');
-        await waitForCard(page);
-        await expect(page.getByRole('button', { name: /^Home country/ })).toHaveAttribute(
-          'aria-label',
-          'Home country, World'
-        );
-      });
-    });
+    }
   });
 
   test('H02 home country can change the lead film', async ({ page }) => {

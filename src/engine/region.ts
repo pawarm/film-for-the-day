@@ -31,30 +31,36 @@ export function parseHomeRegion(raw?: string | null): HomeRegion | null {
 
 function regionForLanguage(lang: string): HomeRegion | null {
   const l = lang.toLowerCase().replace('_', '-');
-  if (l.startsWith('pl')) return 'PL';
-  if (l.startsWith('en-us')) return 'US';
-  if (l.startsWith('en-gb')) return 'GB';
+  if (l === 'pl' || l.startsWith('pl-')) return 'PL';
+  if (l === 'en-us' || l.startsWith('en-us-')) return 'US';
+  if (l === 'en-gb' || l.startsWith('en-gb-')) return 'GB';
   return null;
 }
 
-/**
- * A first-visit guess from the browser's languages, most preferred first. The
- * first one we know decides; with none we know, World ranks every country alike.
- */
-export function detectHomeRegion(langs?: string | readonly string[] | null): HomeRegion {
+const US_TIME_ZONE =
+  /^(?:America\/(?:New_York|Detroit|Louisville|Indianapolis|Chicago|Menominee|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|(?:Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/Honolulu|US\/.+)$/;
+
+/** Use the time zone to fill in or refine English browser settings. */
+export function detectHomeRegion(
+  langs?: string | readonly string[] | null,
+  timeZone?: string
+): HomeRegion {
   const list = typeof langs === 'string' ? [langs] : langs || [];
-  for (const lang of list) {
-    const region = regionForLanguage(lang);
-    if (region) return region;
-  }
-  return 'WORLD';
+  const languageRegion = list.map(regionForLanguage).find(Boolean);
+  if (languageRegion === 'PL' || timeZone === 'Europe/Warsaw') return 'PL';
+  if (timeZone === 'Europe/London' || timeZone === 'GB' || timeZone === 'GB-Eire') return 'GB';
+  if (timeZone && US_TIME_ZONE.test(timeZone)) return 'US';
+  return languageRegion ?? 'WORLD';
 }
 
 export function readHomeRegion(): HomeRegion {
   const stored = parseHomeRegion(readPref('homeRegion'));
   if (stored) return stored;
   if (typeof navigator === 'undefined') return detectHomeRegion([]);
-  return detectHomeRegion(navigator.languages?.length ? navigator.languages : [navigator.language]);
+  return detectHomeRegion(
+    navigator.languages?.length ? navigator.languages : [navigator.language],
+    Intl.DateTimeFormat().resolvedOptions().timeZone
+  );
 }
 
 export function writeHomeRegion(region: HomeRegion): void {

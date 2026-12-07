@@ -13,6 +13,7 @@ import { DayNav } from './components/DayNav';
 import { DayStrip } from './components/DayStrip';
 import { CardSkeleton, DailyReveal, TitleCard } from './components/TitleCard';
 import { Topbar } from './components/Topbar';
+import { WelcomePage } from './components/WelcomePage';
 import {
   addDays,
   type CalDate,
@@ -27,6 +28,7 @@ import { createSchedule, schedulePicks } from './engine/schedule';
 import { withCurrentCalendarNames } from './engine/themed';
 import {
   collectionFilmsInRegion,
+  parseHomeRegion,
   readHomeRegion,
   writeHomeRegion,
   type HomeRegion,
@@ -34,7 +36,13 @@ import {
 import { COLLECTION_NAME, YOUR_LIST_LABEL } from './engine/storage';
 import { hasExtras, leadOf } from './cardContent';
 import { withoutSeries } from './engine/titleTypes';
-import { isHomeScreenApp, parseBootSearch, parseShareSearch, shareHref } from './urlState';
+import {
+  isHomeScreenApp,
+  parseBootSearch,
+  parseShareSearch,
+  shareHref,
+  type ShareState,
+} from './urlState';
 import { withViewTransition } from './viewTransition';
 import { useShareLink } from './useShareLink';
 import { useYourList } from './useYourList';
@@ -101,11 +109,57 @@ function watchedFilmUrl(day: WatchedDay): string {
 
 export const App: React.FC = () => {
   const today = useToday();
-  const todayIso = formatIsoDate(today);
-  const { revealed, openedFilm, remember, reveal } = useDailyReveal(todayIso);
-  useWelcomeProgress(todayIso);
+  const { complete, completeWelcome } = useWelcomeProgress(formatIsoDate(today));
   const [homeScreen] = useState(isHomeScreenApp);
   const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen, today));
+  const [storedHome] = useState(() => parseHomeRegion(readPref('homeRegion')));
+  const [launch, setLaunch] = useState<{ home: HomeRegion; view: View } | null>(null);
+
+  const finishWelcome = (home: HomeRegion, view: View) => {
+    writeHomeRegion(home);
+    setLaunch({ home, view });
+    completeWelcome();
+  };
+
+  // Existing dated links still open their card directly. Visiting one does not complete setup.
+  if (!complete && !storedHome && !bootShare.date) {
+    return (
+      <WelcomePage
+        initialHome={readHomeRegion()}
+        onStart={(home) => finishWelcome(home, 'card')}
+        onImportList={(home) => finishWelcome(home, 'list')}
+      />
+    );
+  }
+
+  return (
+    <FilmApp
+      today={today}
+      homeScreen={homeScreen}
+      bootShare={bootShare}
+      initialHome={launch?.home ?? readHomeRegion()}
+      welcomeTarget={launch?.view}
+    />
+  );
+};
+
+interface FilmAppProps {
+  today: CalDate;
+  homeScreen: boolean;
+  bootShare: ShareState;
+  initialHome: HomeRegion;
+  welcomeTarget?: View;
+}
+
+const FilmApp: React.FC<FilmAppProps> = ({
+  today,
+  homeScreen,
+  bootShare,
+  initialHome,
+  welcomeTarget,
+}) => {
+  const todayIso = formatIsoDate(today);
+  const { revealed, openedFilm, remember, reveal } = useDailyReveal(todayIso);
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
   const [includeCollection, setIncludeCollection] = useState(
     () => readPref('includeSample') !== 'no'
@@ -124,10 +178,12 @@ export const App: React.FC = () => {
     url: string;
     opened?: OpenedFilm;
   } | null>(null);
-  const [view, setView] = useState<View>('card');
-  const [libraryTab, setLibraryTab] = useState<ListTab>('titles');
+  const [view, setView] = useState<View>(welcomeTarget ?? 'card');
+  const [libraryTab, setLibraryTab] = useState<ListTab>(
+    welcomeTarget === 'list' ? 'lists' : 'titles'
+  );
   // Load the library on first visit, then keep its draft and active import mounted.
-  const [libraryOpened, setLibraryOpened] = useState(false);
+  const [libraryOpened, setLibraryOpened] = useState(welcomeTarget === 'list');
   const showView = useCallback((next: View) => {
     if (next === 'list') setLibraryOpened(true);
     setView(next);
@@ -150,10 +206,11 @@ export const App: React.FC = () => {
   const [selectedFilm, setSelectedFilm] = useState(bootShare.film);
   /** The day the page opened on: the link's film leads only there. */
   const [bootIso] = useState(() => formatIsoDate(bootShare.date ?? today));
-  const [homeRegion, setHomeRegion] = useState<HomeRegion>(() => readHomeRegion());
+  const [homeRegion, setHomeRegion] = useState(initialHome);
   const shellRef = useRef<HTMLDivElement>(null);
   const previousDate = useRef(selectedDate);
   const focusAfterEnablingSample = useRef(false);
+  const focusAfterWelcome = useRef(welcomeTarget === 'card');
 
   useLayoutEffect(() => {
     const delta = diffDays(selectedDate, previousDate.current);
@@ -431,8 +488,14 @@ export const App: React.FC = () => {
   }, [archiveDate, pickedDate, iso, bootIso]);
 
   useEffect(() => {
-    if (!focusAfterEnablingSample.current || waitingForList || view !== 'card') return;
+    if (
+      (!focusAfterEnablingSample.current && !focusAfterWelcome.current) ||
+      waitingForList ||
+      view !== 'card'
+    )
+      return;
     focusAfterEnablingSample.current = false;
+    focusAfterWelcome.current = false;
     shellRef.current
       ?.querySelector<HTMLElement>('main.card .daily-reveal-button, main.card .card-title')
       ?.focus({ preventScroll: true });
@@ -718,6 +781,7 @@ export const App: React.FC = () => {
             seenFilms={seenFilms}
             watchedDays={watchedDays}
             onHistoryRestored={refreshHistory}
+            openImportOnMount={welcomeTarget === 'list'}
             onMarkUnseen={markUnseen}
             includeCollection={includeCollection}
             onIncludeCollectionChange={changeIncludeCollection}

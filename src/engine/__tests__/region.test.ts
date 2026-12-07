@@ -72,6 +72,14 @@ describe('home region storage helpers', () => {
     expect(detectHomeRegion([])).toBe('WORLD');
   });
 
+  it('uses the time zone when language alone gives an ambiguous home', () => {
+    expect(detectHomeRegion('en', 'Europe/London')).toBe('GB');
+    expect(detectHomeRegion('en-US', 'Europe/Warsaw')).toBe('PL');
+    expect(detectHomeRegion('en', 'America/Los_Angeles')).toBe('US');
+    expect(detectHomeRegion('en', 'America/Toronto')).toBe('WORLD');
+    expect(detectHomeRegion('pl-PL', 'America/New_York')).toBe('PL');
+  });
+
   it('shows the Polish title only when Poland is home', () => {
     expect(localTitle('Network', 'Sieć', 'PL')).toBe('Sieć');
     expect(localTitle('Network', 'Sieć', 'US')).toBeNull();
