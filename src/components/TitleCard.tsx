@@ -18,7 +18,7 @@ interface TitleCardProps {
   previousMatch?: CalDate | null;
   exhausted?: boolean;
   onManageSeen?: () => void;
-  onEnableSample?: () => void;
+  onEnableCollection?: () => void;
   completed?: boolean;
   onWatchedToday?: () => void;
   onSeen?: () => void;
@@ -238,7 +238,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   previousMatch,
   exhausted = false,
   onManageSeen,
-  onEnableSample,
+  onEnableCollection,
   completed = false,
   onWatchedToday,
   onSeen,
@@ -322,7 +322,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         )}
         {!exhausted && !closest && !previousMatch && (
           <p className="card-reason">
-            {onEnableSample
+            {onEnableCollection
               ? `Use the ${COLLECTION_NAME} when your list has no match.`
               : 'Browse earlier dates for another pick.'}
           </p>
@@ -337,7 +337,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             />
           </p>
         )}
-        {(manageSeen || onEnableSample || previousMatch) && (
+        {(manageSeen || onEnableCollection || previousMatch) && (
           <div className="card-actions">
             {previousMatch && (
               <button
@@ -358,18 +358,18 @@ export const TitleCard: React.FC<TitleCardProps> = ({
                 Manage seen films
               </button>
             )}
-            {onEnableSample && (
+            {onEnableCollection && (
               <button
                 type="button"
                 className={manageSeen || previousMatch ? 'btn' : 'btn btn-primary'}
-                onClick={onEnableSample}
+                onClick={onEnableCollection}
               >
                 Include the {COLLECTION_NAME}
               </button>
             )}
           </div>
         )}
-        {onEnableSample && (
+        {onEnableCollection && (
           <p className="section-note">
             Enabling the collection applies to future recommendations too.
           </p>

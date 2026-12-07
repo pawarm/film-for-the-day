@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import sampleDates from '../../../lists/sample/dates.json';
+import collectionDates from '../../../lists/collection/dates.json';
 import { applyDateEdits, hideDate, visibleDates } from '../dateEdits';
 import { dateSheetRows, shownDateCount } from '../dateSheet';
 import type { HomeRegion } from '../region';
@@ -112,7 +112,7 @@ describe('dateSheetRows', () => {
   });
 });
 
-const sample = sampleDates as unknown as DatesDataset;
+const sample = collectionDates as unknown as DatesDataset;
 
 function sampleFilm(id: string): TitleRecord {
   const film = sample.titles.find((t) => t.id === id);

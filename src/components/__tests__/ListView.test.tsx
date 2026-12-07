@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import sampleDates from '../../../lists/sample/dates.json';
+import collectionDates from '../../../lists/collection/dates.json';
 import { ListView } from '../ListView';
 import { applyDateEdits, hideDate } from '../../engine/dateEdits';
 import { dateSheetRows } from '../../engine/dateSheet';
@@ -11,7 +11,7 @@ import type { StoredList } from '../../engine/storage';
 afterEach(cleanup);
 
 const on = { year: 2026, month: 12, day: 10 };
-const sample = sampleDates as unknown as DatesDataset;
+const sample = collectionDates as unknown as DatesDataset;
 const greenMile = sample.titles.find((t) => t.id === 'tt0120689');
 if (!greenMile) throw new Error('missing The Green Mile');
 
@@ -42,8 +42,8 @@ function renderList(film: TitleRecord) {
       onMarkUnseen={vi.fn()}
       homeRegion="PL"
       onShowCard={vi.fn()}
-      includeSample={true}
-      onIncludeSampleChange={vi.fn()}
+      includeCollection={true}
+      onIncludeCollectionChange={vi.fn()}
       onListBuilt={vi.fn(async () => {})}
       onListChanged={vi.fn(async () => {})}
       onInspect={vi.fn()}

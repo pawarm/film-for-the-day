@@ -50,7 +50,7 @@ test.describe('Home and theme', () => {
     await page.getByRole('button', { name: /^Home country/ }).click();
     await page.getByRole('option', { name: 'United States' }).click();
     await expect(page.getByRole('heading', { name: 'Big', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Big Deal on Madonna Street');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('No Country for Old Men');
   });
 
   test('H03 Escape and a click outside close the home menu', async ({ page }) => {

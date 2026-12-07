@@ -1,4 +1,4 @@
-import type { DateEntry } from './types';
+import type { DateEntry, TitleRecord } from './types';
 import { storyRegionsFor } from './stories';
 import { calendarRegionsFor } from './themed';
 import { cleanFilmLabel } from './titleLabels';
@@ -101,6 +101,12 @@ function regionIncludes(home: HomeRegion, tags: string[]): boolean {
   if (tags.includes('*')) return true;
   if (home === 'WORLD') return false;
   return tags.includes(home);
+}
+
+export function collectionFilmsInRegion(titles: TitleRecord[], home: HomeRegion): TitleRecord[] {
+  return titles.filter(
+    (title) => !title.collection_regions || regionIncludes(home, title.collection_regions)
+  );
 }
 
 /**

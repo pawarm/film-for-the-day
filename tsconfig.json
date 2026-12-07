@@ -17,5 +17,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "data/**/*.json", "lists/sample/*.json"]
+  "include": ["src", "data/**/*.json", "lists/collection/*.json"]
 }

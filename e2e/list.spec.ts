@@ -44,6 +44,25 @@ test.describe('Films list', () => {
     await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
   });
 
+  for (const width of [390, 1280]) {
+    test(`a Filmweb-only title is visible only with a Polish home at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await openCard(page);
+      await openFilms(page);
+      await page.getByLabel('Search films').fill('Symetria');
+      await expect(filmRow(page, 'Symetria')).toHaveCount(1);
+
+      await page.getByRole('button', { name: /^← / }).click();
+      await page.getByRole('button', { name: /^Home country/ }).click();
+      await page.getByRole('option', { name: 'United States' }).click();
+      await openFilms(page);
+      await page.getByLabel('Search films').fill('Symetria');
+      await expect(filmRow(page, 'Symetria')).toHaveCount(0);
+    });
+  }
+
   test('L04 search matches title, local title, director, and says when nothing matches', async ({
     page,
   }) => {

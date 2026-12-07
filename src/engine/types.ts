@@ -129,6 +129,8 @@ export interface TitleRecord {
   id: string;
   type?: string | null;
   imdb_rating?: number | null;
+  /** Home countries allowed for this title in the bundled collection. */
+  collection_regions?: string[];
   genres?: string[];
   directors?: string[];
   writers?: string[];

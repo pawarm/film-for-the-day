@@ -18,7 +18,7 @@ vi.mock('../../engine/build', () => ({
 }));
 
 const { ListsPanel, BuildSummaryNote } = await import('../ListsPanel');
-const { emptyBuiltinSample } = await import('../../engine/storage');
+const { emptyBuiltinCollection } = await import('../../engine/storage');
 type StoredList = import('../../engine/storage').StoredList;
 
 afterEach(() => {
@@ -65,8 +65,8 @@ function renderPanel(
 ) {
   const props = {
     list,
-    includeSample: true,
-    onIncludeSampleChange: vi.fn(),
+    includeCollection: true,
+    onIncludeCollectionChange: vi.fn(),
     homeRegion: 'PL' as const,
     onShowCard: vi.fn(),
     onListBuilt: vi.fn(async () => {}),
@@ -122,7 +122,7 @@ function builtDataset() {
 
 describe('ListsPanel', () => {
   it('on the sample, offers to add a list and has nothing to remove', () => {
-    renderPanel(emptyBuiltinSample());
+    renderPanel(emptyBuiltinCollection());
     expect(screen.getByText('Add your list')).toBeTruthy();
     expect(screen.queryByText('Your list')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
@@ -149,7 +149,7 @@ describe('ListsPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, remove' }));
     await waitFor(() => expect(props.onListChanged).toHaveBeenCalled());
-    props.rerender(emptyBuiltinSample());
+    props.rerender(emptyBuiltinCollection());
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Add your list' }));
   });
 
@@ -171,7 +171,7 @@ describe('ListsPanel', () => {
   });
 
   it('refuses to build until there is a file or some pasted text', () => {
-    renderPanel(emptyBuiltinSample());
+    renderPanel(emptyBuiltinCollection());
     fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
     expect((screen.getByRole('button', { name: 'Build list' }) as HTMLButtonElement).disabled).toBe(
       true
@@ -218,7 +218,7 @@ describe('ListsPanel', () => {
 
   it('keeps a CSV out of the paste box and builds it only from the button', async () => {
     buildDatasetInBrowser.mockResolvedValue(builtDataset());
-    const props = renderPanel(emptyBuiltinSample());
+    const props = renderPanel(emptyBuiltinCollection());
     chooseFile('horror.csv', CSV, 'text/csv');
     await waitFor(() =>
       expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv')
@@ -250,7 +250,7 @@ describe('ListsPanel', () => {
   });
 
   it('builds a titles.json file instead of offering to restore it', async () => {
-    renderPanel(emptyBuiltinSample());
+    renderPanel(emptyBuiltinCollection());
     chooseFile(
       'titles.json',
       JSON.stringify({ titles: [{ id: 'tt0133093', title: 'The Matrix' }] })
@@ -265,7 +265,7 @@ describe('ListsPanel', () => {
   });
 
   it('uses pasted text instead of a chosen file, and says so', async () => {
-    renderPanel(emptyBuiltinSample());
+    renderPanel(emptyBuiltinCollection());
     chooseFile('dates.json', BACKUP);
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Restore backup' })).toBeTruthy()
@@ -307,7 +307,7 @@ describe('ListsPanel', () => {
 
   it('builds pasted links, with no file involved', async () => {
     buildDatasetInBrowser.mockResolvedValue(builtDataset());
-    renderPanel(emptyBuiltinSample());
+    renderPanel(emptyBuiltinCollection());
     fireEvent.change(pasteField(), { target: { value: 'tt0133093' } });
     expect(screen.queryByRole('status')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
@@ -330,7 +330,7 @@ describe('ListsPanel', () => {
         finishBuild = resolve;
       })
     );
-    const props = renderPanel(emptyBuiltinSample());
+    const props = renderPanel(emptyBuiltinCollection());
     fireEvent.change(pasteField(), { target: { value: 'tt0133093' } });
     fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
     await waitFor(() => expect(buildDatasetInBrowser).toHaveBeenCalled());
@@ -344,7 +344,7 @@ describe('ListsPanel', () => {
   });
 
   it('restores a backup pasted into the box, and still says Build list', async () => {
-    renderPanel(emptyBuiltinSample());
+    renderPanel(emptyBuiltinCollection());
     fireEvent.change(pasteField(), { target: { value: BACKUP } });
     expect(screen.getByRole('button', { name: 'Build list' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
@@ -363,7 +363,7 @@ describe('ListsPanel', () => {
 
   it('clears the paste and the chosen file after a save that skipped a line', async () => {
     buildDatasetInBrowser.mockResolvedValue(builtDataset());
-    const props = renderPanel(emptyBuiltinSample());
+    const props = renderPanel(emptyBuiltinCollection());
     chooseFile('horror.csv', CSV, 'text/csv');
     await waitFor(() =>
       expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv')
@@ -388,7 +388,7 @@ describe('ListsPanel', () => {
 
   it('keeps the pasted text and the chosen file when the build fails', async () => {
     buildDatasetInBrowser.mockRejectedValue(new Error('offline'));
-    renderPanel(emptyBuiltinSample());
+    renderPanel(emptyBuiltinCollection());
     chooseFile('horror.csv', CSV, 'text/csv');
     await waitFor(() =>
       expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv')
@@ -438,7 +438,7 @@ describe('ListsPanel', () => {
 
       expect(JSON.parse(json).meta.title).toBeUndefined();
       cleanup();
-      renderPanel(emptyBuiltinSample());
+      renderPanel(emptyBuiltinCollection());
       chooseFile(downloadName, json);
       await waitFor(() =>
         expect(

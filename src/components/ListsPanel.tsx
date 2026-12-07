@@ -191,11 +191,11 @@ export const BuildSummaryNote: React.FC<{
 };
 
 interface ListsPanelProps {
-  /** Your list, or the sample until you build one. */
+  /** Your list, or the collection until you build one. */
   list: StoredList;
   homeRegion: HomeRegion;
-  includeSample: boolean;
-  onIncludeSampleChange: (enabled: boolean) => void;
+  includeCollection: boolean;
+  onIncludeCollectionChange: (enabled: boolean) => void;
   onShowCard: () => void;
   /** A new list was saved. Open the card when there is no import summary to show. */
   onListBuilt: (showCard: boolean) => Promise<void>;
@@ -206,13 +206,13 @@ interface ListsPanelProps {
 /**
  * The list tab: build your list from an export or IDs, or manage the one you
  * have. A browser holds one list: a new one replaces it, and removing it brings
- * the sample back.
+ * the collection back.
  */
 export const ListsPanel: React.FC<ListsPanelProps> = ({
   list,
   homeRegion,
-  includeSample,
-  onIncludeSampleChange,
+  includeCollection,
+  onIncludeCollectionChange,
   onShowCard,
   onListBuilt,
   onListChanged,
@@ -240,7 +240,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   /**
    * After a list is removed, the section that held it is gone. Focus moves to
    * the heading that takes its place, so the keyboard does not fall back to the page.
-   * Opening on the sample does not count: nothing was just removed.
+   * Opening on the collection does not count: nothing was just removed.
    */
   const hadYourList = useRef(!list.isBuiltin);
   const isBuilding = busy !== null;
@@ -527,8 +527,8 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           <label className="recommendation-setting">
             <input
               type="checkbox"
-              checked={includeSample}
-              onChange={(e) => onIncludeSampleChange(e.target.checked)}
+              checked={includeCollection}
+              onChange={(e) => onIncludeCollectionChange(e.target.checked)}
               aria-describedby="recommendation-setting-hint"
             />
             Include the {COLLECTION_NAME}

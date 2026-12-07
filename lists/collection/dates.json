@@ -1,15 +1,17 @@
 {
   "meta": {
-    "list": "sample",
-    "title_count": 560,
+    "list": "collection",
+    "title_count": 511,
     "coverage": {
-      "titles": 560,
-      "with_any_date": 560,
-      "with_release_day": 516,
-      "with_person_day": 550,
-      "with_story_or_event": 71
+      "titles": 511,
+      "with_any_date": 511,
+      "with_release_day": 474,
+      "with_person_day": 508,
+      "with_story_or_event": 71,
+      "people_looked_up": 1182,
+      "people_matched": 1182
     },
-    "built_at": "2026-12-03"
+    "built_at": "2026-12-07"
   },
   "titles": [
     {
@@ -13086,62 +13088,6 @@
       ]
     },
     {
-      "title": "David Attenborough: A Life on Our Planet",
-      "title_pl": "David Attenborough: Życie na naszej planecie",
-      "original_title": "David Attenborough: A Life on Our Planet",
-      "year": 2020,
-      "id": "tt11989890",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Documentary",
-        "Nature documentary"
-      ],
-      "directors": [
-        "Alastair Fothergill"
-      ],
-      "writers": [],
-      "composers": [],
-      "cast": [
-        "David Attenborough"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/664280",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/David_Attenborough:_A_Life_on_Our_Planet"
-      },
-      "dates": [
-        {
-          "date": "10-04",
-          "year": 2020,
-          "kind": "premiere",
-          "description": "World premiere 4 October 2020",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-10",
-          "year": 1960,
-          "kind": "birth",
-          "description": "Alastair Fothergill was born 10 April 1960",
-          "person": "Alastair Fothergill",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-08",
-          "year": 1926,
-          "kind": "birth",
-          "description": "David Attenborough was born 8 May 1926",
-          "person": "David Attenborough",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Star Wars: Episode VI - Return of the Jedi",
       "title_pl": "Gwiezdne wojny: część VI – Powrót Jedi",
       "original_title": "Star Wars: Episode VI - Return of the Jedi",
@@ -13662,6 +13608,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -17594,6 +17543,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -17794,166 +17746,6 @@
           "kind": "birth",
           "description": "Matheus Nachtergaele was born 3 January 1969",
           "person": "Matheus Nachtergaele",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "Sherlock Jr.",
-      "title_pl": "Młody Sherlock Holmes",
-      "original_title": "Sherlock Jr.",
-      "year": 1924,
-      "id": "tt0015324",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Action",
-        "Comedy",
-        "Romance",
-        "Silent"
-      ],
-      "directors": [
-        "Buster Keaton",
-        "Roscoe Arbuckle"
-      ],
-      "writers": [
-        "Clyde Bruckman",
-        "Jean Havez",
-        "Joseph A. Mitchell"
-      ],
-      "composers": [],
-      "cast": [
-        "Buster Keaton",
-        "Kathryn McGuire",
-        "Joe Keaton",
-        "Ward Crane",
-        "Kewpie Morgan"
-      ],
-      "cinematographers": [
-        "Elgin Lessley",
-        "Byron Houck"
-      ],
-      "editors": [
-        "Buster Keaton"
-      ],
-      "producers": [
-        "Buster Keaton",
-        "Joseph M. Schenck"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/992",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Sherlock_Jr.",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/M%C5%82ody_Sherlock_Holmes_(film_1924)"
-      },
-      "dates": [
-        {
-          "date": "04-17",
-          "year": 1924,
-          "kind": "premiere",
-          "description": "World premiere (Louisville) 17 April 1924",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-17",
-          "year": 1924,
-          "kind": "release_us",
-          "description": "US premiere (Louisville) 17 April 1924",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "05-11",
-          "year": 1924,
-          "kind": "release_us",
-          "description": "US wide release 11 May 1924",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US",
-          "release_stage": "wide"
-        },
-        {
-          "date": "10-04",
-          "year": 1895,
-          "kind": "birth",
-          "description": "Buster Keaton was born 4 October 1895",
-          "person": "Buster Keaton",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-01",
-          "year": 1966,
-          "kind": "death",
-          "description": "Buster Keaton died 1 February 1966",
-          "person": "Buster Keaton",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-24",
-          "year": 1887,
-          "kind": "birth",
-          "description": "Roscoe Arbuckle was born 24 March 1887",
-          "person": "Roscoe Arbuckle",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-29",
-          "year": 1933,
-          "kind": "death",
-          "description": "Roscoe Arbuckle died 29 June 1933",
-          "person": "Roscoe Arbuckle",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-06",
-          "year": 1903,
-          "kind": "birth",
-          "description": "Kathryn McGuire was born 6 December 1903",
-          "person": "Kathryn McGuire",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-10",
-          "year": 1978,
-          "kind": "death",
-          "description": "Kathryn McGuire died 10 October 1978",
-          "person": "Kathryn McGuire",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-06",
-          "year": 1867,
-          "kind": "birth",
-          "description": "Joe Keaton was born 6 July 1867",
-          "person": "Joe Keaton",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-13",
-          "year": 1946,
-          "kind": "death",
-          "description": "Joe Keaton died 13 January 1946",
-          "person": "Joe Keaton",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -22817,116 +22609,6 @@
       ]
     },
     {
-      "title": "Dilwale Dulhania Le Jayenge",
-      "title_pl": "Żona dla zuchwałych",
-      "original_title": "Dilwale Dulhania Le Jayenge",
-      "year": 1995,
-      "id": "tt0112870",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Comedy",
-        "Comedy drama",
-        "Coming-of-age",
-        "Drama",
-        "Musical",
-        "Romance"
-      ],
-      "directors": [
-        "Aditya Chopra"
-      ],
-      "writers": [
-        "Aditya Chopra",
-        "Javed Siddiqui"
-      ],
-      "composers": [
-        "Jatin–Lalit"
-      ],
-      "cast": [
-        "Shah Rukh Khan",
-        "Kajol",
-        "Amrish Puri",
-        "Karan Johar",
-        "Anupam Kher"
-      ],
-      "cinematographers": [
-        "Manmohan Singh"
-      ],
-      "editors": [
-        "Keshav Naidu"
-      ],
-      "producers": [
-        "Yash Chopra"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/19404",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/%C5%BBona_dla_zuchwa%C5%82ych",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Dilwale_Dulhania_Le_Jayenge"
-      },
-      "dates": [
-        {
-          "date": "10-20",
-          "year": 1995,
-          "kind": "premiere",
-          "description": "World premiere (India) 20 October 1995",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-21",
-          "year": 1971,
-          "kind": "birth",
-          "description": "Aditya Chopra was born 21 May 1971",
-          "person": "Aditya Chopra",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-02",
-          "year": 1965,
-          "kind": "birth",
-          "description": "Shah Rukh Khan was born 2 November 1965",
-          "person": "Shah Rukh Khan",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-05",
-          "year": 1974,
-          "kind": "birth",
-          "description": "Kajol was born 5 August 1974",
-          "person": "Kajol",
-          "role": "cast",
-          "character": "Simran",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-22",
-          "year": 1932,
-          "kind": "birth",
-          "description": "Amrish Puri was born 22 June 1932",
-          "person": "Amrish Puri",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-12",
-          "year": 2005,
-          "kind": "death",
-          "description": "Amrish Puri died 12 January 2005",
-          "person": "Amrish Puri",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Autumn Sonata",
       "title_pl": "Jesienna sonata",
       "original_title": "Autumn Sonata",
@@ -23535,6 +23217,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -23765,6 +23450,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -23890,124 +23578,6 @@
       ]
     },
     {
-      "title": "Human",
-      "title_pl": "Czlowiek",
-      "original_title": "Human",
-      "year": 2015,
-      "id": "tt3327994",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Documentary"
-      ],
-      "directors": [
-        "Yann Arthus-Bertrand"
-      ],
-      "writers": [],
-      "composers": [
-        "Armand Amar"
-      ],
-      "cast": [],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/359364",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Human_(2015_film)"
-      },
-      "dates": [
-        {
-          "date": "03-13",
-          "year": 1946,
-          "kind": "birth",
-          "description": "Yann Arthus-Bertrand was born 13 March 1946",
-          "person": "Yann Arthus-Bertrand",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "A Dog's Will",
-      "title_pl": "A Dog's Will",
-      "original_title": "A Dog's Will",
-      "year": 2000,
-      "id": "tt0271383",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Comedy"
-      ],
-      "directors": [
-        "Guel Arraes"
-      ],
-      "writers": [
-        "Adriana Falcão"
-      ],
-      "composers": [],
-      "cast": [
-        "Fernanda Montenegro",
-        "Selton Mello",
-        "Lima Duarte",
-        "Matheus Nachtergaele",
-        "Marco Nanini"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/40096",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/A_Dog%27s_Will"
-      },
-      "dates": [
-        {
-          "date": "09-10",
-          "year": 2000,
-          "kind": "premiere",
-          "description": "World premiere (Brazil) 10 September 2000",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-12",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Guel Arraes was born 12 December 1953",
-          "person": "Guel Arraes",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-16",
-          "year": 1929,
-          "kind": "birth",
-          "description": "Fernanda Montenegro was born 16 October 1929",
-          "person": "Fernanda Montenegro",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-30",
-          "year": 1972,
-          "kind": "birth",
-          "description": "Selton Mello was born 30 December 1972",
-          "person": "Selton Mello",
-          "role": "cast",
-          "character": "Chicó",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-29",
-          "year": 1930,
-          "kind": "birth",
-          "description": "Lima Duarte was born 29 March 1930",
-          "person": "Lima Duarte",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Swing Girls",
       "title_pl": "Swing Girls",
       "original_title": "Swing Girls",
@@ -24090,94 +23660,6 @@
           "kind": "birth",
           "description": "Yūta Hiraoka was born 1 September 1984",
           "person": "Yūta Hiraoka",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "Hope",
-      "title_pl": "Nadzieja",
-      "original_title": "Hope",
-      "year": 2013,
-      "id": "tt3153634",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama"
-      ],
-      "directors": [
-        "Lee Joon-ik",
-        "Boris Lojkine"
-      ],
-      "writers": [
-        "Ji-hye Kim"
-      ],
-      "composers": [
-        "Bang Jun-seok"
-      ],
-      "cast": [
-        "Lee Re",
-        "Kim Hae-suk",
-        "Ra Mi-ran",
-        "Uhm Ji-won",
-        "Sul Kyung-gu"
-      ],
-      "editors": [
-        "Kim Sang-bum"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/255709",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Hope_(2013_film)",
-        "filmweb": "https://www.filmweb.pl/film?Id=692456"
-      },
-      "dates": [
-        {
-          "date": "10-02",
-          "year": 2013,
-          "kind": "premiere",
-          "description": "World premiere 2 October 2013",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-21",
-          "year": 1959,
-          "kind": "birth",
-          "description": "Lee Joon-ik was born 21 September 1959",
-          "person": "Lee Joon-ik",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-12",
-          "year": 2006,
-          "kind": "birth",
-          "description": "Lee Re was born 12 March 2006",
-          "person": "Lee Re",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-30",
-          "year": 1955,
-          "kind": "birth",
-          "description": "Kim Hae-suk was born 30 December 1955",
-          "person": "Kim Hae-suk",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-06",
-          "year": 1975,
-          "kind": "birth",
-          "description": "Ra Mi-ran was born 6 March 1975",
-          "person": "Ra Mi-ran",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -24278,6 +23760,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -24657,6 +24142,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -24789,6 +24277,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -25089,6 +24580,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -25366,6 +24860,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -25497,51 +24994,6 @@
           "kind": "birth",
           "description": "Matthew Labyorteaux was born 8 December 1966",
           "person": "Matthew Labyorteaux",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "Radical",
-      "title_pl": "Radical",
-      "original_title": "Radical",
-      "year": 2023,
-      "id": "tt14570440",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama"
-      ],
-      "directors": [
-        "Christopher Zalla"
-      ],
-      "writers": [
-        "Christopher Zalla"
-      ],
-      "composers": [
-        "Juan Pablo Villa"
-      ],
-      "cast": [
-        "Eugenio Derbez"
-      ],
-      "producers": [
-        "Eugenio Derbez",
-        "Benjamin Odell",
-        "Joshua Davis"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/1058694",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Radical_(film)"
-      },
-      "dates": [
-        {
-          "date": "09-02",
-          "year": 1962,
-          "kind": "birth",
-          "description": "Eugenio Derbez was born 2 September 1962",
-          "person": "Eugenio Derbez",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -25944,6 +25396,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -26042,6 +25497,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -26409,6 +25867,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -27045,61 +26506,6 @@
       ]
     },
     {
-      "title": "Ennio",
-      "title_pl": "Ennio",
-      "original_title": "Ennio",
-      "year": 2022,
-      "id": "tt3031654",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Biographical",
-        "Documentary"
-      ],
-      "directors": [
-        "Giuseppe Tornatore"
-      ],
-      "writers": [
-        "Giuseppe Tornatore"
-      ],
-      "composers": [
-        "Ennio Morricone"
-      ],
-      "cast": [],
-      "cinematographers": [
-        "Fabio Zamarion",
-        "Giancarlo Leggeri"
-      ],
-      "editors": [
-        "Massimo Quaglia"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/396194",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Ennio_(film)"
-      },
-      "dates": [
-        {
-          "date": "09-10",
-          "year": 2021,
-          "kind": "premiere",
-          "description": "World premiere (Venice Film Festival) 10 September 2021",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-27",
-          "year": 1956,
-          "kind": "birth",
-          "description": "Giuseppe Tornatore was born 27 May 1956",
-          "person": "Giuseppe Tornatore",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "The Godfather: Part III",
       "title_pl": "Ojciec chrzestny III",
       "original_title": "The Godfather: Part III",
@@ -27144,96 +26550,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
-      ]
-    },
-    {
-      "title": "Violet Evergarden: The Movie",
-      "title_pl": "Violet Evergarden: The Movie",
-      "original_title": "Violet Evergarden: The Movie",
-      "year": 2021,
-      "id": "tt8652818",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Animated",
-        "Drama",
-        "Fantasy",
-        "Romance"
       ],
-      "directors": [
-        "Taichi Ishidate"
-      ],
-      "writers": [
-        "Reiko Yoshida"
-      ],
-      "composers": [
-        "Evan Call"
-      ],
-      "cast": [
-        "Haruka Tomatsu",
-        "Yui Ishikawa",
-        "Daisuke Namikawa",
-        "Takehito Koyasu",
-        "Ayako Kawasumi"
-      ],
-      "authors": [
-        "Kana Akatsuki"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/533514",
-        "filmweb": "https://www.filmweb.pl/film?Id=863903",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Violet_Evergarden:_The_Movie"
-      },
-      "dates": [
-        {
-          "date": "09-18",
-          "year": 2020,
-          "kind": "premiere",
-          "description": "World premiere (Japan) 18 September 2020",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-01",
-          "year": 2021,
-          "kind": "release_gb",
-          "description": "UK premiere 1 July 2021",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "GB"
-        },
-        {
-          "date": "03-30",
-          "year": 2021,
-          "kind": "release_us",
-          "description": "US premiere 30 March 2021",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "12-20",
-          "year": 1979,
-          "kind": "birth",
-          "description": "Taichi Ishidate was born 20 December 1979",
-          "person": "Taichi Ishidate",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-04",
-          "year": 1990,
-          "kind": "birth",
-          "description": "Haruka Tomatsu was born 4 February 1990",
-          "person": "Haruka Tomatsu",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -27326,6 +26645,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -27588,6 +26910,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -27737,135 +27062,6 @@
       ]
     },
     {
-      "title": "Dou kyu sei – Classmates",
-      "title_pl": "Dou kyu sei – Classmates",
-      "original_title": "Dou kyu sei – Classmates",
-      "year": 2016,
-      "id": "tt5526028",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama",
-        "Romance"
-      ],
-      "directors": [
-        "Shōko Nakamura"
-      ],
-      "writers": [],
-      "composers": [],
-      "cast": [],
-      "authors": [
-        "Asumiko Nakamura"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/372754"
-      },
-      "dates": [
-        {
-          "date": "02-20",
-          "year": 2016,
-          "kind": "premiere",
-          "description": "World premiere (Japan) 20 February 2016",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-06",
-          "year": 2016,
-          "kind": "release_us",
-          "description": "US premiere 6 May 2016",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        }
-      ]
-    },
-    {
-      "title": "Night and Fog",
-      "title_pl": "Noc i mgła",
-      "original_title": "Night and Fog",
-      "year": 1956,
-      "id": "tt0048434",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Documentary"
-      ],
-      "directors": [
-        "Alain Resnais"
-      ],
-      "writers": [
-        "Chris Marker",
-        "Jean Cayrol"
-      ],
-      "composers": [
-        "Hanns Eisler"
-      ],
-      "cast": [
-        "Michel Bouquet"
-      ],
-      "cinematographers": [
-        "Ghislain Cloquet",
-        "Sacha Vierny"
-      ],
-      "editors": [
-        "Alain Resnais"
-      ],
-      "producers": [
-        "Anatole Dauman"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/803",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Night_and_Fog_(1956_film)",
-        "filmweb": "https://www.filmweb.pl/film?Id=125644",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Noc_i_mg%C5%82a"
-      },
-      "dates": [
-        {
-          "date": "06-03",
-          "year": 1922,
-          "kind": "birth",
-          "description": "Alain Resnais was born 3 June 1922",
-          "person": "Alain Resnais",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-01",
-          "year": 2014,
-          "kind": "death",
-          "description": "Alain Resnais died 1 March 2014",
-          "person": "Alain Resnais",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-06",
-          "year": 1925,
-          "kind": "birth",
-          "description": "Michel Bouquet was born 6 November 1925",
-          "person": "Michel Bouquet",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-13",
-          "year": 2022,
-          "kind": "death",
-          "description": "Michel Bouquet died 13 April 2022",
-          "person": "Michel Bouquet",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Najlepszy",
       "title_pl": "Najlepszy",
       "original_title": "Najlepszy",
@@ -27924,36 +27120,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
-      ]
-    },
-    {
-      "title": "Shrek",
-      "title_pl": "Shrek",
-      "original_title": "Shrek",
-      "year": 2001,
-      "id": "tt2460164",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Platform game"
       ],
-      "directors": [],
-      "writers": [],
-      "composers": [],
-      "cast": [],
-      "links": {
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Shrek_(video_game)"
-      },
-      "dates": [
-        {
-          "date": "11-15",
-          "year": 2001,
-          "kind": "premiere",
-          "description": "World premiere 15 November 2001",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -28144,6 +27313,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -28268,6 +27440,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -28373,86 +27548,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
-      ]
-    },
-    {
-      "title": "The Quintessential Quintuplets Movie",
-      "title_pl": "The Quintessential Quintuplets Movie",
-      "original_title": "The Quintessential Quintuplets Movie",
-      "year": 2022,
-      "id": "tt15721650",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Comedy anime and manga",
-        "Drama anime and manga",
-        "Romance anime and manga"
       ],
-      "directors": [
-        "Masato Jinbo"
-      ],
-      "writers": [
-        "Keiichirō Ōchi"
-      ],
-      "composers": [
-        "Hanae Nakamura",
-        "Miki Sakurai"
-      ],
-      "cast": [
-        "Kana Hanazawa",
-        "Ayana Taketatsu",
-        "Ayane Sakura",
-        "Inori Minase",
-        "Yoshitsugu Matsuoka"
-      ],
-      "authors": [
-        "Negi Haruba"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/820067",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/The_Quintessential_Quintuplets_Movie"
-      },
-      "dates": [
-        {
-          "date": "05-20",
-          "year": 2022,
-          "kind": "premiere",
-          "description": "World premiere (Japan) 20 May 2022",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-07",
-          "year": 2022,
-          "kind": "release_gb",
-          "description": "UK premiere 7 December 2022",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "GB"
-        },
-        {
-          "date": "12-02",
-          "year": 2022,
-          "kind": "release_us",
-          "description": "US premiere 2 December 2022",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "02-25",
-          "year": 1989,
-          "kind": "birth",
-          "description": "Kana Hanazawa was born 25 February 1989",
-          "person": "Kana Hanazawa",
-          "role": "voice",
-          "character": "Ichika Nakano",
-          "confidence": "high",
-          "source": "wikidata"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -28637,6 +27735,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -28872,6 +27973,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -28969,6 +28073,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -29214,65 +28321,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
-      ]
-    },
-    {
-      "title": "I Want to Eat Your Pancreas",
-      "title_pl": "Kimi no suizō o tabetai",
-      "original_title": "I Want to Eat Your Pancreas",
-      "year": 2018,
-      "id": "tt7236034",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama"
       ],
-      "directors": [
-        "Shinichiro Ushijima"
-      ],
-      "writers": [],
-      "composers": [
-        "Hiroko Sebu"
-      ],
-      "cast": [
-        "Shin-ichiro Miki",
-        "Atsuko Tanaka",
-        "Yukiyo Fujii",
-        "Yuma Uchida",
-        "Lynn"
-      ],
-      "authors": [
-        "Yoru Sumino"
-      ],
-      "producers": [
-        "Shinichiro Kashiwada",
-        "Yūma Takahashi"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/504253",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/I_Want_to_Eat_Your_Pancreas_(film)",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Kimi_no_suiz%C5%8D_o_tabetai"
-      },
-      "dates": [
-        {
-          "date": "08-23",
-          "year": 2018,
-          "kind": "premiere",
-          "description": "World premiere (South Korea) 23 August 2018",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-18",
-          "year": 1968,
-          "kind": "birth",
-          "description": "Shin-ichiro Miki was born 18 March 1968",
-          "person": "Shin-ichiro Miki",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -29388,6 +28439,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -29519,6 +28573,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -29993,6 +29050,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -30129,6 +29189,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -30304,6 +29367,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -30420,6 +29486,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -30697,42 +29766,6 @@
       ]
     },
     {
-      "title": "Hotarubi no Mori e",
-      "title_pl": "Hotarubi no Mori e",
-      "original_title": "Hotarubi no Mori e",
-      "year": 2011,
-      "id": "tt2061702",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Romance anime and manga"
-      ],
-      "directors": [
-        "Takahiro Omori"
-      ],
-      "writers": [],
-      "composers": [],
-      "cast": [],
-      "authors": [
-        "Yuki Midorikawa"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/92321"
-      },
-      "dates": [
-        {
-          "date": "06-25",
-          "year": 1965,
-          "kind": "birth",
-          "description": "Takahiro Omori was born 25 June 1965",
-          "person": "Takahiro Omori",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Man on Fire",
       "title_pl": "Człowiek w ogniu",
       "original_title": "Man on Fire",
@@ -30841,75 +29874,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
-      ]
-    },
-    {
-      "title": "Josee, the Tiger and the Fish",
-      "title_pl": "Josee to tora to sakana-tachi",
-      "original_title": "Josee, the Tiger and the Fish",
-      "year": 2020,
-      "id": "tt12879624",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama",
-        "Romance",
-        "Slice of life"
       ],
-      "directors": [
-        "Kōtarō Tamura"
-      ],
-      "writers": [
-        "Sayaka Kuwamura"
-      ],
-      "composers": [
-        "Evan Call"
-      ],
-      "cast": [
-        "Kazuyuki Okitsu",
-        "Lynn",
-        "Taishi Nakagawa",
-        "Kaya Kiyohara",
-        "Yume Miyamoto"
-      ],
-      "authors": [
-        "Seiko Tanabe"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/652837",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Josee_to_tora_to_sakana-tachi",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Josee,_the_Tiger_and_the_Fish_(2020_film)"
-      },
-      "dates": [
-        {
-          "date": "10-30",
-          "year": 2020,
-          "kind": "premiere",
-          "description": "World premiere (Busan International Film Festival) 30 October 2020",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-12",
-          "year": 2021,
-          "kind": "release_us",
-          "description": "US premiere 12 July 2021",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "03-08",
-          "year": 1980,
-          "kind": "birth",
-          "description": "Kazuyuki Okitsu was born 8 March 1980",
-          "person": "Kazuyuki Okitsu",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -31153,6 +30120,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -31325,114 +30295,6 @@
       ]
     },
     {
-      "title": "To Live",
-      "title_pl": "Żyć!",
-      "original_title": "To Live",
-      "year": 1994,
-      "id": "tt0110081",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama"
-      ],
-      "directors": [
-        "Zhang Yimou"
-      ],
-      "writers": [
-        "Yu Hua",
-        "Lu Wei"
-      ],
-      "composers": [
-        "Zhao Jiping"
-      ],
-      "cast": [
-        "Gong Li",
-        "Ge You",
-        "Jiang Wu",
-        "Guo Tao",
-        "Niu Ben"
-      ],
-      "authors": [
-        "Yu Hua"
-      ],
-      "cinematographers": [
-        "Lü Yue"
-      ],
-      "editors": [
-        "Du Yuan"
-      ],
-      "producers": [
-        "Chiu Fu-sheng"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/31439",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/To_Live_(1994_film)",
-        "filmweb": "https://www.filmweb.pl/film?Id=106165",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/%C5%BBy%C4%87!"
-      },
-      "dates": [
-        {
-          "date": "05-17",
-          "year": 1994,
-          "kind": "premiere",
-          "description": "World premiere (Cannes Film Festival) 17 May 1994",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-18",
-          "year": 1994,
-          "kind": "release_us",
-          "description": "US premiere 18 November 1994",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "11-14",
-          "year": 1951,
-          "kind": "birth",
-          "description": "Zhang Yimou was born 14 November 1951",
-          "person": "Zhang Yimou",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-31",
-          "year": 1965,
-          "kind": "birth",
-          "description": "Gong Li was born 31 December 1965",
-          "person": "Gong Li",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-19",
-          "year": 1957,
-          "kind": "birth",
-          "description": "Ge You was born 19 April 1957",
-          "person": "Ge You",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-14",
-          "year": 1967,
-          "kind": "birth",
-          "description": "Jiang Wu was born 14 November 1967",
-          "person": "Jiang Wu",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Army of Shadows",
       "title_pl": "Armia cieni",
       "original_title": "Army of Shadows",
@@ -31581,94 +30443,6 @@
       ]
     },
     {
-      "title": "Clouds",
-      "title_pl": "Clouds",
-      "original_title": "Clouds",
-      "year": 2020,
-      "id": "tt6473066",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama",
-        "Romance",
-        "Romantic drama"
-      ],
-      "directors": [
-        "Justin Baldoni"
-      ],
-      "writers": [],
-      "composers": [
-        "Brian Tyler"
-      ],
-      "cast": [
-        "Sabrina Carpenter",
-        "Neve Campbell",
-        "Madison Iseman",
-        "Tom Everett Scott",
-        "Fin Argus"
-      ],
-      "producers": [
-        "Justin Baldoni",
-        "Andrew Lazar",
-        "Casey La Scala"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/630566",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Clouds_(2020_film)"
-      },
-      "dates": [
-        {
-          "date": "10-16",
-          "year": 2020,
-          "kind": "premiere",
-          "description": "World premiere 16 October 2020",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-24",
-          "year": 1984,
-          "kind": "birth",
-          "description": "Justin Baldoni was born 24 January 1984",
-          "person": "Justin Baldoni",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-11",
-          "year": 1999,
-          "kind": "birth",
-          "description": "Sabrina Carpenter was born 11 May 1999",
-          "person": "Sabrina Carpenter",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-03",
-          "year": 1973,
-          "kind": "birth",
-          "description": "Neve Campbell was born 3 October 1973",
-          "person": "Neve Campbell",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-14",
-          "year": 1997,
-          "kind": "birth",
-          "description": "Madison Iseman was born 14 February 1997",
-          "person": "Madison Iseman",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Indiana Jones and the Last Crusade",
       "title_pl": "Indiana Jones i ostatnia krucjata",
       "original_title": "Indiana Jones and the Last Crusade",
@@ -31805,111 +30579,6 @@
       ]
     },
     {
-      "title": "Bound by Honor",
-      "title_pl": "Bound by Honor",
-      "original_title": "Bound by Honor",
-      "year": 1993,
-      "id": "tt0106469",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Action",
-        "Crime",
-        "Drama",
-        "Hood",
-        "Prison"
-      ],
-      "directors": [
-        "Taylor Hackford"
-      ],
-      "writers": [
-        "Floyd Mutrux",
-        "Jimmy Santiago Baca"
-      ],
-      "composers": [
-        "Bill Conti"
-      ],
-      "cast": [
-        "Billy Bob Thornton",
-        "Danny Trejo",
-        "Ving Rhames",
-        "Benjamin Bratt",
-        "Delroy Lindo"
-      ],
-      "cinematographers": [
-        "Gabriel Beristáin"
-      ],
-      "editors": [
-        "Fredric Steinkamp"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/9702",
-        "filmweb": "https://www.filmweb.pl/film?Id=32169",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Blood_In_Blood_Out"
-      },
-      "dates": [
-        {
-          "date": "04-16",
-          "year": 1993,
-          "kind": "premiere",
-          "description": "World premiere (United States) 16 April 1993",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-16",
-          "year": 1993,
-          "kind": "release_us",
-          "description": "US premiere 16 April 1993",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "12-31",
-          "year": 1944,
-          "kind": "birth",
-          "description": "Taylor Hackford was born 31 December 1944",
-          "person": "Taylor Hackford",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-04",
-          "year": 1955,
-          "kind": "birth",
-          "description": "Billy Bob Thornton was born 4 August 1955",
-          "person": "Billy Bob Thornton",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-16",
-          "year": 1944,
-          "kind": "birth",
-          "description": "Danny Trejo was born 16 May 1944",
-          "person": "Danny Trejo",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-12",
-          "year": 1959,
-          "kind": "birth",
-          "description": "Ving Rhames was born 12 May 1959",
-          "person": "Ving Rhames",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "The Game",
       "title_pl": "Gra",
       "original_title": "The Game",
@@ -32017,6 +30686,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -32341,6 +31013,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -32879,65 +31554,6 @@
       ]
     },
     {
-      "title": "Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train",
-      "title_pl": "Demon Slayer: Kimetsu no Yaiba – The Movie: Mugen Train",
-      "original_title": "Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train",
-      "year": 2022,
-      "id": "tt11032374",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Action",
-        "Anime",
-        "Dark fantasy"
-      ],
-      "directors": [
-        "Haruo Sotozaki"
-      ],
-      "writers": [],
-      "composers": [
-        "Yuki Kajiura",
-        "Go Shiina"
-      ],
-      "cast": [
-        "Natsuki Hanae",
-        "Akari Kitō",
-        "Yoshitsugu Matsuoka",
-        "Hiro Shimono",
-        "Daisuke Hirakawa"
-      ],
-      "authors": [
-        "Koyoharu Gotōge"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/635302",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_%E2%80%93_The_Movie:_Mugen_Train",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_%E2%80%93_The_Movie:_Mugen_Train"
-      },
-      "dates": [
-        {
-          "date": "10-16",
-          "year": 2020,
-          "kind": "premiere",
-          "description": "World premiere (Japan) 16 October 2020",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-26",
-          "year": 1991,
-          "kind": "birth",
-          "description": "Natsuki Hanae was born 26 June 1991",
-          "person": "Natsuki Hanae",
-          "role": "voice",
-          "character": "Tanjirō Kamado",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Still Walking",
       "title_pl": "Still Walking",
       "original_title": "Still Walking",
@@ -33041,106 +31657,6 @@
           "kind": "death",
           "description": "Yoshio Harada died 19 July 2011",
           "person": "Yoshio Harada",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "The Legend of 1900",
-      "title_pl": "1900: Człowiek legenda",
-      "original_title": "The Legend of 1900",
-      "year": 1998,
-      "id": "tt0120731",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Comedy",
-        "Drama",
-        "Independent",
-        "Romance"
-      ],
-      "directors": [
-        "Giuseppe Tornatore"
-      ],
-      "writers": [
-        "Giuseppe Tornatore"
-      ],
-      "composers": [
-        "Ennio Morricone"
-      ],
-      "cast": [
-        "Tim Roth",
-        "Kevin McNally",
-        "Mélanie Thierry",
-        "Peter Vaughan",
-        "Clarence Williams III"
-      ],
-      "authors": [
-        "Alessandro Baricco"
-      ],
-      "cinematographers": [
-        "Lajos Koltai"
-      ],
-      "editors": [
-        "Massimo Quaglia"
-      ],
-      "producers": [
-        "Giuseppe Tornatore"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/10376",
-        "filmweb": "https://www.filmweb.pl/film?Id=863",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/1900:_Cz%C5%82owiek_legenda",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/The_Legend_of_1900"
-      },
-      "dates": [
-        {
-          "date": "10-28",
-          "year": 1998,
-          "kind": "premiere",
-          "description": "World premiere (Italy) 28 October 1998",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-27",
-          "year": 1956,
-          "kind": "birth",
-          "description": "Giuseppe Tornatore was born 27 May 1956",
-          "person": "Giuseppe Tornatore",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-14",
-          "year": 1961,
-          "kind": "birth",
-          "description": "Tim Roth was born 14 May 1961",
-          "person": "Tim Roth",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-27",
-          "year": 1956,
-          "kind": "birth",
-          "description": "Kevin McNally was born 27 April 1956",
-          "person": "Kevin McNally",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-17",
-          "year": 1981,
-          "kind": "birth",
-          "description": "Mélanie Thierry was born 17 July 1981",
-          "person": "Mélanie Thierry",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -33331,6 +31847,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -33611,6 +32130,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -33760,71 +32282,6 @@
       ]
     },
     {
-      "title": "Rascal Does Not Dream of a Dreaming Girl",
-      "title_pl": "Seishun buta yarō wa yumemiru shōjo no yume o minai",
-      "original_title": "Rascal Does Not Dream of a Dreaming Girl",
-      "year": 2019,
-      "id": "tt9881586",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Romance",
-        "Romantic drama fiction",
-        "Science fiction"
-      ],
-      "directors": [
-        "Sōichi Masui"
-      ],
-      "writers": [],
-      "composers": [],
-      "cast": [
-        "Asami Seto",
-        "Maaya Uchida",
-        "Inori Minase",
-        "Nao Tōyama",
-        "Atsumi Tanezaki"
-      ],
-      "authors": [
-        "Hajime Kamoshida"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/572154",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Seishun_buta_yar%C5%8D_wa_yumemiru_sh%C5%8Djo_no_yume_o_minai",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Rascal_Does_Not_Dream_of_a_Dreaming_Girl"
-      },
-      "dates": [
-        {
-          "date": "06-15",
-          "year": 2019,
-          "kind": "premiere",
-          "description": "World premiere 15 June 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-29",
-          "year": 1966,
-          "kind": "birth",
-          "description": "Sōichi Masui was born 29 May 1966",
-          "person": "Sōichi Masui",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-02",
-          "year": 1993,
-          "kind": "birth",
-          "description": "Asami Seto was born 2 April 1993",
-          "person": "Asami Seto",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Seksmisja",
       "title_pl": "Seksmisja",
       "original_title": "Seksmisja",
@@ -33942,6 +32399,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -34061,6 +32521,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -34165,88 +32628,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
-      ]
-    },
-    {
-      "title": "Innocent Voices",
-      "title_pl": "Innocent Voices",
-      "original_title": "Innocent Voices",
-      "year": 2005,
-      "id": "tt0387914",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama",
-        "War"
       ],
-      "directors": [
-        "Luis Mandoki"
-      ],
-      "writers": [
-        "Luis Mandoki"
-      ],
-      "composers": [
-        "André Abujamra"
-      ],
-      "cast": [
-        "Leonor Varela",
-        "Ofelia Medina",
-        "Paulina Gaitán",
-        "Daniel Giménez Cacho",
-        "José María Yazpik"
-      ],
-      "cinematographers": [
-        "Juan Ruiz Anchía"
-      ],
-      "producers": [
-        "Lawrence Bender",
-        "Luis Mandoki"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/20941",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Voces_inocentes"
-      },
-      "dates": [
-        {
-          "date": "08-17",
-          "year": 1954,
-          "kind": "birth",
-          "description": "Luis Mandoki was born 17 August 1954",
-          "person": "Luis Mandoki",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-29",
-          "year": 1972,
-          "kind": "birth",
-          "description": "Leonor Varela was born 29 December 1972",
-          "person": "Leonor Varela",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-04",
-          "year": 1950,
-          "kind": "birth",
-          "description": "Ofelia Medina was born 4 March 1950",
-          "person": "Ofelia Medina",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-19",
-          "year": 1992,
-          "kind": "birth",
-          "description": "Paulina Gaitán was born 19 February 1992",
-          "person": "Paulina Gaitán",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -34520,46 +32904,6 @@
           "confidence": "medium",
           "source": "wikidata",
           "subject_qid": "Q1993476"
-        }
-      ]
-    },
-    {
-      "title": "Given",
-      "title_pl": "Given",
-      "original_title": "Given",
-      "year": 2020,
-      "id": "tt11802992",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama anime and manga",
-        "Musical",
-        "Romance anime and manga"
-      ],
-      "directors": [
-        "Hikaru Yamaguchi"
-      ],
-      "writers": [
-        "Yuniko Ayana"
-      ],
-      "composers": [],
-      "cast": [],
-      "authors": [
-        "Natsuki Kizu"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/632632",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Given_the_Movie_(2020_film)"
-      },
-      "dates": [
-        {
-          "date": "08-22",
-          "year": 2020,
-          "kind": "premiere",
-          "description": "World premiere (Japan) 22 August 2020",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
         }
       ]
     },
@@ -35120,71 +33464,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
-      ]
-    },
-    {
-      "title": "For Sama",
-      "title_pl": "Dla Samy",
-      "original_title": "For Sama",
-      "year": 2019,
-      "id": "tt9617456",
-      "type": "movie",
-      "imdb_rating": 8.5,
-      "genres": [
-        "Documentary"
       ],
-      "directors": [
-        "Waad al-Kateab",
-        "Edward Watts"
-      ],
-      "writers": [],
-      "composers": [],
-      "cast": [],
-      "cinematographers": [
-        "Waad al-Kateab"
-      ],
-      "editors": [
-        "Chloe Lambourne",
-        "Simon McMahon"
-      ],
-      "producers": [
-        "Waad al-Kateab"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/576017",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Dla_Samy",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/For_Sama"
-      },
-      "dates": [
-        {
-          "date": "03-11",
-          "year": 2019,
-          "kind": "premiere",
-          "description": "World premiere (United States) 11 March 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-13",
-          "year": 2019,
-          "kind": "release_gb",
-          "description": "UK premiere 13 September 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "GB"
-        },
-        {
-          "date": "03-11",
-          "year": 2019,
-          "kind": "release_us",
-          "description": "US premiere 11 March 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -35422,166 +33704,6 @@
       ]
     },
     {
-      "title": "Life in a Year",
-      "title_pl": "Life in a Year",
-      "original_title": "Life in a Year",
-      "year": 2020,
-      "id": "tt6598238",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama",
-        "Romance"
-      ],
-      "directors": [
-        "Mitja Okorn"
-      ],
-      "writers": [],
-      "composers": [
-        "Photek"
-      ],
-      "cast": [
-        "Cuba Gooding Jr.",
-        "Cara Delevingne",
-        "Jaden Smith",
-        "RZA",
-        "Nia Long"
-      ],
-      "cinematographers": [
-        "Quyen Tran"
-      ],
-      "editors": [
-        "Matt Friedman"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/447362",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Life_in_a_Year"
-      },
-      "dates": [
-        {
-          "date": "01-26",
-          "year": 1981,
-          "kind": "birth",
-          "description": "Mitja Okorn was born 26 January 1981",
-          "person": "Mitja Okorn",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-02",
-          "year": 1968,
-          "kind": "birth",
-          "description": "Cuba Gooding Jr. was born 2 January 1968",
-          "person": "Cuba Gooding Jr.",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-12",
-          "year": 1992,
-          "kind": "birth",
-          "description": "Cara Delevingne was born 12 August 1992",
-          "person": "Cara Delevingne",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-08",
-          "year": 1998,
-          "kind": "birth",
-          "description": "Jaden Smith was born 8 July 1998",
-          "person": "Jaden Smith",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "Puss in Boots: The Last Wish",
-      "title_pl": "Kot w Butach: Ostatnie Życzenie",
-      "original_title": "Puss in Boots: The Last Wish",
-      "year": 2023,
-      "id": "tt3915174",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Action",
-        "Adventure",
-        "Cinematic fairy tale",
-        "Comedy",
-        "Family",
-        "Fantasy",
-        "Musical",
-        "Thriller"
-      ],
-      "directors": [
-        "Joel Crawford"
-      ],
-      "writers": [
-        "Tommy Swerdlow",
-        "Tom Wheeler",
-        "Paul Fisher"
-      ],
-      "composers": [
-        "Heitor Pereira"
-      ],
-      "cast": [
-        "Salma Hayek",
-        "Antonio Banderas",
-        "Olivia Colman",
-        "Florence Pugh",
-        "Ray Winstone"
-      ],
-      "editors": [
-        "James Ryan"
-      ],
-      "producers": [
-        "Andrew Adamson",
-        "Mark Swift"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/315162",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Puss_in_Boots:_The_Last_Wish",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Kot_w_butach:_Ostatnie_%C5%BCyczenie"
-      },
-      "dates": [
-        {
-          "date": "12-07",
-          "year": 2022,
-          "kind": "premiere",
-          "description": "World premiere 7 December 2022",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-21",
-          "year": 2022,
-          "kind": "release_us",
-          "description": "US premiere 21 December 2022",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "09-02",
-          "year": 1966,
-          "kind": "birth",
-          "description": "Salma Hayek was born 2 September 1966",
-          "person": "Salma Hayek",
-          "role": "voice",
-          "character": "Kitty Softpaws",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Perfect Days",
       "title_pl": "Perfect Days",
       "original_title": "Perfect Days",
@@ -35768,6 +33890,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -36036,6 +34161,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -36249,89 +34377,6 @@
       ]
     },
     {
-      "title": "Wolf Children",
-      "title_pl": "Wilcze dzieci",
-      "original_title": "Wolf Children",
-      "year": 2014,
-      "id": "tt2140203",
-      "type": "movie",
-      "imdb_rating": 8.1,
-      "genres": [
-        "Children's",
-        "Coming-of-age",
-        "Drama",
-        "Fantasy",
-        "Supernatural"
-      ],
-      "directors": [
-        "Mamoru Hosoda"
-      ],
-      "writers": [
-        "Mamoru Hosoda",
-        "Satoko Okudera"
-      ],
-      "composers": [
-        "Masakatsu Takagi"
-      ],
-      "cast": [
-        "Megumi Hayashibara",
-        "Aoi Miyazaki",
-        "Haru Kuroki",
-        "Kumiko Asō",
-        "Bunta Sugawara"
-      ],
-      "producers": [
-        "Yūichirō Saitō",
-        "Justin Cook"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/110420",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Wilcze_dzieci_(film_animowany)",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Wolf_Children"
-      },
-      "dates": [
-        {
-          "date": "07-21",
-          "year": 2012,
-          "kind": "premiere",
-          "description": "World premiere (Japan) 21 July 2012",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-27",
-          "year": 2013,
-          "kind": "release_us",
-          "description": "US premiere 27 September 2013",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "09-19",
-          "year": 1967,
-          "kind": "birth",
-          "description": "Mamoru Hosoda was born 19 September 1967",
-          "person": "Mamoru Hosoda",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-30",
-          "year": 1967,
-          "kind": "birth",
-          "description": "Megumi Hayashibara was born 30 March 1967",
-          "person": "Megumi Hayashibara",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Late Spring",
       "title_pl": "Późna wiosna",
       "original_title": "Late Spring",
@@ -36460,138 +34505,6 @@
       ]
     },
     {
-      "title": "Love Meetings",
-      "title_pl": "Love Meetings",
-      "original_title": "Love Meetings",
-      "year": 1965,
-      "id": "tt0057960",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Documentary"
-      ],
-      "directors": [
-        "Pier Paolo Pasolini",
-        "Vincenzo Cerami"
-      ],
-      "writers": [
-        "Pier Paolo Pasolini"
-      ],
-      "composers": [],
-      "cast": [
-        "Pier Paolo Pasolini",
-        "Alberto Moravia",
-        "Oriana Fallaci",
-        "Giuseppe Ungaretti",
-        "Peppino di Capri"
-      ],
-      "cinematographers": [
-        "Tonino Delli Colli"
-      ],
-      "editors": [
-        "Nino Baragli"
-      ],
-      "producers": [
-        "Alfredo Bini"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/42733",
-        "filmweb": "https://www.filmweb.pl/film?Id=34338",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Love_Meetings"
-      },
-      "dates": [
-        {
-          "date": "07-26",
-          "year": 1964,
-          "kind": "premiere",
-          "description": "World premiere (17th Locarno Film Festival) 26 July 1964",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-05",
-          "year": 1922,
-          "kind": "birth",
-          "description": "Pier Paolo Pasolini was born 5 March 1922",
-          "person": "Pier Paolo Pasolini",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-02",
-          "year": 1975,
-          "kind": "death",
-          "description": "Pier Paolo Pasolini died 2 November 1975",
-          "person": "Pier Paolo Pasolini",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-02",
-          "year": 1940,
-          "kind": "birth",
-          "description": "Vincenzo Cerami was born 2 November 1940",
-          "person": "Vincenzo Cerami",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-17",
-          "year": 2013,
-          "kind": "death",
-          "description": "Vincenzo Cerami died 17 July 2013",
-          "person": "Vincenzo Cerami",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-28",
-          "year": 1907,
-          "kind": "birth",
-          "description": "Alberto Moravia was born 28 November 1907",
-          "person": "Alberto Moravia",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-26",
-          "year": 1990,
-          "kind": "death",
-          "description": "Alberto Moravia died 26 September 1990",
-          "person": "Alberto Moravia",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-29",
-          "year": 1929,
-          "kind": "birth",
-          "description": "Oriana Fallaci was born 29 June 1929",
-          "person": "Oriana Fallaci",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-15",
-          "year": 2006,
-          "kind": "death",
-          "description": "Oriana Fallaci died 15 September 2006",
-          "person": "Oriana Fallaci",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Pirates of the Caribbean: Dead Man's Chest",
       "title_pl": "Piraci z Karaibów: Skrzynia umarlaka",
       "original_title": "Pirates of the Caribbean: Dead Man's Chest",
@@ -36703,6 +34616,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -36930,169 +34846,6 @@
           "description": "Annie Girardot died 28 February 2011",
           "person": "Annie Girardot",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "Five Feet Apart",
-      "title_pl": "Five Feet Apart",
-      "original_title": "Five Feet Apart",
-      "year": 2019,
-      "id": "tt6472976",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama",
-        "Melodrama",
-        "Romance",
-        "Romantic drama",
-        "Teen",
-        "Teen drama television"
-      ],
-      "directors": [
-        "Justin Baldoni"
-      ],
-      "writers": [
-        "Tobias Iaconis"
-      ],
-      "composers": [
-        "Brian Tyler"
-      ],
-      "cast": [
-        "Claire Forlani",
-        "Cole Sprouse",
-        "Haley Lu Richardson",
-        "Moisés Arias",
-        "Parminder Nagra"
-      ],
-      "cinematographers": [
-        "Frankie DeMarco"
-      ],
-      "editors": [
-        "Marvin Matyka"
-      ],
-      "producers": [
-        "Justin Baldoni",
-        "Cathy Schulman"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/527641",
-        "filmweb": "https://www.filmweb.pl/film?Id=814566",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Five_Feet_Apart",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Trzy_kroki_od_siebie"
-      },
-      "dates": [
-        {
-          "date": "03-15",
-          "year": 2019,
-          "kind": "premiere",
-          "description": "World premiere (United States) 15 March 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-12",
-          "year": 2019,
-          "kind": "release_gb",
-          "description": "UK premiere 12 April 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "GB"
-        },
-        {
-          "date": "03-15",
-          "year": 2019,
-          "kind": "release_us",
-          "description": "US premiere 15 March 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "01-24",
-          "year": 1984,
-          "kind": "birth",
-          "description": "Justin Baldoni was born 24 January 1984",
-          "person": "Justin Baldoni",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-17",
-          "year": 1971,
-          "kind": "birth",
-          "description": "Claire Forlani was born 17 December 1971",
-          "person": "Claire Forlani",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-04",
-          "year": 1992,
-          "kind": "birth",
-          "description": "Cole Sprouse was born 4 August 1992",
-          "person": "Cole Sprouse",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-07",
-          "year": 1995,
-          "kind": "birth",
-          "description": "Haley Lu Richardson was born 7 March 1995",
-          "person": "Haley Lu Richardson",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "Katedra",
-      "title_pl": "Katedra",
-      "original_title": "Katedra",
-      "year": 2002,
-      "id": "tt0351167",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Science fiction",
-        "Silent"
-      ],
-      "directors": [
-        "Tomasz Bagiński"
-      ],
-      "writers": [
-        "Jacek Dukaj",
-        "Tomasz Bagiński"
-      ],
-      "composers": [],
-      "cast": [],
-      "authors": [
-        "Jacek Dukaj"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/15990",
-        "filmweb": "https://www.filmweb.pl/film?Id=34773",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Katedra_(film)",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/The_Cathedral_(2002_film)"
-      },
-      "dates": [
-        {
-          "date": "01-10",
-          "year": 1976,
-          "kind": "birth",
-          "description": "Tomasz Bagiński was born 10 January 1976",
-          "person": "Tomasz Bagiński",
-          "role": "director",
           "confidence": "high",
           "source": "wikidata"
         }
@@ -37374,57 +35127,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
-      ]
-    },
-    {
-      "title": "Baraka",
-      "title_pl": "Baraka",
-      "original_title": "Baraka",
-      "year": 2005,
-      "id": "tt0103767",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Documentary"
       ],
-      "directors": [
-        "Ron Fricke"
-      ],
-      "writers": [
-        "Ron Fricke"
-      ],
-      "composers": [
-        "Michael Stearns"
-      ],
-      "cast": [],
-      "cinematographers": [
-        "Ron Fricke"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/14002",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Baraka_(film)"
-      },
-      "dates": [
-        {
-          "date": "11-19",
-          "year": 1993,
-          "kind": "release_us",
-          "description": "US premiere 19 November 1993",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "02-24",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Ron Fricke was born 24 February 1953",
-          "person": "Ron Fricke",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -37548,44 +35253,6 @@
           "description": "Emiko Azuma died 8 January 2010",
           "person": "Emiko Azuma",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "Tylko nie mów nikomu",
-      "title_pl": "Tylko nie mów nikomu",
-      "original_title": "Tylko nie mów nikomu",
-      "year": 2019,
-      "id": "tt10312668",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Documentary"
-      ],
-      "directors": [
-        "Tomasz Sekielski"
-      ],
-      "writers": [],
-      "composers": [],
-      "cast": [],
-      "producers": [
-        "Marek Sekielski"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/601818",
-        "filmweb": "https://www.filmweb.pl/film?Id=830631",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Tylko_nie_m%C3%B3w_nikomu",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Tell_No_One_(2019_film)"
-      },
-      "dates": [
-        {
-          "date": "05-11",
-          "year": 2019,
-          "kind": "premiere",
-          "description": "World premiere 11 May 2019",
-          "person": null,
           "confidence": "high",
           "source": "wikidata"
         }
@@ -37871,6 +35538,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -38115,6 +35785,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -38246,6 +35919,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -38354,6 +36030,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -38772,6 +36451,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -38906,6 +36588,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -39003,6 +36688,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -39099,6 +36787,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -39501,56 +37192,6 @@
       ]
     },
     {
-      "title": "Gadające głowy",
-      "title_pl": "Gadające głowy",
-      "original_title": "Gadające głowy",
-      "year": 1980,
-      "id": "tt0080770",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Documentary"
-      ],
-      "directors": [
-        "Krzysztof Kieślowski"
-      ],
-      "writers": [
-        "Krzysztof Kieślowski"
-      ],
-      "composers": [],
-      "cast": [],
-      "cinematographers": [
-        "Jacek Petrycki"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/49098",
-        "filmweb": "https://www.filmweb.pl/film?Id=35461",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Gadaj%C4%85ce_g%C5%82owy"
-      },
-      "dates": [
-        {
-          "date": "06-27",
-          "year": 1941,
-          "kind": "birth",
-          "description": "Krzysztof Kieślowski was born 27 June 1941",
-          "person": "Krzysztof Kieślowski",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-13",
-          "year": 1996,
-          "kind": "death",
-          "description": "Krzysztof Kieślowski died 13 March 1996",
-          "person": "Krzysztof Kieślowski",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "The Mission",
       "title_pl": "Misja",
       "original_title": "The Mission",
@@ -39653,6 +37294,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -40159,6 +37803,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -40346,6 +37993,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -40532,142 +38182,6 @@
       ]
     },
     {
-      "title": "Investigation of a Citizen Above Suspicion",
-      "title_pl": "Śledztwo w sprawie obywatela poza wszelkim podejrzeniem",
-      "original_title": "Investigation of a Citizen Above Suspicion",
-      "year": 1970,
-      "id": "tt0065889",
-      "type": "movie",
-      "imdb_rating": 8,
-      "genres": [
-        "Crime",
-        "Drama"
-      ],
-      "directors": [
-        "Elio Petri"
-      ],
-      "writers": [
-        "Elio Petri",
-        "Ugo Pirro"
-      ],
-      "composers": [
-        "Ennio Morricone"
-      ],
-      "cast": [
-        "Gian Maria Volonte",
-        "Florinda Bolkan",
-        "Gianfranco Barra",
-        "Salvo Randone",
-        "Arturo Dominici"
-      ],
-      "cinematographers": [
-        "Luigi Kuveiller"
-      ],
-      "editors": [
-        "Ruggero Mastroianni"
-      ],
-      "producers": [
-        "Marina Cicogna"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/26451",
-        "filmweb": "https://www.filmweb.pl/film?Id=6433",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/%C5%9Aledztwo_w_sprawie_obywatela_poza_wszelkim_podejrzeniem",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Investigation_of_a_Citizen_Above_Suspicion"
-      },
-      "dates": [
-        {
-          "date": "02-09",
-          "year": 1970,
-          "kind": "premiere",
-          "description": "World premiere (Italy) 9 February 1970",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-20",
-          "year": 1970,
-          "kind": "release_us",
-          "description": "US premiere 20 December 1970",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "01-29",
-          "year": 1929,
-          "kind": "birth",
-          "description": "Elio Petri was born 29 January 1929",
-          "person": "Elio Petri",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-10",
-          "year": 1982,
-          "kind": "death",
-          "description": "Elio Petri died 10 November 1982",
-          "person": "Elio Petri",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-09",
-          "year": 1933,
-          "kind": "birth",
-          "description": "Gian Maria Volonte was born 9 April 1933",
-          "person": "Gian Maria Volonte",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-06",
-          "year": 1994,
-          "kind": "death",
-          "description": "Gian Maria Volonte died 6 December 1994",
-          "person": "Gian Maria Volonte",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-15",
-          "year": 1941,
-          "kind": "birth",
-          "description": "Florinda Bolkan was born 15 February 1941",
-          "person": "Florinda Bolkan",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-05",
-          "year": 1940,
-          "kind": "birth",
-          "description": "Gianfranco Barra was born 5 April 1940",
-          "person": "Gianfranco Barra",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-23",
-          "year": 2025,
-          "kind": "death",
-          "description": "Gianfranco Barra died 23 March 2025",
-          "person": "Gianfranco Barra",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Sherlock Holmes",
       "title_pl": "Sherlock Holmes",
       "original_title": "Sherlock Holmes",
@@ -40794,6 +38308,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -41186,6 +38703,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -41382,6 +38902,9 @@
           "confidence": "medium",
           "source": "wikipedia"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -41523,74 +39046,6 @@
       ]
     },
     {
-      "title": "Samsara",
-      "title_pl": "Samsara",
-      "original_title": "Samsara",
-      "year": 2011,
-      "id": "tt0770802",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Documentary"
-      ],
-      "directors": [
-        "Ron Fricke"
-      ],
-      "writers": [
-        "Ron Fricke"
-      ],
-      "composers": [
-        "Lisa Gerrard",
-        "Michael Stearns"
-      ],
-      "cast": [
-        "Neelesha Barthel"
-      ],
-      "cinematographers": [
-        "Ron Fricke"
-      ],
-      "editors": [
-        "Ron Fricke"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/89708",
-        "filmweb": "https://www.filmweb.pl/film?Id=335332",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Samsara_(2011_film)"
-      },
-      "dates": [
-        {
-          "date": "08-24",
-          "year": 2012,
-          "kind": "release_us",
-          "description": "US premiere 24 August 2012",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "02-24",
-          "year": 1953,
-          "kind": "birth",
-          "description": "Ron Fricke was born 24 February 1953",
-          "person": "Ron Fricke",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-02",
-          "year": 1977,
-          "kind": "birth",
-          "description": "Neelesha Barthel was born 2 March 1977",
-          "person": "Neelesha Barthel",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Changeling",
       "title_pl": "Oszukana",
       "original_title": "Changeling",
@@ -41709,77 +39164,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
-      ]
-    },
-    {
-      "title": "20th Century Girl",
-      "title_pl": "20th Century Girl",
-      "original_title": "20th Century Girl",
-      "year": 2022,
-      "id": "tt15340724",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Romantic drama",
-        "Teen"
       ],
-      "directors": [
-        "Bang Woori"
-      ],
-      "writers": [],
-      "composers": [
-        "Dalpalan"
-      ],
-      "cast": [
-        "Kim You-jung",
-        "Byeon Woo-seok",
-        "Roh Yoon-seo",
-        "Park Jung-woo"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/851644",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/20th_Century_Girl"
-      },
-      "dates": [
-        {
-          "date": "10-06",
-          "year": 2022,
-          "kind": "premiere",
-          "description": "World premiere (Busan International Film Festival) 6 October 2022",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-22",
-          "year": 1999,
-          "kind": "birth",
-          "description": "Kim You-jung was born 22 September 1999",
-          "person": "Kim You-jung",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-31",
-          "year": 1991,
-          "kind": "birth",
-          "description": "Byeon Woo-seok was born 31 October 1991",
-          "person": "Byeon Woo-seok",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-25",
-          "year": 2000,
-          "kind": "birth",
-          "description": "Roh Yoon-seo was born 25 January 2000",
-          "person": "Roh Yoon-seo",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -41887,6 +39274,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -42184,6 +39574,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -42746,6 +40139,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -43007,6 +40403,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -43132,6 +40531,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -43281,6 +40683,9 @@
           "confidence": "high",
           "source": "wikipedia"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -43553,96 +40958,6 @@
           "kind": "death",
           "description": "Machiko Kyō died 12 May 2019",
           "person": "Machiko Kyō",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "Silenced",
-      "title_pl": "Silenced",
-      "original_title": "Silenced",
-      "year": 2011,
-      "id": "tt2070649",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Trial"
-      ],
-      "directors": [
-        "Hwang Dong-hyeok"
-      ],
-      "writers": [
-        "Hwang Dong-hyeok"
-      ],
-      "composers": [
-        "Mowg"
-      ],
-      "cast": [
-        "Gong Yoo",
-        "Jung Yu-mi",
-        "Kim Joo-ryoung",
-        "Kim Hyeon-soo",
-        "Kim Ji-young"
-      ],
-      "authors": [
-        "Gong Ji-young"
-      ],
-      "cinematographers": [
-        "Kim Ji-yong"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/81481",
-        "filmweb": "https://www.filmweb.pl/film?Id=619198",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Silenced_(2011_film)"
-      },
-      "dates": [
-        {
-          "date": "09-22",
-          "year": 2011,
-          "kind": "premiere",
-          "description": "World premiere (South Korea) 22 September 2011",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-26",
-          "year": 1971,
-          "kind": "birth",
-          "description": "Hwang Dong-hyeok was born 26 May 1971",
-          "person": "Hwang Dong-hyeok",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-10",
-          "year": 1979,
-          "kind": "birth",
-          "description": "Gong Yoo was born 10 July 1979",
-          "person": "Gong Yoo",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-18",
-          "year": 1983,
-          "kind": "birth",
-          "description": "Jung Yu-mi was born 18 January 1983",
-          "person": "Jung Yu-mi",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-15",
-          "year": 1976,
-          "kind": "birth",
-          "description": "Kim Joo-ryoung was born 15 July 1976",
-          "person": "Kim Joo-ryoung",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -44044,6 +41359,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -44196,6 +41514,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -44276,39 +41597,6 @@
           "description": "Jun Murakami was born 23 July 1973",
           "person": "Jun Murakami",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "Harry Potter and the Prisoner of Azkaban",
-      "title_pl": "Harry Potter i więzień Azkabanu",
-      "original_title": "Harry Potter and the Prisoner of Azkaban",
-      "year": 2004,
-      "id": "tt0414084",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Action-adventure game"
-      ],
-      "directors": [],
-      "writers": [],
-      "composers": [
-        "Jeremy Soule"
-      ],
-      "cast": [],
-      "links": {
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Harry_Potter_i_wi%C4%99zie%C5%84_Azkabanu_(gra_komputerowa)",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Prisoner_of_Azkaban_(video_game)"
-      },
-      "dates": [
-        {
-          "date": "05-25",
-          "year": 2004,
-          "kind": "premiere",
-          "description": "World premiere 25 May 2004",
-          "person": null,
           "confidence": "high",
           "source": "wikidata"
         }
@@ -45032,6 +42320,9 @@
           "confidence": "high",
           "source": "curated"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -45244,6 +42535,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -45453,6 +42747,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -45757,67 +43054,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
-      ]
-    },
-    {
-      "title": "Maquia: When the Promised Flower Blooms",
-      "title_pl": "Kiedy zakwitnie obiecany kwiat",
-      "original_title": "Maquia: When the Promised Flower Blooms",
-      "year": 2018,
-      "id": "tt7339826",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "War"
       ],
-      "directors": [
-        "Mari Okada"
-      ],
-      "writers": [
-        "Mari Okada"
-      ],
-      "composers": [
-        "Kenji Kawai"
-      ],
-      "cast": [
-        "Miyu Irino",
-        "Manaka Iwami"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/476292",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Maquia:_When_the_Promised_Flower_Blooms",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Kiedy_zakwitnie_obiecany_kwiat"
-      },
-      "dates": [
-        {
-          "date": "02-24",
-          "year": 2018,
-          "kind": "premiere",
-          "description": "World premiere (Japan) 24 February 2018",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-19",
-          "year": 1988,
-          "kind": "birth",
-          "description": "Miyu Irino was born 19 February 1988",
-          "person": "Miyu Irino",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-30",
-          "year": 1998,
-          "kind": "birth",
-          "description": "Manaka Iwami was born 30 April 1998",
-          "person": "Manaka Iwami",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -45930,6 +43169,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -46196,135 +43438,9 @@
           "source": "wikidata",
           "country": "US"
         }
-      ]
-    },
-    {
-      "title": "The Art of Racing in the Rain",
-      "title_pl": "Sztuka ścigania się w deszczu",
-      "original_title": "The Art of Racing in the Rain",
-      "year": 2019,
-      "id": "tt1478839",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Comedy drama",
-        "Romance",
-        "Sport"
       ],
-      "directors": [
-        "Simon Curtis"
-      ],
-      "writers": [
-        "Mark Bomback"
-      ],
-      "composers": [
-        "Hauschka",
-        "Dustin O'Halloran"
-      ],
-      "cast": [
-        "Kevin Costner",
-        "Amanda Seyfried",
-        "Milo Ventimiglia",
-        "Kathy Baker",
-        "Martin Donovan"
-      ],
-      "authors": [
-        "Garth Stein"
-      ],
-      "cinematographers": [
-        "Ross Emery"
-      ],
-      "producers": [
-        "Patrick Dempsey",
-        "Neal H. Moritz",
-        "Joannie Burstein"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/522924",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/The_Art_of_Racing_in_the_Rain_(film)",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Sztuka_%C5%9Bcigania_si%C4%99_w_deszczu",
-        "filmweb": "https://www.filmweb.pl/film?Id=597098"
-      },
-      "dates": [
-        {
-          "date": "08-09",
-          "year": 2019,
-          "kind": "premiere",
-          "description": "World premiere (United States) 9 August 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-06",
-          "year": 2019,
-          "kind": "release_pl",
-          "description": "Polish premiere 6 September 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "PL"
-        },
-        {
-          "date": "08-09",
-          "year": 2019,
-          "kind": "release_gb",
-          "description": "UK premiere 9 August 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "GB"
-        },
-        {
-          "date": "08-09",
-          "year": 2019,
-          "kind": "release_us",
-          "description": "US premiere 9 August 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "03-11",
-          "year": 1960,
-          "kind": "birth",
-          "description": "Simon Curtis was born 11 March 1960",
-          "person": "Simon Curtis",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-18",
-          "year": 1955,
-          "kind": "birth",
-          "description": "Kevin Costner was born 18 January 1955",
-          "person": "Kevin Costner",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-03",
-          "year": 1985,
-          "kind": "birth",
-          "description": "Amanda Seyfried was born 3 December 1985",
-          "person": "Amanda Seyfried",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-08",
-          "year": 1977,
-          "kind": "birth",
-          "description": "Milo Ventimiglia was born 8 July 1977",
-          "person": "Milo Ventimiglia",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -46885,6 +44001,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -47116,92 +44235,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
-      ]
-    },
-    {
-      "title": "Togo",
-      "title_pl": "Togo",
-      "original_title": "Togo",
-      "year": 2022,
-      "id": "tt5116302",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama"
       ],
-      "directors": [
-        "Ericson Core"
-      ],
-      "writers": [],
-      "composers": [
-        "Lorne Balfe"
-      ],
-      "cast": [
-        "Willem Dafoe",
-        "Julianne Nicholson",
-        "Christopher Heyerdahl",
-        "Michael McElhatton",
-        "Zahn McClarnon"
-      ],
-      "editors": [
-        "Martin Pensa"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/606856",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Togo_(film)",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Togo_(film)"
-      },
-      "dates": [
-        {
-          "date": "12-20",
-          "year": 2019,
-          "kind": "premiere",
-          "description": "World premiere (United States) 20 December 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-20",
-          "year": 2019,
-          "kind": "release_us",
-          "description": "US premiere 20 December 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "07-22",
-          "year": 1955,
-          "kind": "birth",
-          "description": "Willem Dafoe was born 22 July 1955",
-          "person": "Willem Dafoe",
-          "role": "cast",
-          "character": "Leonhard Seppala",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-01",
-          "year": 1971,
-          "kind": "birth",
-          "description": "Julianne Nicholson was born 1 July 1971",
-          "person": "Julianne Nicholson",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-18",
-          "year": 1963,
-          "kind": "birth",
-          "description": "Christopher Heyerdahl was born 18 September 1963",
-          "person": "Christopher Heyerdahl",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -47435,6 +44471,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -47694,6 +44733,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -47862,6 +44904,9 @@
           "source": "wikidata",
           "subject_qid": "Q69297868"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -48014,76 +45059,6 @@
       ]
     },
     {
-      "title": "Earthlings",
-      "title_pl": "Earthlings",
-      "original_title": "Earthlings",
-      "year": 2005,
-      "id": "tt0358456",
-      "type": "movie",
-      "imdb_rating": 8.6,
-      "genres": [
-        "Documentary"
-      ],
-      "directors": [
-        "Shaun Monson"
-      ],
-      "writers": [
-        "Shaun Monson"
-      ],
-      "composers": [
-        "Moby",
-        "Natalie Merchant"
-      ],
-      "cast": [
-        "Joaquin Phoenix",
-        "Persia White"
-      ],
-      "cinematographers": [
-        "Mark Rissi"
-      ],
-      "producers": [
-        "Maggie Q",
-        "Persia White",
-        "Shaun Monson"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/30238",
-        "filmweb": "https://www.filmweb.pl/film?Id=182434",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Earthlings_(film)"
-      },
-      "dates": [
-        {
-          "date": "09-24",
-          "year": 2005,
-          "kind": "premiere",
-          "description": "World premiere 24 September 2005",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-28",
-          "year": 1974,
-          "kind": "birth",
-          "description": "Joaquin Phoenix was born 28 October 1974",
-          "person": "Joaquin Phoenix",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-25",
-          "year": 1972,
-          "kind": "birth",
-          "description": "Persia White was born 25 October 1972",
-          "person": "Persia White",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Ziemia obiecana",
       "title_pl": "Ziemia obiecana",
       "original_title": "Ziemia obiecana",
@@ -48209,6 +45184,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -48585,6 +45563,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -48912,6 +45893,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -49433,6 +46417,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -49537,6 +46524,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -49643,31 +46633,6 @@
           "description": "Darío Grandinetti was born 5 March 1959",
           "person": "Darío Grandinetti",
           "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "How to Train Your Dragon 2",
-      "title_pl": "How to Train Your Dragon 2",
-      "original_title": "How to Train Your Dragon 2",
-      "year": 2014,
-      "id": "tt35068275",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [],
-      "directors": [],
-      "writers": [],
-      "composers": [],
-      "cast": [],
-      "dates": [
-        {
-          "date": "06-10",
-          "year": 2014,
-          "kind": "premiere",
-          "description": "World premiere (North America) 10 June 2014",
-          "person": null,
           "confidence": "high",
           "source": "wikidata"
         }
@@ -49993,6 +46958,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -50114,6 +47082,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -50372,6 +47343,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -50603,6 +47577,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -51122,6 +48099,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -51595,94 +48575,6 @@
       ]
     },
     {
-      "title": "Palmer",
-      "title_pl": "Palmer",
-      "original_title": "Palmer",
-      "year": 2021,
-      "id": "tt6857376",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama"
-      ],
-      "directors": [
-        "Fisher Stevens"
-      ],
-      "writers": [],
-      "composers": [
-        "Tamar-kali"
-      ],
-      "cast": [
-        "Justin Timberlake",
-        "June Squibb",
-        "Juno Temple",
-        "Alisha Wainwright"
-      ],
-      "cinematographers": [
-        "Tobias A. Schliessler"
-      ],
-      "producers": [
-        "Charles B. Wessler",
-        "Sidney Kimmel",
-        "Charlie Corwin"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/458220",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Palmer_(film)"
-      },
-      "dates": [
-        {
-          "date": "01-29",
-          "year": 2021,
-          "kind": "premiere",
-          "description": "World premiere 29 January 2021",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-27",
-          "year": 1963,
-          "kind": "birth",
-          "description": "Fisher Stevens was born 27 November 1963",
-          "person": "Fisher Stevens",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-31",
-          "year": 1981,
-          "kind": "birth",
-          "description": "Justin Timberlake was born 31 January 1981",
-          "person": "Justin Timberlake",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-06",
-          "year": 1929,
-          "kind": "birth",
-          "description": "June Squibb was born 6 November 1929",
-          "person": "June Squibb",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-21",
-          "year": 1989,
-          "kind": "birth",
-          "description": "Juno Temple was born 21 July 1989",
-          "person": "Juno Temple",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Pociąg",
       "title_pl": "Pociąg",
       "original_title": "Pociąg",
@@ -51823,6 +48715,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -51992,168 +48887,9 @@
           "source": "wikidata",
           "subject_qid": "Q1788393"
         }
-      ]
-    },
-    {
-      "title": "The Salt of the Earth",
-      "title_pl": "Sól ziemi",
-      "original_title": "The Salt of the Earth",
-      "year": 2014,
-      "id": "tt3674140",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Biographical",
-        "Documentary"
       ],
-      "directors": [
-        "Wim Wenders",
-        "Juliano Ribeiro Salgado"
-      ],
-      "writers": [
-        "Wim Wenders",
-        "Juliano Ribeiro Salgado",
-        "David Rosier"
-      ],
-      "composers": [
-        "Laurent Petitgand"
-      ],
-      "cast": [
-        "Wim Wenders",
-        "Sebastião Salgado",
-        "Juliano Ribeiro Salgado"
-      ],
-      "cinematographers": [
-        "Juliano Ribeiro Salgado",
-        "Hugo Barbier"
-      ],
-      "producers": [
-        "David Rosier"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/265297",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/S%C3%B3l_ziemi_(film_2014)",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/The_Salt_of_the_Earth_(2014_film)"
-      },
-      "dates": [
-        {
-          "date": "10-30",
-          "year": 2014,
-          "kind": "premiere",
-          "description": "World premiere (Germany) 30 October 2014",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "08-14",
-          "year": 1945,
-          "kind": "birth",
-          "description": "Wim Wenders was born 14 August 1945",
-          "person": "Wim Wenders",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-08",
-          "year": 1944,
-          "kind": "birth",
-          "description": "Sebastião Salgado was born 8 February 1944",
-          "person": "Sebastião Salgado",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "Senna",
-      "title_pl": "Senna",
-      "original_title": "Senna",
-      "year": 2019,
-      "id": "tt1424432",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Documentary"
-      ],
-      "directors": [
-        "Asif Kapadia"
-      ],
-      "writers": [
-        "Manish Pandey"
-      ],
-      "composers": [
-        "Antonio Pinto"
-      ],
-      "cast": [
-        "Michael Schumacher",
-        "Ayrton Senna",
-        "Alain Prost",
-        "Jackie Stewart",
-        "Rubens Barrichello"
-      ],
-      "producers": [
-        "Eric Fellner",
-        "Tim Bevan"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/58496",
-        "filmweb": "https://www.filmweb.pl/film?Id=532261",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Senna_(film)",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Senna_(film)"
-      },
-      "dates": [
-        {
-          "date": "10-07",
-          "year": 2010,
-          "kind": "premiere",
-          "description": "World premiere (Suzuka) 7 October 2010",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-03",
-          "year": 2011,
-          "kind": "release_gb",
-          "description": "UK premiere 3 June 2011",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "GB"
-        },
-        {
-          "date": "08-12",
-          "year": 2011,
-          "kind": "release_us",
-          "description": "US premiere 12 August 2011",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "01-03",
-          "year": 1969,
-          "kind": "birth",
-          "description": "Michael Schumacher was born 3 January 1969",
-          "person": "Michael Schumacher",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-24",
-          "year": 1955,
-          "kind": "birth",
-          "description": "Alain Prost was born 24 February 1955",
-          "person": "Alain Prost",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -52250,6 +48986,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -52484,6 +49223,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -52824,6 +49566,9 @@
           "source": "wikidata",
           "subject_qid": "Q52418"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -53441,63 +50186,6 @@
       ]
     },
     {
-      "title": "Violet Evergarden: Eternity and the Auto Memory Doll",
-      "title_pl": "Violet Evergarden: Eternity and the Auto Memory Doll",
-      "original_title": "Violet Evergarden: Eternity and the Auto Memory Doll",
-      "year": 2020,
-      "id": "tt10477558",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Drama"
-      ],
-      "directors": [
-        "Haruka Fujita"
-      ],
-      "writers": [
-        "Tatsuhiko Urahata"
-      ],
-      "composers": [
-        "Evan Call"
-      ],
-      "cast": [
-        "Haruka Tomatsu",
-        "Yui Ishikawa",
-        "Aoi Yūki",
-        "Takehito Koyasu",
-        "Minako Kotobuki"
-      ],
-      "authors": [
-        "Kana Akatsuki"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/610892",
-        "filmweb": "https://www.filmweb.pl/film?Id=842261",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Violet_Evergarden:_Eternity_and_the_Auto_Memory_Doll"
-      },
-      "dates": [
-        {
-          "date": "08-03",
-          "year": 2019,
-          "kind": "premiere",
-          "description": "World premiere (AnimagiC) 3 August 2019",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "02-04",
-          "year": 1990,
-          "kind": "birth",
-          "description": "Haruka Tomatsu was born 4 February 1990",
-          "person": "Haruka Tomatsu",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "4 Months, 3 Weeks and 2 Days",
       "title_pl": "4 miesiące, 3 tygodnie i 2 dni",
       "original_title": "4 Months, 3 Weeks and 2 Days",
@@ -53599,80 +50287,6 @@
       ]
     },
     {
-      "title": "Jujutsu Kaisen 0",
-      "title_pl": "Jujutsu Kaisen 0",
-      "original_title": "Jujutsu Kaisen 0",
-      "year": 2022,
-      "id": "tt14331144",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Dark fantasy"
-      ],
-      "directors": [
-        "Sunghoo Park"
-      ],
-      "writers": [
-        "Hiroshi Seko"
-      ],
-      "composers": [
-        "Hiroaki Tsutsumi",
-        "Alisa Okehazama"
-      ],
-      "cast": [
-        "Kana Hanazawa",
-        "Kōichi Yamadera",
-        "Kotono Mitsuishi",
-        "Megumi Ogata",
-        "Kenjiro Tsuda"
-      ],
-      "authors": [
-        "Gege Akutami"
-      ],
-      "producers": [
-        "Toshihiro Maeda",
-        "Hiroaki Matsutani",
-        "Masaya Saito"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/810693",
-        "filmweb": "https://www.filmweb.pl/film?Id=10006212",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_0_(film)"
-      },
-      "dates": [
-        {
-          "date": "12-24",
-          "year": 2021,
-          "kind": "premiere",
-          "description": "World premiere (Japan) 24 December 2021",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "03-18",
-          "year": 2022,
-          "kind": "release_us",
-          "description": "US premiere 18 March 2022",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "02-25",
-          "year": 1989,
-          "kind": "birth",
-          "description": "Kana Hanazawa was born 25 February 1989",
-          "person": "Kana Hanazawa",
-          "role": "voice",
-          "character": "Rika Orimoto",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "The Hateful Eight",
       "title_pl": "Nienawistna ósemka",
       "original_title": "The Hateful Eight",
@@ -53698,6 +50312,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -53999,6 +50616,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -54285,6 +50905,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -54428,116 +51051,6 @@
           "kind": "birth",
           "description": "Karl Malden was born 22 March 1912",
           "person": "Karl Malden",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "Wonder",
-      "title_pl": "Cudowny chłopak",
-      "original_title": "Wonder",
-      "year": 2018,
-      "id": "tt2543472",
-      "type": "movie",
-      "imdb_rating": 7.9,
-      "genres": [
-        "Drama"
-      ],
-      "directors": [
-        "Stephen Chbosky"
-      ],
-      "writers": [
-        "Stephen Chbosky",
-        "Jack Thorne",
-        "Steven Conrad"
-      ],
-      "composers": [
-        "Marcelo Zarvos"
-      ],
-      "cast": [
-        "Julia Roberts",
-        "Owen Wilson",
-        "Mandy Patinkin",
-        "Sônia Braga",
-        "Jacob Tremblay"
-      ],
-      "authors": [
-        "R. J. Palacio"
-      ],
-      "cinematographers": [
-        "Don Burgess"
-      ],
-      "editors": [
-        "Mark Livolsi"
-      ],
-      "producers": [
-        "David Hoberman",
-        "Todd Lieberman"
-      ],
-      "links": {
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Cudowny_ch%C5%82opak_(film)",
-        "tmdb": "https://www.themoviedb.org/movie/406997",
-        "filmweb": "https://www.filmweb.pl/film?Id=776387",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Wonder_(film)"
-      },
-      "dates": [
-        {
-          "date": "11-16",
-          "year": 2017,
-          "kind": "premiere",
-          "description": "World premiere (Russia) 16 November 2017",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-17",
-          "year": 2017,
-          "kind": "release_us",
-          "description": "US premiere 17 November 2017",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "01-25",
-          "year": 1970,
-          "kind": "birth",
-          "description": "Stephen Chbosky was born 25 January 1970",
-          "person": "Stephen Chbosky",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "10-28",
-          "year": 1967,
-          "kind": "birth",
-          "description": "Julia Roberts was born 28 October 1967",
-          "person": "Julia Roberts",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-18",
-          "year": 1968,
-          "kind": "birth",
-          "description": "Owen Wilson was born 18 November 1968",
-          "person": "Owen Wilson",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-30",
-          "year": 1952,
-          "kind": "birth",
-          "description": "Mandy Patinkin was born 30 November 1952",
-          "person": "Mandy Patinkin",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -54717,6 +51230,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -54907,6 +51423,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -55094,6 +51613,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -55363,6 +51885,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -55595,6 +52120,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -55899,6 +52427,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -56234,130 +52765,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
-      ]
-    },
-    {
-      "title": "The Avengers",
-      "title_pl": "Avengers",
-      "original_title": "The Avengers",
-      "year": 2012,
-      "id": "tt0848228",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Action",
-        "Adventure",
-        "Crossover fiction",
-        "Science fiction",
-        "Speculative fiction",
-        "Superhero"
       ],
-      "directors": [
-        "Joss Whedon"
-      ],
-      "writers": [
-        "Joss Whedon",
-        "Zak Penn"
-      ],
-      "composers": [
-        "Alan Silvestri"
-      ],
-      "cast": [
-        "Robert Downey Jr.",
-        "Chris Evans",
-        "Mark Ruffalo",
-        "Chris Hemsworth",
-        "Scarlett Johansson"
-      ],
-      "cinematographers": [
-        "Seamus McGarvey"
-      ],
-      "editors": [
-        "Jeffrey Ford"
-      ],
-      "producers": [
-        "Kevin Feige"
-      ],
-      "links": {
-        "wikipedia_en": "https://en.wikipedia.org/wiki/The_Avengers_(2012_film)",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Avengers_(film_2012)",
-        "tmdb": "https://www.themoviedb.org/movie/24428",
-        "filmweb": "https://www.filmweb.pl/film?Id=371515"
-      },
-      "dates": [
-        {
-          "date": "07-15",
-          "year": 2011,
-          "kind": "premiere",
-          "description": "World premiere (United States) 15 July 2011",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "07-15",
-          "year": 2011,
-          "kind": "release_us",
-          "description": "US premiere 15 July 2011",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "05-04",
-          "year": 2012,
-          "kind": "release_us",
-          "description": "US wide release 4 May 2012",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US",
-          "release_stage": "wide"
-        },
-        {
-          "date": "06-23",
-          "year": 1964,
-          "kind": "birth",
-          "description": "Joss Whedon was born 23 June 1964",
-          "person": "Joss Whedon",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-04",
-          "year": 1965,
-          "kind": "birth",
-          "description": "Robert Downey Jr. was born 4 April 1965",
-          "person": "Robert Downey Jr.",
-          "role": "cast",
-          "character": "Tony Stark",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-13",
-          "year": 1981,
-          "kind": "birth",
-          "description": "Chris Evans was born 13 June 1981",
-          "person": "Chris Evans",
-          "role": "cast",
-          "character": "Steve Rogers",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-22",
-          "year": 1967,
-          "kind": "birth",
-          "description": "Mark Ruffalo was born 22 November 1967",
-          "person": "Mark Ruffalo",
-          "role": "cast",
-          "character": "Bruce Banner",
-          "confidence": "high",
-          "source": "wikidata"
-        }
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -56633,6 +53043,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -56696,62 +53109,6 @@
           "kind": "birth",
           "description": "Jenny Slate was born 25 March 1982",
           "person": "Jenny Slate",
-          "role": "voice",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "Black Clover: Sword of the Wizard King",
-      "title_pl": "Black Clover: Sword of the Wizard King",
-      "original_title": "Black Clover: Sword of the Wizard King",
-      "year": 2023,
-      "id": "tt22868844",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Action anime and manga",
-        "Adventure anime and manga",
-        "Fantasy anime and manga",
-        "Science fiction anime and manga"
-      ],
-      "directors": [
-        "Ayataka Tanemura"
-      ],
-      "writers": [],
-      "composers": [],
-      "cast": [
-        "Nana Mizuki",
-        "Natsuki Hanae",
-        "Daisuke Namikawa",
-        "Jun Fukuyama",
-        "Daisuke Ono"
-      ],
-      "authors": [
-        "Yūki Tabata"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/812225",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Black_Clover:_Sword_of_the_Wizard_King",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Black_Clover:_Sword_of_the_Wizard_King"
-      },
-      "dates": [
-        {
-          "date": "06-16",
-          "year": 2023,
-          "kind": "premiere",
-          "description": "World premiere 16 June 2023",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "01-21",
-          "year": 1980,
-          "kind": "birth",
-          "description": "Nana Mizuki was born 21 January 1980",
-          "person": "Nana Mizuki",
           "role": "voice",
           "confidence": "high",
           "source": "wikidata"
@@ -56842,6 +53199,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -56962,147 +53322,6 @@
           "kind": "birth",
           "description": "John Cusack was born 28 June 1966",
           "person": "John Cusack",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
-      "title": "Big Deal on Madonna Street",
-      "title_pl": "Sprawcy nieznani",
-      "original_title": "Big Deal on Madonna Street",
-      "year": 1958,
-      "id": "tt0052216",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Comedy",
-        "Drama",
-        "Heist"
-      ],
-      "directors": [
-        "Mario Monicelli"
-      ],
-      "writers": [
-        "Mario Monicelli",
-        "Suso Cecchi d'Amico",
-        "Renato Salvatori",
-        "Age & Scarpelli",
-        "Furio Scarpelli",
-        "Agenore Incrocci"
-      ],
-      "composers": [
-        "Piero Umiliani"
-      ],
-      "cast": [
-        "Marcello Mastroianni",
-        "Claudia Cardinale",
-        "Vittorio Gassman",
-        "Totò",
-        "Carla Gravina"
-      ],
-      "cinematographers": [
-        "Gianni Di Venanzo"
-      ],
-      "editors": [
-        "Adriana Novelli"
-      ],
-      "producers": [
-        "Franco Cristaldi"
-      ],
-      "links": {
-        "tmdb": "https://www.themoviedb.org/movie/24382",
-        "filmweb": "https://www.filmweb.pl/film?Id=36294",
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Sprawcy_nieznani",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Big_Deal_on_Madonna_Street"
-      },
-      "dates": [
-        {
-          "date": "07-25",
-          "year": 1958,
-          "kind": "premiere",
-          "description": "World premiere (San Sebastián International Film Festival) 25 July 1958",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "05-16",
-          "year": 1915,
-          "kind": "birth",
-          "description": "Mario Monicelli was born 16 May 1915",
-          "person": "Mario Monicelli",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "11-29",
-          "year": 2010,
-          "kind": "death",
-          "description": "Mario Monicelli died 29 November 2010",
-          "person": "Mario Monicelli",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-28",
-          "year": 1924,
-          "kind": "birth",
-          "description": "Marcello Mastroianni was born 28 September 1924",
-          "person": "Marcello Mastroianni",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-19",
-          "year": 1996,
-          "kind": "death",
-          "description": "Marcello Mastroianni died 19 December 1996",
-          "person": "Marcello Mastroianni",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "04-15",
-          "year": 1938,
-          "kind": "birth",
-          "description": "Claudia Cardinale was born 15 April 1938",
-          "person": "Claudia Cardinale",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-23",
-          "year": 2025,
-          "kind": "death",
-          "description": "Claudia Cardinale died 23 September 2025",
-          "person": "Claudia Cardinale",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "09-01",
-          "year": 1922,
-          "kind": "birth",
-          "description": "Vittorio Gassman was born 1 September 1922",
-          "person": "Vittorio Gassman",
-          "role": "cast",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "06-29",
-          "year": 2000,
-          "kind": "death",
-          "description": "Vittorio Gassman died 29 June 2000",
-          "person": "Vittorio Gassman",
           "role": "cast",
           "confidence": "high",
           "source": "wikidata"
@@ -57558,6 +53777,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -57829,99 +54051,6 @@
       ]
     },
     {
-      "title": "Soul",
-      "title_pl": "Co w duszy gra",
-      "original_title": "Soul",
-      "year": 2020,
-      "id": "tt2948372",
-      "type": "movie",
-      "imdb_rating": null,
-      "genres": [
-        "Adventure",
-        "Comedy drama",
-        "Fantasy",
-        "Ghost"
-      ],
-      "directors": [
-        "Pete Docter"
-      ],
-      "writers": [
-        "Pete Docter",
-        "Kemp Powers",
-        "Mike Jones"
-      ],
-      "composers": [
-        "Trent Reznor",
-        "Atticus Ross",
-        "Jon Batiste"
-      ],
-      "cast": [
-        "Jamie Foxx",
-        "Tina Fey",
-        "Angela Bassett",
-        "June Squibb",
-        "Wes Studi"
-      ],
-      "cinematographers": [
-        "Ian Megibben",
-        "Matt Aspbury"
-      ],
-      "editors": [
-        "Kevin Nolting"
-      ],
-      "producers": [
-        "Dana Murray"
-      ],
-      "links": {
-        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Co_w_duszy_gra",
-        "tmdb": "https://www.themoviedb.org/movie/508442",
-        "filmweb": "https://www.filmweb.pl/film?Id=836650",
-        "wikipedia_en": "https://en.wikipedia.org/wiki/Soul_(2020_film)"
-      },
-      "dates": [
-        {
-          "date": "10-11",
-          "year": 2020,
-          "kind": "premiere",
-          "description": "World premiere (BFI London Film Festival) 11 October 2020",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-25",
-          "year": 2020,
-          "kind": "release_us",
-          "description": "US premiere 25 December 2020",
-          "person": null,
-          "confidence": "high",
-          "source": "wikidata",
-          "country": "US"
-        },
-        {
-          "date": "10-09",
-          "year": 1968,
-          "kind": "birth",
-          "description": "Pete Docter was born 9 October 1968",
-          "person": "Pete Docter",
-          "role": "director",
-          "confidence": "high",
-          "source": "wikidata"
-        },
-        {
-          "date": "12-13",
-          "year": 1967,
-          "kind": "birth",
-          "description": "Jamie Foxx was born 13 December 1967",
-          "person": "Jamie Foxx",
-          "role": "voice",
-          "character": "Joe Gardner",
-          "confidence": "high",
-          "source": "wikidata"
-        }
-      ]
-    },
-    {
       "title": "Gangs of Wasseypur",
       "title_pl": "Gangs of Wasseypur",
       "original_title": "Gangs of Wasseypur",
@@ -58137,6 +54266,9 @@
           "confidence": "high",
           "source": "wikidata"
         }
+      ],
+      "collection_regions": [
+        "PL"
       ]
     },
     {
@@ -62060,6 +58192,607 @@
           "confidence": "high",
           "source": "curated",
           "holiday_name": "easter"
+        }
+      ]
+    },
+    {
+      "title": "Maharaja",
+      "title_pl": "Maharaja",
+      "original_title": "Maharaja",
+      "year": 2024,
+      "id": "tt26548265",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Action",
+        "Action thriller",
+        "Crime",
+        "Mystery",
+        "Suspense"
+      ],
+      "directors": [
+        "Nithilan Saminathan"
+      ],
+      "writers": [],
+      "composers": [],
+      "cast": [
+        "Anurag Kashyap",
+        "Mamta Mohandas",
+        "Vijay Sethupathi",
+        "Bharathiraja",
+        "Abhirami"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/1118224",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Maharaja_(2024_film)"
+      },
+      "dates": [
+        {
+          "date": "06-14",
+          "year": 2024,
+          "kind": "premiere",
+          "description": "World premiere 14 June 2024",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "06-14",
+          "year": 2024,
+          "kind": "release_gb",
+          "description": "UK premiere 14 June 2024",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "GB"
+        },
+        {
+          "date": "09-10",
+          "year": 1972,
+          "kind": "birth",
+          "description": "Anurag Kashyap was born 10 September 1972",
+          "person": "Anurag Kashyap",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-14",
+          "year": 1984,
+          "kind": "birth",
+          "description": "Mamta Mohandas was born 14 November 1984",
+          "person": "Mamta Mohandas",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "01-16",
+          "year": 1978,
+          "kind": "birth",
+          "description": "Vijay Sethupathi was born 16 January 1978",
+          "person": "Vijay Sethupathi",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        }
+      ]
+    },
+    {
+      "title": "An American in Paris",
+      "title_pl": "Amerykanin w Paryżu",
+      "original_title": "An American in Paris",
+      "year": 1951,
+      "id": "tt0043278",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Musical"
+      ],
+      "directors": [
+        "Vincente Minnelli"
+      ],
+      "writers": [
+        "Alan Jay Lerner"
+      ],
+      "composers": [
+        "Saul Chaplin"
+      ],
+      "cast": [
+        "Gene Kelly",
+        "Leslie Caron",
+        "Nina Foch",
+        "Anna Q. Nilsson",
+        "Oscar Levant"
+      ],
+      "cinematographers": [
+        "John Alton",
+        "Alfred Gilks"
+      ],
+      "editors": [
+        "Adrienne Fazan"
+      ],
+      "producers": [
+        "Arthur Freed",
+        "Roger Edens"
+      ],
+      "links": {
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Amerykanin_w_Pary%C5%BCu_(film)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/An_American_in_Paris_(film)",
+        "tmdb": "https://www.themoviedb.org/movie/2769",
+        "filmweb": "https://www.filmweb.pl/film?Id=30925"
+      },
+      "dates": [
+        {
+          "date": "02-28",
+          "year": 1913,
+          "kind": "birth",
+          "description": "Vincente Minnelli was born 28 February 1913",
+          "person": "Vincente Minnelli",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-25",
+          "year": 1986,
+          "kind": "death",
+          "description": "Vincente Minnelli died 25 July 1986",
+          "person": "Vincente Minnelli",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-23",
+          "year": 1912,
+          "kind": "birth",
+          "description": "Gene Kelly was born 23 August 1912",
+          "person": "Gene Kelly",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "02-02",
+          "year": 1996,
+          "kind": "death",
+          "description": "Gene Kelly died 2 February 1996",
+          "person": "Gene Kelly",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-01",
+          "year": 1931,
+          "kind": "birth",
+          "description": "Leslie Caron was born 1 July 1931",
+          "person": "Leslie Caron",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-20",
+          "year": 1924,
+          "kind": "birth",
+          "description": "Nina Foch was born 20 April 1924",
+          "person": "Nina Foch",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "12-05",
+          "year": 2008,
+          "kind": "death",
+          "description": "Nina Foch died 5 December 2008",
+          "person": "Nina Foch",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        }
+      ]
+    },
+    {
+      "title": "Turning Red",
+      "title_pl": "To nie wypanda",
+      "original_title": "Turning Red",
+      "year": 2022,
+      "id": "tt8097030",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Adventure",
+        "Comedy",
+        "Family",
+        "Fantasy"
+      ],
+      "directors": [
+        "Domee Shi"
+      ],
+      "writers": [
+        "Domee Shi",
+        "Julia Cho",
+        "Sarah Streicher"
+      ],
+      "composers": [
+        "Ludwig Göransson"
+      ],
+      "cast": [
+        "Sandra Oh",
+        "Finneas O'Connell",
+        "James Hong",
+        "Maitreyi Ramakrishnan",
+        "Jordan Fisher"
+      ],
+      "cinematographers": [
+        "Jonathan Pytko",
+        "Mahyar Abousaeedi"
+      ],
+      "editors": [
+        "Nicholas C. Smith",
+        "Steve Bloom"
+      ],
+      "producers": [
+        "Lindsey Collins"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/508947",
+        "filmweb": "https://www.filmweb.pl/film?Id=866841",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Turning_Red",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/To_nie_wypanda"
+      },
+      "dates": [
+        {
+          "date": "03-10",
+          "year": 2022,
+          "kind": "premiere",
+          "description": "World premiere 10 March 2022",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "03-11",
+          "year": 2022,
+          "kind": "release_gb",
+          "description": "UK premiere 11 March 2022",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "GB"
+        },
+        {
+          "date": "03-11",
+          "year": 2022,
+          "kind": "release_us",
+          "description": "US premiere 11 March 2022",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
+        },
+        {
+          "date": "08-19",
+          "year": 1989,
+          "kind": "birth",
+          "description": "Domee Shi was born 19 August 1989",
+          "person": "Domee Shi",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-20",
+          "year": 1971,
+          "kind": "birth",
+          "description": "Sandra Oh was born 20 July 1971",
+          "person": "Sandra Oh",
+          "role": "voice",
+          "confidence": "high",
+          "source": "wikidata"
+        }
+      ]
+    },
+    {
+      "title": "Goldfinger",
+      "title_pl": "Goldfinger",
+      "original_title": "Goldfinger",
+      "year": 1964,
+      "id": "tt0058150",
+      "type": "movie",
+      "imdb_rating": 7.7,
+      "genres": [
+        "Action",
+        "Spy"
+      ],
+      "directors": [
+        "Guy Hamilton"
+      ],
+      "writers": [
+        "Ian Fleming",
+        "Richard Maibaum",
+        "Paul Dehn"
+      ],
+      "composers": [
+        "John Barry"
+      ],
+      "cast": [
+        "Sean Connery",
+        "Garry Marshall",
+        "Honor Blackman",
+        "Gert Fröbe",
+        "Lois Maxwell"
+      ],
+      "authors": [
+        "Ian Fleming"
+      ],
+      "cinematographers": [
+        "Ted Moore"
+      ],
+      "editors": [
+        "Peter R. Hunt"
+      ],
+      "producers": [
+        "Albert R. Broccoli",
+        "Harry Saltzman"
+      ],
+      "links": {
+        "tmdb": "https://www.themoviedb.org/movie/658",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/Goldfinger_(film)",
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/Goldfinger_(film)"
+      },
+      "dates": [
+        {
+          "date": "09-17",
+          "year": 1964,
+          "kind": "premiere",
+          "description": "World premiere (London) 17 September 1964",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-20",
+          "year": 1964,
+          "kind": "release_gb",
+          "description": "UK premiere 20 September 1964",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "GB"
+        },
+        {
+          "date": "09-17",
+          "year": 1964,
+          "kind": "release_gb",
+          "description": "UK premiere 17 September 1964",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "GB"
+        },
+        {
+          "date": "12-21",
+          "year": 1964,
+          "kind": "release_us",
+          "description": "US premiere (New York City) 21 December 1964",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
+        },
+        {
+          "date": "01-09",
+          "year": 1965,
+          "kind": "release_us",
+          "description": "US wide release 9 January 1965",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US",
+          "release_stage": "wide"
+        },
+        {
+          "date": "09-16",
+          "year": 1922,
+          "kind": "birth",
+          "description": "Guy Hamilton was born 16 September 1922",
+          "person": "Guy Hamilton",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-20",
+          "year": 2016,
+          "kind": "death",
+          "description": "Guy Hamilton died 20 April 2016",
+          "person": "Guy Hamilton",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-25",
+          "year": 1930,
+          "kind": "birth",
+          "description": "Sean Connery was born 25 August 1930",
+          "person": "Sean Connery",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-31",
+          "year": 2020,
+          "kind": "death",
+          "description": "Sean Connery died 31 October 2020",
+          "person": "Sean Connery",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "11-13",
+          "year": 1934,
+          "kind": "birth",
+          "description": "Garry Marshall was born 13 November 1934",
+          "person": "Garry Marshall",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-19",
+          "year": 2016,
+          "kind": "death",
+          "description": "Garry Marshall died 19 July 2016",
+          "person": "Garry Marshall",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "08-22",
+          "year": 1925,
+          "kind": "birth",
+          "description": "Honor Blackman was born 22 August 1925",
+          "person": "Honor Blackman",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "04-05",
+          "year": 2020,
+          "kind": "death",
+          "description": "Honor Blackman died 5 April 2020",
+          "person": "Honor Blackman",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        }
+      ]
+    },
+    {
+      "title": "John Wick",
+      "title_pl": "John Wick",
+      "original_title": "John Wick",
+      "year": 2014,
+      "id": "tt2911666",
+      "type": "movie",
+      "imdb_rating": null,
+      "genres": [
+        "Action",
+        "Crime thriller",
+        "Thriller"
+      ],
+      "directors": [
+        "David Leitch",
+        "Chad Stahelski"
+      ],
+      "writers": [
+        "Derek Kolstad"
+      ],
+      "composers": [
+        "Tyler Bates"
+      ],
+      "cast": [
+        "Keanu Reeves",
+        "Ian McShane",
+        "Willem Dafoe",
+        "John Leguizamo",
+        "Alfie Allen"
+      ],
+      "cinematographers": [
+        "Jonathan Sela"
+      ],
+      "editors": [
+        "Elísabet Ronaldsdóttir"
+      ],
+      "producers": [
+        "Eva Longoria",
+        "David Leitch",
+        "Basil Iwanyk"
+      ],
+      "links": {
+        "wikipedia_pl": "https://pl.wikipedia.org/wiki/John_Wick_(film)",
+        "wikipedia_en": "https://en.wikipedia.org/wiki/John_Wick_(film)",
+        "tmdb": "https://www.themoviedb.org/movie/245891",
+        "filmweb": "https://www.filmweb.pl/film?Id=698144"
+      },
+      "dates": [
+        {
+          "date": "10-24",
+          "year": 2014,
+          "kind": "premiere",
+          "description": "World premiere (United States) 24 October 2014",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "10-24",
+          "year": 2014,
+          "kind": "release_us",
+          "description": "US premiere 24 October 2014",
+          "person": null,
+          "confidence": "high",
+          "source": "wikidata",
+          "country": "US"
+        },
+        {
+          "date": "11-16",
+          "year": 1975,
+          "kind": "birth",
+          "description": "David Leitch was born 16 November 1975",
+          "person": "David Leitch",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-20",
+          "year": 1968,
+          "kind": "birth",
+          "description": "Chad Stahelski was born 20 September 1968",
+          "person": "Chad Stahelski",
+          "role": "director",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-02",
+          "year": 1964,
+          "kind": "birth",
+          "description": "Keanu Reeves was born 2 September 1964",
+          "person": "Keanu Reeves",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "09-29",
+          "year": 1942,
+          "kind": "birth",
+          "description": "Ian McShane was born 29 September 1942",
+          "person": "Ian McShane",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
+        },
+        {
+          "date": "07-22",
+          "year": 1955,
+          "kind": "birth",
+          "description": "Willem Dafoe was born 22 July 1955",
+          "person": "Willem Dafoe",
+          "role": "cast",
+          "confidence": "high",
+          "source": "wikidata"
         }
       ]
     }

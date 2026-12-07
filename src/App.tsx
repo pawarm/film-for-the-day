@@ -25,8 +25,13 @@ import {
 import { collect, exactMatchIndex } from './engine/pick';
 import { applyDateEdits } from './engine/dateEdits';
 import { withCurrentCalendarNames } from './engine/themed';
-import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/region';
-import { COLLECTION_NAME, SAMPLE_LIST_NAME, YOUR_LIST_LABEL } from './engine/storage';
+import {
+  collectionFilmsInRegion,
+  readHomeRegion,
+  writeHomeRegion,
+  type HomeRegion,
+} from './engine/region';
+import { COLLECTION_NAME, COLLECTION_LIST_KEY, YOUR_LIST_LABEL } from './engine/storage';
 import { dayFilms, hasExtras, leadOf } from './cardContent';
 import { withoutSeries } from './engine/titleTypes';
 import { isHomeScreenApp, parseBootSearch } from './urlState';
@@ -82,10 +87,12 @@ export const App: React.FC = () => {
   const [homeScreen] = useState(isHomeScreenApp);
   const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen, today));
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
-  const [includeSample, setIncludeSample] = useState(() => readPref('includeSample') !== 'no');
-  const changeIncludeSample = (enabled: boolean) => {
+  const [includeCollection, setIncludeCollection] = useState(
+    () => readPref('includeSample') !== 'no'
+  );
+  const changeIncludeCollection = (enabled: boolean) => {
     writePref('includeSample', enabled ? 'yes' : 'no');
-    setIncludeSample(enabled);
+    setIncludeCollection(enabled);
   };
   const { seenFilms, watchedDays, markSeen, markUnseen, finishDay } = useSeenFilms();
   const completedDay = watchedDays[todayIso];
@@ -156,10 +163,15 @@ export const App: React.FC = () => {
     };
   }, [homeScreen, view]);
 
-  const { list: activeList, sample, loaded, refresh: refreshList } = useYourList(includeSample);
+  const {
+    list: activeList,
+    collection,
+    loaded,
+    refresh: refreshList,
+  } = useYourList(includeCollection);
   const iso = formatIsoDate(selectedDate);
   const dateEdits = useDateEdits(activeList.name, activeList.dataset);
-  const sampleDateEdits = useDateEdits(SAMPLE_LIST_NAME);
+  const collectionDateEdits = useDateEdits(COLLECTION_LIST_KEY);
 
   const selectHomeRegion = useCallback((region: HomeRegion) => {
     writeHomeRegion(region);
@@ -167,26 +179,25 @@ export const App: React.FC = () => {
   }, []);
 
   // Films only: lists built before series were left out may still hold some.
-  const titles = useMemo(
+  const titles = useMemo(() => {
+    const films = withoutSeries(activeList.dataset?.titles || []).films;
+    const visible = activeList.isBuiltin ? collectionFilmsInRegion(films, homeRegion) : films;
+    return applyDateEdits(withCurrentCalendarNames(visible), dateEdits);
+  }, [activeList, dateEdits, homeRegion]);
+  const collectionTitles = useMemo(
     () =>
       applyDateEdits(
-        withCurrentCalendarNames(withoutSeries(activeList.dataset?.titles || []).films),
-        dateEdits
+        withCurrentCalendarNames(
+          collectionFilmsInRegion(collection?.dataset?.titles ?? [], homeRegion)
+        ),
+        collectionDateEdits
       ),
-    [activeList, dateEdits]
-  );
-  const sampleTitles = useMemo(
-    () =>
-      applyDateEdits(
-        withCurrentCalendarNames(withoutSeries(sample?.dataset?.titles ?? []).films),
-        sampleDateEdits
-      ),
-    [sample, sampleDateEdits]
+    [collection, collectionDateEdits, homeRegion]
   );
   const inspectedLibraryFilm =
     view === 'list' && inspectedId
       ? (titles.find((film) => film.id === inspectedId) ??
-        sampleTitles.find((film) => film.id === inspectedId) ??
+        collectionTitles.find((film) => film.id === inspectedId) ??
         (seenFilms[inspectedId]
           ? { id: inspectedId, title: seenFilms[inspectedId], dates: [] }
           : null))
@@ -196,14 +207,16 @@ export const App: React.FC = () => {
     [titles, selectedDate, homeRegion]
   );
 
-  const samplePicks = useMemo(
-    () => dayFilms(collect(sampleTitles, selectedDate, undefined, homeRegion)),
-    [sampleTitles, selectedDate, homeRegion]
+  const collectionPicks = useMemo(
+    () => dayFilms(collect(collectionTitles, selectedDate, undefined, homeRegion)),
+    [collectionTitles, selectedDate, homeRegion]
   );
   const ownUnseen = ownPicks.filter((pick) => !seenFilms[pick.film.id]);
-  const usingSample = !activeList.isBuiltin && includeSample && !leadOf(ownUnseen);
-  const recommendationList = usingSample && sample ? sample : activeList;
-  const picks = (usingSample ? samplePicks : ownPicks).filter((pick) => !seenFilms[pick.film.id]);
+  const usingCollection = !activeList.isBuiltin && includeCollection && !leadOf(ownUnseen);
+  const recommendationList = usingCollection && collection ? collection : activeList;
+  const picks = (usingCollection ? collectionPicks : ownPicks).filter(
+    (pick) => !seenFilms[pick.film.id]
+  );
   const selectedPick =
     pickedDate && !archiveDate ? undefined : picks.find((pick) => pick.film.id === selectedFilm);
   const orderedPicks = selectedPick
@@ -211,7 +224,9 @@ export const App: React.FC = () => {
     : picks;
   const exhausted =
     !leadOf(picks) &&
-    Boolean(leadOf(ownPicks) || (!activeList.isBuiltin && includeSample && leadOf(samplePicks)));
+    Boolean(
+      leadOf(ownPicks) || (!activeList.isBuiltin && includeCollection && leadOf(collectionPicks))
+    );
 
   const {
     ready,
@@ -249,20 +264,20 @@ export const App: React.FC = () => {
   );
 
   // Keep the card in a loading state until IndexedDB and the link are read.
-  const waitingForList = !ready || (usingSample && !sample);
+  const waitingForList = !ready || (usingCollection && !collection);
 
   const hasMatch = useMemo(() => {
     const ownMatch = exactMatchIndex(
       titles.filter((film) => !seenFilms[film.id]),
       homeRegion
     );
-    if (!includeSample || activeList.isBuiltin) return ownMatch;
-    const sampleMatch = exactMatchIndex(
-      sampleTitles.filter((film) => !seenFilms[film.id]),
+    if (!includeCollection || activeList.isBuiltin) return ownMatch;
+    const collectionMatch = exactMatchIndex(
+      collectionTitles.filter((film) => !seenFilms[film.id]),
       homeRegion
     );
-    return (date: CalDate) => ownMatch(date) || sampleMatch(date);
-  }, [titles, sampleTitles, homeRegion, includeSample, activeList.isBuiltin, seenFilms]);
+    return (date: CalDate) => ownMatch(date) || collectionMatch(date);
+  }, [titles, collectionTitles, homeRegion, includeCollection, activeList.isBuiltin, seenFilms]);
 
   const sharedLoading = sharedHere?.status === 'loading';
   const currentPicks = showingShared ? sharedPicks : orderedPicks;
@@ -282,7 +297,7 @@ export const App: React.FC = () => {
   const cardKey = `${showingCompletion ? 'watched' : showingShared ? 'shared' : recommendationList.name}|${iso}|${homeRegion}`;
   const recommendationSource =
     !activeList.isBuiltin && !showingShared
-      ? usingSample
+      ? usingCollection
         ? COLLECTION_NAME
         : YOUR_LIST_LABEL
       : undefined;
@@ -297,7 +312,7 @@ export const App: React.FC = () => {
       exhausted ||
       waitingForList ||
       activeList.isBuiltin ||
-      includeSample ||
+      includeCollection ||
       !titles.length
     )
       return null;
@@ -312,7 +327,7 @@ export const App: React.FC = () => {
     exhausted,
     waitingForList,
     activeList.isBuiltin,
-    includeSample,
+    includeCollection,
     titles,
     selectedDate,
     hasMatch,
@@ -341,11 +356,11 @@ export const App: React.FC = () => {
     shellRef.current
       ?.querySelector<HTMLElement>('main.card .daily-reveal-button, main.card .card-title')
       ?.focus({ preventScroll: true });
-  }, [includeSample, waitingForList, view]);
+  }, [includeCollection, waitingForList, view]);
 
-  const enableSampleFromCard = () => {
+  const enableCollectionFromCard = () => {
     focusAfterEnablingSample.current = true;
-    changeIncludeSample(true);
+    changeIncludeCollection(true);
   };
 
   const manageSeenFilms = () => {
@@ -565,8 +580,8 @@ export const App: React.FC = () => {
               previousMatch={previousMatch}
               exhausted={exhausted}
               onManageSeen={manageSeenFilms}
-              onEnableSample={
-                !activeList.isBuiltin && !includeSample ? enableSampleFromCard : undefined
+              onEnableCollection={
+                !activeList.isBuiltin && !includeCollection ? enableCollectionFromCard : undefined
               }
               completed={showingCompletion}
               onUndoCompleted={undoCompletedDay}
@@ -610,8 +625,8 @@ export const App: React.FC = () => {
             titles={titles}
             seenFilms={seenFilms}
             onMarkUnseen={markUnseen}
-            includeSample={includeSample}
-            onIncludeSampleChange={changeIncludeSample}
+            includeCollection={includeCollection}
+            onIncludeCollectionChange={changeIncludeCollection}
             homeRegion={homeRegion}
             onShowCard={() => setView('card')}
             onListBuilt={showNewList}

@@ -11,14 +11,14 @@ interface ListViewProps {
   visible?: boolean;
   tab: ListTab;
   onTabChange: (tab: ListTab) => void;
-  /** Your list, or the sample until you build one. */
+  /** Your list, or the collection until you build one. */
   list: StoredList;
   titles: TitleRecord[];
   seenFilms: Record<string, string>;
   onMarkUnseen: (id: string) => void;
   homeRegion: HomeRegion;
-  includeSample: boolean;
-  onIncludeSampleChange: (enabled: boolean) => void;
+  includeCollection: boolean;
+  onIncludeCollectionChange: (enabled: boolean) => void;
   onShowCard: () => void;
   /** A new list was saved. Open the card when there is no import summary to show. */
   onListBuilt: (showCard: boolean) => Promise<void>;
@@ -76,8 +76,8 @@ export const ListView: React.FC<ListViewProps> = ({
   seenFilms,
   onMarkUnseen,
   homeRegion,
-  includeSample,
-  onIncludeSampleChange,
+  includeCollection,
+  onIncludeCollectionChange,
   onShowCard,
   onListBuilt,
   onListChanged,
@@ -292,8 +292,8 @@ export const ListView: React.FC<ListViewProps> = ({
         <ListsPanel
           list={list}
           homeRegion={homeRegion}
-          includeSample={includeSample}
-          onIncludeSampleChange={onIncludeSampleChange}
+          includeCollection={includeCollection}
+          onIncludeCollectionChange={onIncludeCollectionChange}
           onShowCard={onShowCard}
           onListBuilt={async (showCard) => {
             await onListBuilt(showCard);

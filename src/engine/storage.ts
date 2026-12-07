@@ -165,56 +165,59 @@ export const DEFAULT_LIST_KEY = 'watchlist';
 export const YOUR_LIST_LABEL = 'Your list';
 export const COLLECTION_NAME = 'Film for the Day collection';
 
-/** The bundled list's key; a list of yours never uses it. */
-export const SAMPLE_LIST_NAME = 'sample';
+/** The original collection key is kept for stored date edits and old links. */
+export const COLLECTION_LIST_KEY = 'sample';
 
-/** On screen until IndexedDB (and the sample JSON, if needed) have loaded. */
-export function emptyBuiltinSample(): StoredList {
+/** On screen until IndexedDB (and the collection JSON, if needed) have loaded. */
+export function emptyBuiltinCollection(): StoredList {
   return {
-    name: SAMPLE_LIST_NAME,
+    name: COLLECTION_LIST_KEY,
     titles: [],
     dataset: null,
-    source: { kind: 'letterboxd_csv', file: 'samples/letterboxd_sample.csv' },
+    source: { kind: 'collection' },
     updatedAt: '',
     isBuiltin: true,
   };
 }
 
-function builtinSampleFrom(sampleDatesJson: unknown, sampleTitlesJson: unknown): StoredList {
-  const dataset = sampleDatesJson as DatesDataset;
-  const rawTitles = (sampleTitlesJson as { titles?: ImportedTitle[] }).titles || [];
+function builtinCollectionFrom(
+  collectionDatesJson: unknown,
+  collectionTitlesJson: unknown
+): StoredList {
+  const dataset = collectionDatesJson as DatesDataset;
+  const rawTitles = (collectionTitlesJson as { titles?: ImportedTitle[] }).titles || [];
   return {
-    name: SAMPLE_LIST_NAME,
+    name: COLLECTION_LIST_KEY,
     titles: rawTitles,
     dataset,
-    source: { kind: 'letterboxd_csv', file: 'samples/letterboxd_sample.csv' },
+    source: { kind: 'collection' },
     updatedAt: dataset.meta?.built_at || '2026-11-27',
     isBuiltin: true,
   };
 }
 
-let builtinSample: StoredList | null = null;
-let builtinSampleLoading: Promise<StoredList> | null = null;
+let builtinCollection: StoredList | null = null;
+let builtinCollectionLoading: Promise<StoredList> | null = null;
 
 /**
- * The bundled sample list. Loaded on demand so its JSON stays out of the
+ * The bundled collection. Loaded on demand so its JSON stays out of the
  * first JS chunk — the card already waits for IndexedDB before naming a film.
  */
-export async function loadBuiltinSampleList(): Promise<StoredList> {
-  if (builtinSample) return builtinSample;
-  builtinSampleLoading ??= Promise.all([
-    import('../../lists/sample/dates.json'),
-    import('../../lists/sample/titles.json'),
+export async function loadBuiltinCollection(): Promise<StoredList> {
+  if (builtinCollection) return builtinCollection;
+  builtinCollectionLoading ??= Promise.all([
+    import('../../lists/collection/dates.json'),
+    import('../../lists/collection/titles.json'),
   ]).then(([dates, titles]) => {
-    builtinSample = builtinSampleFrom(dates.default, titles.default);
-    return builtinSample;
+    builtinCollection = builtinCollectionFrom(dates.default, titles.default);
+    return builtinCollection;
   });
-  return builtinSampleLoading;
+  return builtinCollectionLoading;
 }
 
 /** The latest-built of the stored lists, preferring `remembered` (from before one list per browser). */
 export function pickYourList(stored: StoredList[], remembered: string | null): StoredList | null {
-  const yours = stored.filter((l) => l.name !== SAMPLE_LIST_NAME && !l.isBuiltin);
+  const yours = stored.filter((l) => l.name !== COLLECTION_LIST_KEY && !l.isBuiltin);
   if (yours.length === 0) return null;
   const chosen = remembered ? yours.find((l) => l.name === remembered) : undefined;
   if (chosen) return chosen;
@@ -222,7 +225,7 @@ export function pickYourList(stored: StoredList[], remembered: string | null): S
 }
 
 /**
- * Your list, or null while you're on the sample. A browser holds one list; one
+ * Your list, or null while you're on the collection. A browser holds one list; one
  * saved before that may have more, so `remembered` (the one last in use) wins.
  */
 export async function loadYourList(remembered: string | null = null): Promise<StoredList | null> {
@@ -295,7 +298,7 @@ async function writeYourList(
   }
 }
 
-/** Forgets your list and its date edits: the sample shows again. */
+/** Forgets your list and its date edits: the collection shows again. */
 export function clearYourList(): Promise<void> {
   return writeYourList(null);
 }

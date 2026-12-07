@@ -1,23 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { parseContent } from '../adapters';
-import { addDays, thanksgivingDate } from '../calendar';
+import { parseIsoDateString, thanksgivingDate } from '../calendar';
 import { compareNextFilmDates, nextFilmDate } from '../nextDate';
 import { collect } from '../pick';
 import type { DatesDataset } from '../types';
-import { listCoverage } from '../../../scripts/sample-coverage';
-import { SAMPLE } from '../../../scripts/sample-films';
-import sampleDates from '../../../lists/sample/dates.json';
+import { pickYear, reasonStrength } from '../../../scripts/collection-coverage';
+import { isFeatureFilm, isReleasedAtLeastAYearAgo } from '../../../scripts/collection-rules';
+import { collectionFilmsInRegion, HOME_REGION_OPTIONS } from '../region';
+import { COLLECTION } from '../../../scripts/collection-films';
+import collectionDates from '../../../lists/collection/dates.json';
 import letterboxdCsv from '../../../samples/letterboxd_sample.csv?raw';
-import { loadBuiltinSampleList } from '../storage';
+import { COLLECTION_LIST_KEY, loadBuiltinCollection } from '../storage';
 
-const dataset = sampleDates as unknown as DatesDataset;
+const dataset = collectionDates as unknown as DatesDataset;
 const titles = dataset.titles;
 
-describe('bundled sample list', () => {
+describe('bundled collection', () => {
   it('loads on demand, so the first JS chunk does not carry the JSON', async () => {
-    const list = await loadBuiltinSampleList();
+    const list = await loadBuiltinCollection();
     expect(list.isBuiltin).toBe(true);
-    expect(list.name).toBe('sample');
+    expect(list.name).toBe(COLLECTION_LIST_KEY);
+    expect(list.dataset?.meta.list).toBe('collection');
     expect(list.dataset?.meta.title_count).toBe(dataset.meta.title_count);
     expect(list.titles).toHaveLength(dataset.meta.title_count);
   });
@@ -28,11 +31,42 @@ describe('bundled sample list', () => {
     expect(dataset.meta.coverage?.with_story_or_event).toBeGreaterThan(0);
   });
 
-  it('only curates films from 2023 or earlier and bundles the same titles', () => {
-    expect(Math.max(...SAMPLE.map((film) => film.year))).toBe(2023);
+  it('bundles only eligible features from the curated collection', () => {
+    const builtOn = parseIsoDateString(dataset.meta.built_at!);
     expect(titles.map(({ id, year }) => ({ id, year }))).toEqual(
-      SAMPLE.map(({ id, year }) => ({ id, year }))
+      COLLECTION.map(({ id, year }) => ({ id, year }))
     );
+    for (const [i, film] of titles.entries()) {
+      expect(isFeatureFilm(film, COLLECTION[i].runtimeMinutes), film.title).toBe(true);
+      expect(isReleasedAtLeastAYearAgo(film, builtOn), film.title).toBe(true);
+      expect(film.collection_regions).toEqual(COLLECTION[i].polishOnly ? ['PL'] : undefined);
+    }
+  });
+
+  it('limits Filmweb-only titles to Poland', () => {
+    const filmwebOnly = titles.find((film) => film.id === 'tt3745620');
+    expect(filmwebOnly?.collection_regions).toEqual(['PL']);
+    expect(collectionFilmsInRegion(titles, 'PL')).toContain(filmwebOnly);
+    for (const home of ['US', 'GB', 'WORLD'] as const) {
+      expect(collectionFilmsInRegion(titles, home)).not.toContain(filmwebOnly);
+    }
+  });
+
+  it('requires a feature runtime and a full year since release', () => {
+    const film = {
+      id: 'tt001',
+      title: 'Release cutoff fixture',
+      type: 'movie',
+      year: 2025,
+      dates: [{ kind: 'premiere', date: '12-07', year: 2025 }],
+    };
+    expect(isFeatureFilm(film, 40)).toBe(false);
+    expect(isFeatureFilm(film, 41)).toBe(true);
+    expect(isFeatureFilm({ ...film, genres: ['Concert film'] }, 90)).toBe(false);
+    expect(isFeatureFilm({ ...film, genres: ['Documentary'] }, 90)).toBe(false);
+    expect(isFeatureFilm({ ...film, type: 'tvSeries' }, 90)).toBe(false);
+    expect(isReleasedAtLeastAYearAgo(film, parseIsoDateString('2026-12-06'))).toBe(false);
+    expect(isReleasedAtLeastAYearAgo(film, parseIsoDateString('2026-12-07'))).toBe(true);
   });
 
   it('keeps Godzilla Minus One as an exact match for Godzilla Day', () => {
@@ -122,25 +156,16 @@ describe('bundled sample list', () => {
     ).toBe(true);
   });
 
-  // A full year of the sample is more than Vitest's 5s default on GitHub's runners.
-  it('has a film of its own on every day of the year', () => {
-    let quiet = 0;
-    for (let i = 0; i < 365; i++) {
-      const day = addDays({ year: 2026, month: 1, day: 1 }, i);
-      if (collect(titles, day, 0).length > 0) continue;
-      quiet++;
-    }
-    expect(quiet).toBe(0);
-  }, 15_000);
-
-  it('has a strong reason on most days, and films for nearly every themed day', () => {
-    // The measure suggest-sample.ts picks films by; see scripts/sample-coverage.ts.
-    for (const region of ['PL', 'US', 'GB', 'WORLD'] as const) {
-      const { strong, themed } = listCoverage(titles, 2027, region);
-      expect(strong.size).toBeGreaterThanOrEqual(230);
-      expect(themed.size).toBeGreaterThanOrEqual(18);
-    }
-  }, 30_000);
+  it.each(HOME_REGION_OPTIONS.map(({ id }) => id))(
+    'matches the 2026 baseline of one strong lead every day for %s',
+    (home) => {
+      const days = pickYear(collectionFilmsInRegion(titles, home), 2026, home);
+      const uncovered = days.filter(({ pick }) => !pick || reasonStrength(pick) !== 'strong');
+      expect(days).toHaveLength(365);
+      expect(uncovered.map(({ date }) => date)).toEqual([]);
+    },
+    15_000
+  );
 
   it('keeps the ranking-union Letterboxd CSV importable, with an IMDb id on every row', () => {
     const parsed = parseContent(letterboxdCsv);

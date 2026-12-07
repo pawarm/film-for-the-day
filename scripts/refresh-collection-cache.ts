@@ -1,20 +1,20 @@
 /**
- * Fetch the sample list's films and people from Wikidata into the local cache
- * (data/cache/), so `npm run build:sample` can build it. Films already cached
+ * Fetch the collection's films and people from Wikidata into the local cache
+ * (data/cache/), so `npm run build:collection` can build it. Films already cached
  * are kept; `-- --force` fetches everything again for current data.
- * Run: npm run refresh:sample, then npm run build:sample
+ * Run: npm run refresh:collection, then npm run build:collection
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { FilmCacheRecord, ImportedTitle, PersonCacheRecord } from '../src/engine/types';
-import { SAMPLE } from './sample-films';
+import { COLLECTION } from './collection-films';
 import { useWikidataFetch } from './wikidata-fetch';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cacheDir = join(root, 'data/cache');
 
-useWikidataFetch('film-for-the-day-sample-refresh/1.0');
+useWikidataFetch('film-for-the-day-collection-refresh/1.0');
 
 function readJson<T>(file: string, fallback: T): T {
   const path = join(cacheDir, file);
@@ -30,15 +30,15 @@ async function main(): Promise<void> {
   const { buildDatasetInBrowser } = await import('../src/engine/build');
   const { SharedCache } = await import('../src/engine/storage');
 
-  // Every film in the sample, including ones just added and not built yet.
-  const titles: ImportedTitle[] = SAMPLE.map((t, i) => ({
+  // Every film in the collection, including ones just added and not built yet.
+  const titles: ImportedTitle[] = COLLECTION.map((t, i) => ({
     position: i + 1,
     id: t.id,
     title: t.title,
     original_title: t.title,
-    type: t.type || 'movie',
+    type: 'movie',
     year: t.year,
-    source: 'letterboxd_csv',
+    source: 'collection',
   }));
 
   const cache = new SharedCache();
@@ -46,7 +46,7 @@ async function main(): Promise<void> {
   cache.people = readJson<Record<string, PersonCacheRecord>>('people.json', {});
   cache.resolve = readJson<Record<string, string>>('resolve.json', {});
 
-  await buildDatasetInBrowser('sample', titles, {
+  await buildDatasetInBrowser('collection', titles, {
     force: process.argv.includes('--force'),
     cache,
     onProgress: (p) => console.log(p.message),
@@ -56,7 +56,7 @@ async function main(): Promise<void> {
   writeJson('films.json', cache.films);
   writeJson('people.json', cache.people);
   writeJson('resolve.json', cache.resolve);
-  console.log(`${titles.length} films in data/cache/. Now run: npm run build:sample`);
+  console.log(`${titles.length} films in data/cache/. Now run: npm run build:collection`);
 }
 
 main().catch((err) => {

@@ -1,12 +1,17 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, type Page } from '@playwright/test';
+import { listFingerprint } from '../src/linkedList';
+import type { DatesDataset } from '../src/engine/types';
 
 export const TEST_TODAY = new Date(2027, 1, 20, 12);
+export const DATES_JSON = path.join(process.cwd(), 'lists/collection/dates.json');
+const collectionDates: DatesDataset = JSON.parse(readFileSync(DATES_JSON, 'utf8'));
 
-/** Bundled sample list, as of the ranking-union `lists/sample`. */
+/** Stable fixture dates and the current collection's membership. */
 export const SAMPLE = {
-  fingerprint: '12w4vpo',
-  filmCount: 560,
+  fingerprint: listFingerprint(collectionDates.titles),
+  filmCount: collectionDates.meta.title_count,
   firstTitle: 'The Shawshank Redemption',
   networkDate: '2026-11-27',
   stAndrew: '2026-11-29',
@@ -25,7 +30,6 @@ export const SPARSE = {
   neighbor: { id: 'tt23289160', title: 'Godzilla Minus One' },
 } as const;
 
-export const DATES_JSON = path.join(process.cwd(), 'lists/sample/dates.json');
 export const SPARSE_DATES = path.join(process.cwd(), 'e2e/fixtures/sparse-dates.json');
 
 export function listButton(page: Page) {
@@ -89,13 +93,13 @@ export async function importSampleList(page: Page) {
   await waitForCard(page);
 }
 
-export async function importSparseList(page: Page, includeSample = false) {
+export async function importSparseList(page: Page, includeCollection = false) {
   await openImportForm(page);
   await page.locator('input[type=file]').setInputFiles(SPARSE_DATES);
   await expect(page.locator('.dropzone-main')).toHaveText('sparse-dates.json');
   await page.getByRole('button', { name: 'Restore backup' }).click();
   await waitForCard(page);
-  if (!includeSample) {
+  if (!includeCollection) {
     await openYourList(page);
     await page.getByRole('checkbox', { name: 'Include the Film for the Day collection' }).uncheck();
     await listButton(page).click();

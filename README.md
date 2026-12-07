@@ -4,7 +4,7 @@ A client-side film recommendation engine based on calendar dates. It works with 
 
 Runs **100% in the browser** as a static Single Page Application (Vite + React + TypeScript) designed for zero-cost hosting on **GitHub Pages**.
 
-The app starts with the Film for the Day collection of 560 films from 2023 or earlier (`sample`), drawn from top-rated lists on IMDb, TMDB, Letterboxd and Filmweb plus a few themed-day titles. It has a film on every day of the year. Your own list takes priority. On days without a match from it, the bundled collection supplies a recommendation. Turn off **Include the Film for the Day collection** under **Your list → Recommendations** to get recommendations only from your list. It's stored in your browser's `IndexedDB` and never uploaded anywhere.
+The app starts with the Film for the Day collection. It includes feature films released at least a year ago, chosen from IMDb, Letterboxd, and Filmweb rankings and for their fit with particular dates. Films sourced only from Filmweb appear for Polish homes. Your own list takes priority. On days without a match from it, the collection supplies a recommendation. Turn off **Include the Film for the Day collection** under **Your list → Recommendations** to get recommendations only from your list. Your list stays in your browser's IndexedDB.
 
 ## Quick start
 
@@ -20,12 +20,18 @@ npm test         # run engine unit tests (Vitest)
 npm run build    # build static bundle into dist/
 npm run report:schedule # measure the collection's daily picks in each home region
 
-npm run suggest:sample   # propose films that would give the sample a strong reason on more days
-npm run refresh:sample   # fetch the sample's films and people from Wikidata into data/cache/ (-- --force to refetch all)
-npm run build:sample     # rebuild lists/sample/ from data/cache/ and the curated overrides
+npm run suggest:collection   # propose films that would address weak days and uncovered occasions across homes
+npm run refresh:collection   # fetch the collection's films and people from Wikidata into data/cache/ (-- --force to refetch all)
+npm run build:collection     # rebuild lists/collection/ from data/cache/ and the curated overrides
 ```
 
-The sample's films are listed in `scripts/sample-films.ts`. To change them, run `suggest:sample`, add the picks you want to that file, then `refresh:sample` and `build:sample`. A themed day no film is tied to on Wikidata can get one by hand: a line in `data/overrides/story_dates.json` and the film in `sample-films.ts`. A test holds the sample to its coverage (`scripts/sample-coverage.ts`).
+Edit `scripts/collection-films.ts` to curate the collection. Run `npm run suggest:collection -- --year 2027` to find candidates that address weak daily picks and uncovered occasions across the four home settings. Review the suggestions, add eligible films, then run `refresh:collection`, `build:collection`, and `report:schedule`. A confirmed story date can go in `data/overrides/story_dates.json`. The build checks release age, feature length (more than 40 minutes) and known ineligible genres. Curators also verify that each title is a film, including when a source has missing or inaccurate metadata. [Academy feature-length definition](https://www.oscars.org/oscars/rules-eligibility)
+
+### Local ranking snapshots
+
+The existing snapshots were dated 29 November 2026. They contain one JSON file per ranked film with its source, chart URL, rank, title, year and cross-referenced IDs. Their original capture method is undocumented. For a refresh, use an export or data you have permission to reuse, normalize one row per film and put it under `data/rankings/imdb`, `data/rankings/letterboxd`, or `data/rankings/filmweb`. The suggestion tool matches the row's `source` and `imdb_id`. Verify the IMDb ID against the title and year before adding the row. The site does not publish the source rankings, and the suggestion tool reads them from disk. [IMDb data-use terms](https://help.imdb.com/article/imdb/general-information/can-i-use-imdb-data-in-my-software/G5JTRESSHJBBHTGX) · [Letterboxd terms](https://letterboxd.com/legal/terms-of-use/) · [Filmweb terms](https://www.filmweb.pl/regulations)
+
+IMDb offers official datasets for qualifying personal, non-commercial use. Check permission for the intended use before obtaining fresh chart data from any of the three services. Raw ranking inputs stay gitignored. Wikidata supplies additional candidates for weak dates. Use `polishOnly: true` when a film's sole ranking source is Filmweb.
 
 `npm run report:schedule` uses 2026 as a fixed baseline. Pass another year with `npm run report:schedule -- 2028`. It runs offline and compares each home's daily picks with the current picker run for the same dates in the previous year. A strong reason is an exact premiere, story or calendar occasion, or a date tied to a director, lead actor, writer or composer. The variety counts are per showing, so a co-production counts once for each country.
 
@@ -64,7 +70,7 @@ A browser holds one list. Open **Library** and choose **Add yours**. If you alre
 3. **Plain text list of `tt…` IDs or IMDb URLs**.
 4. **A `dates.json` backup** (instant import with zero network calls). "Download backup" saves your list this way, without the dates you hid, to restore it later or on another device.
 
-Building a new list replaces the one you have, with its hidden dates. TV series are left out, and anything that couldn't be read or matched is named after the build. **Rebuild** fetches every fact again from Wikidata; **Remove** deletes it from the browser and brings the sample back.
+Building a new list replaces the one you have, with its hidden dates. TV series are left out, and anything that couldn't be read or matched is named after the build. **Rebuild** fetches every fact again from Wikidata; **Remove** deletes it from the browser and brings the collection back.
 
 ## Date sources
 
@@ -89,10 +95,10 @@ The card shows only films with a date on the day itself. Each film is scored by 
 ```
 src/engine/                # TypeScript core (pick, build, wikidata, adapters, themed, IndexedDB storage)
 src/components/            # React UI components (TitleCard, DayStrip, ListView, ListsPanel, Preferences, FilmDetailModal)
-lists/sample/              # Demo list bundled with the app
+lists/collection/              # Collection bundled with the app
 data/overrides/            # Curated story dates and premiere corrections
 data/calendar/             # Holiday and themed-day calendar
-data/cache/                # Wikidata facts for the sample and suggest:sample's candidates (not committed)
-scripts/                   # suggest:sample, refresh:sample, build:sample and the sample's film list
+data/cache/                # Wikidata facts for the collection and suggest:collection's candidates (not committed)
+scripts/                   # suggest:collection, refresh:collection, build:collection and the curated film list
 samples/                   # Sample Letterboxd CSV for testing imports
 ```

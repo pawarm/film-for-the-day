@@ -10,6 +10,7 @@ export type PrefKey =
   | 'theme'
   | 'filmSort'
   | 'showExtras'
+  /** Persisted key for the collection fallback preference. */
   | 'includeSample'
   | 'revealedDay'
   | `seenFilm.${string}`

@@ -1,54 +1,17 @@
 import collectionCountries from '../data/collection-countries.json';
-import sampleDates from '../lists/sample/dates.json';
-import { leadOf } from '../src/cardContent';
-import { addDays, type CalDate } from '../src/engine/calendar';
-import { isPrimaryDate } from '../src/engine/judgment';
-import { collect } from '../src/engine/pick';
-import { HOME_REGION_OPTIONS, type HomeRegion } from '../src/engine/region';
-import { hasDayOccasion } from '../src/engine/scoring';
+import collectionDates from '../lists/collection/dates.json';
+import type { CalDate } from '../src/engine/calendar';
+import { collectionFilmsInRegion, HOME_REGION_OPTIONS } from '../src/engine/region';
 import { withCurrentCalendarNames } from '../src/engine/themed';
 import { withoutSeries } from '../src/engine/titleTypes';
-import type { PickResult, TitleRecord } from '../src/engine/types';
+import type { TitleRecord } from '../src/engine/types';
+
+import { pickYear, reasonStrength, type DailyPick } from './collection-coverage';
 
 const BASELINE_YEAR = 2026;
 const DIRECTOR_WINDOW_DAYS = 7;
 const countriesByFilm: Readonly<Record<string, readonly string[] | undefined>> =
   collectionCountries;
-
-interface DailyPick {
-  date: CalDate;
-  pick: PickResult | null;
-}
-
-function pickYear(films: TitleRecord[], year: number, region: HomeRegion): DailyPick[] {
-  const days: DailyPick[] = [];
-  for (
-    let date: CalDate = { year, month: 1, day: 1 };
-    date.year === year;
-    date = addDays(date, 1)
-  ) {
-    days.push({ date, pick: leadOf(collect(films, date, undefined, region)) });
-  }
-  return days;
-}
-
-function reasonStrength({ film, reasons }: PickResult): 'strong' | 'weak' | 'nearby' | 'wildcard' {
-  if (reasons.length === 0) return 'wildcard';
-  const exact = reasons.filter((reason) => reason.delta === 0);
-  if (exact.length === 0) return 'nearby';
-  const strong =
-    hasDayOccasion(exact) ||
-    exact.some((reason) => {
-      if (reason.kind === 'thematic') return false;
-      if (isPrimaryDate(reason, film)) return true;
-      return (
-        (reason.kind === 'birth' || reason.kind === 'death') &&
-        !!reason.person &&
-        (reason.role === 'writer' || reason.role === 'composer')
-      );
-    });
-  return strong ? 'strong' : 'weak';
-}
 
 function monthDay(date: CalDate): number {
   return date.month * 100 + date.day;
@@ -158,11 +121,14 @@ if (extraArgs.length || (yearArg !== undefined && !/^[1-9]\d{3}$/.test(yearArg))
   process.exitCode = 1;
 } else {
   const year = yearArg === undefined ? BASELINE_YEAR : Number(yearArg);
-  const films = withCurrentCalendarNames(withoutSeries(sampleDates.titles as TitleRecord[]).films);
+  const films = withCurrentCalendarNames(
+    withoutSeries(collectionDates.titles as TitleRecord[]).films
+  );
   console.log(`Collection schedule report for ${year} (current picker, ${films.length} films)`);
   console.log(`Same-date comparison uses the current picker for ${year - 1}.`);
   for (const { id, label } of HOME_REGION_OPTIONS) {
     console.log(`\n${label} (${id})`);
-    printSummary(pickYear(films, year, id), pickYear(films, year - 1, id));
+    const visible = collectionFilmsInRegion(films, id);
+    printSummary(pickYear(visible, year, id), pickYear(visible, year - 1, id));
   }
 }

@@ -1,16 +1,3 @@
-/**
- * Proposes films to add to the sample, so it has a good reason on as many days
- * as possible. Run: npm run suggest:sample [-- --add 18 --min-links 50 --fill-links 70]
- *
- * 1. Candidates: well-known films on Wikidata (by how many Wikipedias have an
- *    article on them), plus films whose subject or genre is a themed day.
- * 2. Their facts are fetched once into data/cache/candidates/ (only the
- *    director's and top three actors' dates, to go easy on Wikidata).
- * 3. Themed days the sample misses are covered first, then films are added one
- *    at a time, each time the one that fills the most days still empty.
- *
- * Only strong reasons count (see sample-coverage.ts). Nothing is changed: add the picks you want to scripts/sample-films.ts.
- */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,18 +8,21 @@ import type {
   ThemedDay,
   TitleRecord,
 } from '../src/engine/types';
-import { filmCoverage, keyPeople, listCoverage, themedDaysIn } from './sample-coverage';
-import type { HomeRegion } from '../src/engine/region';
-import { SAMPLE } from './sample-films';
+import { filmCoverage, pickYear, reasonStrength, themedDaysIn } from './collection-coverage';
+import { formatIsoDate, todayCalDate } from '../src/engine/calendar';
+import { collectionFilmsInRegion, HOME_REGION_OPTIONS } from '../src/engine/region';
+import { hasDayOccasion } from '../src/engine/scoring';
+import { readRankingSources } from './collection-rankings';
+import { isFeatureFilm, isReleasedAtLeastAYearAgo } from './collection-rules';
+import { COLLECTION } from './collection-films';
 import { useWikidataFetch } from './wikidata-fetch';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cacheDir = join(root, 'data/cache/candidates');
-const YEAR = 2027;
 const FILM_BATCH = 40;
 const PEOPLE_BATCH = 80;
 
-useWikidataFetch('film-for-the-day-sample-suggest/1.0');
+useWikidataFetch('film-for-the-day-collection-suggest/1.0');
 
 function arg(name: string, fallback: number): number {
   const i = process.argv.indexOf(`--${name}`);
@@ -58,16 +48,8 @@ interface Candidate {
 
 type Wikidata = typeof import('../src/engine/wikidata');
 
-/**
- * Films for themed days the queries above miss, by IMDb id. They are only used
- * for a themed day they match; the printed title shows whether the id is right.
- */
-const EXTRA_CANDIDATES = [
-  'tt0817230', // Valentine's Day (2010)
-];
-
-/** Feature film, animated film, documentary: one query each keeps every query quick. */
-const FILM_CLASSES = ['Q11424', 'Q202866', 'Q93204'];
+/** Film and animated film classes for the discovery pool. */
+const FILM_CLASSES = ['Q11424', 'Q202866'];
 
 function candidateRows(rows: Awaited<ReturnType<Wikidata['runSparql']>>): Candidate[] {
   return rows
@@ -116,7 +98,7 @@ LIMIT 400`;
   return candidateRows(await wd.runSparql(q));
 }
 
-/** Letterboxd slugs (P6127) for the picks, so they can go straight into sample-films.ts. */
+/** Letterboxd slugs (P6127) for the picks, so they can go straight into collection-films.ts. */
 async function letterboxdSlugs(wd: Wikidata, ids: string[]): Promise<Record<string, string>> {
   if (ids.length === 0) return {};
   const q = `
@@ -180,12 +162,73 @@ async function fetchMissing(
   }
 }
 
+async function candidateRuntimes(wd: Wikidata, qids: string[]): Promise<Record<string, number>> {
+  const runtimes = readJson<Record<string, number>>('runtimes.json', {});
+  const missing = [...new Set(qids)].filter(
+    (qid) => /^Q\d+$/.test(qid) && runtimes[qid] === undefined
+  );
+  for (const batch of wd.chunks(missing, FILM_BATCH)) {
+    const rows = await wd.runSparql(`SELECT ?film (MAX(?minutes) AS ?runtime) WHERE {
+      VALUES ?film { ${batch.map((qid) => `wd:${qid}`).join(' ')} }
+      FILTER NOT EXISTS {
+        VALUES ?excluded { wd:Q24862 wd:Q93204 wd:Q430525 wd:Q7889 }
+        ?film wdt:P31|wdt:P136 ?excluded .
+      }
+      ?film p:P2047/psv:P2047 ?quantity .
+      ?quantity wikibase:quantityAmount ?minutes ; wikibase:quantityUnit wd:Q7727 .
+    } GROUP BY ?film`);
+    for (const qid of batch) runtimes[qid] = 0;
+    for (const row of rows) {
+      const qid = row.film?.value.split('/').pop();
+      if (qid) runtimes[qid] = Number(row.runtime?.value ?? 0);
+    }
+    writeJson('runtimes.json', runtimes);
+    await wd.sleep(900);
+  }
+  return runtimes;
+}
+
 async function main(): Promise<void> {
   const add = arg('add', 18);
   const minLinks = arg('min-links', 50);
   // Filling empty days takes only films most people know; a themed day takes the best-known fit.
   const fillLinks = arg('fill-links', 70);
-  const region: HomeRegion = 'PL';
+  const today = todayCalDate();
+  const year = arg('year', today.year + 1);
+  if (!Number.isInteger(year) || year < 1000 || year > 9999) {
+    throw new Error('Provide a four-digit year with --year.');
+  }
+  const collectionData = JSON.parse(
+    readFileSync(join(root, 'lists/collection/dates.json'), 'utf8')
+  ) as {
+    titles: TitleRecord[];
+  };
+  const homes = HOME_REGION_OPTIONS.map(({ id }) => {
+    const themed = themedDaysIn(year, id);
+    const days = pickYear(collectionFilmsInRegion(collectionData.titles, id), year, id);
+    const weak = new Set(
+      days
+        .filter(({ pick }) => !pick || reasonStrength(pick) !== 'strong')
+        .map(({ date }) => formatIsoDate(date))
+    );
+    const missingThemes = new Set(
+      days
+        .filter(
+          ({ date, pick }) =>
+            themed.has(formatIsoDate(date)) && (!pick || !hasDayOccasion(pick.reasons))
+        )
+        .map(({ date }) => formatIsoDate(date))
+    );
+    console.log(
+      `${id} ${year}: ${weak.size} days without a strong lead, ${missingThemes.size} themed days without an occasion.`
+    );
+    return { id, themed, weak, missingThemes };
+  });
+
+  if (add <= 0 || homes.every(({ weak, missingThemes }) => !weak.size && !missingThemes.size))
+    return;
+
+  const rankings = readRankingSources(join(root, 'data/rankings'));
 
   // Imported after the fetch wrapper so every request carries the User-Agent.
   const wd = await import('../src/engine/wikidata');
@@ -193,7 +236,7 @@ async function main(): Promise<void> {
   const { loadDefaultCalendar } = await import('../src/engine/themed');
 
   const calendar = loadDefaultCalendar();
-  const inSample = new Set(SAMPLE.map((s) => s.id));
+  const inCollection = new Set(COLLECTION.map((s) => s.id));
 
   let candidates = readJson<Candidate[] | null>('pool.json', null);
   if (!candidates) {
@@ -209,17 +252,17 @@ async function main(): Promise<void> {
     candidates = [...byId.values()];
     writeJson('pool.json', candidates);
   }
-  for (const id of EXTRA_CANDIDATES)
-    if (!candidates.some((c) => c.id === id)) candidates.push({ id, links: 0 });
-  candidates = candidates.filter((c) => !inSample.has(c.id));
+  const knownIds = new Set(candidates.map((candidate) => candidate.id));
+  for (const id of rankings.keys()) {
+    if (!knownIds.has(id)) candidates.push({ id, links: 0 });
+  }
+  candidates = candidates.filter((c) => !inCollection.has(c.id));
   console.log(`${candidates.length} candidates.`);
 
   const films = readJson<Record<string, FilmCacheRecord>>('films.json', {});
   const people = readJson<Record<string, PersonCacheRecord>>('people.json', {});
   await fetchMissing(wd, candidates, films, people);
   candidates = candidates.filter((c) => films[c.id] && !films[c.id].is_series);
-
-  const themedOn = themedDaysIn(YEAR, region);
 
   // The title and year come from Wikidata when the build sees the id as the title.
   const toTitle = (c: Candidate): ImportedTitle & { id: string } => ({
@@ -231,82 +274,79 @@ async function main(): Promise<void> {
     source: 'suggest',
   });
 
-  // The sample as it is, with every person's dates it holds.
-  const sampleData = JSON.parse(readFileSync(join(root, 'lists/sample/dates.json'), 'utf8')) as {
-    titles: TitleRecord[];
-  };
-  const { strong: covered, themed: themedCovered } = listCoverage(sampleData.titles, YEAR, region);
-  const before = covered.size;
-
-  const scored = candidates.map((c) => {
+  const runtimes = await candidateRuntimes(
+    wd,
+    candidates.map(({ id }) => films[id].qid).filter((qid): qid is string => !!qid)
+  );
+  const scored = candidates.flatMap((c) => {
     const film = films[c.id];
     const rec = buildOneRecord(toTitle(c), film, people);
-    // The built record names its directors and cast as the card does, in Wikidata's order.
-    return {
-      c,
-      rec,
-      ...filmCoverage(rec, keyPeople(rec.directors ?? [], rec.cast ?? []), YEAR, region, themedOn),
-    };
+    const runtimeMinutes = runtimes[film.qid ?? ''] ?? 0;
+    if (!isFeatureFilm(rec, runtimeMinutes) || !isReleasedAtLeastAYearAgo(rec, today)) return [];
+    const sources = rankings.get(c.id);
+    const polishOnly = sources?.size === 1 && sources.has('filmweb');
+    const coverage = homes
+      .filter(({ id }) => !polishOnly || id === 'PL')
+      .map((home) => ({
+        home,
+        ...filmCoverage(rec, year, home.id, home.themed),
+      }));
+    return [{ c, rec, runtimeMinutes, polishOnly, coverage, rankingCount: sources?.size ?? 0 }];
   });
 
-  const picks: Array<{ entry: (typeof scored)[number]; gained: number; why: string }> = [];
-  const take = (entry: (typeof scored)[number], why: string) => {
-    const gained = [...entry.strong].filter((d) => !covered.has(d)).length;
-    entry.strong.forEach((d) => covered.add(d));
-    entry.themed.forEach((d) => themedCovered.add(d));
-    picks.push({ entry, gained, why });
-  };
-  const newDays = (e: (typeof scored)[number]) =>
-    [...e.strong].filter((d) => !covered.has(d)).length;
-  const byValue = (a: (typeof scored)[number], b: (typeof scored)[number]) =>
-    newDays(b) - newDays(a) || b.c.links - a.c.links;
-
-  const byFame = (a: (typeof scored)[number], b: (typeof scored)[number]) =>
-    b.c.links - a.c.links || newDays(b) - newDays(a);
-
-  // Themed days first, in calendar order, each with the best-known film for it.
-  for (const [iso, day] of [...themedOn.entries()].sort()) {
-    if (themedCovered.has(iso) || picks.length >= add) continue;
-    const options = scored
-      .filter((e) => e.themed.has(iso) && !picks.some((p) => p.entry === e))
-      .sort(byFame);
-    if (options[0]) take(options[0], `${day.name}`);
-  }
-  // Then, among well-known films, whatever fills the most empty days.
+  const picks: typeof scored = [];
   while (picks.length < add) {
-    const best = scored
-      .filter((e) => e.c.links >= fillLinks && !picks.some((p) => p.entry === e))
-      .sort(byValue)[0];
-    if (!best || newDays(best) === 0) break;
-    take(best, 'fills empty days');
+    const [best] = scored
+      .filter((entry) => !picks.includes(entry))
+      .map((entry) => ({
+        entry,
+        strong: entry.coverage.reduce(
+          (count, { home, strong }) =>
+            count + [...strong].filter((date) => home.weak.has(date)).length,
+          0
+        ),
+        themed: entry.coverage.reduce(
+          (count, { home, themed }) =>
+            count + [...themed].filter((date) => home.missingThemes.has(date)).length,
+          0
+        ),
+      }))
+      .filter(
+        ({ entry, strong, themed }) =>
+          themed || (strong && (entry.rankingCount || entry.c.links >= fillLinks))
+      )
+      .sort(
+        (a, b) =>
+          b.strong - a.strong ||
+          b.themed - a.themed ||
+          b.entry.rankingCount - a.entry.rankingCount ||
+          (b.entry.rec.imdb_rating ?? 0) - (a.entry.rec.imdb_rating ?? 0) ||
+          b.entry.c.links - a.entry.c.links ||
+          a.entry.c.id.localeCompare(b.entry.c.id)
+      );
+    if (!best) break;
+    const { entry, strong, themed } = best;
+    for (const coverage of entry.coverage) {
+      for (const date of coverage.strong) coverage.home.weak.delete(date);
+      for (const date of coverage.themed) coverage.home.missingThemes.delete(date);
+    }
+    console.log(
+      `${entry.rec.title} (${entry.rec.year}) ${entry.c.id}, ${strong} strong and ${themed} themed gaps across homes`
+    );
+    picks.push(entry);
   }
 
-  console.log(
-    `\nStrong days in ${YEAR} (${region} home): ${before} now, ${covered.size} with ${picks.length} more films.\n`
-  );
-  for (const { entry, gained, why } of picks) {
-    const { c } = entry;
-    const { title, year } = entry.rec;
-    console.log(
-      `+${String(gained).padStart(3)}  ${title} (${year ?? '?'})  ${c.id}  ${c.links ? `${c.links} wikis` : 'hand-picked'}  — ${why}`
-    );
-  }
-  const missingThemed = [...themedOn.entries()]
-    .filter(([iso]) => !themedCovered.has(iso))
-    .map(([, d]) => d.name);
-  console.log(
-    `\nThemed days still without a film: ${missingThemed.length ? missingThemed.join(', ') : 'none'}`
-  );
-  console.log('\nFor scripts/sample-films.ts:');
+  if (!picks.length) return;
+  console.log('\nFor scripts/collection-films.ts:');
   const slugs = await letterboxdSlugs(
     wd,
-    picks.map((p) => p.entry.c.id)
+    picks.map(({ c }) => c.id)
   );
-  for (const { entry } of picks) {
-    const { c, rec } = entry;
-    const lb = slugs[c.id] ? `, letterboxd: '${slugs[c.id]}'` : '';
+  for (const { c, rec, runtimeMinutes, polishOnly } of picks) {
+    const lb = slugs[c.id] ? `, letterboxd: ${JSON.stringify(slugs[c.id])}` : '';
+    const homes = polishOnly ? ', polishOnly: true' : '';
     console.log(
-      `  { id: '${c.id}', title: ${JSON.stringify(rec.title)}, year: ${rec.year}${lb} },`
+      `  { id: '${c.id}', title: ${JSON.stringify(rec.title)}, year: ${rec.year}, runtimeMinutes: ${runtimeMinutes}${lb}${homes} },`
     );
   }
 }
