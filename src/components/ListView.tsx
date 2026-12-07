@@ -6,6 +6,7 @@ import { localTitle, type HomeRegion } from '../engine/region';
 import { COLLECTION_NAME, YOUR_LIST_LABEL, type StoredList } from '../engine/storage';
 import type { TitleRecord } from '../engine/types';
 import { readPref, writePref } from '../prefs';
+import type { WatchHistory } from '../watchHistory';
 
 interface ListViewProps {
   visible?: boolean;
@@ -15,6 +16,8 @@ interface ListViewProps {
   list: StoredList;
   titles: TitleRecord[];
   seenFilms: Record<string, string>;
+  watchedDays?: WatchHistory['watchedDays'];
+  onHistoryRestored?: () => void;
   onMarkUnseen: (id: string) => void;
   homeRegion: HomeRegion;
   includeCollection: boolean;
@@ -74,6 +77,8 @@ export const ListView: React.FC<ListViewProps> = ({
   list,
   titles,
   seenFilms,
+  watchedDays,
+  onHistoryRestored,
   onMarkUnseen,
   homeRegion,
   includeCollection,
@@ -291,6 +296,8 @@ export const ListView: React.FC<ListViewProps> = ({
       <div {...panelProps('lists')} tabIndex={0}>
         <ListsPanel
           list={list}
+          history={{ seenFilms, watchedDays: watchedDays ?? {} }}
+          onHistoryRestored={onHistoryRestored}
           homeRegion={homeRegion}
           includeCollection={includeCollection}
           onIncludeCollectionChange={onIncludeCollectionChange}

@@ -15,8 +15,6 @@ export interface DateSheetRow {
   next: CalDate | null;
   daysAway: number;
   primary: boolean;
-  /** True when every date in the row is hidden. */
-  hidden: boolean;
 }
 
 function releaseDayKey(item: DateEntry): string | null {
@@ -88,7 +86,6 @@ export function dateSheetRows(
         next,
         daysAway: next ? diffDays(next, from) : Infinity,
         primary: true,
-        hidden: items.every((d) => d.hidden),
       };
     })
     .sort((a, b) => a.daysAway - b.daysAway);
@@ -96,10 +93,8 @@ export function dateSheetRows(
 
 /**
  * How many date rows the detail sheet is showing. Same rules as the sheet:
- * dates that count where you live, duplicate premieres folded into one row,
- * hidden rows left out. The films list uses this, so the two numbers agree
- * before and after a row is hidden.
+ * dates that count where you live and duplicate premieres folded into one row.
  */
 export function shownDateCount(film: TitleRecord, from: CalDate, region: HomeRegion): number {
-  return dateSheetRows(film, from, region).filter((row) => !row.hidden).length;
+  return dateSheetRows(film, from, region).length;
 }

@@ -16,6 +16,23 @@ export interface WatchHistory {
   watchedDays: Record<string, WatchedDay>;
 }
 
+export function isStoredPick(pick: PickResult | undefined): pick is PickResult {
+  return (
+    typeof pick?.film?.id === 'string' &&
+    typeof pick.film.title === 'string' &&
+    Array.isArray(pick.film.dates) &&
+    Array.isArray(pick.reasons) &&
+    (pick.reasons.length > 0 || pick.kind === 'wildcard') &&
+    pick.reasons.every(
+      (reason) =>
+        reason &&
+        typeof reason.kind === 'string' &&
+        typeof reason.text === 'string' &&
+        Number.isFinite(reason.delta)
+    )
+  );
+}
+
 /** Old marks are plain film titles. Completed screenings carry their card too. */
 export function parseWatchedDay(raw: string, filmId: string): WatchedDay | null {
   try {
@@ -25,10 +42,8 @@ export function parseWatchedDay(raw: string, filmId: string): WatchedDay | null 
       record.version !== 1 ||
       typeof record.date !== 'string' ||
       !Number.isFinite(record.watchedAt) ||
-      record.pick?.film?.id !== filmId ||
-      typeof record.pick.film.title !== 'string' ||
-      !Array.isArray(record.pick.reasons) ||
-      (record.pick.reasons.length === 0 && record.pick.kind !== 'wildcard') ||
+      !isStoredPick(record.pick) ||
+      record.pick.film.id !== filmId ||
       typeof record.shareUrl !== 'string'
     )
       return null;

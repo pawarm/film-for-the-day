@@ -36,7 +36,7 @@ export function nextFilmDate(
 ): NextFilmDate | null {
   let best: NextFilmDate | null = null;
   for (const item of film.dates || []) {
-    if (item.hidden || !dateVisibleInRegion(item, region)) continue;
+    if (!dateVisibleInRegion(item, region)) continue;
     if (!isKeptDate(item, film)) continue;
     const date = nextOccurrence(item, from);
     if (!date) continue;

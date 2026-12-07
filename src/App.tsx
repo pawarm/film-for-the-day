@@ -20,10 +20,10 @@ import {
   diffDays,
   formatIsoDate,
   oldestBrowseDate,
+  parseIsoDateString,
   todayCalDate,
 } from './engine/calendar';
 import { createSchedule, schedulePicks } from './engine/schedule';
-import { applyDateEdits } from './engine/dateEdits';
 import { withCurrentCalendarNames } from './engine/themed';
 import {
   collectionFilmsInRegion,
@@ -31,21 +31,22 @@ import {
   writeHomeRegion,
   type HomeRegion,
 } from './engine/region';
-import { COLLECTION_NAME, COLLECTION_LIST_KEY, YOUR_LIST_LABEL } from './engine/storage';
+import { COLLECTION_NAME, YOUR_LIST_LABEL } from './engine/storage';
 import { hasExtras, leadOf } from './cardContent';
 import { withoutSeries } from './engine/titleTypes';
-import { isHomeScreenApp, parseBootSearch } from './urlState';
+import { isHomeScreenApp, parseBootSearch, parseShareSearch, shareHref } from './urlState';
 import { withViewTransition } from './viewTransition';
-import { useDateEdits } from './useDateEdits';
 import { useShareLink } from './useShareLink';
 import { useYourList } from './useYourList';
 import { readPref, writePref } from './prefs';
 import { useSeenFilms } from './useSeenFilms';
-import { useDailyReveal } from './useDailyReveal';
+import { useDailyReveal, type OpenedFilm } from './useDailyReveal';
+import { useWelcomeProgress } from './useWelcomeProgress';
 import { useFilmDetailHistory } from './useFilmDetailHistory';
 import type { SharedFilm } from './useSharedFilm';
 import { sharedFilmPicks } from './sharedFilm';
 import type { PickResult } from './engine/types';
+import type { WatchedDay } from './watchHistory';
 
 // The list page carries the list builder (CSV parsing, Wikidata): load it
 // only when someone opens it, so the title card starts quicker.
@@ -82,10 +83,27 @@ function useToday() {
   return today;
 }
 
+/** Backups can be restored on a different deployment of the app. */
+function watchedFilmUrl(day: WatchedDay): string {
+  let fingerprint: string | null = null;
+  try {
+    fingerprint = parseShareSearch(new URL(day.shareUrl, window.location.href).search).fingerprint;
+  } catch {
+    // The film and date are available even if a legacy URL is malformed.
+  }
+  const { kind } = day.pick;
+  return shareHref(window.location, parseIsoDateString(day.date), {
+    film: day.pick.film.id,
+    fingerprint,
+    fallback: kind === 'nearby' || kind === 'wildcard' ? kind : undefined,
+  });
+}
+
 export const App: React.FC = () => {
   const today = useToday();
   const todayIso = formatIsoDate(today);
-  const { revealed, reveal } = useDailyReveal(todayIso);
+  const { revealed, openedFilm, remember, reveal } = useDailyReveal(todayIso);
+  useWelcomeProgress(todayIso);
   const [homeScreen] = useState(isHomeScreenApp);
   const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen, today));
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
@@ -96,14 +114,15 @@ export const App: React.FC = () => {
     writePref('includeSample', enabled ? 'yes' : 'no');
     setIncludeCollection(enabled);
   };
-  const { seenFilms, watchedDays, markSeen, markUnseen, finishDay } = useSeenFilms();
-  const completedDay = watchedDays[todayIso];
+  const { seenFilms, watchedDays, refreshHistory, markSeen, markUnseen, finishDay } =
+    useSeenFilms();
   const [lastSeen, setLastSeen] = useState<{
     id: string;
     title: string;
     iso: string;
     shared: SharedFilm | null;
     url: string;
+    opened?: OpenedFilm;
   } | null>(null);
   const [view, setView] = useState<View>('card');
   const [libraryTab, setLibraryTab] = useState<ListTab>('titles');
@@ -172,8 +191,7 @@ export const App: React.FC = () => {
     refresh: refreshList,
   } = useYourList(includeCollection);
   const iso = formatIsoDate(selectedDate);
-  const dateEdits = useDateEdits(activeList.name, activeList.dataset);
-  const collectionDateEdits = useDateEdits(COLLECTION_LIST_KEY);
+  const completedDay = watchedDays[iso];
 
   const selectHomeRegion = useCallback((region: HomeRegion) => {
     writeHomeRegion(region);
@@ -184,17 +202,14 @@ export const App: React.FC = () => {
   const titles = useMemo(() => {
     const films = withoutSeries(activeList.dataset?.titles || []).films;
     const visible = activeList.isBuiltin ? collectionFilmsInRegion(films, homeRegion) : films;
-    return applyDateEdits(withCurrentCalendarNames(visible), dateEdits);
-  }, [activeList, dateEdits, homeRegion]);
+    return withCurrentCalendarNames(visible);
+  }, [activeList, homeRegion]);
   const collectionTitles = useMemo(
     () =>
-      applyDateEdits(
-        withCurrentCalendarNames(
-          collectionFilmsInRegion(collection?.dataset?.titles ?? [], homeRegion)
-        ),
-        collectionDateEdits
+      withCurrentCalendarNames(
+        collectionFilmsInRegion(collection?.dataset?.titles ?? [], homeRegion)
       ),
-    [collection, collectionDateEdits, homeRegion]
+    [collection, homeRegion]
   );
   const inspectedLibraryFilm =
     view === 'list' && inspectedId
@@ -257,7 +272,7 @@ export const App: React.FC = () => {
   const orderedPicks = selectedPick
     ? [selectedPick, ...picks.filter((pick) => pick !== selectedPick)]
     : picks;
-  const lead = leadOf(orderedPicks);
+  const lead = !isToday && completedDay ? completedDay.pick : leadOf(orderedPicks);
 
   const {
     ready,
@@ -299,8 +314,9 @@ export const App: React.FC = () => {
   const waitingForList = !ready || (usingCollection && !collection);
 
   const hasMatch = useCallback(
-    (date: CalDate) => getRecommendations(date).picks.length > 0,
-    [getRecommendations]
+    (date: CalDate) =>
+      Boolean(watchedDays[formatIsoDate(date)]) || getRecommendations(date).picks.length > 0,
+    [watchedDays, getRecommendations]
   );
 
   const sharedLoading = sharedHere?.status === 'loading';
@@ -312,19 +328,30 @@ export const App: React.FC = () => {
     selectedFilm === bootShare.film &&
     currentLead?.film.id === bootShare.film &&
     bootShare.film !== completedDay?.pick.film.id;
-  const showingCompletion = Boolean(isToday && completedDay && !browsingLinkedFilm);
-  const shownPicks = showingCompletion ? [completedDay.pick] : currentPicks;
-  const cardFilm = leadOf(shownPicks)?.film;
+  const showingCompletion = Boolean(completedDay && !browsingLinkedFilm);
+  const pinned =
+    isToday && openedFilm && !browsingLinkedFilm && !seenFilms[openedFilm.pick.film.id]
+      ? openedFilm
+      : null;
+  const shownPicks = showingCompletion
+    ? [completedDay.pick]
+    : pinned
+      ? [pinned.pick]
+      : currentPicks;
+  const cardLead = leadOf(shownPicks);
+  const cardFilm = cardLead?.film;
   const cardLeadId = cardFilm?.id ?? null;
   const inspectedFilm =
     view === 'card' && cardFilm?.id === inspectedId ? cardFilm : inspectedLibraryFilm;
   const cardKey = `${showingCompletion ? 'watched' : showingShared ? 'shared' : recommendationList.name}|${iso}|${homeRegion}`;
-  const recommendationSource =
+  const liveSource =
     !activeList.isBuiltin && !showingShared
       ? usingCollection
         ? COLLECTION_NAME
         : YOUR_LIST_LABEL
       : undefined;
+  const recommendationSource = pinned ? pinned.source : liveSource;
+  const recommendationUrl = pinned?.shareUrl ?? shareUrl;
   const completedSource = completedDay?.source
     ? completedDay.source === COLLECTION_NAME
       ? COLLECTION_NAME
@@ -366,8 +393,37 @@ export const App: React.FC = () => {
     !waitingForList;
 
   useEffect(() => {
-    if (linkedToday && cardLeadId && !waitingForList && !revealed) reveal();
-  }, [linkedToday, cardLeadId, waitingForList, revealed, reveal]);
+    if (
+      !isToday ||
+      view !== 'card' ||
+      !cardLead ||
+      sharedLoading ||
+      waitingForList ||
+      showingCompletion
+    )
+      return;
+    if (pinned || (openedFilm && browsingLinkedFilm && !seenFilms[openedFilm.pick.film.id])) return;
+    const film = { pick: cardLead, source: recommendationSource, shareUrl: recommendationUrl };
+    if (!revealed && linkedToday) reveal(film);
+    else if (revealed) remember(film);
+  }, [
+    isToday,
+    view,
+    cardLead,
+    sharedLoading,
+    waitingForList,
+    showingCompletion,
+    pinned,
+    openedFilm,
+    browsingLinkedFilm,
+    seenFilms,
+    recommendationSource,
+    recommendationUrl,
+    revealed,
+    linkedToday,
+    reveal,
+    remember,
+  ]);
 
   useEffect(() => {
     if (pickedDate && !archiveDate) setSelectedDate(null);
@@ -393,15 +449,18 @@ export const App: React.FC = () => {
   };
 
   const revealFilm = () => {
-    reveal((update) =>
-      withViewTransition('reveal', () => {
-        update();
-        window.requestAnimationFrame(() => {
-          shellRef.current
-            ?.querySelector<HTMLElement>('main.card .card-title')
-            ?.focus({ preventScroll: true });
-        });
-      })
+    if (!cardLead) return;
+    reveal(
+      { pick: cardLead, source: recommendationSource, shareUrl: recommendationUrl },
+      (update) =>
+        withViewTransition('reveal', () => {
+          update();
+          window.requestAnimationFrame(() => {
+            shellRef.current
+              ?.querySelector<HTMLElement>('main.card .card-title')
+              ?.focus({ preventScroll: true });
+          });
+        })
     );
   };
 
@@ -448,6 +507,10 @@ export const App: React.FC = () => {
   const handleSeen = () => {
     const lead = leadOf(shownPicks);
     if (!lead || showingCompletion || seenFilms[lead.film.id]) return;
+    const opened =
+      isToday && (!openedFilm || openedFilm.pick.film.id === lead.film.id)
+        ? { pick: lead, source: recommendationSource, shareUrl: recommendationUrl }
+        : undefined;
     markSeen(lead.film.id, lead.film.title, (update) => {
       withViewTransition('film', () => {
         update();
@@ -456,7 +519,8 @@ export const App: React.FC = () => {
           title: lead.film.title,
           iso,
           shared: sharedHere,
-          url: shareUrl,
+          url: recommendationUrl,
+          opened,
         });
         setSelectedFilm(null);
         clearShared();
@@ -482,7 +546,7 @@ export const App: React.FC = () => {
         watchedAt: Date.now(),
         pick: lead,
         source: recommendationSource,
-        shareUrl,
+        shareUrl: recommendationUrl,
       },
       (update) => {
         withViewTransition('film', () => {
@@ -501,7 +565,9 @@ export const App: React.FC = () => {
       withViewTransition('film', () => {
         update();
         setSelectedFilm(completedDay.pick.film.id);
-        window.history.replaceState(null, '', completedDay.shareUrl);
+        const url = watchedFilmUrl(completedDay);
+        remember({ pick: completedDay.pick, source: completedSource, shareUrl: url });
+        window.history.replaceState(null, '', url);
         restoreShared({
           status: 'ready',
           iso: todayIso,
@@ -522,6 +588,7 @@ export const App: React.FC = () => {
           window.history.replaceState(null, '', lastSeen.url);
           restoreShared(lastSeen.shared);
         }
+        if (isToday && lastSeen.opened) remember(lastSeen.opened);
         setSelectedFilm(lastSeen.id);
         setLastSeen(null);
       });
@@ -609,7 +676,7 @@ export const App: React.FC = () => {
                 !activeList.isBuiltin && !includeCollection ? enableCollectionFromCard : undefined
               }
               completed={showingCompletion}
-              onUndoCompleted={undoCompletedDay}
+              onUndoCompleted={isToday ? undoCompletedDay : undefined}
               onWatchedToday={
                 isToday && !completedDay && !sharedLoading ? handleWatchedToday : undefined
               }
@@ -622,7 +689,7 @@ export const App: React.FC = () => {
               showExtras={showExtras}
               homeRegion={homeRegion}
               pending={showingShared ? sharedHere?.pending : undefined}
-              shareUrl={showingCompletion ? completedDay.shareUrl : shareUrl}
+              shareUrl={showingCompletion ? watchedFilmUrl(completedDay) : recommendationUrl}
               onShiftDay={shiftDay}
               onJumpTo={selectDate}
               onInspect={openFilmDetails}
@@ -649,6 +716,8 @@ export const App: React.FC = () => {
             list={activeList}
             titles={titles}
             seenFilms={seenFilms}
+            watchedDays={watchedDays}
+            onHistoryRestored={refreshHistory}
             onMarkUnseen={markUnseen}
             includeCollection={includeCollection}
             onIncludeCollectionChange={changeIncludeCollection}

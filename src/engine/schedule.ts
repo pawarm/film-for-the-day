@@ -40,7 +40,7 @@ function candidateIndex(films: TitleRecord[], region: HomeRegion) {
   const holidays = new Map<string, TitleRecord[]>();
   for (const film of films) {
     for (const entry of film.dates ?? []) {
-      if (entry.hidden || !isKeptDate(entry, film) || !dateVisibleInRegion(entry, region)) continue;
+      if (!isKeptDate(entry, film) || !dateVisibleInRegion(entry, region)) continue;
       if (entry.holiday_name) {
         const name = entry.holiday_name;
         if (!holidays.has(name)) holidays.set(name, []);

@@ -1,4 +1,5 @@
-import type { ListDateEdits } from './dateEdits';
+import { mergeWatchHistory } from '../prefs';
+import type { WatchHistory } from '../watchHistory';
 import { LABELS_VERSION } from './labelsVersion';
 import type { DatesDataset, FilmCacheRecord, ImportedTitle, PersonCacheRecord } from './types';
 
@@ -16,6 +17,7 @@ const DB_NAME = import.meta.env.MODE === 'pages-preview' ? 'fftd_dev_db_v1' : 'f
 const DB_VERSION = 1;
 const STORE_LISTS = 'lists';
 const STORE_CACHE = 'cache';
+let clearedLegacyEdits = false;
 
 function hasIndexedDb(): boolean {
   return typeof indexedDB !== 'undefined';
@@ -33,7 +35,22 @@ function openDb(): Promise<IDBDatabase> {
         db.createObjectStore(STORE_CACHE);
       }
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => db.close();
+      if (!clearedLegacyEdits) {
+        // The overlay shares a store with the cache, so no schema upgrade is needed.
+        const cleanup = db.transaction(STORE_CACHE, 'readwrite');
+        cleanup
+          .objectStore(STORE_CACHE)
+          .delete(IDBKeyRange.bound('dateEdits:', 'dateEdits:\uffff'));
+        clearedLegacyEdits = true;
+        cleanup.onabort = () => {
+          clearedLegacyEdits = false;
+        };
+      }
+      resolve(db);
+    };
     req.onerror = () => reject(req.error);
   });
 }
@@ -43,6 +60,7 @@ async function idbGet<T>(storeName: string, key: string): Promise<T | undefined>
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, 'readonly');
+    tx.oncomplete = tx.onabort = () => db.close();
     const req = tx.objectStore(storeName).get(key);
     req.onsuccess = () => resolve(req.result as T | undefined);
     req.onerror = () => reject(req.error);
@@ -54,6 +72,7 @@ async function idbGetAll<T>(storeName: string): Promise<T[]> {
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, 'readonly');
+    tx.oncomplete = tx.onabort = () => db.close();
     const req = tx.objectStore(storeName).getAll();
     req.onsuccess = () => resolve((req.result as T[]) || []);
     req.onerror = () => reject(req.error);
@@ -69,8 +88,14 @@ async function idbPut<T>(storeName: string, value: T, key?: string): Promise<voi
       key !== undefined
         ? tx.objectStore(storeName).put(value, key)
         : tx.objectStore(storeName).put(value);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    tx.onabort = () => {
+      db.close();
+      reject(tx.error ?? req.error);
+    };
   });
 }
 
@@ -160,12 +185,12 @@ export class SharedCache {
   }
 }
 
-/** Internal key for new personal imports. Legacy keys still identify their date edits. */
+/** Internal key for new personal imports. Legacy keys still identify previously imported lists. */
 export const DEFAULT_LIST_KEY = 'watchlist';
 export const YOUR_LIST_LABEL = 'Your list';
 export const COLLECTION_NAME = 'Film for the Day collection';
 
-/** The original collection key is kept for stored date edits and old links. */
+/** The original collection key is kept for old links. */
 export const COLLECTION_LIST_KEY = 'sample';
 
 /** On screen until IndexedDB (and the collection JSON, if needed) have loaded. */
@@ -244,21 +269,21 @@ export async function readYourListRevision(): Promise<number> {
 
 export class ListChangedError extends Error {}
 
-/** Saves your list in place of any other, with the other lists' hidden and added dates. */
+/** Saves your list in place of any other. */
 export function saveYourList(
   list: StoredList,
   expectedRevision?: number,
-  replace = false
+  restoreHistory?: WatchHistory
 ): Promise<void> {
   const saved: StoredList & { title?: string } = { ...list };
   delete saved.title;
-  return writeYourList(saved, expectedRevision, replace);
+  return writeYourList(saved, expectedRevision, restoreHistory);
 }
 
 async function writeYourList(
   list: StoredList | null,
   expectedRevision?: number,
-  replace = false
+  restoreHistory?: WatchHistory
 ): Promise<void> {
   const db = await openDb();
   try {
@@ -268,7 +293,12 @@ async function writeYourList(
       const cache = tx.objectStore(STORE_CACHE);
       let conflict = false;
       tx.oncomplete = () => resolve();
-      tx.onabort = () => reject(conflict ? new ListChangedError() : tx.error);
+      let rollbackHistory: (() => void) | undefined;
+      let restoreError: unknown;
+      tx.onabort = () => {
+        rollbackHistory?.();
+        reject(conflict ? new ListChangedError() : (restoreError ?? tx.error));
+      };
 
       const keys = lists.getAllKeys();
       // Check and advance the revision in the same transaction as the list write.
@@ -280,16 +310,14 @@ async function writeYourList(
           tx.abort();
           return;
         }
-        cache.put(current + 1, LIST_REVISION_KEY);
-        if (list) {
-          lists.put(list);
-          if (replace) cache.delete(dateEditsKey(list.name));
-        }
-        for (const key of keys.result) {
-          if (typeof key === 'string' && key !== list?.name) {
-            lists.delete(key);
-            cache.delete(dateEditsKey(key));
-          }
+        try {
+          if (restoreHistory) rollbackHistory = mergeWatchHistory(restoreHistory);
+          cache.put(current + 1, LIST_REVISION_KEY);
+          if (list) lists.put(list);
+          for (const key of keys.result) if (key !== list?.name) lists.delete(key);
+        } catch (error) {
+          restoreError = error;
+          tx.abort();
         }
       };
     });
@@ -298,21 +326,7 @@ async function writeYourList(
   }
 }
 
-/** Forgets your list and its date edits: the collection shows again. */
+/** Forgets your list: the collection shows again. */
 export function clearYourList(): Promise<void> {
   return writeYourList(null);
-}
-
-function dateEditsKey(listName: string): string {
-  return `dateEdits:${listName}`;
-}
-
-export async function loadDateEdits(listName: string): Promise<ListDateEdits> {
-  try {
-    const rec = await idbGet<ListDateEdits>(STORE_CACHE, dateEditsKey(listName));
-    if (rec && typeof rec === 'object' && !Array.isArray(rec)) return rec;
-  } catch {
-    // private mode or missing store
-  }
-  return {};
 }

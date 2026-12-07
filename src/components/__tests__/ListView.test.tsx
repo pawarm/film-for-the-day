@@ -3,14 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import collectionDates from '../../../lists/collection/dates.json';
 import { ListView } from '../ListView';
-import { applyDateEdits, hideDate } from '../../engine/dateEdits';
-import { dateSheetRows } from '../../engine/dateSheet';
 import type { DatesDataset, TitleRecord } from '../../engine/types';
 import type { StoredList } from '../../engine/storage';
 
 afterEach(cleanup);
 
-const on = { year: 2026, month: 12, day: 10 };
 const sample = collectionDates as unknown as DatesDataset;
 const greenMile = sample.titles.find((t) => t.id === 'tt0120689');
 if (!greenMile) throw new Error('missing The Green Mile');
@@ -21,15 +18,6 @@ const list: StoredList = {
   dataset: null,
   updatedAt: '2026-12-03',
 };
-
-function hidePremiere(film: TitleRecord): TitleRecord {
-  const premiere = dateSheetRows(film, on, 'PL').find((row) =>
-    row.items.some((item) => item.kind === 'premiere')
-  );
-  if (!premiere) throw new Error('missing premiere row');
-  const edits = premiere.items.reduce((acc, item) => hideDate(acc, film.id, item), {});
-  return applyDateEdits([film], edits)[0];
-}
 
 function renderList(film: TitleRecord) {
   render(
@@ -90,13 +78,5 @@ describe('Film library', () => {
     } finally {
       window.matchMedia = original;
     }
-  });
-
-  it('keeps hidden dates private too', () => {
-    const hidden = hidePremiere(greenMile);
-    renderList(hidden);
-    expect(screen.getByRole('button', { name: /The Green Mile/ }).textContent).not.toMatch(
-      /\d+ dates?/
-    );
   });
 });

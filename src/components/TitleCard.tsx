@@ -406,15 +406,19 @@ export const TitleCard: React.FC<TitleCardProps> = ({
       </h1>
       {completed && (
         <p className="card-completion" role="status">
-          <span>Today’s film watched. See you tomorrow.</span>
-          <button
-            type="button"
-            className="card-link"
-            onClick={onUndoCompleted}
-            aria-label="Undo watching today"
-          >
-            Undo
-          </button>
+          <span>
+            {isToday ? 'Today’s film watched. See you tomorrow.' : 'Watched on this day.'}
+          </span>
+          {onUndoCompleted && (
+            <button
+              type="button"
+              className="card-link"
+              onClick={onUndoCompleted}
+              aria-label="Undo watching today"
+            >
+              Undo
+            </button>
+          )}
         </p>
       )}
       <div className="card-detail">

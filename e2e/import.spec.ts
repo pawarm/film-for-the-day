@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   DATES_JSON,
@@ -10,6 +11,7 @@ import {
   openFilms,
   openYourList,
   SAMPLE,
+  seenButton,
   SPARSE,
   SPARSE_DATES,
   waitForCard,
@@ -80,7 +82,57 @@ test.describe('Your list', () => {
     await expect(page.locator('.list-row-name')).toHaveText('Your list');
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download backup' }).click();
-    expect((await downloadPromise).suggestedFilename()).toBe('your-list-dates.json');
+    expect((await downloadPromise).suggestedFilename()).toBe('film-for-the-day-backup.json');
+  });
+
+  test('one backup restores the list, seen films and watched days in another browser', async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    await openCard(page, `?date=${SAMPLE.networkDate}`);
+    await importSparseList(page);
+    await openCard(page, `?date=${SAMPLE.networkDate}`);
+    await seenButton(page).click();
+    await page.clock.setFixedTime(new Date(2026, 11, 1, 12));
+    await openCard(page, '');
+    await expect(page.locator('.card-title')).toHaveText(SPARSE.neighbor.title);
+    await page.getByRole('button', { name: 'Watched today', exact: true }).click();
+    await openYourList(page);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download backup' }).click(),
+    ]);
+    const backup = await readFile(await download.path());
+
+    const other = await browser.newPage({ baseURL });
+    try {
+      await other.clock.setFixedTime(new Date(2026, 11, 2, 12));
+      await other.route(/wikidata\.org/, (route) => route.abort());
+      await openCard(other, `?date=${SPARSE.neighborDate}`);
+      await openYourList(other);
+      await other.locator('input[type=file]').setInputFiles({
+        name: download.suggestedFilename(),
+        mimeType: 'application/json',
+        buffer: backup,
+      });
+      await other.getByRole('button', { name: 'Restore backup' }).click();
+      await expect(other.locator('.card-title')).toHaveText(SPARSE.neighbor.title);
+      await expect(other.getByText('Watched on this day.')).toBeVisible();
+      await other.reload();
+      await expect(other.getByText('Watched on this day.')).toBeVisible();
+      await openFilms(other);
+      await expect(other.getByRole('tab', { name: 'Films (2)', exact: true })).toBeVisible();
+      await other.getByRole('tab', { name: 'Seen (2)', exact: true }).click();
+      await expect(
+        other.getByRole('button', { name: SAMPLE.network.title, exact: true })
+      ).toBeVisible();
+      await expect(
+        other.getByRole('button', { name: SPARSE.neighbor.title, exact: true })
+      ).toBeVisible();
+    } finally {
+      await other.close();
+    }
   });
 
   test('Y05 Enter on the dropzone opens a file picker', async ({ page }) => {
@@ -281,7 +333,7 @@ test.describe('Your list', () => {
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download backup' }).click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toMatch(/-dates\.json$/);
+    expect(download.suggestedFilename()).toBe('film-for-the-day-backup.json');
     const filePath = path.join(test.info().outputDir, download.suggestedFilename());
     await download.saveAs(filePath);
 

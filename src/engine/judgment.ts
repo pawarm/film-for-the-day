@@ -67,9 +67,7 @@ export function hasPrimaryReason(pick: PickResult): boolean {
 /** The date shown for a collapsed premiere group: the strongest wording. */
 export function representativeDate(items: DateEntry[]): DateEntry {
   if (items.length === 1) return items[0];
-  const visible = items.filter((d) => !d.hidden);
-  const pool = visible.length > 0 ? visible : items;
-  return pool.reduce((best, d) => (releaseRank(d) > releaseRank(best) ? d : best));
+  return items.reduce((best, d) => (releaseRank(d) > releaseRank(best) ? d : best));
 }
 
 function releaseRank(d: DateEntry): number {

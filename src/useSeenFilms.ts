@@ -7,12 +7,12 @@ const applyImmediately: ApplyUpdate = (update) => update();
 
 export function useSeenFilms() {
   const [history, setHistory] = useState(readWatchHistory);
+  const refreshHistory = useCallback(() => setHistory(readWatchHistory()), []);
 
   useEffect(() => {
-    const sync = () => setHistory(readWatchHistory());
-    window.addEventListener('storage', sync);
-    return () => window.removeEventListener('storage', sync);
-  }, []);
+    window.addEventListener('storage', refreshHistory);
+    return () => window.removeEventListener('storage', refreshHistory);
+  }, [refreshHistory]);
 
   // Persist before scheduling a visual transition, so an immediate reload keeps the change.
   const markSeen = useCallback(
@@ -71,5 +71,5 @@ export function useSeenFilms() {
     });
   }, []);
 
-  return { ...history, markSeen, markUnseen, finishDay };
+  return { ...history, refreshHistory, markSeen, markUnseen, finishDay };
 }

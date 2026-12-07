@@ -4,12 +4,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 
 const clearYourList = vi.fn(async () => {});
 const saveYourList = vi.fn(async () => {});
-const loadDateEdits = vi.fn(async () => ({}));
 vi.mock('../../engine/storage', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../engine/storage')>()),
   clearYourList,
   saveYourList,
-  loadDateEdits,
 }));
 
 const buildDatasetInBrowser = vi.fn();
@@ -25,7 +23,6 @@ afterEach(() => {
   cleanup();
   clearYourList.mockClear();
   saveYourList.mockClear();
-  loadDateEdits.mockClear();
   buildDatasetInBrowser.mockReset();
 });
 
@@ -205,8 +202,8 @@ describe('ListsPanel', () => {
         source: { kind: 'dates_json', file: 'dates.json' },
         titles: [expect.objectContaining({ id: 'tt0133093' })],
       }),
-      undefined,
-      true
+      0,
+      undefined
     );
     expect(props.onListBuilt).toHaveBeenCalledWith(true);
     await waitFor(() =>
@@ -240,8 +237,7 @@ describe('ListsPanel', () => {
         name: 'watchlist',
         source: { kind: 'imdb_csv', file: 'horror.csv' },
       }),
-      0,
-      true
+      0
     );
     expect(props.onListBuilt).toHaveBeenCalledWith(true);
     await waitFor(() =>
@@ -300,8 +296,8 @@ describe('ListsPanel', () => {
         source: { kind: 'dates_json', file: 'dates.json' },
         titles: [expect.objectContaining({ id: 'tt0133093' })],
       }),
-      undefined,
-      true
+      0,
+      undefined
     );
   });
 
@@ -317,8 +313,7 @@ describe('ListsPanel', () => {
     ]);
     expect(saveYourList).toHaveBeenCalledWith(
       expect.objectContaining({ source: { kind: 'text_ids', file: 'browser-import' } }),
-      0,
-      true
+      0
     );
     await waitFor(() => expect(pasteField().value).toBe(''));
   });
@@ -355,8 +350,8 @@ describe('ListsPanel', () => {
         source: { kind: 'dates_json', file: 'pasted.json' },
         titles: [expect.objectContaining({ id: 'tt0133093' })],
       }),
-      undefined,
-      true
+      0,
+      undefined
     );
     await waitFor(() => expect(pasteField().value).toBe(''));
   });
@@ -427,16 +422,16 @@ describe('ListsPanel', () => {
       renderPanel(NAMED_LIST);
       fireEvent.click(screen.getByRole('button', { name: 'Download backup' }));
       await waitFor(() => expect(blob).not.toBeNull());
-      expect(downloadName).toBe('your-list-dates.json');
+      expect(downloadName).toBe('film-for-the-day-backup.json');
       const json = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
         reader.onerror = () => reject(reader.error);
         reader.readAsText(blob as Blob);
       });
-      expect(JSON.parse(json).meta).toEqual(expect.objectContaining({ list: 'two-films' }));
+      expect(JSON.parse(json).list.meta).toEqual(expect.objectContaining({ list: 'two-films' }));
 
-      expect(JSON.parse(json).meta.title).toBeUndefined();
+      expect(JSON.parse(json).list.meta.title).toBeUndefined();
       cleanup();
       renderPanel(emptyBuiltinCollection());
       chooseFile(downloadName, json);
@@ -446,20 +441,22 @@ describe('ListsPanel', () => {
         ).toBe(false)
       );
       expect(pasteField().value).toBe('');
-      expect(document.querySelector('.dropzone-main')?.textContent).toBe('your-list-dates.json');
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe(
+        'film-for-the-day-backup.json'
+      );
 
       fireEvent.click(screen.getByRole('button', { name: 'Restore backup' }));
       await waitFor(() => expect(saveYourList).toHaveBeenCalled());
       expect(saveYourList).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'watchlist',
-          source: { kind: 'dates_json', file: 'your-list-dates.json' },
+          source: { kind: 'dates_json', file: 'film-for-the-day-backup.json' },
           dataset: expect.objectContaining({
             meta: expect.objectContaining({ list: 'watchlist' }),
           }),
         }),
-        undefined,
-        true
+        0,
+        expect.objectContaining({ seenFilms: {}, watchedDays: {} })
       );
     } finally {
       click.mockRestore();

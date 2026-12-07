@@ -2,7 +2,9 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { isDatesBackup, parseContent } from '../engine/adapters';
 import { buildDatasetInBrowser } from '../engine/build';
 import { MONTHS, parseIsoDateString } from '../engine/calendar';
-import { datasetForExport } from '../engine/dateEdits';
+import { makeBackup } from '../engine/backup';
+import { mergeWatchHistory, readWatchHistory } from '../prefs';
+import type { WatchHistory } from '../watchHistory';
 import { countHomePremieres, regionLabel, type HomeRegion } from '../engine/region';
 import {
   clearYourList,
@@ -10,7 +12,6 @@ import {
   DEFAULT_LIST_KEY,
   YOUR_LIST_LABEL,
   ListChangedError,
-  loadDateEdits,
   readYourListRevision,
   saveYourList,
   SharedCache,
@@ -193,6 +194,8 @@ export const BuildSummaryNote: React.FC<{
 interface ListsPanelProps {
   /** Your list, or the collection until you build one. */
   list: StoredList;
+  history?: WatchHistory;
+  onHistoryRestored?: () => void;
   homeRegion: HomeRegion;
   includeCollection: boolean;
   onIncludeCollectionChange: (enabled: boolean) => void;
@@ -210,6 +213,8 @@ interface ListsPanelProps {
  */
 export const ListsPanel: React.FC<ListsPanelProps> = ({
   list,
+  history,
+  onHistoryRestored,
   homeRegion,
   includeCollection,
   onIncludeCollectionChange,
@@ -301,7 +306,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       return;
     }
 
-    if (parsed.titles.length === 0 && !parsed.prebuiltDataset) {
+    if (parsed.titles.length === 0 && !parsed.prebuiltDataset && !parsed.watchHistory) {
       setErrorMsg(
         parsed.skippedSeries > 0
           ? 'Everything in there is a TV series. Only films can be added.'
@@ -314,7 +319,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     writing.current = true;
     setBusy('new');
     setProgress(null);
-    const controller = parsed.prebuiltDataset ? null : new AbortController();
+    const controller = parsed.prebuiltDataset || parsed.watchHistory ? null : new AbortController();
     abortRef.current = controller;
 
     try {
@@ -334,12 +339,22 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             source: { kind: 'dates_json', file: sourceFile || 'pasted.json' },
             updatedAt: new Date().toISOString().slice(0, 10),
           },
-          undefined,
-          true
+          await readYourListRevision(),
+          parsed.watchHistory
         );
+        if (parsed.watchHistory) onHistoryRestored?.();
         clearImportDraft();
         setShowReplace(false);
         await onListBuilt(true);
+        return;
+      }
+
+      if (parsed.watchHistory) {
+        mergeWatchHistory(parsed.watchHistory);
+        onHistoryRestored?.();
+        clearImportDraft();
+        setShowReplace(false);
+        onShowCard();
         return;
       }
 
@@ -371,8 +386,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           },
           updatedAt: new Date().toISOString().slice(0, 10),
         },
-        revision,
-        true
+        revision
       );
 
       const unmatched = resolvedTitles
@@ -487,16 +501,14 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     }
   };
 
-  const handleDownload = async (list: StoredList) => {
-    if (!list.dataset) return;
-    const edits = await loadDateEdits(list.name);
-    const dataset = datasetForExport(list.dataset, edits);
-    const json = JSON.stringify(dataset, null, 2) + '\n';
+  const handleDownload = () => {
+    const backup = makeBackup(yours?.dataset ?? null, history ?? readWatchHistory());
+    const json = JSON.stringify(backup, null, 2) + '\n';
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'your-list-dates.json';
+    a.download = 'film-for-the-day-backup.json';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -515,11 +527,16 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           rebuildError={failedBuild?.kind === 'rebuild' ? failedBuild.message : null}
           onRebuild={() => void handleRebuild(yours)}
           onStop={() => abortRef.current?.abort()}
-          onDownload={() => void handleDownload(yours)}
+          onDownload={handleDownload}
           onAskRemove={() => setConfirmingRemove(true)}
           onKeep={() => setConfirmingRemove(false)}
           onRemove={() => void handleRemove()}
         />
+      )}
+      {!yours && history && Object.keys(history.seenFilms).length > 0 && (
+        <button type="button" className="text-btn list-backup" onClick={handleDownload}>
+          Download backup
+        </button>
       )}
       {yours && (
         <section className="page-section">
@@ -557,15 +574,15 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         </h2>
         <p className="section-lede">
           Your list stays in this browser.
-          {yours && <> The new list replaces your current list and its hidden dates.</>}
+          {yours && <> A new list replaces your current list.</>}
         </p>
 
         <details className="import-help">
           <summary>Supported files and export instructions</summary>
           <p>
             On IMDb, choose Export on your watchlist or list. You can also use a Letterboxd CSV, a
-            file of IMDb IDs, or a dates.json backup. New lists look up dates on Wikidata and skip
-            TV series.
+            file of IMDb IDs, or a Film for the Day backup. Backups restore your list and add
+            viewing history. Older dates.json backups still work.
           </p>
         </details>
 
@@ -771,8 +788,8 @@ const YourListSection: React.FC<{
         {confirmingRemove && (
           <div className="delete-confirm" role="alert">
             <p>
-              Remove your list from this browser and return to the {COLLECTION_NAME}? Its hidden
-              dates go with it, and it can&apos;t be undone.
+              Remove your list from this browser and return to the {COLLECTION_NAME}? This
+              can&apos;t be undone.
             </p>
             <div className="list-row-actions">
               <button

@@ -1,3 +1,5 @@
+import { BACKUP_KIND, cleanBackupDataset, parseBackup } from './backup';
+import type { WatchHistory } from '../watchHistory';
 import { withoutSeries } from './titleTypes';
 import type { DatesDataset, ImportedTitle } from './types';
 
@@ -11,6 +13,7 @@ export interface ParsedImport {
   kind: ImportFormat;
   titles: ImportedTitle[];
   prebuiltDataset?: DatesDataset;
+  watchHistory?: WatchHistory;
   /** TV series, miniseries and episodes left out because the import named their type. */
   skippedSeries: number;
   /**
@@ -92,6 +95,7 @@ function sniffFormat(raw: string): ImportFormat {
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
     try {
       const parsed = JSON.parse(trimmed);
+      if (parsed?.kind === BACKUP_KIND) return 'dates_json';
       if (
         parsed &&
         typeof parsed === 'object' &&
@@ -398,7 +402,10 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
   const kind = sniffFormat(raw);
   if (kind === 'dates_json') {
     const parsed = JSON.parse(raw.replace(/^\ufeff/, '').trim());
-    const dataset: DatesDataset = Array.isArray(parsed)
+    const backup = parsed?.kind === BACKUP_KIND ? parseBackup(parsed) : null;
+    if (backup && !backup.list)
+      return { kind, titles: [], dropped: [], watchHistory: backup.history };
+    const legacy: DatesDataset = Array.isArray(parsed)
       ? {
           meta: {
             list: listName,
@@ -408,6 +415,7 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
           titles: parsed,
         }
       : parsed;
+    const dataset = cleanBackupDataset(backup?.list ?? legacy);
     const titles: ImportedTitle[] = dataset.titles.map((t, i) => ({
       position: i + 1,
       id: t.id,
@@ -423,7 +431,13 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
       cast: (t.cast || []).map((name) => ({ name })),
       source: 'dates_json',
     }));
-    return { kind, titles, prebuiltDataset: dataset, dropped: [] };
+    return {
+      kind,
+      titles,
+      prebuiltDataset: dataset,
+      dropped: [],
+      ...(backup ? { watchHistory: backup.history } : {}),
+    };
   }
   if (kind === 'titles_json') {
     const parsed = JSON.parse(raw.replace(/^\ufeff/, '').trim());

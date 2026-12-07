@@ -42,7 +42,7 @@ export function collect(
   for (const t of titles) {
     const reasons: ScoredReason[] = [];
     for (const rawItem of t.dates || []) {
-      if (rawItem.hidden || !dateVisibleInRegion(rawItem, region)) continue;
+      if (!dateVisibleInRegion(rawItem, region)) continue;
       if (!isKeptDate(rawItem, t)) continue;
       let item = rawItem;
       if (item.holiday_name) {
@@ -165,7 +165,7 @@ export function exactMatchIndex(
   const movableHolidays = new Set<string>();
   for (const t of titles) {
     for (const item of t.dates || []) {
-      if (item.hidden || !dateVisibleInRegion(item, region)) continue;
+      if (!dateVisibleInRegion(item, region)) continue;
       if (!isKeptDate(item, t)) continue;
       if (item.holiday_name) {
         movableHolidays.add(item.holiday_name);

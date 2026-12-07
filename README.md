@@ -51,7 +51,7 @@ Run `npm run test:pwa` to build the preview and check its manifest and offline r
 
 ## Using the app
 
-On the first visit each local day, **Reveal today’s film** opens the recommendation with a short transition. The reveal is remembered in this browser. Later visits, archive dates and links to specific films open the full card directly. Each card shows one film and its reason. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top. A dot marks days that have a film. Click the date to jump to today or browse up to a year back, starting no earlier than January 1, 2026.
+On the first visit each local day, **Reveal today’s film** opens the recommendation with a short transition. The browser keeps the revealed film for the rest of the local day. Skipping it advances to the next recommendation. Later visits, archive dates and links to specific films open the full card directly. Each card shows one film and its reason. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top. A dot marks days that have a film. Click the date to jump to today or browse up to a year back, starting no earlier than January 1, 2026.
 
 The card leads with one film and up to three facts. Click another fact to make it the main one. “Seen before · skip” marks the current film as seen and shows the next recommendation for the same day when one is available. Watched films are remembered in this browser and skipped on later days. Undo reverses the latest mark, and the Seen tab lets you mark any film as unseen. Once the day’s choices are exhausted, the card asks you to return another day. **Watched today** records the screening and closes the current day. Its completed card returns on later visits that day, with Undo available to reopen it. The next local day starts a new reveal. Links to other films can still be opened directly. "Hide details" leaves the film, its main fact, and the year and director, for a clean screenshot, and hides further facts, IMDb, Letterboxd, Filmweb, and Copy link. The choice is remembered. When a personal list has no match and fallback is off, the card can take you to an earlier pick without revealing its title.
 
@@ -68,9 +68,9 @@ A browser holds one list. Open **Library** and choose **Add yours**. If you alre
 1. **IMDb CSV export** (`watchlist`, `list`, or `ratings` — columns include `Const`, `Title`, `Year`, `Title Type`, `Release Date`).
 2. **Letterboxd CSV export** (`watchlist.csv` or `films.csv` — columns `Name`, `Year`). Missing IMDb `tt…` IDs are resolved automatically via Wikidata SPARQL.
 3. **Plain text list of `tt…` IDs or IMDb URLs**.
-4. **A `dates.json` backup** (instant import with zero network calls). "Download backup" saves your list this way, without the dates you hid, to restore it later or on another device.
+4. **A Film for the Day backup** (instant restore with zero network calls). Download one file with your personal list, seen films, and watched days. Restoring adds viewing history and keeps newer screenings for films already marked. Older `dates.json` backups still restore the list.
 
-Building a new list replaces the one you have, with its hidden dates. TV series are left out, and anything that couldn't be read or matched is named after the build. **Rebuild** fetches every fact again from Wikidata; **Remove** deletes it from the browser and brings the collection back.
+Building a new list replaces the one you have. TV series are left out, and anything that couldn't be read or matched is named after the build. **Rebuild** fetches every fact again from Wikidata; **Remove** deletes it from the browser and brings the collection back.
 
 ## Date sources
 

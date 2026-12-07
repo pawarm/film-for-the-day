@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { collect } from './engine/pick';
-import { readPref, readWatchHistory, writePref } from './prefs';
+import { mergeWatchHistory, readPref, readWatchHistory, writePref } from './prefs';
 import { useSeenFilms } from './useSeenFilms';
 import { parseWatchedDay, type WatchedDay } from './watchHistory';
 
@@ -39,6 +39,37 @@ afterEach(() => {
 });
 
 describe('completed screenings', () => {
+  it('merges a backup without replacing a newer screening', () => {
+    const older = screening('tt0113277', 'Heat', 10);
+    const newer = screening('tt0113277', 'Heat', 20);
+    writePref('seenFilm.tt0113277', JSON.stringify(newer));
+    const rollback = mergeWatchHistory({
+      seenFilms: { tt0113277: 'Heat', tt0110912: 'Pulp Fiction' },
+      watchedDays: { [older.date]: older },
+    });
+    expect(readWatchHistory()).toEqual({
+      seenFilms: { tt0113277: 'Heat', tt0110912: 'Pulp Fiction' },
+      watchedDays: { [newer.date]: newer },
+    });
+    rollback();
+    expect(readWatchHistory().seenFilms).toEqual({ tt0113277: 'Heat' });
+  });
+
+  it('rolls back earlier writes if storage runs out during restore', () => {
+    const setItem = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key.endsWith('tt0110912')) throw new Error('quota');
+      setItem.call(this, key, value);
+    });
+    expect(() =>
+      mergeWatchHistory({
+        seenFilms: { tt0113277: 'Heat', tt0110912: 'Pulp Fiction' },
+        watchedDays: {},
+      })
+    ).toThrow();
+    expect(readWatchHistory().seenFilms).toEqual({});
+  });
+
   it('stores the completed card and the seen mark in one immediate write', () => {
     const { result } = renderHook(useSeenFilms);
     const save = vi.spyOn(Storage.prototype, 'setItem');

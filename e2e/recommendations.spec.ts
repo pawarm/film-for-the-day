@@ -79,9 +79,9 @@ test('A default recommendation keeps its film when shared and reloaded', async (
 
 test('a personal wildcard keeps its label when shared and watched', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 2, 14, 12));
-  await openCard(page, '');
+  await openCard(page, '?date=2026-03-13');
   await importSparseList(page);
-  await waitForCard(page);
+  await openCard(page, '');
   const reason = page.locator('.card-reason');
   await expect(reason).toHaveText('A wildcard for tonight');
   const title = await page.getByRole('heading', { level: 1 }).innerText();

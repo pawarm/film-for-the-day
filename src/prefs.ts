@@ -13,6 +13,9 @@ export type PrefKey =
   /** Persisted key for the collection fallback preference. */
   | 'includeSample'
   | 'revealedDay'
+  | 'openedFilm'
+  | 'firstVisit'
+  | 'welcomeComplete'
   | `seenFilm.${string}`
   /** The list last chosen, from when a browser could hold several: picks which one stays. */
   | 'activeList';
@@ -73,4 +76,33 @@ export function readWatchHistory(): WatchHistory {
 
 export function readSeenFilms(): Record<string, string> {
   return readWatchHistory().seenFilms;
+}
+
+/** Restore adds viewing history and keeps newer screenings for films already present. */
+export function mergeWatchHistory(history: WatchHistory): () => void {
+  const changes = new Map<string, { before: string | null; after: string }>();
+  const watched = new Map(Object.values(history.watchedDays).map((day) => [day.pick.film.id, day]));
+  const rollback = () => {
+    for (const [id, { before, after }] of changes) {
+      const key = `seenFilm.${id}` as const;
+      if (readPref(key) === after) writePref(key, before);
+    }
+  };
+  for (const [id, title] of Object.entries(history.seenFilms)) {
+    const key = `seenFilm.${id}` as const;
+    const before = readPref(key);
+    const saved = before ? parseWatchedDay(before, id) : null;
+    const incoming = watched.get(id);
+    const after =
+      incoming && (!saved || incoming.watchedAt > saved.watchedAt)
+        ? JSON.stringify(incoming)
+        : (before ?? title);
+    if (after === before) continue;
+    if (!writePref(key, after)) {
+      rollback();
+      throw new Error('Viewing history could not be saved.');
+    }
+    changes.set(id, { before, after });
+  }
+  return rollback;
 }

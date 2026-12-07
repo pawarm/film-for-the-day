@@ -1,4 +1,4 @@
-import { importSparseList, listButton, SAMPLE, seenButton } from './app';
+import { importSparseList, listButton, openYourList, SAMPLE, seenButton, waitForCard } from './app';
 import { expect, test } from './fixtures';
 
 const revealButton = (page: import('@playwright/test').Page) =>
@@ -36,6 +36,46 @@ test('an immediate reload during the animation keeps the reveal', async ({ page 
   await page.reload();
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
   await expect(revealButton(page)).toHaveCount(0);
+});
+
+test('a replaced film list leaves the revealed card fixed until the film is skipped', async ({
+  page,
+}) => {
+  await openToday(page);
+  await revealButton(page).click();
+  const reason = await page.locator('.card-reason').innerText();
+  await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('fftd.firstVisit')))
+    .toBe(SAMPLE.networkDate);
+
+  await openYourList(page);
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'replacement.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        meta: { list: 'replacement', title_count: 1 },
+        titles: [
+          {
+            id: 'tt9999900',
+            title: 'Replacement film',
+            dates: [{ kind: 'premiere', date: '11-27', year: 2001 }],
+          },
+        ],
+      })
+    ),
+  });
+  await page.getByRole('button', { name: 'Restore backup' }).click();
+  await waitForCard(page);
+  await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
+  await page.reload();
+  await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
+  await expect(page.locator('.card-reason')).toHaveText(reason);
+  await seenButton(page).click();
+  await expect(page.locator('.card-title')).toHaveText('Replacement film');
+  await page.reload();
+  await expect(page.locator('.card-title')).toHaveText('Replacement film');
 });
 
 test('archive browsing leaves the current day ready to reveal', async ({ page }) => {
