@@ -3,7 +3,7 @@ import { ListsPanel } from './ListsPanel';
 import { indexFilmSearch, searchFilms } from '../filmSearch';
 import { creditByline } from '../engine/credits';
 import { localTitle, type HomeRegion } from '../engine/region';
-import { listDisplayName, type StoredList } from '../engine/storage';
+import { COLLECTION_NAME, YOUR_LIST_LABEL, type StoredList } from '../engine/storage';
 import type { TitleRecord } from '../engine/types';
 import { readPref, writePref } from '../prefs';
 
@@ -150,7 +150,11 @@ export const ListView: React.FC<ListViewProps> = ({
       <div className="view-head">
         {tab !== 'lists' && (
           <h2 className="view-title">
-            {tab === 'seen' ? 'Seen across all lists' : listDisplayName(list)}
+            {tab === 'seen'
+              ? 'Seen across all lists'
+              : list.isBuiltin
+                ? COLLECTION_NAME
+                : YOUR_LIST_LABEL}
           </h2>
         )}
         <div className="view-tabs" role="tablist" aria-label="List view">

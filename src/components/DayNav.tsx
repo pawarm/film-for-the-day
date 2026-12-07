@@ -1,6 +1,7 @@
 import React from 'react';
 
 interface DayNavProps {
+  canGoBack: boolean;
   canGoForward: boolean;
   /** Null when the day has no film, so there are no details to hide. */
   showExtras: boolean | null;
@@ -10,6 +11,7 @@ interface DayNavProps {
 
 /** The bottom bar: hide or show details, and move between days. */
 export const DayNav: React.FC<DayNavProps> = ({
+  canGoBack,
   canGoForward,
   showExtras,
   onToggleExtras,
@@ -20,6 +22,7 @@ export const DayNav: React.FC<DayNavProps> = ({
       type="button"
       className="day-arrow day-arrow-prev"
       onClick={() => onShiftDay(-1)}
+      disabled={!canGoBack}
       aria-label="Previous day"
     >
       ←

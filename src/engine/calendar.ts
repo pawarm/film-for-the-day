@@ -262,3 +262,23 @@ export function expandHolidayDates(
   }
   return [null, null];
 }
+
+/** The same day in another month, clamped when that month is shorter. */
+export function shiftMonth(d: CalDate, delta: number): CalDate {
+  const moved = new Date(Date.UTC(d.year, d.month - 1 + delta, 1));
+  const year = moved.getUTCFullYear();
+  const month = moved.getUTCMonth() + 1;
+  return { year, month, day: Math.min(d.day, daysInMonth(year, month)) };
+}
+
+/** Today remains available even on a clock set before the archive begins. */
+export function oldestBrowseDate(today: CalDate): CalDate {
+  const start = { year: 2026, month: 1, day: 1 };
+  const limit = shiftMonth(today, -11);
+  if (diffDays(today, start) < 0) return today;
+  return diffDays(limit, start) < 0 ? start : limit;
+}
+
+export function canBrowseDate(date: CalDate, today: CalDate): boolean {
+  return diffDays(date, today) <= 0 && diffDays(date, oldestBrowseDate(today)) >= 0;
+}

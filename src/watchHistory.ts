@@ -8,7 +8,6 @@ export interface WatchedDay {
   watchedAt: number;
   pick: PickResult;
   source?: string;
-  factOrder?: string[];
   shareUrl: string;
 }
 

@@ -107,6 +107,34 @@ test.describe('Navigation', () => {
       await expect(page).not.toHaveURL(/[?&](date|film)=/);
     });
 
+    test('the archive starts eleven calendar months back', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2027, 4, 31, 12));
+      await openCard(page, '?date=2026-06-30');
+      await expect(page.getByRole('button', { name: 'Previous day' })).toBeDisabled();
+      await expect(page.locator('.day-strip button').first()).toHaveAttribute(
+        'aria-current',
+        'date'
+      );
+
+      await page.keyboard.press('ArrowLeft');
+      await swipeCard(page, 80);
+      await expect(page).toHaveURL(/date=2026-06-30/);
+
+      await dateButton(page).click();
+      await expect(page.getByRole('button', { name: 'Previous month' })).toBeDisabled();
+      const lastUnavailableDay = page.locator('[data-iso="2026-06-29"]');
+      await expect(lastUnavailableDay).toBeDisabled();
+      await expect(lastUnavailableDay.locator('.date-dot.is-on')).toHaveCount(0);
+      await page.keyboard.press('ArrowLeft');
+      await expect(page.locator('[data-iso="2026-06-30"]')).toBeFocused();
+      await page.keyboard.press('Escape');
+
+      await page.goto('/?date=2026-06-29&v=abc&film=tt0074958');
+      await expect(dateButton(page)).toContainText(shortDateLabel('2027-05-31'));
+      await expect(page.getByRole('button', { name: 'Reveal today’s film' })).toBeVisible();
+      await expect(page).not.toHaveURL(/[?&](date|film)=/);
+    });
+
     test('N13 a vertical flick does not hide details', async ({ page }) => {
       await openCard(page);
       await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();

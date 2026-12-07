@@ -1,5 +1,5 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { isDatesBackup, parseContent, suggestedImportName } from '../engine/adapters';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { isDatesBackup, parseContent } from '../engine/adapters';
 import { buildDatasetInBrowser } from '../engine/build';
 import { MONTHS, parseIsoDateString } from '../engine/calendar';
 import { datasetForExport } from '../engine/dateEdits';
@@ -8,16 +8,12 @@ import {
   clearYourList,
   COLLECTION_NAME,
   DEFAULT_LIST_KEY,
-  DEFAULT_LIST_NAME,
+  YOUR_LIST_LABEL,
   ListChangedError,
-  listDisplayName,
   loadDateEdits,
-  normalizeListTitle,
   readYourListRevision,
-  SAMPLE_LIST_NAME,
   saveYourList,
   SharedCache,
-  withListTitle,
   type StoredList,
 } from '../engine/storage';
 import type { BuildProgress } from '../engine/types';
@@ -42,14 +38,6 @@ function builtOn(iso: string): string {
   } catch {
     return iso;
   }
-}
-
-/**
- * Name offered for the import. A list you already have keeps the name on it.
- * The sample has none yet, so the field starts at "Watchlist".
- */
-function importNameFor(list: StoredList): string {
-  return list.isBuiltin ? DEFAULT_LIST_NAME : listDisplayName(list);
 }
 
 /** A file chosen for import. Its text stays out of the paste box. */
@@ -122,7 +110,6 @@ const ProgressLine: React.FC<{ progress: BuildProgress; retrying: boolean }> = (
 
 /** What a build left out, kept on screen until the person moves on. */
 export interface BuildSummary {
-  list: string;
   films: number;
   /** "line" for pasted text, "row" for a CSV export. */
   unit: 'line' | 'row';
@@ -154,13 +141,13 @@ export const BuildSummaryNote: React.FC<{
   summary: BuildSummary;
   onShowCard: () => void;
 }> = ({ summary, onShowCard }) => {
-  const { list, films, unit, dropped, unmatched, series = 0 } = summary;
+  const { films, unit, dropped, unmatched, series = 0 } = summary;
   return (
     <div className="build-summary" role="status">
       <p className="build-summary-head">
         {films > 0
-          ? `Added ${count(films, 'film')} to “${list}”.`
-          : `No films could be added to “${list}”.`}
+          ? `Added ${count(films, 'film')} to your list.`
+          : 'No films could be added to your list.'}
       </p>
       {dropped.length > 0 && (
         <>
@@ -230,8 +217,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   onListBuilt,
   onListChanged,
 }) => {
-  const defaultImportName = importNameFor(list);
-  const [targetName, setTargetName] = useState(defaultImportName);
   const [pasted, setPasted] = useState('');
   const [chosen, setChosen] = useState<ChosenFile | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -258,14 +243,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
    * Opening on the sample does not count: nothing was just removed.
    */
   const hadYourList = useRef(!list.isBuiltin);
-  /**
-   * Set once the person types a name, or a chosen file supplies one, so a list
-   * that finishes loading does not replace it.
-   */
-  const nameLocked = useRef(false);
-  /** Set only when the person types. A file may still replace its own earlier suggestion. */
-  const nameTyped = useRef(false);
-  const targetNameRef = useRef(targetName);
   const isBuilding = busy !== null;
   const addingNew = busy === 'new';
   const yours = list.isBuiltin ? null : list;
@@ -277,14 +254,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     if (hadYourList.current && !hasYourList) focusControl(addHeadingRef.current);
     hadYourList.current = hasYourList;
   }, [list.isBuiltin]);
-
-  // IndexedDB may still be loading the list when this opens. Follow that list's
-  // name until the person types one, or a chosen file supplies one.
-  useEffect(() => {
-    if (nameLocked.current) return;
-    targetNameRef.current = defaultImportName;
-    setTargetName(defaultImportName);
-  }, [defaultImportName]);
 
   const handleFile = async (file: File) => {
     if (writing.current) return;
@@ -304,16 +273,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     setErrorMsg(null);
     if (failedBuild?.kind === 'new') setFailedBuild(null);
     setChosen({ name: file.name, text, backup: isDatesBackup(text) });
-    // A name typed by hand stays. The file fills Name only while the field is
-    // empty, still the default, or still a suggestion from an earlier file.
-    const suggestion = suggestedImportName(file.name, text);
-    const keepTyped = nameTyped.current && targetNameRef.current.trim() !== '';
-    if (!keepTyped && suggestion) {
-      nameTyped.current = false;
-      nameLocked.current = true;
-      targetNameRef.current = suggestion;
-      setTargetName(suggestion);
-    }
   };
 
   /** A saved import is finished. The summary stays. A failed build never gets here. */
@@ -321,18 +280,10 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     setPasted('');
     setChosen(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
-    nameLocked.current = false;
-    nameTyped.current = false;
   };
 
   const handleImportAndBuild = async () => {
     if (isBuilding || writing.current) return;
-    const typedName = normalizeListTitle(targetName);
-    const keyed = typedName.toLowerCase().replace(/[^a-z0-9_-]/g, '-') || DEFAULT_LIST_KEY;
-    // The sample's key stays the sample's, so a link to it never means yours.
-    const cleanName = keyed === SAMPLE_LIST_NAME ? `my-${keyed}` : keyed;
-    /** Kept only when it says more than the key, e.g. "Oscar winners" for "oscar-winners". */
-    const title = typedName && typedName !== cleanName ? typedName : undefined;
     const { raw, file: sourceFile } = importSource(pasted, chosen);
     setFailedBuild(null);
     if (!raw.trim()) {
@@ -344,7 +295,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
     let parsed;
     try {
-      parsed = parseContent(raw, cleanName);
+      parsed = parseContent(raw, DEFAULT_LIST_KEY);
     } catch (err) {
       setErrorMsg(`Couldn't read that: ${String(err)}`);
       return;
@@ -370,21 +321,22 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       if (parsed.prebuiltDataset) {
         const meta = {
           ...parsed.prebuiltDataset.meta,
-          list: cleanName,
+          list: DEFAULT_LIST_KEY,
           ...(parsed.skippedSeries > 0 ? { skipped_series: parsed.skippedSeries } : {}),
         };
-        // Keep the backup's stored name aligned with the name in the field.
-        if (title) meta.title = title;
-        else delete meta.title;
+        delete meta.title;
         const dataset = { ...parsed.prebuiltDataset, meta };
-        await saveYourList({
-          name: cleanName,
-          ...(title ? { title } : {}),
-          titles: parsed.titles,
-          dataset,
-          source: { kind: 'dates_json', file: sourceFile || 'pasted.json' },
-          updatedAt: new Date().toISOString().slice(0, 10),
-        });
+        await saveYourList(
+          {
+            name: DEFAULT_LIST_KEY,
+            titles: parsed.titles,
+            dataset,
+            source: { kind: 'dates_json', file: sourceFile || 'pasted.json' },
+            updatedAt: new Date().toISOString().slice(0, 10),
+          },
+          undefined,
+          true
+        );
         clearImportDraft();
         setShowReplace(false);
         await onListBuilt(true);
@@ -393,21 +345,24 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
       const revision = await readYourListRevision();
       const cache = await SharedCache.load();
-      const { dataset, resolvedTitles } = await buildDatasetInBrowser(cleanName, parsed.titles, {
-        cache,
-        onProgress: setProgress,
-        onRetrying: setRetrying,
-        signal: controller?.signal,
-        skippedSeries: parsed.skippedSeries,
-      });
+      const { dataset, resolvedTitles } = await buildDatasetInBrowser(
+        DEFAULT_LIST_KEY,
+        parsed.titles,
+        {
+          cache,
+          onProgress: setProgress,
+          onRetrying: setRetrying,
+          signal: controller?.signal,
+          skippedSeries: parsed.skippedSeries,
+        }
+      );
 
       controller?.signal.throwIfAborted();
       abortRef.current = null;
       setBusy('saving');
       await saveYourList(
         {
-          name: cleanName,
-          ...(title ? { title } : {}),
+          name: DEFAULT_LIST_KEY,
           titles: resolvedTitles,
           dataset,
           source: {
@@ -416,7 +371,8 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           },
           updatedAt: new Date().toISOString().slice(0, 10),
         },
-        revision
+        revision,
+        true
       );
 
       const unmatched = resolvedTitles
@@ -430,7 +386,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       if (hasOmissions) {
         // Something was left out: stay here and say what, rather than hide it behind the card.
         setSummary({
-          list: title ?? cleanName,
           films: dataset.titles.length,
           unit: parsed.kind === 'text_ids' ? 'line' : 'row',
           dropped: parsed.dropped,
@@ -516,17 +471,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     }
   };
 
-  const handleRename = async (next: StoredList) => {
-    if (isBuilding || writing.current) return;
-    writing.current = true;
-    try {
-      await saveYourList(next);
-      await onListChanged();
-    } finally {
-      writing.current = false;
-    }
-  };
-
   const handleRemove = async () => {
     if (isBuilding || writing.current) return;
     writing.current = true;
@@ -546,13 +490,13 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const handleDownload = async (list: StoredList) => {
     if (!list.dataset) return;
     const edits = await loadDateEdits(list.name);
-    const dataset = datasetForExport(list.dataset, edits, listDisplayName(list));
+    const dataset = datasetForExport(list.dataset, edits);
     const json = JSON.stringify(dataset, null, 2) + '\n';
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${list.name}-dates.json`;
+    a.download = 'your-list-dates.json';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -572,7 +516,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           onRebuild={() => void handleRebuild(yours)}
           onStop={() => abortRef.current?.abort()}
           onDownload={() => void handleDownload(yours)}
-          onRename={(next) => void handleRename(next)}
           onAskRemove={() => setConfirmingRemove(true)}
           onKeep={() => setConfirmingRemove(false)}
           onRemove={() => void handleRemove()}
@@ -614,9 +557,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         </h2>
         <p className="section-lede">
           Your list stays in this browser.
-          {yours && (
-            <> The new list takes the place of “{listDisplayName(yours)}” and its hidden dates.</>
-          )}
+          {yours && <> The new list replaces your current list and its hidden dates.</>}
         </p>
 
         <details className="import-help">
@@ -693,22 +634,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         )}
 
         <div className="add-row">
-          <label className="field field-name">
-            <span className="field-label">Name</span>
-            <input
-              type="text"
-              className="input-control"
-              disabled={isBuilding}
-              value={targetName}
-              onChange={(e) => {
-                nameLocked.current = true;
-                nameTyped.current = true;
-                targetNameRef.current = e.target.value;
-                setTargetName(e.target.value);
-              }}
-              placeholder={DEFAULT_LIST_NAME}
-            />
-          </label>
           <button
             className="btn btn-primary"
             disabled={isBuilding || (!chosen && !pastedText)}
@@ -755,7 +680,6 @@ const YourListSection: React.FC<{
   onRebuild: () => void;
   onStop: () => void;
   onDownload: () => void;
-  onRename: (next: StoredList) => void;
   onAskRemove: () => void;
   onKeep: () => void;
   onRemove: () => void;
@@ -771,46 +695,18 @@ const YourListSection: React.FC<{
   onRebuild,
   onStop,
   onDownload,
-  onRename,
   onAskRemove,
   onKeep,
   onRemove,
 }) => {
   const films = list.dataset?.titles.length ?? list.titles.length;
   const facts = listFacts(list, homeRegion);
-  const [renaming, setRenaming] = useState(false);
-  const [draft, setDraft] = useState('');
-  const nameRef = useRef<HTMLInputElement>(null);
-  const renameButtonRef = useRef<HTMLButtonElement>(null);
   const removeButtonRef = useRef<HTMLButtonElement>(null);
   const keepButtonRef = useRef<HTMLButtonElement>(null);
-  /** Set when rename closes, so focus returns to the pencil once it is back. */
-  const returnToRename = useRef(false);
   /** Set when Keep it closes the confirmation, so focus returns to Remove. */
   const returnToRemove = useRef(false);
-  const shown = listDisplayName(list);
-
-  const closeRename = () => {
-    returnToRename.current = true;
-    setRenaming(false);
-  };
-
-  useLayoutEffect(() => {
-    if (renaming && !confirmingRemove) {
-      nameRef.current?.focus();
-      nameRef.current?.select();
-    }
-  }, [renaming, confirmingRemove]);
-
-  useLayoutEffect(() => {
-    if (confirmingRemove || renaming || !returnToRename.current) return;
-    returnToRename.current = false;
-    focusControl(renameButtonRef.current);
-  }, [renaming, confirmingRemove]);
-
   useLayoutEffect(() => {
     if (confirmingRemove) {
-      setRenaming(false);
       focusControl(keepButtonRef.current);
       return;
     }
@@ -819,129 +715,54 @@ const YourListSection: React.FC<{
     focusControl(removeButtonRef.current);
   }, [confirmingRemove]);
 
-  const startRename = () => {
-    setDraft(shown);
-    setRenaming(true);
-  };
-
-  const saveRename = () => {
-    const next = withListTitle(list, draft);
-    closeRename();
-    if ((next.title ?? '') === (list.title ?? '')) return;
-    onRename(next);
-  };
-
   return (
     <section className="page-section">
       <div className="list-row">
-        <div className="list-row-head">
-          {renaming ? (
-            <form
-              className="rename-row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                saveRename();
-              }}
-            >
-              <input
-                ref={nameRef}
-                className="input-control"
-                aria-label="List name"
-                value={draft}
-                maxLength={80}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') {
-                    e.preventDefault();
-                    closeRename();
-                  }
-                }}
-              />
-              <div className="rename-actions">
-                <button
-                  type="submit"
-                  className="text-btn is-strong"
-                  disabled={!draft.trim() || isBuilding}
-                >
-                  Save
-                </button>
-                <button type="button" className="text-btn" onClick={closeRename}>
-                  Cancel
-                </button>
-              </div>
-            </form>
-          ) : (
-            <div className="list-row-title">
-              <h2 className="view-title list-row-name">{shown}</h2>
+        <h2 className="view-title list-row-name">{YOUR_LIST_LABEL}</h2>
+        <p className="list-row-meta">
+          {count(films, 'film')} · built {builtOn(list.updatedAt)}
+        </p>
+        {facts.length > 0 && <p className="list-row-facts">{facts.join(' · ')}</p>}
+        {rebuilding && progress && <ProgressLine progress={progress} retrying={retrying} />}
+        <div className="list-row-actions">
+          <button className="text-btn" disabled={isBuilding} onClick={onRebuild}>
+            {rebuilding ? 'Rebuilding…' : rebuildError ? 'Try again' : 'Rebuild'}
+          </button>
+          {rebuilding && (
+            <button className="text-btn" onClick={onStop}>
+              Stop
+            </button>
+          )}
+          {list.dataset && (
+            <button type="button" className="text-btn list-backup" onClick={onDownload}>
+              Download backup
+            </button>
+          )}
+          <span className="list-row-icons">
+            {!confirmingRemove && (
               <button
-                ref={renameButtonRef}
+                ref={removeButtonRef}
                 type="button"
-                className="icon-btn"
-                aria-label="Rename"
-                title="Rename"
+                className="icon-btn is-danger"
+                aria-label="Remove"
+                title="Remove"
                 disabled={isBuilding}
-                onClick={startRename}
+                onClick={onAskRemove}
               >
                 <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
                   <path
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="1.25"
-                    strokeLinejoin="round"
                     strokeLinecap="round"
-                    d="M9.4 2.8l3.8 3.8M2.6 10.8L9 4.4l2.6 2.6-6.4 6.4H2.6v-2.6z"
+                    strokeLinejoin="round"
+                    d="M3.4 4.4h9.2M6.2 4.4V3.1h3.6v1.3M4.5 4.4l.5 8.4h6l.5-8.4M6.7 6.7v4M9.3 6.7v4"
                   />
                 </svg>
               </button>
-            </div>
-          )}
+            )}
+          </span>
         </div>
-        <p className="list-row-meta">
-          {count(films, 'film')} · built {builtOn(list.updatedAt)}
-        </p>
-        {facts.length > 0 && <p className="list-row-facts">{facts.join(' · ')}</p>}
-        {rebuilding && progress && <ProgressLine progress={progress} retrying={retrying} />}
-        {!renaming && (
-          <div className="list-row-actions">
-            <button className="text-btn" disabled={isBuilding} onClick={onRebuild}>
-              {rebuilding ? 'Rebuilding…' : rebuildError ? 'Try again' : 'Rebuild'}
-            </button>
-            {rebuilding && (
-              <button className="text-btn" onClick={onStop}>
-                Stop
-              </button>
-            )}
-            {list.dataset && (
-              <button type="button" className="text-btn list-backup" onClick={onDownload}>
-                Download backup
-              </button>
-            )}
-            <span className="list-row-icons">
-              {!confirmingRemove && (
-                <button
-                  ref={removeButtonRef}
-                  type="button"
-                  className="icon-btn is-danger"
-                  aria-label="Remove"
-                  title="Remove"
-                  disabled={isBuilding}
-                  onClick={onAskRemove}
-                >
-                  <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-                    <path
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.25"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3.4 4.4h9.2M6.2 4.4V3.1h3.6v1.3M4.5 4.4l.5 8.4h6l.5-8.4M6.7 6.7v4M9.3 6.7v4"
-                    />
-                  </svg>
-                </button>
-              )}
-            </span>
-          </div>
-        )}
         {rebuildError && (
           <p className="form-error" role="alert">
             {rebuildError}

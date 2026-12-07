@@ -891,40 +891,13 @@ textarea {
   text-decoration: none;
 }
 
-/* A secondary fact; clicking it makes it the main one. */
+/* A secondary fact. */
 .card-reason-extra {
-  display: block;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  text-align: left;
-  font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.5;
   color: var(--text-muted);
   margin: 0.75rem 0 0;
   max-width: 60ch;
-  text-decoration: underline;
-  text-decoration-color: var(--border-strong);
-  text-underline-offset: 0.22em;
-  transition:
-    color 0.15s ease,
-    text-decoration-color 0.15s ease;
-}
-
-.card-reason-extra:hover,
-.card-reason-extra:focus-visible {
-  color: var(--accent);
-  text-decoration-color: currentColor;
-}
-
-@media (max-width: 30rem), (pointer: coarse) {
-  .card-reason-extra {
-    min-height: 2.75rem;
-    padding-block: 0.4rem;
-    margin-top: 0.35rem;
-  }
 }
 
 .card-meta {
@@ -1032,52 +1005,28 @@ textarea {
   color: var(--text-muted);
 }
 
-/* Swaps: another film takes the headline, or a smaller fact the main sentence.
-   The travelling items get the classes below; html[data-swap] says which kind
-   of swap is running. */
+/* Film swaps keep the date and controls steady. */
 :root[data-swap]:not([data-swap='reveal'])::view-transition-group(*) {
   animation-duration: 360ms;
   animation-timing-function: cubic-bezier(0.22, 0.75, 0.28, 1);
 }
 
 /* Keep the date and controls steady while the named elements move. */
-:root:is([data-swap='film'], [data-swap='fact'])::view-transition-old(root) {
+:root[data-swap='film']::view-transition-old(root) {
   display: none;
 }
 
-:root:is([data-swap='film'], [data-swap='fact'])::view-transition-new(root) {
+:root[data-swap='film']::view-transition-new(root) {
   animation: none;
 }
 
-[data-swap='film'] .card-title,
-[data-swap='fact'] .card-fact {
+[data-swap='film'] .card-title {
   view-transition-name: var(--vt-name);
-}
-
-[data-swap='film'] .card-title,
-.card-reason.card-fact {
   view-transition-class: to-headline;
 }
 
-.card-fact.was-main {
-  view-transition-class: from-headline;
-}
-
-/* Whatever sits below the facts slides to its new place instead of cross-fading. */
-[data-swap='fact'] .card-meta {
-  view-transition-name: card-meta;
-}
-
-[data-swap='fact'] .card-links {
-  view-transition-name: card-links;
-}
-
-/* Scale the two travelling titles by height, so the words grow and shrink
-   without being stretched. */
 ::view-transition-old(.to-headline),
-::view-transition-new(.to-headline),
-::view-transition-old(.from-headline),
-::view-transition-new(.from-headline) {
+::view-transition-new(.to-headline) {
   width: auto;
   height: 100%;
 }
@@ -1100,20 +1049,6 @@ textarea {
 
 ::view-transition-new(.to-headline):only-child {
   animation: headline-enter 240ms ease-out both;
-}
-
-/* The old headline dims as it sinks, so the new one reads clearly as it passes,
-   and turns into the small link only once it has arrived. */
-::view-transition-old(.from-headline) {
-  animation: swap-fade-out 220ms ease-out both;
-}
-
-::view-transition-new(.from-headline) {
-  animation: swap-fade-in 140ms ease-out 200ms both;
-}
-
-::view-transition-new(.from-headline):only-child {
-  animation-delay: 100ms;
 }
 
 /* On a film swap the facts and credits change in place: the old leave before the new arrive. */
@@ -1639,14 +1574,6 @@ textarea {
   margin-top: 0;
 }
 
-.add-row .field {
-  margin-top: 0;
-}
-
-.field-name {
-  flex: 1 1 12rem;
-}
-
 .build-progress {
   margin-top: 1rem;
   font-size: 0.85rem;
@@ -1679,22 +1606,6 @@ textarea {
 
 .list-row:first-child {
   padding-top: 0.25rem;
-}
-
-.list-row-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-}
-
-.list-row-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-  min-width: 0;
-  max-width: 100%;
 }
 
 .list-row-name {
@@ -1736,36 +1647,6 @@ textarea {
 .icon-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-.rename-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem 1rem;
-  width: 100%;
-}
-
-.rename-row .input-control {
-  flex: 1 1 14rem;
-  min-width: 0;
-  font-family: var(--font-serif);
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
-/* Save and Cancel move as a pair, so Cancel is not left on a row of its own. */
-.rename-actions {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 1rem;
-}
-
-@media (max-width: 30rem) {
-  .rename-row .input-control {
-    flex-basis: 100%;
-  }
 }
 
 .list-row-state {

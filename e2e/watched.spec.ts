@@ -79,7 +79,7 @@ test('changing the personal list keeps the completed card for today', async ({ p
   await openToday(page);
   await watchedButton(page).click();
   await expect(completion(page)).toBeVisible();
-  await importSparseList(page, 'Two films', false);
+  await importSparseList(page);
   await expect(completion(page)).toBeVisible();
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
   await page.reload();
@@ -122,16 +122,15 @@ test('a direct link can open another film after completing the day', async ({ pa
   await expect(page.locator('.card-title')).toHaveText(first);
 });
 
-test('the completed card restores the promoted reason after reload', async ({ page }) => {
+test('the completed card restores its leading reason after reload', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 6, 9, 12));
   await openCard(page, '');
   await expect(page.locator('.card-title')).toHaveText('Come and See');
-  await page.getByRole('button', { name: /Elem Klimov, who directed/ }).click();
-  await expect(page.locator('.card-reason')).toContainText('Elem Klimov');
+  const reason = await page.locator('.card-reason').innerText();
   await watchedButton(page).click();
   await expect(completion(page)).toBeVisible();
-  await expect(page.locator('.card-reason')).toContainText('Elem Klimov');
+  await expect(page.locator('.card-reason')).toHaveText(reason);
   await page.reload();
   await expect(completion(page)).toBeVisible();
-  await expect(page.locator('.card-reason')).toContainText('Elem Klimov');
+  await expect(page.locator('.card-reason')).toHaveText(reason);
 });

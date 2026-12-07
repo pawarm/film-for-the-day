@@ -1,5 +1,6 @@
 import {
   type CalDate,
+  canBrowseDate,
   diffDays,
   formatIsoDate,
   parseIsoDateString,
@@ -78,7 +79,7 @@ function homeScreenEnv(): { standalone?: boolean; displayStandalone?: boolean } 
 /**
  * The day and film the page should open on. A home-screen icon keeps the URL
  * that was showing when it was saved, so that date is ignored and the card
- * starts on today. Future links also open on today and discard the linked
+ * starts on today. Links outside the archive also open on today and discard the linked
  * film. A film without a date is ignored.
  */
 export function parseBootSearch(
@@ -87,7 +88,7 @@ export function parseBootSearch(
   today = todayCalDate()
 ): ShareState {
   const share = parseShareSearch(search);
-  if (homeScreen || (share.date && diffDays(share.date, today) > 0)) {
+  if (homeScreen || (share.date && !canBrowseDate(share.date, today))) {
     return { date: null, list: null, fingerprint: null, film: null };
   }
   if (!share.date) {

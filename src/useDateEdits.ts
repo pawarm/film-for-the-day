@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { ListDateEdits } from './engine/dateEdits';
+import type { DatesDataset } from './engine/types';
 import { loadDateEdits } from './engine/storage';
 
 /** Load dates previously hidden for this list. */
-export function useDateEdits(listName: string) {
+export function useDateEdits(listName: string, dataset?: DatesDataset | null) {
   const [dateEdits, setDateEdits] = useState<ListDateEdits>({});
 
   useEffect(() => {
@@ -15,7 +16,7 @@ export function useDateEdits(listName: string) {
     return () => {
       cancelled = true;
     };
-  }, [listName]);
+  }, [listName, dataset]);
 
   return dateEdits;
 }

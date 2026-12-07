@@ -71,6 +71,30 @@ describe('share URL state', () => {
     });
   });
 
+  it('accepts the archive boundary and discards links before it, including their films', () => {
+    const today = { year: 2027, month: 5, day: 31 };
+    const open = (date: string) =>
+      parseBootSearch(`?date=${date}&list=watchlist&v=aqhg11&film=tt0074958`, false, today);
+
+    expect(open('2026-06-30').film).toBe('tt0074958');
+    expect(open('2026-06-29')).toEqual({
+      date: null,
+      list: null,
+      fingerprint: null,
+      film: null,
+    });
+  });
+
+  it('starts the archive on January 1, 2026', () => {
+    const today = { year: 2026, month: 3, day: 1 };
+    expect(parseBootSearch('?date=2025-12-31', false, today).date).toBeNull();
+    expect(parseBootSearch('?date=2026-01-01', false, today).date).toEqual({
+      year: 2026,
+      month: 1,
+      day: 1,
+    });
+  });
+
   it('treats iOS standalone and display-mode: standalone as the home-screen app', () => {
     expect(isHomeScreenApp({ standalone: true })).toBe(true);
     expect(isHomeScreenApp({ displayStandalone: true })).toBe(true);

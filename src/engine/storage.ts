@@ -5,8 +5,6 @@ import type { DatesDataset, FilmCacheRecord, ImportedTitle, PersonCacheRecord } 
 export interface StoredList {
   /** The key: lowercase letters, digits, - and _, as used in links. */
   name: string;
-  /** The name as typed ("Oscar winners"), when it differs from the key. */
-  title?: string;
   titles: ImportedTitle[];
   dataset: DatesDataset | null;
   source?: Record<string, unknown>;
@@ -162,45 +160,10 @@ export class SharedCache {
   }
 }
 
-/** Key stored for a list that was saved under the suggested name. */
+/** Internal key for new personal imports. Legacy keys still identify their date edits. */
 export const DEFAULT_LIST_KEY = 'watchlist';
-/** Shown for that key when the list has no name of its own. */
-export const DEFAULT_LIST_NAME = 'Watchlist';
-
+export const YOUR_LIST_LABEL = 'Your list';
 export const COLLECTION_NAME = 'Film for the Day collection';
-
-/**
- * A list's name as shown: the collection name for the bundled one, yours as you typed
- * it. The suggested list has no name of its own, so it reads "Watchlist". A
- * name already stored on the list is left as it was.
- */
-export function listDisplayName(list: Pick<StoredList, 'name' | 'title' | 'isBuiltin'>): string {
-  if (list.isBuiltin) return COLLECTION_NAME;
-  const title = list.title?.trim();
-  if (title) return title;
-  if (list.name === DEFAULT_LIST_KEY) return DEFAULT_LIST_NAME;
-  return list.name;
-}
-
-const LIST_TITLE_MAX = 80;
-
-/** The name as it will be shown: trimmed, single spaces, at most 80 characters. */
-export function normalizeListTitle(typed: string): string {
-  return typed.trim().replace(/\s+/g, ' ').slice(0, LIST_TITLE_MAX);
-}
-
-/**
- * The same list, named as typed. The key stays put, so a shared link and the
- * list's hidden dates still find it.
- */
-export function withListTitle(list: StoredList, typed: string): StoredList {
-  const title = normalizeListTitle(typed);
-  if (!title) return list;
-  const next: StoredList = { ...list };
-  if (title === list.name) delete next.title;
-  else next.title = title;
-  return next;
-}
 
 /** The bundled list's key; a list of yours never uses it. */
 export const SAMPLE_LIST_NAME = 'sample';
@@ -279,11 +242,21 @@ export async function readYourListRevision(): Promise<number> {
 export class ListChangedError extends Error {}
 
 /** Saves your list in place of any other, with the other lists' hidden and added dates. */
-export function saveYourList(list: StoredList, expectedRevision?: number): Promise<void> {
-  return writeYourList(list, expectedRevision);
+export function saveYourList(
+  list: StoredList,
+  expectedRevision?: number,
+  replace = false
+): Promise<void> {
+  const saved: StoredList & { title?: string } = { ...list };
+  delete saved.title;
+  return writeYourList(saved, expectedRevision, replace);
 }
 
-async function writeYourList(list: StoredList | null, expectedRevision?: number): Promise<void> {
+async function writeYourList(
+  list: StoredList | null,
+  expectedRevision?: number,
+  replace = false
+): Promise<void> {
   const db = await openDb();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -305,7 +278,10 @@ async function writeYourList(list: StoredList | null, expectedRevision?: number)
           return;
         }
         cache.put(current + 1, LIST_REVISION_KEY);
-        if (list) lists.put(list);
+        if (list) {
+          lists.put(list);
+          if (replace) cache.delete(dateEditsKey(list.name));
+        }
         for (const key of keys.result) {
           if (typeof key === 'string' && key !== list?.name) {
             lists.delete(key);

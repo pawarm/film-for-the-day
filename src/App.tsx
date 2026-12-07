@@ -13,14 +13,21 @@ import { DayNav } from './components/DayNav';
 import { DayStrip } from './components/DayStrip';
 import { CardSkeleton, DailyReveal, TitleCard } from './components/TitleCard';
 import { Topbar } from './components/Topbar';
-import { addDays, type CalDate, diffDays, formatIsoDate, todayCalDate } from './engine/calendar';
+import {
+  addDays,
+  type CalDate,
+  canBrowseDate,
+  diffDays,
+  formatIsoDate,
+  oldestBrowseDate,
+  todayCalDate,
+} from './engine/calendar';
 import { collect, exactMatchIndex } from './engine/pick';
 import { applyDateEdits } from './engine/dateEdits';
 import { withCurrentCalendarNames } from './engine/themed';
 import { readHomeRegion, writeHomeRegion, type HomeRegion } from './engine/region';
-import { COLLECTION_NAME, listDisplayName, SAMPLE_LIST_NAME } from './engine/storage';
+import { COLLECTION_NAME, SAMPLE_LIST_NAME, YOUR_LIST_LABEL } from './engine/storage';
 import { dayFilms, hasExtras, leadOf } from './cardContent';
-import { factOrderKey } from './factOrder';
 import { withoutSeries } from './engine/titleTypes';
 import { isHomeScreenApp, parseBootSearch } from './urlState';
 import { withViewTransition } from './viewTransition';
@@ -108,12 +115,11 @@ export const App: React.FC = () => {
   const [pickedDate, setSelectedDate] = useState<CalDate | null>(() =>
     bootShare.date && diffDays(bootShare.date, today) < 0 ? bootShare.date : null
   );
-  const selectedDate = pickedDate && diffDays(pickedDate, today) < 0 ? pickedDate : today;
+  const archiveDate = pickedDate && canBrowseDate(pickedDate, today) ? pickedDate : null;
+  const selectedDate = archiveDate ?? today;
   const daysFromToday = diffDays(selectedDate, today);
   const isToday = daysFromToday === 0;
   const [selectedFilm, setSelectedFilm] = useState(bootShare.film);
-  /** Promoted facts, kept while the card is left and opened again. */
-  const [factOrders, setFactOrders] = useState<Record<string, string[]>>({});
   /** The day the page opened on: the link's film leads only there. */
   const [bootIso] = useState(() => formatIsoDate(bootShare.date ?? today));
   const [homeRegion, setHomeRegion] = useState<HomeRegion>(() => readHomeRegion());
@@ -152,7 +158,7 @@ export const App: React.FC = () => {
 
   const { list: activeList, sample, loaded, refresh: refreshList } = useYourList(includeSample);
   const iso = formatIsoDate(selectedDate);
-  const dateEdits = useDateEdits(activeList.name);
+  const dateEdits = useDateEdits(activeList.name, activeList.dataset);
   const sampleDateEdits = useDateEdits(SAMPLE_LIST_NAME);
 
   const selectHomeRegion = useCallback((region: HomeRegion) => {
@@ -198,7 +204,8 @@ export const App: React.FC = () => {
   const usingSample = !activeList.isBuiltin && includeSample && !leadOf(ownUnseen);
   const recommendationList = usingSample && sample ? sample : activeList;
   const picks = (usingSample ? samplePicks : ownPicks).filter((pick) => !seenFilms[pick.film.id]);
-  const selectedPick = picks.find((pick) => pick.film.id === selectedFilm);
+  const selectedPick =
+    pickedDate && !archiveDate ? undefined : picks.find((pick) => pick.film.id === selectedFilm);
   const orderedPicks = selectedPick
     ? [selectedPick, ...picks.filter((pick) => pick !== selectedPick)]
     : picks;
@@ -241,8 +248,7 @@ export const App: React.FC = () => {
     [refreshList, clearShared, closeFilmDetails]
   );
 
-  // Lists live in IndexedDB. Until they load (and the link is read), the card
-  // keeps its shape and the list name stays a placeholder.
+  // Keep the card in a loading state until IndexedDB and the link are read.
   const waitingForList = !ready || (usingSample && !sample);
 
   const hasMatch = useMemo(() => {
@@ -274,16 +280,17 @@ export const App: React.FC = () => {
   const inspectedFilm =
     view === 'card' && cardFilm?.id === inspectedId ? cardFilm : inspectedLibraryFilm;
   const cardKey = `${showingCompletion ? 'watched' : showingShared ? 'shared' : recommendationList.name}|${iso}|${homeRegion}`;
-  const factScope = showingCompletion
-    ? `watched:${completedDay.watchedAt}`
-    : recommendationList.name;
-  const cardFactKey = cardLeadId ? factOrderKey(factScope, iso, cardLeadId) : null;
   const recommendationSource =
     !activeList.isBuiltin && !showingShared
       ? usingSample
         ? COLLECTION_NAME
-        : listDisplayName(activeList)
+        : YOUR_LIST_LABEL
       : undefined;
+  const completedSource = completedDay?.source
+    ? completedDay.source === COLLECTION_NAME
+      ? COLLECTION_NAME
+      : YOUR_LIST_LABEL
+    : undefined;
   const previousMatch = useMemo(() => {
     if (
       cardLeadId ||
@@ -294,8 +301,8 @@ export const App: React.FC = () => {
       !titles.length
     )
       return null;
-    // Search the archive only. Eight years covers leap days across a skipped century.
-    for (let days = 1; days <= 366 * 8; days++) {
+    const archiveDays = diffDays(selectedDate, oldestBrowseDate(today));
+    for (let days = 1; days <= archiveDays; days++) {
       const date = addDays(selectedDate, -days);
       if (hasMatch(date)) return date;
     }
@@ -309,6 +316,7 @@ export const App: React.FC = () => {
     titles,
     selectedDate,
     hasMatch,
+    today,
   ]);
   const needsReveal =
     isToday &&
@@ -323,8 +331,9 @@ export const App: React.FC = () => {
   }, [linkedToday, cardLeadId, waitingForList, revealed, reveal]);
 
   useEffect(() => {
-    if (!pickedDate && iso !== bootIso) setSelectedFilm(null);
-  }, [pickedDate, iso, bootIso]);
+    if (pickedDate && !archiveDate) setSelectedDate(null);
+    if (!archiveDate && (pickedDate || iso !== bootIso)) setSelectedFilm(null);
+  }, [archiveDate, pickedDate, iso, bootIso]);
 
   useEffect(() => {
     if (!focusAfterEnablingSample.current || waitingForList || view !== 'card') return;
@@ -359,12 +368,13 @@ export const App: React.FC = () => {
 
   const selectDate = useCallback(
     (date: CalDate, filmId?: string) => {
-      if (diffDays(date, todayCalDate()) > 0) return;
+      const currentToday = todayCalDate();
+      if (!canBrowseDate(date, currentToday)) return;
       clearShared();
       setShowImportNotice(false);
       setLastSeen(null);
       setSelectedFilm(filmId ?? null);
-      setSelectedDate(diffDays(date, todayCalDate()) === 0 ? null : date);
+      setSelectedDate(diffDays(date, currentToday) === 0 ? null : date);
     },
     [clearShared]
   );
@@ -433,7 +443,6 @@ export const App: React.FC = () => {
         watchedAt: Date.now(),
         pick: lead,
         source: recommendationSource,
-        factOrder: cardFactKey ? factOrders[cardFactKey] : undefined,
         shareUrl,
       },
       (update) => {
@@ -535,7 +544,7 @@ export const App: React.FC = () => {
       <p className="card-import-notice" aria-live="polite" aria-atomic="true">
         {view === 'card' && showImportNotice && !waitingForList && !activeList.isBuiltin && (
           <>
-            <strong>{listDisplayName(activeList)} is ready</strong> · {titles.length}{' '}
+            <strong>{YOUR_LIST_LABEL} is ready</strong> · {titles.length}{' '}
             {titles.length === 1 ? 'film' : 'films'}
           </>
         )}
@@ -567,29 +576,20 @@ export const App: React.FC = () => {
               onSeen={!showingCompletion && !sharedLoading && cardLeadId ? handleSeen : undefined}
               seenNotice={lastSeen?.iso === iso && seenFilms[lastSeen.id] ? lastSeen.title : null}
               onUndoSeen={undoSeen}
-              source={showingCompletion ? completedDay.source : recommendationSource}
+              source={showingCompletion ? completedSource : recommendationSource}
               selectedDate={selectedDate}
               isToday={isToday}
               showExtras={showExtras}
               homeRegion={homeRegion}
               pending={showingShared ? sharedHere?.pending : undefined}
               shareUrl={showingCompletion ? completedDay.shareUrl : shareUrl}
-              factOrder={
-                cardFactKey
-                  ? (factOrders[cardFactKey] ??
-                    (showingCompletion ? completedDay.factOrder : undefined))
-                  : undefined
-              }
-              onFactOrder={(order) => {
-                if (!cardFactKey) return;
-                setFactOrders((prev) => ({ ...prev, [cardFactKey]: order }));
-              }}
               onShiftDay={shiftDay}
               onJumpTo={selectDate}
               onInspect={openFilmDetails}
             />
           )}
           <DayNav
+            canGoBack={canBrowseDate(addDays(selectedDate, -1), today)}
             canGoForward={!isToday}
             showExtras={
               !needsReveal && !waitingForList && hasExtras(shownPicks) ? showExtras : null

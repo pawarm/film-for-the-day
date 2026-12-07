@@ -31,7 +31,6 @@ async function importFourFilms(page: Page) {
     buffer: Buffer.from(JSON.stringify(dataset)),
   });
   await expect(page.locator('.dropzone-main')).toHaveText('four-dates.json');
-  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Four films');
   await page.getByRole('button', { name: 'Restore backup' }).click();
   await waitForCard(page);
   await openYourList(page);
@@ -91,7 +90,7 @@ test('watching the last personal match uses the default collection only when ena
   page,
 }) => {
   await openCard(page, `?date=${SPARSE.neighborDate}`);
-  await importSparseList(page, 'Two films', true);
+  await importSparseList(page, true);
   await expect(page.locator('h1')).toHaveText(SPARSE.neighbor.title);
   await seenButton(page).click();
   await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');

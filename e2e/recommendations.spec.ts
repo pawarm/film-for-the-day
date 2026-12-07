@@ -11,10 +11,10 @@ import { expect, test } from './fixtures';
 
 test('Own matches take priority and empty days use the default collection', async ({ page }) => {
   await openCard(page);
-  await importSparseList(page, 'Two films', true);
+  await importSparseList(page, true);
   await openCard(page, `?date=${SPARSE.neighborDate}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(SPARSE.neighbor.title);
-  await expect(page.locator('.card-source')).toContainText('From Two films');
+  await expect(page.locator('.card-source')).toContainText('From Your list');
   await expect(page).toHaveURL(new RegExp(`v=${SPARSE.fingerprint}`));
 
   await page.getByRole('button', { name: 'Next day', exact: true }).click();
@@ -31,7 +31,7 @@ test('Own matches take priority and empty days use the default collection', asyn
 
 test('Default recommendations can be disabled, remembered and enabled again', async ({ page }) => {
   await openCard(page);
-  await importSparseList(page, 'Two films', true);
+  await importSparseList(page, true);
   await openCard(page, `?date=${SPARSE.emptyDate}`);
   await openYourList(page);
   const setting = page.getByRole('checkbox', { name: 'Include the Film for the Day collection' });
@@ -58,7 +58,7 @@ test('Default recommendations can be disabled, remembered and enabled again', as
 
 test('A default recommendation keeps its film when shared and reloaded', async ({ page }) => {
   await openCard(page);
-  await importSparseList(page, 'Two films', true);
+  await importSparseList(page, true);
   await openCard(page, `?date=${SPARSE.emptyDate}`);
   const title = await page.getByRole('heading', { level: 1 }).innerText();
   await page.getByRole('button', { name: 'Copy link', exact: true }).click();

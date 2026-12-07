@@ -135,7 +135,7 @@ test.describe('Films list', () => {
 
   test('L08 an imported list opens on Films', async ({ page }) => {
     await openCard(page);
-    await importSampleList(page, 'Friday night');
+    await importSampleList(page);
     await listButton(page).click();
     await expect(page.getByRole('tab', { name: `Films (${SAMPLE.filmCount})` })).toHaveAttribute(
       'aria-selected',

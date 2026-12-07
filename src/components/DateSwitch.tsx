@@ -2,11 +2,12 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   addDays,
   type CalDate,
-  daysInMonth,
   diffDays,
   fmtDmy,
   formatIsoDate,
   MONTHS,
+  oldestBrowseDate,
+  shiftMonth,
   weekdayMon0,
   WEEKDAYS,
 } from '../engine/calendar';
@@ -20,14 +21,6 @@ function shortDate(d: CalDate): string {
 
 function sameDay(a: CalDate, b: CalDate): boolean {
   return a.year === b.year && a.month === b.month && a.day === b.day;
-}
-
-/** The same day in another month, clamped when that month is shorter. */
-function shiftMonth(d: CalDate, delta: number): CalDate {
-  const moved = new Date(Date.UTC(d.year, d.month - 1 + delta, 1));
-  const year = moved.getUTCFullYear();
-  const month = moved.getUTCMonth() + 1;
-  return { year, month, day: Math.min(d.day, daysInMonth(year, month)) };
 }
 
 /** Six weeks, Monday first, with the days that spill in from the months beside. */
@@ -56,24 +49,29 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({
   hasMatch,
 }) => {
   const [open, setOpen] = useState(false);
-  const [cursor, setCursor] = useState(selectedDate);
+  const [focusedDate, setCursor] = useState(selectedDate);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogId = useId();
+  const oldest = oldestBrowseDate(today);
+  const clamp = (date: CalDate) =>
+    diffDays(date, oldest) < 0 ? oldest : diffDays(date, today) > 0 ? today : date;
+  const cursor = clamp(focusedDate);
+  const canRetreatMonth = diffDays({ ...cursor, day: 1 }, oldest) > 0;
   const canAdvanceMonth = diffDays({ ...shiftMonth(cursor, 1), day: 1 }, today) <= 0;
-  const throughToday = (date: CalDate) => (diffDays(date, today) > 0 ? today : date);
 
+  const cursorIso = formatIsoDate(cursor);
   useEffect(() => {
     if (!open) return;
     const root = rootRef.current;
     if (!root) return;
     const stop = listenForMenuDismiss(root, () => setOpen(false));
-    root.querySelector<HTMLElement>(`[data-iso="${formatIsoDate(cursor)}"]`)?.focus();
+    root.querySelector<HTMLElement>(`[data-iso="${cursorIso}"]`)?.focus();
     return stop;
-  }, [open, cursor]);
+  }, [open, cursorIso]);
 
   const choose = (date: CalDate) => {
-    if (diffDays(date, today) > 0) return;
+    if (clamp(date) !== date) return;
     onPickDate(date);
     setOpen(false);
     triggerRef.current?.focus();
@@ -113,7 +111,7 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({
     if (step !== 0) {
       e.preventDefault();
       e.stopPropagation();
-      setCursor((current) => throughToday(addDays(current, step)));
+      setCursor(clamp(addDays(cursor, step)));
     }
   };
 
@@ -147,7 +145,8 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({
               type="button"
               className="text-btn date-menu-arrow"
               aria-label="Previous month"
-              onClick={() => setCursor((current) => shiftMonth(current, -1))}
+              disabled={!canRetreatMonth}
+              onClick={() => setCursor(clamp(shiftMonth(cursor, -1)))}
             >
               ←
             </button>
@@ -159,7 +158,7 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({
               className="text-btn date-menu-arrow"
               aria-label="Next month"
               disabled={!canAdvanceMonth}
-              onClick={() => setCursor((current) => throughToday(shiftMonth(current, 1)))}
+              onClick={() => setCursor(clamp(shiftMonth(cursor, 1)))}
             >
               →
             </button>
@@ -183,15 +182,15 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({
                   const focused = sameDay(day, cursor);
                   const isToday = sameDay(day, today);
                   const outside = day.month !== cursor.month;
-                  const future = diffDays(day, today) > 0;
-                  const film = !future && (hasMatch?.(day) ?? false);
+                  const unavailable = clamp(day) !== day;
+                  const film = !unavailable && (hasMatch?.(day) ?? false);
                   return (
                     <button
                       key={formatIsoDate(day)}
                       type="button"
                       role="gridcell"
                       data-iso={formatIsoDate(day)}
-                      disabled={future}
+                      disabled={unavailable}
                       tabIndex={focused ? 0 : -1}
                       aria-selected={selected}
                       aria-label={`${WEEKDAYS[weekdayMon0(day)]} ${fmtDmy(day.day, day.month, day.year)}${isToday ? ', today' : ''}${film ? ', has a film' : ''}`}

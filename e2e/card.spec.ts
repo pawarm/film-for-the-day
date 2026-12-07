@@ -33,17 +33,10 @@ test.describe('Card', () => {
     await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
   });
 
-  test('C05 the keyboard can promote and focus an extra fact', async ({ page }) => {
+  test('C05 secondary facts are readable without adding controls', async ({ page }) => {
     await openCard(page, `?date=${SAMPLE.extrasDate}`);
-    const extra = page.locator('.card-reason-extra').first();
-    await expect(extra).toBeVisible();
-    const text = ((await extra.textContent()) ?? '').replace(/\s+/g, ' ').trim();
-    expect(text).not.toBe('');
-    await extra.focus();
-    await page.keyboard.press('Enter');
-    const main = page.locator('.card-reason');
-    await expect(main).toHaveText(text);
-    await expect(main).toBeFocused();
+    await expect(page.locator('p.card-reason-extra').first()).toBeVisible();
+    await expect(page.locator('button.card-reason-extra')).toHaveCount(0);
   });
 
   test('C06 C07 hide details leaves a clean card, show restores it', async ({ page }) => {

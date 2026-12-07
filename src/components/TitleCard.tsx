@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { addDays, type CalDate, fmtDmy, formatIsoDate, todayCalDate } from '../engine/calendar';
 import { COLLECTION_NAME } from '../engine/storage';
 import { longDate } from '../engine/dateLabels';
@@ -8,7 +8,7 @@ import { nearDayTag, reasonSentence, typeLabel } from '../engine/wording';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { PickResult, ScoredReason } from '../engine/types';
 import { cardFacts, closestShown, leadOf } from '../cardContent';
-import { filmTransitionName, withViewTransition } from '../viewTransition';
+import { filmTransitionName } from '../viewTransition';
 import { FilmExternalLink } from './FilmExternalLink';
 
 interface TitleCardProps {
@@ -35,10 +35,6 @@ interface TitleCardProps {
   pending?: { credits: boolean; facts: boolean };
   /** Permalink for this day and list, naming the film the card leads with. */
   shareUrl: string;
-  /** Fact keys for the film on screen, first one leading, once one was promoted. */
-  factOrder?: string[];
-  /** Keep that order with the list, day, and film, so leaving the card can restore it. */
-  onFactOrder?: (order: string[]) => void;
   onShiftDay: (delta: number) => void;
   onJumpTo: (date: CalDate) => void;
   onInspect?: (id: string) => void;
@@ -189,29 +185,6 @@ function factKey(r: ScoredReason): string {
   return `${r.kind}|${r.date ?? ''}|${r.delta}|${r.person ?? ''}`;
 }
 
-/** A CSS-safe name per fact; people's names may hold any characters, so hash the key. */
-function factTransitionName(key: string): string {
-  let h = 5381;
-  for (let i = 0; i < key.length; i++) {
-    h = ((h * 33) ^ key.charCodeAt(i)) >>> 0;
-  }
-  return `fact-${h.toString(36)}`;
-}
-
-/** Moves `list[index]` to the front and the front item into its slot. */
-function tradeWithFirst<T>(list: T[], index: number): T[] {
-  const next = [...list];
-  [next[0], next[index]] = [next[index], next[0]];
-  return next;
-}
-
-function inOrder<T>(items: T[], keyOf: (item: T) => string, order: string[] | undefined): T[] {
-  if (!order) return items;
-  const byKey = new Map(items.map((item) => [keyOf(item), item]));
-  const known = order.flatMap((key) => byKey.get(key) ?? []);
-  return [...known, ...items.filter((item) => !order.includes(keyOf(item)))];
-}
-
 /** A fact's sentence, led by a small tag when the fact is from a nearby day. */
 const FactText: React.FC<{ r: ScoredReason; isToday: boolean }> = ({ r, isToday }) => {
   const tag = nearDayTag(r, { isToday });
@@ -279,52 +252,16 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   source,
   pending,
   shareUrl,
-  factOrder,
-  onFactOrder,
   onShiftDay,
   onJumpTo,
   onInspect,
 }) => {
-  // Used only when the card is shown on its own. The app keeps the order outside,
-  // so leaving for the list and coming back, or hiding details, restores it.
-  const [localOrders, setLocalOrders] = useState<Record<string, string[]>>({});
-  // What led before the last swap; it shrinks back into a link instead of fading.
-  const [outgoingFact, setOutgoingFact] = useState<string | null>(null);
-  const mainFactRef = useRef<HTMLParagraphElement>(null);
-  const pendingFactFocus = useRef<string | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const lead = useMemo(() => leadOf(picks), [picks]);
   usePageTitle(lead?.film.title);
-  const remembered = onFactOrder ? factOrder : lead ? localOrders[lead.film.id] : undefined;
-
-  const allFacts = useMemo(
-    () => (lead ? inOrder(cardFacts(lead.reasons, lead.film), factKey, remembered) : []),
-    [lead, remembered]
-  );
+  const allFacts = lead ? cardFacts(lead.reasons, lead.film) : [];
   const facts = showExtras ? allFacts : allFacts.slice(0, 1);
-  const mainFactKey = facts[0] ? factKey(facts[0]) : null;
-
-  useLayoutEffect(() => {
-    if (!mainFactKey || pendingFactFocus.current !== mainFactKey) return;
-    pendingFactFocus.current = null;
-    mainFactRef.current?.focus({ preventScroll: true });
-  }, [mainFactKey]);
-
-  /** The chosen fact leads; the leading one takes its line. */
-  const swapFact = (key: string, focusPromotedFact: boolean) => {
-    if (!lead) return;
-    const keys = allFacts.map(factKey);
-    const index = keys.indexOf(key);
-    if (index <= 0) return;
-    const swapped = tradeWithFirst(keys, index);
-    withViewTransition('fact', () => {
-      pendingFactFocus.current = focusPromotedFact ? key : null;
-      if (onFactOrder) onFactOrder(swapped);
-      else setLocalOrders((prev) => ({ ...prev, [lead.film.id]: swapped }));
-      setOutgoingFact(swapped[index]);
-    });
-  };
 
   const swipeHandlers = {
     onTouchStart: (e: React.TouchEvent) => {
@@ -453,9 +390,6 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     lead.film.type && lead.film.type !== 'movie' ? typeLabel(lead.film.type) : null,
   ].filter((part): part is string => Boolean(part));
 
-  const factStyle = (r: ScoredReason) =>
-    ({ '--vt-name': factTransitionName(factKey(r)) }) as React.CSSProperties;
-
   return (
     <main
       className="card"
@@ -484,28 +418,15 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         </p>
       )}
       <div className="card-detail">
-        <p
-          ref={mainFactRef}
-          tabIndex={-1}
-          className={`card-reason card-fact ${mainFact.delta === 0 ? 'is-exact' : ''}`}
-          style={factStyle(mainFact)}
-        >
+        <p className={`card-reason ${mainFact.delta === 0 ? 'is-exact' : ''}`}>
           <FactText r={mainFact} isToday={isToday} />
         </p>
         {source && <p className="card-source">From {source}</p>}
-        {extraFacts.map((r) => {
-          const key = factKey(r);
-          return (
-            <button
-              key={key}
-              className={`card-reason-extra card-fact ${key === outgoingFact ? 'was-main' : ''}`}
-              style={factStyle(r)}
-              onClick={(event) => swapFact(key, event.detail === 0)}
-            >
-              <FactText r={r} isToday={isToday} />
-            </button>
-          );
-        })}
+        {extraFacts.map((r) => (
+          <p key={factKey(r)} className="card-reason-extra">
+            <FactText r={r} isToday={isToday} />
+          </p>
+        ))}
         {pending?.facts && showExtras && (
           <span className="skeleton skeleton-fact" aria-hidden="true" />
         )}

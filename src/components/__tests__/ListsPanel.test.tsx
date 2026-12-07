@@ -36,16 +36,8 @@ const BACKUP = JSON.stringify({
 
 const CSV = 'Const,Title,Year,Title Type\ntt0133093,The Matrix,1999,Movie\n';
 
-function backupFile(meta: Record<string, unknown>): string {
-  return JSON.stringify({
-    meta,
-    titles: [{ id: 'tt0133093', title: 'The Matrix', type: 'movie', dates: [] }],
-  });
-}
-
 const NAMED_LIST: StoredList = {
   name: 'two-films',
-  title: 'Filmy na zimę',
   titles: [
     {
       position: 1,
@@ -62,7 +54,7 @@ const NAMED_LIST: StoredList = {
     },
   ],
   dataset: {
-    meta: { list: 'two-films', title_count: 1, built_at: '2026-12-03' },
+    meta: { list: 'two-films', title: 'Filmy na zimę', title_count: 1, built_at: '2026-12-03' },
     titles: [{ id: 'tt0133093', title: 'The Matrix', type: 'movie', dates: [] }],
   },
   updatedAt: '2026-12-03',
@@ -87,10 +79,6 @@ function renderPanel(
       view.rerender(<ListsPanel {...props} list={next} />);
     },
   };
-}
-
-function nameField(): HTMLInputElement {
-  return screen.getByRole('textbox', { name: 'Name' }) as HTMLInputElement;
 }
 
 function pasteField(): HTMLTextAreaElement {
@@ -138,7 +126,7 @@ describe('ListsPanel', () => {
     expect(screen.getByText('Add your list')).toBeTruthy();
     expect(screen.queryByText('Your list')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
-    expect(nameField().value).toBe('Watchlist');
+    expect(screen.queryByRole('textbox', { name: 'Name', exact: true })).toBeNull();
     expect(screen.getByRole('button', { name: 'Build list' })).toBeTruthy();
   });
 
@@ -147,61 +135,11 @@ describe('ListsPanel', () => {
     expect(screen.queryByRole('heading', { name: 'Replace your list' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Replace list…' }));
     expect(screen.getByText('Replace your list')).toBeTruthy();
-    expect(screen.getByText(/takes the place of “Watchlist”/)).toBeTruthy();
+    expect(screen.getByText(/replaces your current list/)).toBeTruthy();
   });
 
-  it('renames the list you added, and keeps its key', async () => {
+  it('keeps keyboard focus in Your list through remove', async () => {
     const props = renderPanel();
-    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
-    const input = screen.getByRole('textbox', { name: 'List name' });
-    expect((input as HTMLInputElement).value).toBe('Watchlist');
-    fireEvent.change(input, { target: { value: 'Friday night' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(props.onListChanged).toHaveBeenCalled());
-    expect(saveYourList).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'watchlist', title: 'Friday night' })
-    );
-  });
-
-  it('leaves the list alone when the rename is cancelled', () => {
-    renderPanel();
-    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('textbox', { name: 'List name' })).toBeNull();
-    expect(saveYourList).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename' }));
-  });
-
-  it('keeps Save and Cancel in one group under the name field', () => {
-    renderPanel();
-    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
-    const input = screen.getByRole('textbox', { name: 'List name' });
-    const actions = input.closest('form')?.querySelector('.rename-actions');
-    expect(actions).toBeTruthy();
-    expect(input.nextElementSibling).toBe(actions);
-    expect(actions?.contains(screen.getByRole('button', { name: 'Save' }))).toBe(true);
-    expect(actions?.contains(screen.getByRole('button', { name: 'Cancel' }))).toBe(true);
-  });
-
-  it('keeps keyboard focus in Your list through rename and remove', async () => {
-    const props = renderPanel();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
-    const input = screen.getByRole('textbox', { name: 'List name' });
-    fireEvent.change(input, { target: { value: 'Friday night' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename' }));
-
-    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
-    fireEvent.change(screen.getByRole('textbox', { name: 'List name' }), {
-      target: { value: 'Saturday night' },
-    });
-    fireEvent.submit(screen.getByRole('textbox', { name: 'List name' }).closest('form')!);
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename' }));
-
-    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
-    fireEvent.keyDown(screen.getByRole('textbox', { name: 'List name' }), { key: 'Escape' });
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rename' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it' }));
@@ -232,49 +170,6 @@ describe('ListsPanel', () => {
     expect(clearYourList).toHaveBeenCalled();
   });
 
-  it('starts a replacement from the name on the list', () => {
-    renderPanel({
-      name: 'watchlist',
-      title: 'Friday night',
-      titles: [],
-      dataset: null,
-      updatedAt: '2026-12-03',
-    });
-    openReplacement();
-    expect(nameField().value).toBe('Friday night');
-    cleanup();
-    renderPanel({
-      name: 'sparse-dates',
-      titles: [],
-      dataset: null,
-      updatedAt: '2026-12-03',
-    });
-    openReplacement();
-    expect(nameField().value).toBe('sparse-dates');
-  });
-
-  it('follows the list name when it loads, and keeps a name the person typed', () => {
-    const props = renderPanel(emptyBuiltinSample());
-    expect(nameField().value).toBe('Watchlist');
-    props.rerender({
-      name: 'watchlist',
-      title: 'Friday night',
-      titles: [],
-      dataset: null,
-      updatedAt: '2026-12-03',
-    });
-    openReplacement();
-    expect(nameField().value).toBe('Friday night');
-    fireEvent.change(nameField(), { target: { value: 'custom' } });
-    props.rerender({
-      name: 'sparse-dates',
-      titles: [],
-      dataset: null,
-      updatedAt: '2026-12-03',
-    });
-    expect(nameField().value).toBe('custom');
-  });
-
   it('refuses to build until there is a file or some pasted text', () => {
     renderPanel(emptyBuiltinSample());
     fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
@@ -287,7 +182,6 @@ describe('ListsPanel', () => {
   it('keeps a dates.json backup out of the paste box until Restore backup', async () => {
     const props = renderPanel({
       name: 'watchlist',
-      title: 'Friday night',
       titles: [],
       dataset: null,
       updatedAt: '2026-12-03',
@@ -298,7 +192,6 @@ describe('ListsPanel', () => {
       expect(document.querySelector('.dropzone-main')?.textContent).toBe('dates.json')
     );
     expect(pasteField().value).toBe('');
-    expect(nameField().value).toBe('Friday night');
     expect(screen.getByRole('button', { name: 'Restore backup' })).toBeTruthy();
     expect(saveYourList).not.toHaveBeenCalled();
     expect(buildDatasetInBrowser).not.toHaveBeenCalled();
@@ -308,11 +201,12 @@ describe('ListsPanel', () => {
     expect(buildDatasetInBrowser).not.toHaveBeenCalled();
     expect(saveYourList).toHaveBeenCalledWith(
       expect.objectContaining({
-        name: 'friday-night',
-        title: 'Friday night',
+        name: 'watchlist',
         source: { kind: 'dates_json', file: 'dates.json' },
         titles: [expect.objectContaining({ id: 'tt0133093' })],
-      })
+      }),
+      undefined,
+      true
     );
     expect(props.onListBuilt).toHaveBeenCalledWith(true);
     await waitFor(() =>
@@ -320,25 +214,6 @@ describe('ListsPanel', () => {
     );
     openReplacement();
     expect(pasteField().value).toBe('');
-  });
-
-  it('takes the list name after a dates.json backup if the list arrives later', async () => {
-    const props = renderPanel(emptyBuiltinSample());
-    chooseFile('dates.json', BACKUP);
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Restore backup' })).toBeTruthy()
-    );
-    expect(nameField().value).toBe('Watchlist');
-    expect(pasteField().value).toBe('');
-    props.rerender({
-      name: 'watchlist',
-      title: 'sparse-dates',
-      titles: [],
-      dataset: null,
-      updatedAt: '2026-12-03',
-    });
-    openReplacement();
-    expect(nameField().value).toBe('sparse-dates');
   });
 
   it('keeps a CSV out of the paste box and builds it only from the button', async () => {
@@ -349,7 +224,6 @@ describe('ListsPanel', () => {
       expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv')
     );
     expect(pasteField().value).toBe('');
-    expect(nameField().value).toBe('horror');
     expect(screen.getByRole('button', { name: 'Build list' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Restore backup' })).toBeNull();
     expect(saveYourList).not.toHaveBeenCalled();
@@ -357,16 +231,17 @@ describe('ListsPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
     await waitFor(() => expect(saveYourList).toHaveBeenCalled());
     expect(buildDatasetInBrowser).toHaveBeenCalledWith(
-      'horror',
+      'watchlist',
       [expect.objectContaining({ id: 'tt0133093', title: 'The Matrix' })],
       expect.any(Object)
     );
     expect(saveYourList).toHaveBeenCalledWith(
       expect.objectContaining({
-        name: 'horror',
+        name: 'watchlist',
         source: { kind: 'imdb_csv', file: 'horror.csv' },
       }),
-      0
+      0,
+      true
     );
     expect(props.onListBuilt).toHaveBeenCalledWith(true);
     await waitFor(() =>
@@ -374,22 +249,7 @@ describe('ListsPanel', () => {
     );
   });
 
-  it('keeps a name taken from the file when the list arrives afterwards', async () => {
-    const props = renderPanel(emptyBuiltinSample());
-    chooseFile('horror.csv', CSV, 'text/csv');
-    await waitFor(() => expect(nameField().value).toBe('horror'));
-    props.rerender({
-      name: 'watchlist',
-      title: 'Friday night',
-      titles: [],
-      dataset: null,
-      updatedAt: '2026-12-03',
-    });
-    openReplacement();
-    expect(nameField().value).toBe('horror');
-  });
-
-  it('does not take a list name from titles.json, and still says Build list', async () => {
+  it('builds a titles.json file instead of offering to restore it', async () => {
     renderPanel(emptyBuiltinSample());
     chooseFile(
       'titles.json',
@@ -399,7 +259,7 @@ describe('ListsPanel', () => {
       expect(document.querySelector('.dropzone-main')?.textContent).toBe('titles.json')
     );
     expect(pasteField().value).toBe('');
-    expect(nameField().value).toBe('Watchlist');
+    expect(screen.queryByRole('textbox', { name: 'Name', exact: true })).toBeNull();
     expect(screen.getByRole('button', { name: 'Build list' })).toBeTruthy();
     expect(saveYourList).not.toHaveBeenCalled();
   });
@@ -439,7 +299,9 @@ describe('ListsPanel', () => {
       expect.objectContaining({
         source: { kind: 'dates_json', file: 'dates.json' },
         titles: [expect.objectContaining({ id: 'tt0133093' })],
-      })
+      }),
+      undefined,
+      true
     );
   });
 
@@ -455,7 +317,8 @@ describe('ListsPanel', () => {
     ]);
     expect(saveYourList).toHaveBeenCalledWith(
       expect.objectContaining({ source: { kind: 'text_ids', file: 'browser-import' } }),
-      0
+      0,
+      true
     );
     await waitFor(() => expect(pasteField().value).toBe(''));
   });
@@ -491,7 +354,9 @@ describe('ListsPanel', () => {
       expect.objectContaining({
         source: { kind: 'dates_json', file: 'pasted.json' },
         titles: [expect.objectContaining({ id: 'tt0133093' })],
-      })
+      }),
+      undefined,
+      true
     );
     await waitFor(() => expect(pasteField().value).toBe(''));
   });
@@ -505,7 +370,7 @@ describe('ListsPanel', () => {
     );
     fireEvent.change(pasteField(), { target: { value: 'tt0133093\nnonsense line' } });
     fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
-    await waitFor(() => expect(screen.getByText('Added 1 film to “horror”.')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Added 1 film to your list.')).toBeTruthy());
     expect(screen.getByText('nonsense line')).toBeTruthy();
     expect(screen.getByText('1 line has no IMDb link or ID, so it was left out:')).toBeTruthy();
     expect(pasteField().value).toBe('');
@@ -515,7 +380,7 @@ describe('ListsPanel', () => {
     const [saved] = saveYourList.mock.calls[0] as unknown as [StoredList];
     props.rerender(saved);
     expect(screen.getByRole('heading', { name: 'Replace your list' })).toBeTruthy();
-    expect(screen.getByText('Added 1 film to “horror”.')).toBeTruthy();
+    expect(screen.getByText('Added 1 film to your list.')).toBeTruthy();
     expect(screen.getByText('nonsense line')).toBeTruthy();
     expect(pasteField().value).toBe('');
     expect(document.querySelector('.dropzone-main')?.textContent).toBe('Choose a file');
@@ -539,86 +404,7 @@ describe('ListsPanel', () => {
     expect(screen.queryByText(/Added /)).toBeNull();
   });
 
-  it('keeps a name the person typed when a file is chosen afterwards', async () => {
-    renderPanel(emptyBuiltinSample());
-    fireEvent.change(nameField(), { target: { value: 'Moja lista' } });
-    chooseFile('sparse-dates.json', BACKUP);
-    await waitFor(() =>
-      expect(document.querySelector('.dropzone-main')?.textContent).toBe('sparse-dates.json')
-    );
-    expect(pasteField().value).toBe('');
-    expect(nameField().value).toBe('Moja lista');
-
-    chooseFile('horror.csv', CSV, 'text/csv');
-    await waitFor(() =>
-      expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv')
-    );
-    expect(nameField().value).toBe('Moja lista');
-  });
-
-  it('keeps the default name when the person types it again', async () => {
-    renderPanel(emptyBuiltinSample());
-    fireEvent.change(nameField(), { target: { value: 'watch' } });
-    fireEvent.change(nameField(), { target: { value: 'watchlist' } });
-    chooseFile('horror.csv', CSV, 'text/csv');
-    await waitFor(() =>
-      expect(document.querySelector('.dropzone-main')?.textContent).toBe('horror.csv')
-    );
-    expect(nameField().value).toBe('watchlist');
-  });
-
-  it('suggests the file name when Name is still the default', async () => {
-    renderPanel(emptyBuiltinSample());
-    expect(nameField().value).toBe('Watchlist');
-    chooseFile('sparse-dates.json', BACKUP);
-    await waitFor(() => expect(nameField().value).toBe('sparse-dates'));
-    expect(pasteField().value).toBe('');
-  });
-
-  it('replaces a name that came from an earlier file', async () => {
-    renderPanel(emptyBuiltinSample());
-    chooseFile('horror.csv', CSV, 'text/csv');
-    await waitFor(() => expect(nameField().value).toBe('horror'));
-    chooseFile('sparse-dates.json', BACKUP);
-    await waitFor(() => expect(nameField().value).toBe('sparse-dates'));
-  });
-
-  it('fills Name from a file after the person clears it', async () => {
-    renderPanel(emptyBuiltinSample());
-    fireEvent.change(nameField(), { target: { value: 'Moja lista' } });
-    fireEvent.change(nameField(), { target: { value: '   ' } });
-    chooseFile('horror.csv', CSV, 'text/csv');
-    await waitFor(() => expect(nameField().value).toBe('horror'));
-  });
-
-  it('lets a file rename a replacement while the name is still the one on the list', async () => {
-    renderPanel({
-      name: 'watchlist',
-      title: 'Friday night',
-      titles: [],
-      dataset: null,
-      updatedAt: '2026-12-03',
-    });
-    openReplacement();
-    expect(nameField().value).toBe('Friday night');
-    chooseFile('horror.csv', CSV, 'text/csv');
-    await waitFor(() => expect(nameField().value).toBe('horror'));
-  });
-
-  it('keeps a typed name when the chosen backup carries a display name', async () => {
-    renderPanel(emptyBuiltinSample());
-    fireEvent.change(nameField(), { target: { value: 'Moja lista' } });
-    chooseFile(
-      'two-films-dates.json',
-      backupFile({ list: 'two-films', title: 'Filmy na zimę', title_count: 1 })
-    );
-    await waitFor(() =>
-      expect(document.querySelector('.dropzone-main')?.textContent).toBe('two-films-dates.json')
-    );
-    expect(nameField().value).toBe('Moja lista');
-  });
-
-  it('downloads a backup and restores the display name, including spaces and Polish letters', async () => {
+  it('round-trips an older list without its display name', async () => {
     let blob: Blob | null = null;
     let downloadName = '';
     const urlWith = URL as unknown as {
@@ -641,35 +427,37 @@ describe('ListsPanel', () => {
       renderPanel(NAMED_LIST);
       fireEvent.click(screen.getByRole('button', { name: 'Download backup' }));
       await waitFor(() => expect(blob).not.toBeNull());
-      expect(downloadName).toBe('two-films-dates.json');
+      expect(downloadName).toBe('your-list-dates.json');
       const json = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
         reader.onerror = () => reject(reader.error);
         reader.readAsText(blob as Blob);
       });
-      expect(JSON.parse(json).meta).toEqual(
-        expect.objectContaining({ list: 'two-films', title: 'Filmy na zimę' })
-      );
+      expect(JSON.parse(json).meta).toEqual(expect.objectContaining({ list: 'two-films' }));
 
+      expect(JSON.parse(json).meta.title).toBeUndefined();
       cleanup();
       renderPanel(emptyBuiltinSample());
       chooseFile(downloadName, json);
-      await waitFor(() => expect(nameField().value).toBe('Filmy na zimę'));
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Restore backup' })).toBeEnabled()
+      );
       expect(pasteField().value).toBe('');
-      expect(document.querySelector('.dropzone-main')?.textContent).toBe('two-films-dates.json');
+      expect(document.querySelector('.dropzone-main')?.textContent).toBe('your-list-dates.json');
 
       fireEvent.click(screen.getByRole('button', { name: 'Restore backup' }));
       await waitFor(() => expect(saveYourList).toHaveBeenCalled());
       expect(saveYourList).toHaveBeenCalledWith(
         expect.objectContaining({
-          name: 'filmy-na-zim-',
-          title: 'Filmy na zimę',
-          source: { kind: 'dates_json', file: 'two-films-dates.json' },
+          name: 'watchlist',
+          source: { kind: 'dates_json', file: 'your-list-dates.json' },
           dataset: expect.objectContaining({
-            meta: expect.objectContaining({ list: 'filmy-na-zim-', title: 'Filmy na zimę' }),
+            meta: expect.objectContaining({ list: 'watchlist' }),
           }),
-        })
+        }),
+        undefined,
+        true
       );
     } finally {
       click.mockRestore();
@@ -678,23 +466,6 @@ describe('ListsPanel', () => {
       if (prevRevoke) urlWith.revokeObjectURL = prevRevoke;
       else delete urlWith.revokeObjectURL;
     }
-  });
-
-  it('names an older backup from its key, not the download suffix', async () => {
-    renderPanel(emptyBuiltinSample());
-    chooseFile('two-films-dates.json', backupFile({ list: 'two-films', title_count: 1 }));
-    await waitFor(() => expect(nameField().value).toBe('two-films'));
-    fireEvent.click(screen.getByRole('button', { name: 'Restore backup' }));
-    await waitFor(() => expect(saveYourList).toHaveBeenCalled());
-    expect(saveYourList).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: 'two-films',
-        source: { kind: 'dates_json', file: 'two-films-dates.json' },
-      })
-    );
-    const [saved] = saveYourList.mock.calls[0] as unknown as [StoredList];
-    expect(saved.title).toBeUndefined();
-    expect(saved.dataset?.meta.title).toBeUndefined();
   });
 
   it('hides coverage facts whose count is zero', () => {
@@ -753,38 +524,6 @@ describe('ListsPanel', () => {
     });
     expect(document.querySelector('.list-row-facts')).toBeNull();
   });
-
-  it('saves the suggested name as Watchlist and keeps the watchlist key', async () => {
-    buildDatasetInBrowser.mockResolvedValue(builtDataset());
-    renderPanel(emptyBuiltinSample());
-    expect(nameField().value).toBe('Watchlist');
-    fireEvent.change(pasteField(), { target: { value: 'tt0133093' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
-    await waitFor(() => expect(saveYourList).toHaveBeenCalled());
-    expect(buildDatasetInBrowser).toHaveBeenCalledWith(
-      'watchlist',
-      [expect.objectContaining({ id: 'tt0133093' })],
-      expect.any(Object)
-    );
-    expect(saveYourList).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'watchlist', title: 'Watchlist' }),
-      0
-    );
-  });
-
-  it('does not shorten a list whose name already ends in -dates', async () => {
-    renderPanel(emptyBuiltinSample());
-    chooseFile('oscar-dates-dates.json', backupFile({ list: 'oscar-dates', title_count: 1 }));
-    await waitFor(() => expect(nameField().value).toBe('oscar-dates'));
-    cleanup();
-    renderPanel(emptyBuiltinSample());
-    chooseFile('oscar-dates.json', backupFile({ list: 'watchlist', title_count: 1 }));
-    await waitFor(() => expect(nameField().value).toBe('oscar-dates'));
-    cleanup();
-    renderPanel(emptyBuiltinSample());
-    chooseFile('oscar-dates.csv', CSV, 'text/csv');
-    await waitFor(() => expect(nameField().value).toBe('oscar-dates'));
-  });
 });
 
 describe('BuildSummaryNote', () => {
@@ -793,7 +532,6 @@ describe('BuildSummaryNote', () => {
     render(
       <BuildSummaryNote
         summary={{
-          list: 'trial',
           films: 3,
           unit: 'line',
           dropped: ['garbage line'],
@@ -802,7 +540,7 @@ describe('BuildSummaryNote', () => {
         onShowCard={onShowCard}
       />
     );
-    expect(screen.getByText('Added 3 films to “trial”.')).toBeTruthy();
+    expect(screen.getByText('Added 3 films to your list.')).toBeTruthy();
     expect(screen.getByText('1 line has no IMDb link or ID, so it was left out:')).toBeTruthy();
     expect(screen.getByText('garbage line')).toBeTruthy();
     expect(screen.getByText('Lost Film (1950)')).toBeTruthy();
@@ -815,7 +553,6 @@ describe('BuildSummaryNote', () => {
     render(
       <BuildSummaryNote
         summary={{
-          list: 'big',
           films: 10,
           unit: 'row',
           dropped: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
@@ -832,14 +569,14 @@ describe('BuildSummaryNote', () => {
   it('says how many TV series were left out', () => {
     const { rerender } = render(
       <BuildSummaryNote
-        summary={{ list: 'mixed', films: 2, unit: 'line', dropped: [], unmatched: [], series: 1 }}
+        summary={{ films: 2, unit: 'line', dropped: [], unmatched: [], series: 1 }}
         onShowCard={() => {}}
       />
     );
     expect(screen.getByText('1 TV series was left out. Only films can be added.')).toBeTruthy();
     rerender(
       <BuildSummaryNote
-        summary={{ list: 'mixed', films: 2, unit: 'line', dropped: [], unmatched: [], series: 3 }}
+        summary={{ films: 2, unit: 'line', dropped: [], unmatched: [], series: 3 }}
         onShowCard={() => {}}
       />
     );

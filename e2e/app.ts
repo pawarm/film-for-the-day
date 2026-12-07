@@ -81,20 +81,18 @@ export async function openYourList(page: Page) {
   await page.getByRole('tab', { name: /Add yours|Your list/ }).click();
 }
 
-export async function importSampleList(page: Page, name = 'Friday night') {
+export async function importSampleList(page: Page) {
   await openImportForm(page);
   await page.locator('input[type=file]').setInputFiles(DATES_JSON);
   await expect(page.locator('.dropzone-main')).toHaveText('dates.json');
-  await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
   await page.getByRole('button', { name: 'Restore backup' }).click();
   await waitForCard(page);
 }
 
-export async function importSparseList(page: Page, name = 'Two films', includeSample = false) {
+export async function importSparseList(page: Page, includeSample = false) {
   await openImportForm(page);
   await page.locator('input[type=file]').setInputFiles(SPARSE_DATES);
   await expect(page.locator('.dropzone-main')).toHaveText('sparse-dates.json');
-  await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
   await page.getByRole('button', { name: 'Restore backup' }).click();
   await waitForCard(page);
   if (!includeSample) {

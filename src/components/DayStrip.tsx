@@ -3,6 +3,7 @@ import {
   addDays,
   type CalDate,
   diffDays,
+  oldestBrowseDate,
   fmtDmy,
   formatIsoDate,
   weekdayMon0,
@@ -76,7 +77,8 @@ export const DayStrip: React.FC<DayStripProps> = ({
   const todayIso = formatIsoDate(today);
   const days: CalDate[] = [];
   const lastOffset = Math.min(SPAN, diffDays(today, selectedDate));
-  for (let offset = -SPAN; offset <= lastOffset; offset++) {
+  const firstOffset = Math.max(-SPAN, diffDays(oldestBrowseDate(today), selectedDate));
+  for (let offset = firstOffset; offset <= lastOffset; offset++) {
     days.push(addDays(selectedDate, offset));
   }
 
@@ -84,16 +86,15 @@ export const DayStrip: React.FC<DayStripProps> = ({
     <div className={`day-strip ${shown ? 'is-active' : ''}`} inert={!shown}>
       <div
         className="day-strip-track"
-        style={{ '--strip-center': SPAN + 0.5 } as React.CSSProperties}
+        style={{ '--strip-center': -firstOffset + 0.5 } as React.CSSProperties}
       >
         <div className="day-strip-row" ref={rowRef}>
           {days.map((d, i) => {
             const iso = formatIsoDate(d);
-            const isSelected = i === SPAN;
+            const isSelected = i === -firstOffset;
             const isToday = iso === todayIso;
             const weekday = WEEKDAYS[weekdayMon0(d)];
-            // Future days are not in the strip. A dot still must not name a film ahead of today.
-            const film = diffDays(d, today) <= 0 && hasMatch(d);
+            const film = hasMatch(d);
             return (
               <button
                 key={iso}
