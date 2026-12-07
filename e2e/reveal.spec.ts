@@ -103,7 +103,7 @@ test('archive browsing leaves the current day ready to reveal', async ({ page })
 
 test('a link to today’s film opens it directly and counts as revealed', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 10, 27, 12));
-  await page.goto(`/?date=${SAMPLE.networkDate}&v=${SAMPLE.fingerprint}&film=${SAMPLE.network.id}`);
+  await page.goto(`/?date=${SAMPLE.networkDate}&v=legacy&film=${SAMPLE.network.id}`);
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
   await expect(ticketButton(page)).toHaveCount(0);
   await expect

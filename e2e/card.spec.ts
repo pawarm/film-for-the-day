@@ -20,7 +20,7 @@ test.describe('Card', () => {
     await expect(imdb).toHaveAttribute('target', '_blank');
     await expect(imdb.locator('svg.external-link-icon')).toBeVisible();
     await expect(letterboxd).toHaveAttribute('rel', 'noreferrer');
-    await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy film link' })).toBeVisible();
   });
 
   test('C04 Filmweb is only on the card for a Polish home', async ({ page }) => {
@@ -47,13 +47,13 @@ test.describe('Card', () => {
     await expect(page.locator('.card-meta')).toContainText('1976');
     await expect(page.getByRole('link', { name: /IMDb/ })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Letterboxd/ })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy film link' })).toBeVisible();
     await expect(page.locator('.card-reason-extra')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Show details' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Show details' }).click();
     await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy film link' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Hide details' })).toBeVisible();
   });
 

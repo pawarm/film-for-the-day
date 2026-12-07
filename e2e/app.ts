@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, type Page } from '@playwright/test';
-import { listFingerprint } from '../src/linkedList';
 import type { DatesDataset } from '../src/engine/types';
 
 export const TEST_TODAY = new Date(2027, 1, 20, 12);
@@ -10,7 +9,6 @@ const collectionDates: DatesDataset = JSON.parse(readFileSync(DATES_JSON, 'utf8'
 
 /** Stable fixture dates and the current collection's membership. */
 export const SAMPLE = {
-  fingerprint: listFingerprint(collectionDates.titles),
   filmCount: collectionDates.meta.title_count,
   firstTitle: 'The Shawshank Redemption',
   networkDate: '2026-11-27',
@@ -24,7 +22,6 @@ export const SAMPLE = {
 
 /** Two-film list used when a test needs a day with no film of its own. */
 export const SPARSE = {
-  fingerprint: '1s7rinr',
   emptyDate: '2026-12-02',
   neighborDate: '2026-12-01',
   neighbor: { id: 'tt23289160', title: 'Godzilla Minus One' },

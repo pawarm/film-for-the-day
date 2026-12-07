@@ -30,7 +30,7 @@ test.describe('Accessibility', () => {
     }
     await pending;
     await waitForCard(page);
-    await expect(page.getByRole('button', { name: 'Copy link' })).toHaveAttribute(
+    await expect(page.getByRole('button', { name: 'Copy film link' })).toHaveAttribute(
       'aria-live',
       'polite'
     );

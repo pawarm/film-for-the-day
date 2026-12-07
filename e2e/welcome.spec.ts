@@ -29,9 +29,7 @@ test.describe('Welcome', () => {
   });
 
   test('a dated link opens directly and leaves setup available for later', async ({ page }) => {
-    await page.goto(
-      `/?date=${SAMPLE.networkDate}&v=${SAMPLE.fingerprint}&film=${SAMPLE.network.id}`
-    );
+    await page.goto(`/?date=${SAMPLE.networkDate}&v=legacy&film=${SAMPLE.network.id}`);
     await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('fftd.welcomeComplete'))).toBeNull();
     await page.goto('/');

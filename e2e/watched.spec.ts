@@ -30,7 +30,7 @@ test('watching today closes the day and keeps its card and sharing link after re
   await expect(page.getByText(SAMPLE.network.title, { exact: true })).toBeVisible();
   await listButton(page).click();
   await expect(completion(page)).toBeVisible();
-  await page.getByRole('button', { name: 'Copy link', exact: true }).click();
+  await page.getByRole('button', { name: 'Copy film link', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
     `film=${SAMPLE.network.id}`
@@ -111,7 +111,7 @@ test('a direct link can open another film after completing the day', async ({ pa
   const first = await page.locator('.card-title').innerText();
   await watchedButton(page).click();
   await expect(completion(page)).toBeVisible();
-  await page.goto(`/?date=${SAMPLE.christmasEve}&v=${SAMPLE.fingerprint}&film=tt0319343`);
+  await page.goto(`/?date=${SAMPLE.christmasEve}&v=legacy&film=tt0319343`);
   await expect(page.locator('.card-title')).toHaveText('Elf');
   await expect(completion(page)).toHaveCount(0);
   await expect(watchedButton(page)).toHaveCount(0);

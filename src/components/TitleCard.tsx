@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { addDays, type CalDate, fmtDmy, todayCalDate } from '../engine/calendar';
 import { COLLECTION_NAME } from '../engine/storage';
 import { creditByline } from '../engine/credits';
@@ -10,6 +10,9 @@ import { cardFacts, closestShown, leadOf } from '../cardContent';
 import { filmTransitionName } from '../viewTransition';
 import { FilmExternalLink } from './FilmExternalLink';
 import { TicketFace } from './DailyReveal';
+import { ShareLinks } from './ShareLinks';
+import { longDate } from '../engine/dateLabels';
+import { shareText } from '../interfaceText';
 
 interface TitleCardProps {
   /** Ranked picks for the selected day, best first; on a day with no film of its own,
@@ -31,127 +34,13 @@ interface TitleCardProps {
   showExtras: boolean;
   homeRegion: HomeRegion;
   source?: string;
-  /** Parts of a shared film still loading: drawn as placeholder lines. */
-  pending?: { credits: boolean; facts: boolean };
-  /** Permalink for this day and list, naming the film the card leads with. */
+  ticketAction?: { label: string; onClick: () => void };
+  shared?: boolean;
+  /** Permalink naming the film the card leads with. */
   shareUrl: string;
   onShiftDay: (delta: number) => void;
   onJumpTo: (date: CalDate) => void;
   onInspect?: (id: string) => void;
-}
-
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    try {
-      const field = document.createElement('textarea');
-      field.value = text;
-      field.setAttribute('readonly', '');
-      field.style.position = 'fixed';
-      field.style.left = '-9999px';
-      document.body.appendChild(field);
-      field.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(field);
-      return ok;
-    } catch {
-      return false;
-    }
-  }
-}
-
-/** True when this browser can hand the link to the system share sheet. */
-function canNativeShare(data: ShareData): boolean {
-  if (typeof navigator.share !== 'function') return false;
-  if (typeof navigator.canShare !== 'function') return true;
-  try {
-    return navigator.canShare(data);
-  } catch {
-    return false;
-  }
-}
-
-/** The sheet was closed without sending. That is not a failed share. */
-function shareDismissed(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && 'name' in err && err.name === 'AbortError';
-}
-
-/** Copy link, and Share on browsers that open the system share sheet. */
-function ShareLinks({ url, title }: { url: string; title: string }) {
-  const [copied, setCopied] = useState(false);
-  const [copyFailed, setCopyFailed] = useState(false);
-  const copiedTimer = useRef<number | null>(null);
-  const canShare = canNativeShare({ title, url });
-
-  useEffect(
-    () => () => {
-      if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
-    },
-    []
-  );
-
-  const markCopied = () => {
-    setCopyFailed(false);
-    setCopied(true);
-    if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
-    copiedTimer.current = window.setTimeout(() => {
-      setCopied(false);
-      copiedTimer.current = null;
-    }, 2000);
-  };
-
-  const markFailed = () => {
-    if (copiedTimer.current !== null) {
-      window.clearTimeout(copiedTimer.current);
-      copiedTimer.current = null;
-    }
-    setCopied(false);
-    setCopyFailed(true);
-  };
-
-  const copy = async () => {
-    if (await copyText(url)) markCopied();
-    else markFailed();
-  };
-
-  const share = async () => {
-    if (typeof navigator.share !== 'function') {
-      await copy();
-      return;
-    }
-    try {
-      await navigator.share({ title, url });
-    } catch (err) {
-      if (shareDismissed(err)) return;
-      await copy();
-    }
-  };
-
-  return (
-    <>
-      {canShare && (
-        <button type="button" className="card-link is-share" onClick={() => void share()}>
-          Share
-        </button>
-      )}
-      <button type="button" className="card-link" onClick={() => void copy()} aria-live="polite">
-        {copied ? 'Copied' : 'Copy link'}
-      </button>
-      {copyFailed && (
-        <span className="card-copy-note" role="status">
-          Couldn't copy
-          <input
-            aria-label="Film link"
-            readOnly
-            value={url}
-            onFocus={(event) => event.target.select()}
-          />
-        </span>
-      )}
-    </>
-  );
 }
 
 const SWIPE_MIN_PX = 60;
@@ -250,7 +139,8 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   showExtras,
   homeRegion,
   source,
-  pending,
+  ticketAction,
+  shared,
   shareUrl,
   onShiftDay,
   onJumpTo,
@@ -375,7 +265,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           </p>
         )}
         <div className="card-links">
-          <ShareLinks url={shareUrl} title={pageTitle(null)} />
+          <ShareLinks url={shareUrl} />
         </div>
         {seenStatus}
       </main>
@@ -391,11 +281,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   ].filter((part): part is string => Boolean(part));
 
   return (
-    <main
-      className="card"
-      aria-busy={pending?.facts || pending?.credits || undefined}
-      {...swipeHandlers}
-    >
+    <main className="card" {...swipeHandlers}>
       {isToday && (
         <div className="ticket-admitted">
           <TicketFace opened />
@@ -428,7 +314,15 @@ export const TitleCard: React.FC<TitleCardProps> = ({
       )}
       <div className="card-detail">
         <p className={`card-reason ${mainFact?.delta === 0 ? 'is-exact' : ''}`}>
-          {mainFact ? <FactText r={mainFact} isToday={isToday} /> : WILDCARD_REASON}
+          {mainFact ? (
+            <FactText r={mainFact} isToday={isToday} />
+          ) : lead.kind === 'wildcard' ? (
+            WILDCARD_REASON
+          ) : shared ? (
+            shareText.sharedFilm
+          ) : (
+            WILDCARD_REASON
+          )}
         </p>
         {source && <p className="card-source">From {source}</p>}
         {extraFacts.map((r) => (
@@ -436,14 +330,9 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             <FactText r={r} isToday={isToday} />
           </p>
         ))}
-        {pending?.facts && showExtras && (
-          <span className="skeleton skeleton-fact" aria-hidden="true" />
-        )}
-
-        {(meta.length > 0 || pending?.credits) && (
+        {meta.length > 0 && (
           <p className="card-meta">
-            {meta.length > 0 && <span>{meta.join(' · ')}</span>}
-            {pending?.credits && <span className="skeleton skeleton-meta" aria-hidden="true" />}
+            <span>{meta.join(' · ')}</span>
           </p>
         )}
         <div className="card-links film-tools">
@@ -456,7 +345,15 @@ export const TitleCard: React.FC<TitleCardProps> = ({
               Film details <span aria-hidden="true">→</span>
             </button>
           )}
-          <ShareLinks key={shareUrl} url={shareUrl} title={pageTitle(lead.film.title)} />
+          <ShareLinks
+            key={shareUrl}
+            url={shareUrl}
+            message={
+              isToday
+                ? shareText.tonight(lead.film.title)
+                : shareText.onDate(longDate(selectedDate), lead.film.title)
+            }
+          />
           {showExtras && (
             <div className="film-references">
               {cardLinks(lead.film, homeRegion).map((link) => (
@@ -479,6 +376,13 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             )}
           </div>
         )}
+        {ticketAction && (
+          <div className="card-actions">
+            <button type="button" className="btn btn-primary" onClick={ticketAction.onClick}>
+              {ticketAction.label}
+            </button>
+          </div>
+        )}
         {seenStatus}
       </div>
     </main>
@@ -487,31 +391,20 @@ export const TitleCard: React.FC<TitleCardProps> = ({
 
 /**
  * The card's shape while its film is still unknown: a title line, a reason
- * line, and the credits line. A shared film fills the title and year in as
- * they arrive.
+ * line, and the credits line.
  */
-export const CardSkeleton: React.FC<{ title?: string | null; year?: number | null }> = ({
-  title,
-  year,
-}) => {
-  usePageTitle(title);
+export function CardSkeleton() {
+  usePageTitle(null);
   return (
     <main className="card" aria-busy="true">
-      {title ? (
-        <h1 className="card-title" data-size={titleSize(title)}>
-          {title}
-        </h1>
-      ) : (
-        <span className="skeleton skeleton-title" aria-hidden="true" />
-      )}
+      <span className="skeleton skeleton-title" aria-hidden="true" />
       <div className="card-detail">
         <span className="skeleton skeleton-reason" aria-hidden="true" />
         <span className="skeleton skeleton-reason is-short" aria-hidden="true" />
         <p className="card-meta">
-          {year ? <span>{year}</span> : null}
           <span className="skeleton skeleton-meta" aria-hidden="true" />
         </p>
       </div>
     </main>
   );
-};
+}

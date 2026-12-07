@@ -5,6 +5,7 @@ import { longDate, shortDayMonth } from '../engine/dateLabels';
 import type { PickResult } from '../engine/types';
 import { reasonClue, WILDCARD_REASON } from '../engine/wording';
 import { revealText } from '../interfaceText';
+import { ShareLinks } from './ShareLinks';
 
 export function TicketFace({ opened = false }: { opened?: boolean }) {
   return (
@@ -16,13 +17,23 @@ export function TicketFace({ opened = false }: { opened?: boolean }) {
 
 interface DailyRevealProps {
   date: CalDate;
+  isToday: boolean;
   pick: PickResult;
   showingClues: boolean;
   onShowClues: () => void;
   onReveal: () => void;
+  shareUrl?: string;
 }
 
-export function DailyReveal({ date, pick, showingClues, onShowClues, onReveal }: DailyRevealProps) {
+export function DailyReveal({
+  date,
+  isToday,
+  pick,
+  showingClues,
+  onShowClues,
+  onReveal,
+  shareUrl,
+}: DailyRevealProps) {
   const clueHeading = useRef<HTMLHeadingElement>(null);
   const focusClues = useRef(false);
   useLayoutEffect(() => {
@@ -53,7 +64,7 @@ export function DailyReveal({ date, pick, showingClues, onShowClues, onReveal }:
       {showingClues && (
         <div className="ticket-clues">
           <h1 ref={clueHeading} tabIndex={-1} aria-describedby="ticket-reasons">
-            {revealText.whyToday}
+            {isToday ? revealText.whyToday : revealText.whyThisDate}
           </h1>
           <div id="ticket-reasons">
             {clues.map((clue, index) => (
@@ -83,6 +94,11 @@ export function DailyReveal({ date, pick, showingClues, onShowClues, onReveal }:
           {revealText.skip}
         </button>
       </div>
+      {shareUrl && (
+        <div className="card-links ticket-share">
+          <ShareLinks url={shareUrl} sealed />
+        </div>
+      )}
     </main>
   );
 }

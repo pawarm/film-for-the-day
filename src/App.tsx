@@ -24,7 +24,6 @@ import {
   formatIsoDate,
   nextLocalMidnight,
   oldestBrowseDate,
-  parseIsoDateString,
   todayCalDate,
 } from './engine/calendar';
 import { createSchedule, schedulePicks } from './engine/schedule';
@@ -42,22 +41,21 @@ import { withoutSeries } from './engine/titleTypes';
 import {
   isHomeScreenApp,
   parseBootSearch,
-  parseShareSearch,
-  shareHref,
+  liveShareSearch,
+  replaceShareSearch,
+  ticketSearch,
   type ShareState,
 } from './urlState';
 import { withViewTransition } from './viewTransition';
-import { useShareLink } from './useShareLink';
 import { useYourList } from './useYourList';
 import { readPref, writePref } from './prefs';
 import { useSeenFilms } from './useSeenFilms';
 import { useDailyReveal, type OpenedFilm } from './useDailyReveal';
 import { useWelcomeProgress } from './useWelcomeProgress';
 import { useFilmDetailHistory } from './useFilmDetailHistory';
-import type { SharedFilm } from './useSharedFilm';
 import { sharedFilmPicks } from './sharedFilm';
 import type { PickResult } from './engine/types';
-import type { WatchedDay } from './watchHistory';
+import { shareText } from './interfaceText';
 
 // The list page carries the list builder (CSV parsing, Wikidata): load it
 // only when someone opens it, so the title card starts quicker.
@@ -94,20 +92,14 @@ function useToday() {
   return today;
 }
 
-/** Backups can be restored on a different deployment of the app. */
-function watchedFilmUrl(day: WatchedDay): string {
-  let fingerprint: string | null = null;
-  try {
-    fingerprint = parseShareSearch(new URL(day.shareUrl, window.location.href).search).fingerprint;
-  } catch {
-    // The film and date are available even if a legacy URL is malformed.
-  }
-  const { kind } = day.pick;
-  return shareHref(window.location, parseIsoDateString(day.date), {
-    film: day.pick.film.id,
-    fingerprint,
-    fallback: kind === 'nearby' || kind === 'wildcard' ? kind : undefined,
-  });
+interface OpenedTicket {
+  date: string;
+  home: HomeRegion;
+  filmId: string;
+}
+
+function absoluteShareUrl(search: string): string {
+  return `${window.location.origin}${window.location.pathname}${search}`;
 }
 
 export const App: React.FC = () => {
@@ -117,6 +109,14 @@ export const App: React.FC = () => {
   const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen, today));
   const [storedHome] = useState(() => parseHomeRegion(readPref('homeRegion')));
   const [launch, setLaunch] = useState<{ home: HomeRegion; view: View } | null>(null);
+  const [setupTicket, setSetupTicket] = useState<OpenedTicket | null>(null);
+  const needsSetup = !complete && !storedHome;
+  const setupOpen = setupTicket !== null && launch === null;
+
+  const startTicketSetup = (ticket: OpenedTicket) => {
+    replaceShareSearch(window.location, window.history, '');
+    setSetupTicket(ticket);
+  };
 
   const finishWelcome = (home: HomeRegion, view: View) => {
     writeHomeRegion(home);
@@ -125,10 +125,11 @@ export const App: React.FC = () => {
   };
 
   // Existing dated links still open their card directly. Visiting one does not complete setup.
-  if (!complete && !storedHome && !bootShare.date) {
+  if (setupOpen || (needsSetup && !bootShare.date)) {
     return (
       <WelcomePage
-        initialHome={readHomeRegion()}
+        initialHome={setupTicket?.home ?? readHomeRegion()}
+        focusHeading={setupOpen}
         onStart={(home) => finishWelcome(home, 'card')}
         onImportList={(home) => finishWelcome(home, 'list')}
       />
@@ -139,9 +140,11 @@ export const App: React.FC = () => {
     <FilmApp
       today={today}
       homeScreen={homeScreen}
-      bootShare={bootShare}
+      bootShare={setupTicket ? parseBootSearch('', homeScreen, today) : bootShare}
       initialHome={launch?.home ?? readHomeRegion()}
       welcomeTarget={launch?.view}
+      welcomeTicket={setupTicket}
+      onSetupTicket={needsSetup ? startTicketSetup : undefined}
     />
   );
 };
@@ -152,6 +155,8 @@ interface FilmAppProps {
   bootShare: ShareState;
   initialHome: HomeRegion;
   welcomeTarget?: View;
+  welcomeTicket: OpenedTicket | null;
+  onSetupTicket?: (ticket: OpenedTicket) => void;
 }
 
 const FilmApp: React.FC<FilmAppProps> = ({
@@ -160,10 +165,15 @@ const FilmApp: React.FC<FilmAppProps> = ({
   bootShare,
   initialHome,
   welcomeTarget,
+  welcomeTicket,
+  onSetupTicket,
 }) => {
   const todayIso = formatIsoDate(today);
   const { revealed, openedFilm, remember, reveal } = useDailyReveal(todayIso);
   const [clueTicket, setClueTicket] = useState<string | null>(null);
+  const [visitingTicket, setVisitingTicket] = useState(bootShare.sealed);
+  const [ticketOpened, setTicketOpened] = useState(false);
+  const [adoption, setAdoption] = useState(welcomeTicket);
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
   const [includeCollection, setIncludeCollection] = useState(
     () => readPref('includeSample') !== 'no'
@@ -178,8 +188,6 @@ const FilmApp: React.FC<FilmAppProps> = ({
     id: string;
     title: string;
     iso: string;
-    shared: SharedFilm | null;
-    url: string;
     opened?: OpenedFilm;
   } | null>(null);
   const [view, setView] = useState<View>(welcomeTarget ?? 'card');
@@ -201,7 +209,9 @@ const FilmApp: React.FC<FilmAppProps> = ({
   const [showImportNotice, setShowImportNotice] = useState(false);
   // Null follows today when the date rolls over. Archive dates stay pinned.
   const [pickedDate, setSelectedDate] = useState<CalDate | null>(() =>
-    bootShare.date && diffDays(bootShare.date, today) < 0 ? bootShare.date : null
+    bootShare.date && (bootShare.sealed || diffDays(bootShare.date, today) < 0)
+      ? bootShare.date
+      : null
   );
   const archiveDate = pickedDate && canBrowseDate(pickedDate, today) ? pickedDate : null;
   const selectedDate = archiveDate ?? today;
@@ -211,6 +221,9 @@ const FilmApp: React.FC<FilmAppProps> = ({
   /** The day the page opened on: the link's film leads only there. */
   const [bootIso] = useState(() => formatIsoDate(bootShare.date ?? today));
   const [homeRegion, setHomeRegion] = useState(initialHome);
+  const iso = formatIsoDate(selectedDate);
+  const sharedTicketHome = visitingTicket && iso === bootIso ? bootShare.home : null;
+  const displayHome = sharedTicketHome ?? homeRegion;
   const shellRef = useRef<HTMLDivElement>(null);
   const previousDate = useRef(selectedDate);
   const focusAfterEnablingSample = useRef(false);
@@ -250,13 +263,13 @@ const FilmApp: React.FC<FilmAppProps> = ({
     collection,
     loaded,
     refresh: refreshList,
-  } = useYourList(includeCollection);
-  const iso = formatIsoDate(selectedDate);
+  } = useYourList(includeCollection || Boolean(bootShare.film || sharedTicketHome));
   const completedDay = watchedDays[iso];
 
   const selectHomeRegion = useCallback((region: HomeRegion) => {
     writeHomeRegion(region);
     setHomeRegion(region);
+    setVisitingTicket(false);
   }, []);
 
   // Films only: lists built before series were left out may still hold some.
@@ -314,53 +327,73 @@ const FilmApp: React.FC<FilmAppProps> = ({
     ]
   );
   const { picks, usingCollection, exhausted } = getRecommendations(selectedDate);
+  const ownLead = leadOf(picks);
   const recommendationList = usingCollection && collection ? collection : activeList;
+  const collectionLead = activeList.isBuiltin
+    ? ownSchedule(selectedDate.year).get(iso)?.pick
+    : null;
+  const ticketSchedule = useMemo(() => {
+    if (!sharedTicketHome || sharedTicketHome === homeRegion) return collectionSchedule;
+    const available = collectionFilmsInRegion(collection?.dataset?.titles ?? [], sharedTicketHome);
+    return createSchedule(
+      withCurrentCalendarNames(withoutSeries(available).films),
+      sharedTicketHome
+    );
+  }, [sharedTicketHome, homeRegion, collection, collectionSchedule]);
+  const ticketPick = sharedTicketHome ? ticketSchedule(selectedDate.year).get(iso)?.pick : null;
+
+  const isBootFilm = Boolean(selectedFilm && selectedFilm === bootShare.film && iso === bootIso);
+  const bootFallback = isBootFilm ? bootShare.fallback : undefined;
   let selectedPick: PickResult | undefined =
     pickedDate && !archiveDate ? undefined : picks.find((pick) => pick.film.id === selectedFilm);
+  if (
+    selectedPick &&
+    isBootFilm &&
+    ((bootFallback && selectedPick.kind !== bootFallback) ||
+      (bootShare.home && bootShare.home !== homeRegion))
+  ) {
+    selectedPick = undefined;
+  }
   if (
     !selectedPick &&
     selectedFilm &&
     !(pickedDate && !archiveDate) &&
-    !Object.hasOwn(seenFilms, selectedFilm)
+    (isBootFilm || !Object.hasOwn(seenFilms, selectedFilm))
   ) {
-    const film = (usingCollection ? collectionTitles : titles).find(
-      (entry) => entry.id === selectedFilm
-    );
-    const fallback =
-      selectedFilm === bootShare.film && iso === bootIso ? bootShare.fallback : undefined;
-    if (film) [selectedPick] = sharedFilmPicks(film, selectedDate, homeRegion, fallback);
+    const localFilm =
+      titles.find((film) => film.id === selectedFilm) ??
+      collection?.dataset?.titles.find((film) => film.id === selectedFilm);
+    const film =
+      localFilm ??
+      (isBootFilm && bootShare.title
+        ? { id: selectedFilm, title: bootShare.title, year: bootShare.year, dates: [] }
+        : null);
+    if (film) {
+      const [pick] = sharedFilmPicks(
+        film,
+        selectedDate,
+        bootShare.home ?? homeRegion,
+        bootFallback
+      );
+      // A film from another personal list may have no date facts in this browser.
+      selectedPick =
+        pick ??
+        (isBootFilm
+          ? { film, score: 0, reasons: [], has_exact: false, kind: bootFallback ?? 'exact' }
+          : undefined);
+    }
   }
   const orderedPicks = selectedPick
-    ? [selectedPick, ...picks.filter((pick) => pick !== selectedPick)]
+    ? [selectedPick, ...picks.filter((pick) => pick.film.id !== selectedPick.film.id)]
     : picks;
-  const lead = !isToday && completedDay ? completedDay.pick : leadOf(orderedPicks);
-
-  const {
-    ready,
-    sharedHere,
-    sharedPicks,
-    showingShared: sharedAvailable,
-    clearShared,
-    restoreShared,
-    shareUrl,
-  } = useShareLink({
-    boot: bootShare,
-    bootIso,
-    list: recommendationList,
-    loaded,
-    selectedDate,
-    homeRegion,
-    leadFilm: lead?.film.id ?? null,
-    leadFallback: lead?.kind === 'nearby' || lead?.kind === 'wildcard' ? lead.kind : undefined,
-  });
-
-  const showingShared = sharedAvailable && !seenFilms[sharedHere?.film?.id ?? ''];
+  const browsingLinkedFilm =
+    isBootFilm && selectedPick && bootShare.film !== completedDay?.pick.film.id;
 
   /** Show the imported list, leaving room for the import summary when rows were skipped. */
   const showNewList = useCallback(
     async (showCard: boolean) => {
       await refreshList();
-      clearShared();
+      setVisitingTicket(false);
       setSelectedFilm(null);
       setShowImportNotice(showCard);
       if (showCard) {
@@ -368,11 +401,11 @@ const FilmApp: React.FC<FilmAppProps> = ({
         setView('card');
       }
     },
-    [refreshList, clearShared, closeFilmDetails]
+    [refreshList, closeFilmDetails]
   );
 
-  // Keep the card in a loading state until IndexedDB and the link are read.
-  const waitingForList = !ready || (usingCollection && !collection);
+  const loadingLists = !loaded || ((usingCollection || sharedTicketHome) && !collection);
+  const waitingForList = loadingLists || adoption !== null;
 
   const hasMatch = useCallback(
     (date: CalDate) =>
@@ -380,39 +413,61 @@ const FilmApp: React.FC<FilmAppProps> = ({
     [watchedDays, getRecommendations]
   );
 
-  const sharedLoading = sharedHere?.status === 'loading';
-  const currentPicks = showingShared ? sharedPicks : orderedPicks;
-  const currentLead = leadOf(currentPicks);
-  const linkedToday = Boolean(bootShare.film && iso === bootIso && isToday);
-  const browsingLinkedFilm =
-    linkedToday &&
-    selectedFilm === bootShare.film &&
-    currentLead?.film.id === bootShare.film &&
-    bootShare.film !== completedDay?.pick.film.id;
-  const showingCompletion = Boolean(completedDay && !browsingLinkedFilm);
+  const linkedToday = Boolean(isToday && browsingLinkedFilm);
+  const showingCompletion = Boolean(completedDay && !sharedTicketHome && !browsingLinkedFilm);
   const pinned =
     isToday && openedFilm && !browsingLinkedFilm && !seenFilms[openedFilm.pick.film.id]
       ? openedFilm
       : null;
-  const shownPicks = showingCompletion
-    ? [completedDay.pick]
-    : pinned
-      ? [pinned.pick]
-      : currentPicks;
+  const shownPicks = sharedTicketHome
+    ? ticketPick
+      ? [ticketPick]
+      : []
+    : showingCompletion
+      ? [completedDay.pick]
+      : pinned
+        ? [pinned.pick]
+        : orderedPicks;
   const cardLead = leadOf(shownPicks);
   const cardFilm = cardLead?.film;
   const cardLeadId = cardFilm?.id ?? null;
   const inspectedFilm =
     view === 'card' && cardFilm?.id === inspectedId ? cardFilm : inspectedLibraryFilm;
-  const cardKey = `${showingCompletion ? 'watched' : showingShared ? 'shared' : recommendationList.name}|${iso}|${homeRegion}`;
+  const cardKey = `${showingCompletion ? 'watched' : sharedTicketHome || browsingLinkedFilm ? 'shared' : recommendationList.name}|${iso}|${displayHome}`;
+  const ownSource = activeList.isBuiltin
+    ? undefined
+    : usingCollection
+      ? COLLECTION_NAME
+      : YOUR_LIST_LABEL;
   const liveSource =
-    !activeList.isBuiltin && !showingShared
-      ? usingCollection
-        ? COLLECTION_NAME
-        : YOUR_LIST_LABEL
-      : undefined;
-  const recommendationSource = pinned ? pinned.source : liveSource;
-  const recommendationUrl = pinned?.shareUrl ?? shareUrl;
+    sharedTicketHome || (browsingLinkedFilm && cardLeadId !== ownLead?.film.id)
+      ? undefined
+      : ownSource;
+  const recommendationSource = pinned && !sharedTicketHome ? pinned.source : liveSource;
+  const shareHome = browsingLinkedFilm ? (bootShare.home ?? homeRegion) : displayHome;
+  const namedSearch = cardLead ? ticketSearch(selectedDate, shareHome, cardLead) : '';
+  const recommendationUrl = absoluteShareUrl(namedSearch || `?date=${iso}`);
+  const sealedSearch =
+    sharedTicketHome || (activeList.isBuiltin && cardLeadId === collectionLead?.film.id)
+      ? ticketSearch(selectedDate, displayHome)
+      : '';
+
+  const liveSearch = sharedTicketHome
+    ? sealedSearch
+    : browsingLinkedFilm
+      ? namedSearch
+      : liveShareSearch(
+          selectedDate,
+          today,
+          showingCompletion ? (cardLeadId ?? undefined) : undefined
+        );
+  useEffect(() => {
+    if (waitingForList) return;
+    const sync = () => replaceShareSearch(window.location, window.history, liveSearch);
+    sync();
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, [waitingForList, liveSearch]);
   const completedSource = completedDay?.source
     ? completedDay.source === COLLECTION_NAME
       ? COLLECTION_NAME
@@ -446,15 +501,48 @@ const FilmApp: React.FC<FilmAppProps> = ({
     today,
   ]);
   const needsReveal =
-    isToday && !revealed && !linkedToday && !showingCompletion && cardLead && !waitingForList;
-  const ticketKey = `${todayIso}|${homeRegion}|${cardLeadId}`;
+    (sharedTicketHome
+      ? !ticketOpened
+      : isToday && !revealed && !linkedToday && !showingCompletion) &&
+    cardLead &&
+    !waitingForList;
+  const ticketKey = `${iso}|${displayHome}|${cardLeadId}`;
+
+  useEffect(() => {
+    if (!adoption || loadingLists) return;
+    if (
+      adoption.date === todayIso &&
+      !revealed &&
+      !completedDay &&
+      ownLead?.film.id === adoption.filmId
+    ) {
+      reveal({
+        pick: ownLead,
+        source: ownSource,
+        shareUrl: absoluteShareUrl(ticketSearch(today, homeRegion, ownLead)),
+      });
+    }
+    setAdoption(null);
+  }, [
+    adoption,
+    loadingLists,
+    today,
+    todayIso,
+    revealed,
+    completedDay,
+    ownLead,
+    homeRegion,
+    ownSource,
+    reveal,
+  ]);
 
   useEffect(() => {
     if (
       !isToday ||
       view !== 'card' ||
       !cardLead ||
-      sharedLoading ||
+      seenFilms[cardLead.film.id] ||
+      sharedTicketHome ||
       waitingForList ||
       showingCompletion
     )
@@ -467,7 +555,7 @@ const FilmApp: React.FC<FilmAppProps> = ({
     isToday,
     view,
     cardLead,
-    sharedLoading,
+    sharedTicketHome,
     waitingForList,
     showingCompletion,
     pinned,
@@ -516,32 +604,55 @@ const FilmApp: React.FC<FilmAppProps> = ({
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       navigator.vibrate?.(18);
     }
-    reveal(
-      { pick: cardLead, source: recommendationSource, shareUrl: recommendationUrl },
-      (update) =>
-        withViewTransition('reveal', () => {
-          update();
-          window.requestAnimationFrame(() => {
-            shellRef.current
-              ?.querySelector<HTMLElement>('main.card .card-title')
-              ?.focus({ preventScroll: true });
-          });
-        })
-    );
+    const apply = (update: () => void) =>
+      withViewTransition('reveal', () => {
+        update();
+        window.requestAnimationFrame(() => {
+          shellRef.current
+            ?.querySelector<HTMLElement>('main.card .card-title')
+            ?.focus({ preventScroll: true });
+        });
+      });
+    const film = { pick: cardLead, source: recommendationSource, shareUrl: recommendationUrl };
+    if (sharedTicketHome) {
+      const openTicket = () => setTicketOpened(true);
+      if (
+        isToday &&
+        !onSetupTicket &&
+        !revealed &&
+        !completedDay &&
+        ownLead &&
+        ownLead.film.id === cardLeadId
+      ) {
+        reveal(
+          {
+            pick: ownLead,
+            source: ownSource,
+            shareUrl: absoluteShareUrl(ticketSearch(today, homeRegion, ownLead)),
+          },
+          (update) =>
+            apply(() => {
+              openTicket();
+              update();
+            })
+        );
+      } else {
+        apply(openTicket);
+      }
+    } else {
+      reveal(film, apply);
+    }
   };
 
-  const selectDate = useCallback(
-    (date: CalDate, filmId?: string) => {
-      const currentToday = todayCalDate();
-      if (!canBrowseDate(date, currentToday)) return;
-      clearShared();
-      setShowImportNotice(false);
-      setLastSeen(null);
-      setSelectedFilm(filmId ?? null);
-      setSelectedDate(diffDays(date, currentToday) === 0 ? null : date);
-    },
-    [clearShared]
-  );
+  const selectDate = useCallback((date: CalDate, filmId?: string) => {
+    const currentToday = todayCalDate();
+    if (!canBrowseDate(date, currentToday)) return;
+    setVisitingTicket(false);
+    setShowImportNotice(false);
+    setLastSeen(null);
+    setSelectedFilm(filmId ?? null);
+    setSelectedDate(diffDays(date, currentToday) === 0 ? null : date);
+  }, []);
 
   const shiftDay = useCallback(
     (delta: number) => {
@@ -565,11 +676,6 @@ const FilmApp: React.FC<FilmAppProps> = ({
     return () => window.clearTimeout(timer);
   }, [lastSeen]);
 
-  // A shared link may name a film already watched in this browser.
-  useEffect(() => {
-    if (sharedHere?.film && seenFilms[sharedHere.film.id]) clearShared();
-  }, [sharedHere, seenFilms, clearShared]);
-
   const handleSeen = () => {
     const lead = leadOf(shownPicks);
     if (!lead || showingCompletion || seenFilms[lead.film.id]) return;
@@ -584,12 +690,9 @@ const FilmApp: React.FC<FilmAppProps> = ({
           id: lead.film.id,
           title: lead.film.title,
           iso,
-          shared: sharedHere,
-          url: recommendationUrl,
           opened,
         });
         setSelectedFilm(null);
-        clearShared();
       });
     });
   };
@@ -600,7 +703,7 @@ const FilmApp: React.FC<FilmAppProps> = ({
       !isToday ||
       completedDay ||
       !lead ||
-      sharedLoading ||
+      sharedTicketHome ||
       formatIsoDate(todayCalDate()) !== todayIso
     )
       return;
@@ -619,7 +722,6 @@ const FilmApp: React.FC<FilmAppProps> = ({
           update();
           setLastSeen(null);
           setSelectedFilm(null);
-          clearShared();
         });
       }
     );
@@ -631,15 +733,10 @@ const FilmApp: React.FC<FilmAppProps> = ({
       withViewTransition('film', () => {
         update();
         setSelectedFilm(completedDay.pick.film.id);
-        const url = watchedFilmUrl(completedDay);
-        remember({ pick: completedDay.pick, source: completedSource, shareUrl: url });
-        window.history.replaceState(null, '', url);
-        restoreShared({
-          status: 'ready',
-          iso: todayIso,
-          film: completedDay.pick.film,
-          fallback: completedDay.pick.kind === 'exact' ? undefined : completedDay.pick.kind,
-          pending: { credits: false, facts: false },
+        remember({
+          pick: completedDay.pick,
+          source: completedSource,
+          shareUrl: recommendationUrl,
         });
       });
     });
@@ -650,10 +747,6 @@ const FilmApp: React.FC<FilmAppProps> = ({
     markUnseen(lastSeen.id, (update) => {
       withViewTransition('film', () => {
         update();
-        if (lastSeen.shared) {
-          window.history.replaceState(null, '', lastSeen.url);
-          restoreShared(lastSeen.shared);
-        }
         if (isToday && lastSeen.opened) remember(lastSeen.opened);
         setSelectedFilm(lastSeen.id);
         setLastSeen(null);
@@ -684,14 +777,14 @@ const FilmApp: React.FC<FilmAppProps> = ({
   return (
     <div
       ref={shellRef}
-      className={`app-shell ${view === 'card' ? 'is-card' : ''} ${isToday && revealed ? 'is-revealed' : ''}`}
+      className={`app-shell ${view === 'card' ? 'is-card' : ''} ${(isToday && revealed) || (sharedTicketHome && ticketOpened) ? 'is-revealed' : ''}`}
     >
       <Topbar
         view={view}
         selectedDate={selectedDate}
         today={today}
         daysFromToday={daysFromToday}
-        homeRegion={homeRegion}
+        homeRegion={displayHome}
         onHomeRegionChange={selectHomeRegion}
         onPickDate={selectDate}
         hasMatch={hasMatch}
@@ -726,24 +819,23 @@ const FilmApp: React.FC<FilmAppProps> = ({
         <>
           {waitingForList ? (
             <CardSkeleton />
-          ) : sharedLoading && !showingShared && !showingCompletion ? (
-            // Nothing for the day yet: the title once known, placeholders for the rest.
-            <CardSkeleton title={sharedHere?.film?.title} year={sharedHere?.film?.year} />
           ) : needsReveal ? (
             <DailyReveal
               key={ticketKey}
-              date={today}
+              date={selectedDate}
+              isToday={isToday}
               pick={cardLead}
               showingClues={clueTicket === ticketKey}
               onShowClues={() => setClueTicket(ticketKey)}
               onReveal={revealFilm}
+              shareUrl={sealedSearch ? absoluteShareUrl(sealedSearch) : undefined}
             />
           ) : (
             <TitleCard
               key={cardKey}
               picks={shownPicks}
               previousMatch={previousMatch}
-              exhausted={exhausted}
+              exhausted={!sharedTicketHome && exhausted}
               onManageSeen={manageSeenFilms}
               onEnableCollection={
                 !activeList.isBuiltin && !includeCollection ? enableCollectionFromCard : undefined
@@ -751,18 +843,40 @@ const FilmApp: React.FC<FilmAppProps> = ({
               completed={showingCompletion}
               onUndoCompleted={isToday ? undoCompletedDay : undefined}
               onWatchedToday={
-                isToday && !completedDay && !sharedLoading ? handleWatchedToday : undefined
+                isToday && !completedDay && !sharedTicketHome ? handleWatchedToday : undefined
               }
-              onSeen={!showingCompletion && !sharedLoading && cardLeadId ? handleSeen : undefined}
+              onSeen={
+                !showingCompletion && !sharedTicketHome && cardLeadId && !seenFilms[cardLeadId]
+                  ? handleSeen
+                  : undefined
+              }
+              ticketAction={
+                sharedTicketHome && cardLead
+                  ? onSetupTicket
+                    ? {
+                        label: shareText.setup,
+                        onClick: () =>
+                          onSetupTicket({
+                            date: iso,
+                            home: sharedTicketHome,
+                            filmId: cardLead.film.id,
+                          }),
+                      }
+                    : {
+                        label: shareText.goToTonight,
+                        onClick: () => selectDate(todayCalDate()),
+                      }
+                  : undefined
+              }
               seenNotice={lastSeen?.iso === iso && seenFilms[lastSeen.id] ? lastSeen.title : null}
               onUndoSeen={undoSeen}
               source={showingCompletion ? completedSource : recommendationSource}
               selectedDate={selectedDate}
               isToday={isToday}
               showExtras={showExtras}
-              homeRegion={homeRegion}
-              pending={showingShared ? sharedHere?.pending : undefined}
-              shareUrl={showingCompletion ? watchedFilmUrl(completedDay) : recommendationUrl}
+              homeRegion={displayHome}
+              shared={Boolean(browsingLinkedFilm)}
+              shareUrl={recommendationUrl}
               onShiftDay={shiftDay}
               onJumpTo={selectDate}
               onInspect={openFilmDetails}
@@ -811,7 +925,7 @@ const FilmApp: React.FC<FilmAppProps> = ({
         <Suspense fallback={null}>
           <FilmDetailModal
             film={inspectedFilm}
-            homeRegion={homeRegion}
+            homeRegion={view === 'card' ? displayHome : homeRegion}
             onClose={closeFilmDetails}
           />
         </Suspense>

@@ -204,8 +204,8 @@ describe('page title', () => {
       'https://letterboxd.com/imdb/tt0113277/'
     );
     expect(screen.queryByRole('link', { name: /Filmweb/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Copy film link' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Share film' })).toBeNull();
   });
 
   it('adds Filmweb for a Polish home when the film has a page', () => {
@@ -231,7 +231,7 @@ describe('page title', () => {
     expect(screen.queryByRole('link', { name: /IMDb/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /Letterboxd/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /Filmweb/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy film link' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Heat' })).toBeTruthy();
     expect(screen.getByText('1995')).toBeTruthy();
   });
@@ -254,11 +254,6 @@ describe('page title', () => {
     expect(card?.querySelectorAll('.skeleton-reason').length).toBe(2);
     expect(card?.querySelector('.skeleton-meta')).toBeTruthy();
     expect(document.title).toBe('Film for the Day');
-  });
-
-  it("uses a shared film's title while the rest of the card is still loading", () => {
-    render(<CardSkeleton title="Heat" year={1995} />);
-    expect(document.title).toBe('Heat — Film for the Day');
   });
 
   it('puts the site name back when the card goes away', () => {
@@ -303,16 +298,16 @@ describe('Share', () => {
   it('offers Share ahead of Copy link when the browser can share', () => {
     allowShare(vi.fn());
     renderCard([pick('Heat')]);
-    const share = screen.getByRole('button', { name: 'Share' });
-    const copy = screen.getByRole('button', { name: 'Copy link' });
+    const share = screen.getByRole('button', { name: 'Share film' });
+    const copy = screen.getByRole('button', { name: 'Copy film link' });
     expect(follows(share, copy)).toBe(true);
   });
 
   it('stays hidden when the browser refuses this link', () => {
     allowShare(vi.fn(), false);
     renderCard([pick('Heat')]);
-    expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Share film' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Copy film link' })).toBeTruthy();
   });
 
   it('offers Share on an empty day, named for the site', async () => {
@@ -330,13 +325,13 @@ describe('Share', () => {
     allowShare(share);
     renderCard([pick('Heat')]);
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Share film' }));
     });
     expect(share).toHaveBeenCalledWith({
-      title: 'Heat — Film for the Day',
+      text: 'Tonight we’re watching Heat.',
       url: 'https://example.test',
     });
-    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy film link' })).toBeTruthy();
   });
 
   it('leaves the row alone when the sheet is dismissed', async () => {
@@ -348,10 +343,10 @@ describe('Share', () => {
     allowShare(vi.fn().mockRejectedValue(new DOMException('dismissed', 'AbortError')));
     renderCard([pick('Heat')]);
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Share film' }));
     });
     expect(writeText).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy film link' })).toBeTruthy();
   });
 
   it('says so next to Copy link when the clipboard refuses', async () => {
@@ -362,9 +357,9 @@ describe('Share', () => {
       },
     });
     renderCard([pick('Heat')]);
-    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy film link' }));
     expect((await screen.findByRole('status')).textContent).toBe("Couldn't copy");
-    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy film link' })).toBeTruthy();
   });
 
   it('copies the link when sharing fails', async () => {
@@ -375,7 +370,7 @@ describe('Share', () => {
     });
     allowShare(vi.fn().mockRejectedValue(new DOMException('blocked', 'NotAllowedError')));
     renderCard([pick('Heat')]);
-    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share film' }));
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeTruthy();
     expect(writeText).toHaveBeenCalledWith('https://example.test');
   });
@@ -383,8 +378,8 @@ describe('Share', () => {
   it('keeps sharing available in compact mode', () => {
     allowShare(vi.fn());
     renderCard([pick('Heat')], false);
-    expect(screen.getByRole('button', { name: 'Share' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Share film' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy film link' })).toBeTruthy();
   });
 });
 

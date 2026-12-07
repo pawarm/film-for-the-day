@@ -1,19 +1,31 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HOME_REGION_OPTIONS, type HomeRegion } from '../engine/region';
 import { welcomeText } from '../interfaceText';
 
 interface WelcomePageProps {
   initialHome: HomeRegion;
+  focusHeading?: boolean;
   onStart: (home: HomeRegion) => void;
   onImportList: (home: HomeRegion) => void;
 }
 
-export function WelcomePage({ initialHome, onStart, onImportList }: WelcomePageProps) {
+export function WelcomePage({
+  initialHome,
+  focusHeading,
+  onStart,
+  onImportList,
+}: WelcomePageProps) {
   const [home, setHome] = useState(initialHome);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusHeading) heading.current?.focus();
+  }, [focusHeading]);
 
   return (
     <main className="welcome-page" aria-labelledby="welcome-title">
-      <h1 id="welcome-title">{welcomeText.title}</h1>
+      <h1 id="welcome-title" ref={heading} tabIndex={focusHeading ? -1 : undefined}>
+        {welcomeText.title}
+      </h1>
       <p className="welcome-introduction">{welcomeText.introduction}</p>
       <form
         onSubmit={(event) => {

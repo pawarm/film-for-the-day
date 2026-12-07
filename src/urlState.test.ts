@@ -1,185 +1,104 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { CalDate } from './engine/calendar';
+import type { PickResult } from './engine/types';
 import {
-  buildShareSearch,
   isHomeScreenApp,
   liveShareSearch,
   parseBootSearch,
-  parseShareSearch,
   replaceShareSearch,
-  shareHref,
+  ticketSearch,
 } from './urlState';
 
-describe('share URL state', () => {
-  it('parses date and list from the query string', () => {
-    expect(parseShareSearch('?date=2026-11-27&list=watchlist')).toEqual({
-      date: { year: 2026, month: 11, day: 27 },
-      list: 'watchlist',
-      fingerprint: null,
-      film: null,
+const today = { year: 2026, month: 11, day: 28 };
+const date = { year: 2026, month: 11, day: 27 };
+const empty = { date: null, home: null, film: null, sealed: false };
+const pick: PickResult = {
+  film: { id: 'tt0074958', title: 'A Film & a Friend?', year: 1976, dates: [] },
+  score: 0,
+  reasons: [],
+  has_exact: false,
+  kind: 'nearby',
+};
+const boot = (query: string) => parseBootSearch(query, false, today);
+
+describe('share URLs', () => {
+  it('writes and reads a sealed ticket with just the date and home', () => {
+    const search = ticketSearch(date, 'PL');
+    expect(search).toBe('?d=2026-11-27&home=pl');
+    expect(boot(search)).toEqual({ date, home: 'PL', film: null, sealed: true });
+  });
+
+  it('round-trips an open film with just enough information to display it offline', () => {
+    expect(boot(ticketSearch(date, 'WORLD', pick))).toEqual({
+      date,
+      home: 'WORLD',
+      film: pick.film.id,
+      title: pick.film.title,
+      year: pick.film.year,
+      sealed: false,
+      fallback: 'nearby',
     });
   });
 
-  it('accepts a query without a leading ? and lowercases the list name', () => {
-    expect(parseShareSearch('date=1942-11-26&list=Sample')).toEqual({
-      date: { year: 1942, month: 11, day: 26 },
-      list: 'sample',
-      fingerprint: null,
-      film: null,
-    });
-  });
-
-  it('ignores an invalid date and a junk list name', () => {
-    expect(parseShareSearch('?date=not-a-date&list=../etc')).toEqual({
-      date: null,
-      list: null,
-      fingerprint: null,
-      film: null,
-    });
-    expect(parseShareSearch('?date=2026-13-40&list=ok')).toEqual({
-      date: null,
-      list: 'ok',
-      fingerprint: null,
-      film: null,
-    });
-    expect(parseShareSearch('?date=2027-02-29').date).toBeNull();
-  });
-
-  it('opens a home-screen app on today, even if the icon still holds a date', () => {
-    expect(parseBootSearch('?date=2026-11-27&v=aqhg11&film=tt0074958', true)).toEqual({
-      date: null,
-      list: null,
-      fingerprint: null,
-      film: null,
-    });
-  });
-
-  it('ignores a film in the query when there is no day', () => {
-    expect(parseBootSearch('?v=aqhg11&film=tt0074958')).toEqual({
-      date: null,
-      list: null,
-      fingerprint: 'aqhg11',
-      film: null,
-    });
-  });
-
-  it('keeps a dated link’s film in a browser tab', () => {
-    expect(
-      parseBootSearch('?date=2026-11-27&film=tt0074958', false, { year: 2026, month: 12, day: 3 })
-    ).toMatchObject({
-      date: { year: 2026, month: 11, day: 27 },
+  it('opens legacy film IDs and ignores list information', () => {
+    expect(boot('?date=2026-11-27&v=legacy&list=sample&film=tt0074958')).toEqual({
+      date,
+      home: null,
       film: 'tt0074958',
+      sealed: false,
     });
   });
 
-  it('accepts the archive boundary and discards links before it, including their films', () => {
-    const today = { year: 2027, month: 5, day: 31 };
-    const open = (date: string) =>
-      parseBootSearch(`?date=${date}&list=watchlist&v=aqhg11&film=tt0074958`, false, today);
-
-    expect(open('2026-05-31').film).toBe('tt0074958');
-    expect(open('2026-05-30')).toEqual({
-      date: null,
-      list: null,
-      fingerprint: null,
-      film: null,
-    });
+  it.each([
+    '?d=2026-12-01&home=pl',
+    '?d=2025-11-28&home=pl',
+    '?d=2026-02-29&home=pl',
+    '?date=bad&film=tt0074958',
+    '?film=tt0074958&title=Network',
+  ])('falls back to today for %s', (search) => {
+    expect(boot(search)).toEqual(empty);
   });
 
-  it('starts the archive on January 1, 2026', () => {
-    const today = { year: 2026, month: 3, day: 1 };
-    expect(parseBootSearch('?date=2025-12-31', false, today).date).toBeNull();
-    expect(parseBootSearch('?date=2026-01-01', false, today).date).toEqual({
-      year: 2026,
-      month: 1,
-      day: 1,
-    });
+  it.each(['?d=2026-11-27&home=unknown', '?d=2026-11-27&home=pl&film=bad'])(
+    'does not treat %s as a sealed ticket',
+    (search) => {
+      expect(boot(search).sealed).toBe(false);
+    }
+  );
+
+  it('opens an installed app on today even when there is a ticket date', () => {
+    expect(parseBootSearch(ticketSearch(date, 'US'), true, today)).toEqual(empty);
   });
 
-  it('treats iOS standalone and display-mode: standalone as the home-screen app', () => {
+  it('keeps archive dates but drops the day from the ordinary Today address', () => {
+    expect(liveShareSearch(today, today)).toBe('');
+    expect(liveShareSearch(date, today)).toBe('?date=2026-11-27');
+    expect(liveShareSearch(date, today, 'tt0074958')).toBe('?date=2026-11-27&film=tt0074958');
+  });
+});
+
+describe('history and installed mode', () => {
+  it('preserves the path, hash and existing history state', () => {
+    const location = { pathname: '/development/', search: '', hash: '#section' };
+    const history = { state: { filmDetail: 1 }, replaceState: vi.fn() };
+    replaceShareSearch(location, history, '');
+    expect(history.replaceState).not.toHaveBeenCalled();
+    replaceShareSearch(location, history, '?date=2026-11-27');
+    expect(history.replaceState).toHaveBeenCalledWith(
+      history.state,
+      '',
+      '/development/?date=2026-11-27#section'
+    );
+  });
+
+  it('recognizes standalone mode from its native and media-query indicators', () => {
+    expect(isHomeScreenApp({})).toBe(false);
     expect(isHomeScreenApp({ standalone: true })).toBe(true);
     expect(isHomeScreenApp({ displayStandalone: true })).toBe(true);
-    expect(isHomeScreenApp({})).toBe(false);
   });
 
-  it('reads the list fingerprint and the film, and drops malformed ones', () => {
-    expect(parseShareSearch('?date=2026-11-28&list=watchlist&v=3F9A&film=tt4686844')).toMatchObject(
-      {
-        fingerprint: '3f9a',
-        film: 'tt4686844',
-      }
-    );
-    expect(parseShareSearch('?list=watchlist&v=<b>&film=nm0000001')).toMatchObject({
-      fingerprint: null,
-      film: null,
-    });
-  });
-
-  it('adds the fingerprint and film after the day, and leaves the list name out', () => {
-    expect(
-      buildShareSearch(
-        { year: 2026, month: 11, day: 28 },
-        {
-          fingerprint: '3f9a',
-          film: 'tt4686844',
-        }
-      )
-    ).toBe('?date=2026-11-28&v=3f9a&film=tt4686844');
-    expect(buildShareSearch({ year: 2026, month: 11, day: 28 }, { film: null })).toBe(
-      '?date=2026-11-28'
-    );
-  });
-
-  it('builds a stable query with date first', () => {
-    expect(buildShareSearch({ year: 2026, month: 3, day: 31 })).toBe('?date=2026-03-31');
-  });
-
-  it('leaves the date out of the address bar on today', () => {
-    const today = { year: 2026, month: 12, day: 1 };
-    expect(liveShareSearch(today, today, { fingerprint: 'aqhg11', film: 'tt0074958' })).toBe('');
-    expect(
-      liveShareSearch({ year: 2026, month: 11, day: 27 }, today, {
-        fingerprint: 'aqhg11',
-        film: 'tt0074958',
-      })
-    ).toBe('?date=2026-11-27&v=aqhg11&film=tt0074958');
-  });
-
-  it('builds an absolute permalink from the current location', () => {
-    expect(
-      shareHref(
-        { origin: 'https://example.github.io', pathname: '/film-for-the-day/', hash: '' },
-        { year: 2026, month: 12, day: 25 }
-      )
-    ).toBe('https://example.github.io/film-for-the-day/?date=2026-12-25');
-  });
-
-  it('replaces the query without dropping the path or hash', () => {
-    const urls: string[] = [];
-    replaceShareSearch(
-      { pathname: '/film-for-the-day/', search: '', hash: '#card' },
-      { replaceState: (_data, _unused, url) => urls.push(url) },
-      '?date=2026-11-27&v=3f9a'
-    );
-    expect(urls).toEqual(['/film-for-the-day/?date=2026-11-27&v=3f9a#card']);
-  });
-
-  it('does not replace when the query is already current', () => {
-    const urls: string[] = [];
-    replaceShareSearch(
-      { pathname: '/', search: '?date=2026-11-27&v=3f9a', hash: '' },
-      { replaceState: (_data, _unused, url) => urls.push(url) },
-      '?date=2026-11-27&v=3f9a'
-    );
-    expect(urls).toEqual([]);
-  });
-
-  it('can clear the query', () => {
-    const urls: string[] = [];
-    replaceShareSearch(
-      { pathname: '/film-for-the-day/', search: '?date=2026-12-01', hash: '' },
-      { replaceState: (_data, _unused, url) => urls.push(url) },
-      ''
-    );
-    expect(urls).toEqual(['/film-for-the-day/']);
+  it('allows the exact archive boundary', () => {
+    const boundary: CalDate = { year: 2026, month: 1, day: 1 };
+    expect(boot(ticketSearch(boundary, 'US')).date).toEqual(boundary);
   });
 });
