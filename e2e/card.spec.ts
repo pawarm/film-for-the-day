@@ -117,6 +117,8 @@ test.describe('Card', () => {
     test(`C13 themed day ${date} names ${typeof film === 'string' ? film : film.source}`, async ({
       page,
     }) => {
+      await page.clock.setFixedTime(new Date(2027, 0, 1, 12));
+
       await openCard(page, `?date=${date}&film=${id}`);
       await expect(page.getByRole('heading', { level: 1 })).toContainText(film);
     });
