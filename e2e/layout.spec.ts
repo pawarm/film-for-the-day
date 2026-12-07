@@ -7,7 +7,6 @@ import {
   listButton,
   localIso,
   openCard,
-  openYourList,
   SAMPLE,
   SPARSE,
   waitForCard,

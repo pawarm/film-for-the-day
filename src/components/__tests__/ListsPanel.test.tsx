@@ -126,7 +126,7 @@ describe('ListsPanel', () => {
     expect(screen.getByText('Add your list')).toBeTruthy();
     expect(screen.queryByText('Your list')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
-    expect(screen.queryByRole('textbox', { name: 'Name', exact: true })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: /^Name$/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Build list' })).toBeTruthy();
   });
 
@@ -259,7 +259,7 @@ describe('ListsPanel', () => {
       expect(document.querySelector('.dropzone-main')?.textContent).toBe('titles.json')
     );
     expect(pasteField().value).toBe('');
-    expect(screen.queryByRole('textbox', { name: 'Name', exact: true })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: /^Name$/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Build list' })).toBeTruthy();
     expect(saveYourList).not.toHaveBeenCalled();
   });
@@ -441,7 +441,9 @@ describe('ListsPanel', () => {
       renderPanel(emptyBuiltinSample());
       chooseFile(downloadName, json);
       await waitFor(() =>
-        expect(screen.getByRole('button', { name: 'Restore backup' })).toBeEnabled()
+        expect(
+          screen.getByRole<HTMLButtonElement>('button', { name: 'Restore backup' }).disabled
+        ).toBe(false)
       );
       expect(pasteField().value).toBe('');
       expect(document.querySelector('.dropzone-main')?.textContent).toBe('your-list-dates.json');
