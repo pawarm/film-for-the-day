@@ -44,6 +44,9 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+      - name: Report collection schedule metrics
+        run: npm run report:schedule
+
       - name: Type-check and build
         run: npm run build
 

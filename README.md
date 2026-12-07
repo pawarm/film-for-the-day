@@ -18,6 +18,7 @@ npm run format     # format source and configuration with Prettier
 npm run format:check # check formatting without writing files
 npm test         # run engine unit tests (Vitest)
 npm run build    # build static bundle into dist/
+npm run report:schedule # measure the collection's daily picks in each home region
 
 npm run suggest:sample   # propose films that would give the sample a strong reason on more days
 npm run refresh:sample   # fetch the sample's films and people from Wikidata into data/cache/ (-- --force to refetch all)
@@ -25,6 +26,10 @@ npm run build:sample     # rebuild lists/sample/ from data/cache/ and the curate
 ```
 
 The sample's films are listed in `scripts/sample-films.ts`. To change them, run `suggest:sample`, add the picks you want to that file, then `refresh:sample` and `build:sample`. A themed day no film is tied to on Wikidata can get one by hand: a line in `data/overrides/story_dates.json` and the film in `sample-films.ts`. A test holds the sample to its coverage (`scripts/sample-coverage.ts`).
+
+`npm run report:schedule` uses 2026 as a fixed baseline. Pass another year with `npm run report:schedule -- 2028`. It runs offline and compares each home's daily picks with the current picker run for the same dates in the previous year. A strong reason is an exact premiere, story or calendar occasion, or a date tied to a director, lead actor, writer or composer. The variety counts are per showing, so a co-production counts once for each country.
+
+The country snapshot in `data/collection-countries.json` matches IMDb title IDs (P345) to countries of origin (P495). Titles with no country in the snapshot count as unknown. [Wikidata country of origin](https://www.wikidata.org/wiki/Property:P495)
 
 ## Deploying to GitHub Pages
 
