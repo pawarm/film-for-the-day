@@ -4,7 +4,7 @@ import { COLLECTION_NAME } from '../engine/storage';
 import { longDate } from '../engine/dateLabels';
 import { creditByline } from '../engine/credits';
 import { cardLinks } from '../engine/links';
-import { nearDayTag, reasonSentence, typeLabel } from '../engine/wording';
+import { nearDayTag, reasonSentence, typeLabel, WILDCARD_REASON } from '../engine/wording';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { PickResult, ScoredReason } from '../engine/types';
 import { cardFacts, closestShown, leadOf } from '../cardContent';
@@ -418,8 +418,8 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         </p>
       )}
       <div className="card-detail">
-        <p className={`card-reason ${mainFact.delta === 0 ? 'is-exact' : ''}`}>
-          <FactText r={mainFact} isToday={isToday} />
+        <p className={`card-reason ${mainFact?.delta === 0 ? 'is-exact' : ''}`}>
+          {mainFact ? <FactText r={mainFact} isToday={isToday} /> : WILDCARD_REASON}
         </p>
         {source && <p className="card-source">From {source}</p>}
         {extraFacts.map((r) => (

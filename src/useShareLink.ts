@@ -23,6 +23,7 @@ interface ShareLinkInput {
   homeRegion: HomeRegion;
   /** The film the card leads with. Null on a day with none. Written into the address bar. */
   leadFilm: string | null;
+  leadFallback?: ShareState['fallback'];
 }
 
 /**
@@ -39,6 +40,7 @@ export function useShareLink({
   selectedDate,
   homeRegion,
   leadFilm,
+  leadFallback,
 }: ShareLinkInput) {
   const iso = formatIsoDate(selectedDate);
   const { sharedHere, openSharedFilm, clearShared, restoreShared } = useSharedFilm(iso);
@@ -55,7 +57,7 @@ export function useShareLink({
   useEffect(() => {
     if (!loaded || ready) return;
     const missing = missingLinkedList(boot, { name: list.name, fingerprint });
-    if (missing && boot.film) openSharedFilm(boot.film, bootIso);
+    if (missing && boot.film) openSharedFilm(boot.film, bootIso, boot.fallback);
     setReady(true);
   }, [loaded, ready, boot, bootIso, list.name, fingerprint, openSharedFilm]);
 
@@ -69,16 +71,23 @@ export function useShareLink({
       replaceShareSearch(
         window.location,
         window.history,
-        liveShareSearch(selectedDate, todayCalDate(), { fingerprint, film: leadFilm })
+        liveShareSearch(selectedDate, todayCalDate(), {
+          fingerprint,
+          film: leadFilm,
+          fallback: leadFallback,
+        })
       );
     };
     syncAddress();
     window.addEventListener('popstate', syncAddress);
     return () => window.removeEventListener('popstate', syncAddress);
-  }, [ready, sharedHere, selectedDate, fingerprint, leadFilm]);
+  }, [ready, sharedHere, selectedDate, fingerprint, leadFilm, leadFallback]);
 
   const sharedPicks = useMemo(
-    () => (sharedHere?.film ? sharedFilmPicks(sharedHere.film, selectedDate, homeRegion) : []),
+    () =>
+      sharedHere?.film
+        ? sharedFilmPicks(sharedHere.film, selectedDate, homeRegion, sharedHere.fallback)
+        : [],
     [sharedHere, selectedDate, homeRegion]
   );
   /** The shared film has something on this day (so far): it takes the card. */
@@ -96,7 +105,11 @@ export function useShareLink({
    */
   const shareUrl = sharedHere
     ? window.location.href
-    : shareHref(window.location, selectedDate, { fingerprint, film: leadFilm });
+    : shareHref(window.location, selectedDate, {
+        fingerprint,
+        film: leadFilm,
+        fallback: leadFallback,
+      });
 
   return { ready, sharedHere, sharedPicks, showingShared, clearShared, restoreShared, shareUrl };
 }

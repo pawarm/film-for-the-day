@@ -76,8 +76,8 @@ describe('share URL state', () => {
     const open = (date: string) =>
       parseBootSearch(`?date=${date}&list=watchlist&v=aqhg11&film=tt0074958`, false, today);
 
-    expect(open('2026-06-30').film).toBe('tt0074958');
-    expect(open('2026-06-29')).toEqual({
+    expect(open('2026-05-31').film).toBe('tt0074958');
+    expect(open('2026-05-30')).toEqual({
       date: null,
       list: null,
       fingerprint: null,

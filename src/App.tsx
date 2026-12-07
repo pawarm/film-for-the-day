@@ -22,7 +22,7 @@ import {
   oldestBrowseDate,
   todayCalDate,
 } from './engine/calendar';
-import { collect, exactMatchIndex } from './engine/pick';
+import { createSchedule, schedulePicks } from './engine/schedule';
 import { applyDateEdits } from './engine/dateEdits';
 import { withCurrentCalendarNames } from './engine/themed';
 import {
@@ -32,7 +32,7 @@ import {
   type HomeRegion,
 } from './engine/region';
 import { COLLECTION_NAME, COLLECTION_LIST_KEY, YOUR_LIST_LABEL } from './engine/storage';
-import { dayFilms, hasExtras, leadOf } from './cardContent';
+import { hasExtras, leadOf } from './cardContent';
 import { withoutSeries } from './engine/titleTypes';
 import { isHomeScreenApp, parseBootSearch } from './urlState';
 import { withViewTransition } from './viewTransition';
@@ -44,6 +44,8 @@ import { useSeenFilms } from './useSeenFilms';
 import { useDailyReveal } from './useDailyReveal';
 import { useFilmDetailHistory } from './useFilmDetailHistory';
 import type { SharedFilm } from './useSharedFilm';
+import { sharedFilmPicks } from './sharedFilm';
+import type { PickResult } from './engine/types';
 
 // The list page carries the list builder (CSV parsing, Wikidata): load it
 // only when someone opens it, so the title card starts quicker.
@@ -202,31 +204,60 @@ export const App: React.FC = () => {
           ? { id: inspectedId, title: seenFilms[inspectedId], dates: [] }
           : null))
       : null;
-  const ownPicks = useMemo(
-    () => dayFilms(collect(titles, selectedDate, undefined, homeRegion)),
-    [titles, selectedDate, homeRegion]
+  const ownSchedule = useMemo(() => createSchedule(titles, homeRegion), [titles, homeRegion]);
+  const collectionSchedule = useMemo(
+    () => createSchedule(collectionTitles, homeRegion),
+    [collectionTitles, homeRegion]
   );
-
-  const collectionPicks = useMemo(
-    () => dayFilms(collect(collectionTitles, selectedDate, undefined, homeRegion)),
-    [collectionTitles, selectedDate, homeRegion]
+  const getRecommendations = useCallback(
+    (date: CalDate) => {
+      const key = formatIsoDate(date);
+      const own = ownSchedule(date.year).get(key);
+      const personal = schedulePicks(own, seenFilms);
+      const mayUseCollection = !activeList.isBuiltin && includeCollection;
+      // The collection fills a gap in the personal list before an undated personal wildcard.
+      const preferCollection =
+        mayUseCollection && (!personal.length || personal[0].kind === 'wildcard');
+      const fallback = preferCollection ? collectionSchedule(date.year).get(key) : undefined;
+      const available = schedulePicks(fallback, seenFilms);
+      const usingCollection = preferCollection && (!collection || available.length > 0);
+      const picks = usingCollection ? available : personal;
+      return {
+        picks,
+        usingCollection,
+        exhausted: !picks.length && Boolean(own?.pick || fallback?.pick),
+      };
+    },
+    [
+      ownSchedule,
+      collectionSchedule,
+      collection,
+      activeList.isBuiltin,
+      includeCollection,
+      seenFilms,
+    ]
   );
-  const ownUnseen = ownPicks.filter((pick) => !seenFilms[pick.film.id]);
-  const usingCollection = !activeList.isBuiltin && includeCollection && !leadOf(ownUnseen);
+  const { picks, usingCollection, exhausted } = getRecommendations(selectedDate);
   const recommendationList = usingCollection && collection ? collection : activeList;
-  const picks = (usingCollection ? collectionPicks : ownPicks).filter(
-    (pick) => !seenFilms[pick.film.id]
-  );
-  const selectedPick =
+  let selectedPick: PickResult | undefined =
     pickedDate && !archiveDate ? undefined : picks.find((pick) => pick.film.id === selectedFilm);
+  if (
+    !selectedPick &&
+    selectedFilm &&
+    !(pickedDate && !archiveDate) &&
+    !Object.hasOwn(seenFilms, selectedFilm)
+  ) {
+    const film = (usingCollection ? collectionTitles : titles).find(
+      (entry) => entry.id === selectedFilm
+    );
+    const fallback =
+      selectedFilm === bootShare.film && iso === bootIso ? bootShare.fallback : undefined;
+    if (film) [selectedPick] = sharedFilmPicks(film, selectedDate, homeRegion, fallback);
+  }
   const orderedPicks = selectedPick
     ? [selectedPick, ...picks.filter((pick) => pick !== selectedPick)]
     : picks;
-  const exhausted =
-    !leadOf(picks) &&
-    Boolean(
-      leadOf(ownPicks) || (!activeList.isBuiltin && includeCollection && leadOf(collectionPicks))
-    );
+  const lead = leadOf(orderedPicks);
 
   const {
     ready,
@@ -243,7 +274,8 @@ export const App: React.FC = () => {
     loaded,
     selectedDate,
     homeRegion,
-    leadFilm: leadOf(orderedPicks)?.film.id ?? null,
+    leadFilm: lead?.film.id ?? null,
+    leadFallback: lead?.kind === 'nearby' || lead?.kind === 'wildcard' ? lead.kind : undefined,
   });
 
   const showingShared = sharedAvailable && !seenFilms[sharedHere?.film?.id ?? ''];
@@ -266,18 +298,10 @@ export const App: React.FC = () => {
   // Keep the card in a loading state until IndexedDB and the link are read.
   const waitingForList = !ready || (usingCollection && !collection);
 
-  const hasMatch = useMemo(() => {
-    const ownMatch = exactMatchIndex(
-      titles.filter((film) => !seenFilms[film.id]),
-      homeRegion
-    );
-    if (!includeCollection || activeList.isBuiltin) return ownMatch;
-    const collectionMatch = exactMatchIndex(
-      collectionTitles.filter((film) => !seenFilms[film.id]),
-      homeRegion
-    );
-    return (date: CalDate) => ownMatch(date) || collectionMatch(date);
-  }, [titles, collectionTitles, homeRegion, includeCollection, activeList.isBuiltin, seenFilms]);
+  const hasMatch = useCallback(
+    (date: CalDate) => getRecommendations(date).picks.length > 0,
+    [getRecommendations]
+  );
 
   const sharedLoading = sharedHere?.status === 'loading';
   const currentPicks = showingShared ? sharedPicks : orderedPicks;
@@ -482,6 +506,7 @@ export const App: React.FC = () => {
           status: 'ready',
           iso: todayIso,
           film: completedDay.pick.film,
+          fallback: completedDay.pick.kind === 'exact' ? undefined : completedDay.pick.kind,
           pending: { credits: false, facts: false },
         });
       });

@@ -33,7 +33,7 @@ The existing snapshots were dated 29 November 2026. They contain one JSON file p
 
 IMDb offers official datasets for qualifying personal, non-commercial use. Check permission for the intended use before obtaining fresh chart data from any of the three services. Raw ranking inputs stay gitignored. Wikidata supplies additional candidates for weak dates. Use `polishOnly: true` when a film's sole ranking source is Filmweb.
 
-`npm run report:schedule` uses 2026 as a fixed baseline. Pass another year with `npm run report:schedule -- 2028`. It runs offline and compares each home's daily picks with the current picker run for the same dates in the previous year. A strong reason is an exact premiere, story or calendar occasion, or a date tied to a director, lead actor, writer or composer. The variety counts are per showing, so a co-production counts once for each country.
+`npm run report:schedule` defaults to 2027 so the report can compare with the first scheduled year, 2026. Pass another year with `npm run report:schedule -- 2028`. It runs offline and compares each home's yearly schedule with the previous scheduled year. A strong reason is an exact premiere, story or calendar occasion, or a date tied to a director, lead actor, writer or composer. The variety counts are per showing, so a co-production counts once for each country.
 
 The country snapshot in `data/collection-countries.json` matches IMDb title IDs (P345) to countries of origin (P495). Titles with no country in the snapshot count as unknown. [Wikidata country of origin](https://www.wikidata.org/wiki/Property:P495)
 
@@ -51,7 +51,7 @@ Run `npm run test:pwa` to build the preview and check its manifest and offline r
 
 ## Using the app
 
-On the first visit each local day, **Reveal today’s film** opens the recommendation with a short transition. The reveal is remembered in this browser. Later visits, archive dates and links to specific films open the full card directly. Each card shows one film and its reason. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top. A dot marks days that have a film. Click the date to jump to today or an earlier day.
+On the first visit each local day, **Reveal today’s film** opens the recommendation with a short transition. The reveal is remembered in this browser. Later visits, archive dates and links to specific films open the full card directly. Each card shows one film and its reason. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top. A dot marks days that have a film. Click the date to jump to today or browse up to a year back, starting no earlier than January 1, 2026.
 
 The card leads with one film and up to three facts. Click another fact to make it the main one. “Seen before · skip” marks the current film as seen and shows the next recommendation for the same day when one is available. Watched films are remembered in this browser and skipped on later days. Undo reverses the latest mark, and the Seen tab lets you mark any film as unseen. Once the day’s choices are exhausted, the card asks you to return another day. **Watched today** records the screening and closes the current day. Its completed card returns on later visits that day, with Undo available to reopen it. The next local day starts a new reveal. Links to other films can still be opened directly. "Hide details" leaves the film, its main fact, and the year and director, for a clean screenshot, and hides further facts, IMDb, Letterboxd, Filmweb, and Copy link. The choice is remembered. When a personal list has no match and fallback is off, the card can take you to an earlier pick without revealing its title.
 
@@ -81,14 +81,13 @@ Building a new list replaces the one you have, with its hidden dates. TV series 
 
 Wikidata also supplies genres (`P136`, added to any from an IMDb CSV; they help match themed days), the latest IMDb rating it records (`P444`, used only when the CSV has none), and links to the film on TMDB, Filmweb and Wikipedia. Genres and ratings aren't shown; they only feed the matching and ranking.
 
-## Ranking
+## Yearly schedule
 
-The card shows only films with a date on the day itself. Each film is scored by its reasons:
+The app builds a deterministic schedule for each home setting, starting with 2026. It gives dates with fewer candidates first choice of the films. Each year avoids showing a film within seven calendar days of its date the previous year and avoids repeating a director within seven days. It prefers a different film every day. When the list runs out of fresh films, it can reuse the eligible film with the longest gap.
 
-- Dates on **the same calendar day** (e.g. a Polish and US premiere, or a curated holiday date and a calendar hit) count once, by the strongest; other days add 30% of their score.
-- A date on the day before or after counts at 45% of its weight. It can lift a film that already has a date on the day, and on a day with none a match from the previous day can give the "Closest" suggestion.
-- Round anniversaries get a bonus: a larger one for 5, 10, 25, 50, 75 and 100 years, a smaller one for 20, 30, 40, 60, 80, 150 and 200.
-- Ties go to the higher IMDb rating.
+Exact dates come first. The schedule can use a reason up to three days away or show an undated film as a wildcard. A personal list has its own schedule. When collection fallback is enabled, a collection recommendation takes priority over an undated personal wildcard. Seen films are skipped in the day's order without rebuilding the yearly schedule.
+
+The date engine ranks premieres, people and calendar occasions by their reasons and round anniversaries. Films tied strongly to another date get preference there when alternatives are available. Decade balance and IMDb rating break ties among otherwise comparable films.
 
 ## Directory layout
 

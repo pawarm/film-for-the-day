@@ -239,24 +239,26 @@ export function anniversaryAge(
 
 export function expandHolidayDates(
   item: DateEntry,
-  on: CalDate
+  on: CalDate,
+  near = 2
 ): [string | null | undefined, number | null | undefined] {
   const name = item.holiday_name;
   if (!name) {
     return [item.date, item.year];
   }
   if (name === 'friday_13th') {
-    // The nearest one within two days, like the yearly holidays below.
-    for (const delta of [0, -1, 1, -2, 2]) {
-      const d = addDays(on, delta);
-      if (isFriday13th(d)) return [`${String(d.month).padStart(2, '0')}-13`, d.year];
+    for (let distance = 0; distance <= near; distance++) {
+      for (const delta of distance ? [-distance, distance] : [0]) {
+        const d = addDays(on, delta);
+        if (isFriday13th(d)) return [`${String(d.month).padStart(2, '0')}-13`, d.year];
+      }
     }
     return [null, null];
   }
   for (const y of [on.year - 1, on.year, on.year + 1]) {
     const d = holidayOn(name, y);
     if (!d) continue;
-    if (Math.abs(diffDays(d, on)) <= 2) {
+    if (Math.abs(diffDays(d, on)) <= near) {
       return [`${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`, d.year];
     }
   }
@@ -271,10 +273,12 @@ export function shiftMonth(d: CalDate, delta: number): CalDate {
   return { year, month, day: Math.min(d.day, daysInMonth(year, month)) };
 }
 
+export const FIRST_SCHEDULE_YEAR = 2026;
+
 /** Today remains available even on a clock set before the archive begins. */
 export function oldestBrowseDate(today: CalDate): CalDate {
-  const start = { year: 2026, month: 1, day: 1 };
-  const limit = shiftMonth(today, -11);
+  const start = { year: FIRST_SCHEDULE_YEAR, month: 1, day: 1 };
+  const limit = shiftMonth(today, -12);
   if (diffDays(today, start) < 0) return today;
   return diffDays(limit, start) < 0 ? start : limit;
 }

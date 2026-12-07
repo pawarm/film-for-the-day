@@ -7,6 +7,7 @@ import type { DatesDataset } from '../types';
 import { pickYear, reasonStrength } from '../../../scripts/collection-coverage';
 import { isFeatureFilm, isReleasedAtLeastAYearAgo } from '../../../scripts/collection-rules';
 import { collectionFilmsInRegion, HOME_REGION_OPTIONS } from '../region';
+import { createSchedule } from '../schedule';
 import { COLLECTION } from '../../../scripts/collection-films';
 import collectionDates from '../../../lists/collection/dates.json';
 import letterboxdCsv from '../../../samples/letterboxd_sample.csv?raw';
@@ -163,6 +164,21 @@ describe('bundled collection', () => {
       const uncovered = days.filter(({ pick }) => !pick || reasonStrength(pick) !== 'strong');
       expect(days).toHaveLength(365);
       expect(uncovered.map(({ date }) => date)).toEqual([]);
+    },
+    15_000
+  );
+
+  it.each(HOME_REGION_OPTIONS.map(({ id }) => id))(
+    'schedules a different film every day in 2026 and 2027 for %s',
+    (home) => {
+      const getSchedule = createSchedule(collectionFilmsInRegion(titles, home), home);
+      for (const year of [2026, 2027]) {
+        const scheduled = [...getSchedule(year).values()].flatMap(({ pick }) =>
+          pick ? [pick.film.id] : []
+        );
+        expect(scheduled).toHaveLength(365);
+        expect(new Set(scheduled).size).toBe(365);
+      }
     },
     15_000
   );

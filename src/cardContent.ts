@@ -19,13 +19,9 @@ export function cardFacts(
   return (exact.length > 0 ? exact : shown).slice(0, MAX_FACTS);
 }
 
-/**
- * The films the card shows for its day: those with a primary reason on the
- * day itself. Trivia stays in the list; it does not occupy the card. A day
- * with none of its own shows none, rather than borrowing one from next door.
- */
+/** Old and shared picks still need an exact reason unless marked as a scheduled fallback. */
 export function dayFilms(picks: PickResult[]): PickResult[] {
-  return picks.filter(hasPrimaryReason);
+  return picks.filter((pick) => pick.kind !== undefined || hasPrimaryReason(pick));
 }
 
 /** The film the card leads with, or null when the day has none of its own. */

@@ -15,6 +15,8 @@ import { isReleaseKind } from './region';
 import { dayKey, strongestBy } from './scoring';
 import type { DateEntry, ScoredReason, ThemedMatch } from './types';
 
+export const WILDCARD_REASON = 'A wildcard for tonight';
+
 export function reasonText(item: DateEntry, on: CalDate, delta: number): string {
   const [month, day] = parseMmdd(item.date);
   const year = item.year;

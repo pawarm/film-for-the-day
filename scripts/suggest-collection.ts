@@ -8,9 +8,10 @@ import type {
   ThemedDay,
   TitleRecord,
 } from '../src/engine/types';
-import { filmCoverage, pickYear, reasonStrength, themedDaysIn } from './collection-coverage';
+import { filmCoverage, reasonStrength, scheduledYear, themedDaysIn } from './collection-coverage';
 import { formatIsoDate, todayCalDate } from '../src/engine/calendar';
 import { collectionFilmsInRegion, HOME_REGION_OPTIONS } from '../src/engine/region';
+import { createSchedule } from '../src/engine/schedule';
 import { hasDayOccasion } from '../src/engine/scoring';
 import { readRankingSources } from './collection-rankings';
 import { isFeatureFilm, isReleasedAtLeastAYearAgo } from './collection-rules';
@@ -205,7 +206,10 @@ async function main(): Promise<void> {
   };
   const homes = HOME_REGION_OPTIONS.map(({ id }) => {
     const themed = themedDaysIn(year, id);
-    const days = pickYear(collectionFilmsInRegion(collectionData.titles, id), year, id);
+    const days = scheduledYear(
+      createSchedule(collectionFilmsInRegion(collectionData.titles, id), id),
+      year
+    );
     const weak = new Set(
       days
         .filter(({ pick }) => !pick || reasonStrength(pick) !== 'strong')

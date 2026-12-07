@@ -28,7 +28,7 @@ export function parseWatchedDay(raw: string, filmId: string): WatchedDay | null 
       record.pick?.film?.id !== filmId ||
       typeof record.pick.film.title !== 'string' ||
       !Array.isArray(record.pick.reasons) ||
-      record.pick.reasons.length === 0 ||
+      (record.pick.reasons.length === 0 && record.pick.kind !== 'wildcard') ||
       typeof record.shareUrl !== 'string'
     )
       return null;

@@ -46,7 +46,7 @@ export function collect(
       if (!isKeptDate(rawItem, t)) continue;
       let item = rawItem;
       if (item.holiday_name) {
-        const [mm, yr] = expandHolidayDates(item, on);
+        const [mm, yr] = expandHolidayDates(item, on, near);
         if (!mm) continue;
         item = { ...item, date: mm };
         if (yr !== null && yr !== undefined) {

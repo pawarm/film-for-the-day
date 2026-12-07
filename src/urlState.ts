@@ -19,12 +19,14 @@ export interface ShareState {
   fingerprint: string | null;
   /** `film`: the film the card led with when the link was copied. */
   film: string | null;
+  fallback?: 'nearby' | 'wildcard';
 }
 
 /** What a link adds to the day. */
 export interface ShareExtras {
   fingerprint?: string | null;
   film?: string | null;
+  fallback?: ShareState['fallback'];
 }
 
 /**
@@ -53,7 +55,14 @@ export function parseShareSearch(search: string): ShareState {
   const fingerprint = FINGERPRINT_RE.test(vRaw) ? vRaw : null;
   const filmRaw = (params.get('film') || '').trim();
   const film = FILM_ID_RE.test(filmRaw) ? filmRaw : null;
-  return { date, list, fingerprint, film };
+  const fallback = params.get('fallback');
+  return {
+    date,
+    list,
+    fingerprint,
+    film,
+    ...(date && film && (fallback === 'nearby' || fallback === 'wildcard') ? { fallback } : {}),
+  };
 }
 
 /**
@@ -103,6 +112,7 @@ export function buildShareSearch(date: CalDate, extras: ShareExtras = {}): strin
   params.set('date', formatIsoDate(date));
   if (extras.fingerprint) params.set('v', extras.fingerprint);
   if (extras.film) params.set('film', extras.film);
+  if (extras.film && extras.fallback) params.set('fallback', extras.fallback);
   return `?${params.toString()}`;
 }
 

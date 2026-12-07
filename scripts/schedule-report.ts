@@ -1,15 +1,19 @@
 import collectionCountries from '../data/collection-countries.json';
 import collectionDates from '../lists/collection/dates.json';
-import type { CalDate } from '../src/engine/calendar';
+import { addDays, FIRST_SCHEDULE_YEAR, shiftMonth, type CalDate } from '../src/engine/calendar';
 import { collectionFilmsInRegion, HOME_REGION_OPTIONS } from '../src/engine/region';
+import {
+  createSchedule,
+  DIRECTOR_WINDOW_DAYS,
+  LAST_YEAR_WINDOW_DAYS,
+} from '../src/engine/schedule';
 import { withCurrentCalendarNames } from '../src/engine/themed';
 import { withoutSeries } from '../src/engine/titleTypes';
 import type { TitleRecord } from '../src/engine/types';
 
-import { pickYear, reasonStrength, type DailyPick } from './collection-coverage';
+import { reasonStrength, scheduledYear, type DailyPick } from './collection-coverage';
 
-const BASELINE_YEAR = 2026;
-const DIRECTOR_WINDOW_DAYS = 7;
+const BASELINE_YEAR = FIRST_SCHEDULE_YEAR + 1;
 const countriesByFilm: Readonly<Record<string, readonly string[] | undefined>> =
   collectionCountries;
 
@@ -35,6 +39,7 @@ function formatCounts(counts: Map<string, number>, limit = counts.size): string 
 
 function printSummary(days: DailyPick[], previousYear: DailyPick[]): void {
   const previousByDate = new Map(previousYear.map(({ date, pick }) => [monthDay(date), pick]));
+  const previousWeek = previousYear.slice(-DIRECTOR_WINDOW_DAYS);
   const showings = new Map<string, { film: TitleRecord; count: number; latestDay: number }>();
   const decades = new Map<string, number>();
   const countries = new Map<string, number>();
@@ -43,6 +48,7 @@ function printSummary(days: DailyPick[], previousYear: DailyPick[]): void {
   let emptyDays = 0;
   let comparableDates = 0;
   let sameDateRepeats = 0;
+  let nearLastYearRepeats = 0;
   let shortestGap = Infinity;
   let directorRepeatPairs = 0;
   let ratingTotal = 0;
@@ -58,6 +64,17 @@ function printSummary(days: DailyPick[], previousYear: DailyPick[]): void {
 
     const { film } = pick;
     if (previousByDate.get(dateKey)?.film.id === film.id) sameDateRepeats++;
+    const lastYear = shiftMonth(date, -12);
+    if (
+      Array.from({ length: 2 * LAST_YEAR_WINDOW_DAYS + 1 }, (_, index) =>
+        addDays(lastYear, index - LAST_YEAR_WINDOW_DAYS)
+      ).some(
+        (previous) =>
+          previous.year === lastYear.year &&
+          previousByDate.get(monthDay(previous))?.film.id === film.id
+      )
+    )
+      nearLastYearRepeats++;
     strengths[reasonStrength(pick)]++;
 
     const previousShowing = showings.get(film.id);
@@ -78,6 +95,10 @@ function printSummary(days: DailyPick[], previousYear: DailyPick[]): void {
         directorRepeatPairs++;
       }
     }
+    for (const earlier of previousWeek.slice(index)) {
+      if (earlier.pick?.film.directors?.some((director) => directors.has(director)))
+        directorRepeatPairs++;
+    }
   }
 
   const mostRepeated = [...showings.values()]
@@ -97,7 +118,10 @@ function printSummary(days: DailyPick[], previousYear: DailyPick[]): void {
     `  Shortest gap between showings of the same film: ${Number.isFinite(shortestGap) ? `${shortestGap} day(s)` : 'none'}`
   );
   console.log(
-    `  Same film on the same calendar date as last year: ${sameDateRepeats}/${comparableDates}`
+    `  Same film on the same calendar date as last year: ${comparableDates ? `${sameDateRepeats}/${comparableDates}` : 'n/a'}`
+  );
+  console.log(
+    `  Same film within ${LAST_YEAR_WINDOW_DAYS} days of last year's date: ${previousYear.length ? nearLastYearRepeats : 'n/a'}`
   );
   console.log(
     `  Reasons: ${strengths.strong} strong, ${strengths.weak} weak, ${strengths.nearby} nearby, ${strengths.wildcard} wildcard`
@@ -116,19 +140,25 @@ function printSummary(days: DailyPick[], previousYear: DailyPick[]): void {
 }
 
 const [yearArg, ...extraArgs] = process.argv.slice(2);
-if (extraArgs.length || (yearArg !== undefined && !/^[1-9]\d{3}$/.test(yearArg))) {
-  console.error('Usage: npm run report:schedule -- [four-digit year]');
+if (
+  extraArgs.length ||
+  (yearArg !== undefined &&
+    (!/^[1-9]\d{3}$/.test(yearArg) || Number(yearArg) < FIRST_SCHEDULE_YEAR))
+) {
+  console.error(`Usage: npm run report:schedule -- [year from ${FIRST_SCHEDULE_YEAR}]`);
   process.exitCode = 1;
 } else {
   const year = yearArg === undefined ? BASELINE_YEAR : Number(yearArg);
   const films = withCurrentCalendarNames(
     withoutSeries(collectionDates.titles as TitleRecord[]).films
   );
-  console.log(`Collection schedule report for ${year} (current picker, ${films.length} films)`);
-  console.log(`Same-date comparison uses the current picker for ${year - 1}.`);
+  console.log(`Collection schedule report for ${year} (${films.length} films)`);
   for (const { id, label } of HOME_REGION_OPTIONS) {
     console.log(`\n${label} (${id})`);
-    const visible = collectionFilmsInRegion(films, id);
-    printSummary(pickYear(visible, year, id), pickYear(visible, year - 1, id));
+    const schedule = createSchedule(collectionFilmsInRegion(films, id), id);
+    printSummary(
+      scheduledYear(schedule, year),
+      year > FIRST_SCHEDULE_YEAR ? scheduledYear(schedule, year - 1) : []
+    );
   }
 }

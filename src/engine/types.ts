@@ -200,6 +200,8 @@ export interface PickResult {
   score: number;
   reasons: ScoredReason[];
   has_exact: boolean;
+  /** Present on picks made by the yearly schedule. */
+  kind?: 'exact' | 'nearby' | 'wildcard';
 }
 
 export interface ReleaseFact {

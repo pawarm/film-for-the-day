@@ -76,3 +76,26 @@ test('A default recommendation keeps its film when shared and reloaded', async (
   await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
   expect(wikidataRequests).toBe(0);
 });
+
+test('a personal wildcard keeps its label when shared and watched', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 2, 14, 12));
+  await openCard(page, '');
+  await importSparseList(page);
+  await waitForCard(page);
+  const reason = page.locator('.card-reason');
+  await expect(reason).toHaveText('A wildcard for tonight');
+  const title = await page.getByRole('heading', { level: 1 }).innerText();
+  await page.getByRole('button', { name: 'Copy link', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Copied', exact: true })).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(link).searchParams.get('fallback')).toBe('wildcard');
+  await page.goto(link);
+  await waitForCard(page);
+  await expect(reason).toHaveText('A wildcard for tonight');
+  await page.getByRole('button', { name: 'Watched today' }).click();
+  await page.reload();
+  await waitForCard(page);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+  await expect(page.getByText('Today’s film watched. See you tomorrow.')).toBeVisible();
+  await expect(reason).toHaveText('A wildcard for tonight');
+});

@@ -107,9 +107,9 @@ test.describe('Navigation', () => {
       await expect(page).not.toHaveURL(/[?&](date|film)=/);
     });
 
-    test('the archive starts eleven calendar months back', async ({ page }) => {
+    test('the archive starts one calendar year back', async ({ page }) => {
       await page.clock.setFixedTime(new Date(2027, 4, 31, 12));
-      await openCard(page, '?date=2026-06-30');
+      await openCard(page, '?date=2026-05-31');
       await expect(page.getByRole('button', { name: 'Previous day' })).toBeDisabled();
       await expect(page.locator('.day-strip button').first()).toHaveAttribute(
         'aria-current',
@@ -118,18 +118,18 @@ test.describe('Navigation', () => {
 
       await page.keyboard.press('ArrowLeft');
       await swipeCard(page, 80);
-      await expect(page).toHaveURL(/date=2026-06-30/);
+      await expect(page).toHaveURL(/date=2026-05-31/);
 
       await dateButton(page).click();
       await expect(page.getByRole('button', { name: 'Previous month' })).toBeDisabled();
-      const lastUnavailableDay = page.locator('[data-iso="2026-06-29"]');
+      const lastUnavailableDay = page.locator('[data-iso="2026-05-30"]');
       await expect(lastUnavailableDay).toBeDisabled();
       await expect(lastUnavailableDay.locator('.date-dot.is-on')).toHaveCount(0);
       await page.keyboard.press('ArrowLeft');
-      await expect(page.locator('[data-iso="2026-06-30"]')).toBeFocused();
+      await expect(page.locator('[data-iso="2026-05-31"]')).toBeFocused();
       await page.keyboard.press('Escape');
 
-      await page.goto('/?date=2026-06-29&v=abc&film=tt0074958');
+      await page.goto('/?date=2026-05-30&v=abc&film=tt0074958');
       await expect(dateButton(page)).toContainText(shortDateLabel('2027-05-31'));
       await expect(page.getByRole('button', { name: 'Reveal today’s film' })).toBeVisible();
       await expect(page).not.toHaveURL(/[?&](date|film)=/);

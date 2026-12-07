@@ -51,7 +51,7 @@ test('seen films persist across reloads, dates and library navigation, and can b
   await waitForCard(page);
   await expect(page.locator('h1')).toHaveText('Film 2');
   await page.getByRole('button', { name: 'Next day', exact: true }).click();
-  await expect(page.locator('h1')).toHaveText('Film 2');
+  await expect(page.locator('h1')).toHaveText('No match for 2 December.');
   await listButton(page).click();
   await page.getByRole('tab', { name: 'Seen (1)', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Seen across all lists' })).toBeVisible();
@@ -60,6 +60,7 @@ test('seen films persist across reloads, dates and library navigation, and can b
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: 'Mark Film 1 as unseen', exact: true }).click();
   await listButton(page).click();
+  await page.getByRole('button', { name: 'Previous day', exact: true }).click();
   await expect(page.locator('h1')).toHaveText('Film 1');
 });
 

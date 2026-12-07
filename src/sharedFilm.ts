@@ -2,8 +2,10 @@ import { CREDIT_FIELDS } from './engine/creditFields';
 import type { CalDate } from './engine/calendar';
 import { collect } from './engine/pick';
 import { HOME_REGION_OPTIONS, type HomeRegion } from './engine/region';
+import { NEARBY_DAYS, wildcard } from './engine/schedule';
 import { SharedCache } from './engine/storage';
 import type { FilmCacheRecord, ImportedTitle, PickResult, TitleRecord } from './engine/types';
+import type { ShareState } from './urlState';
 
 /** Where a shared film's load stands, reported as each part arrives. */
 export interface SharedFilmProgress {
@@ -154,11 +156,19 @@ export async function loadSharedFilm(
  * are tried, so the card still says why it was shared. Empty when the film has
  * nothing on or near the day at all.
  */
-export function sharedFilmPicks(film: TitleRecord, on: CalDate, home: HomeRegion): PickResult[] {
+export function sharedFilmPicks(
+  film: TitleRecord,
+  on: CalDate,
+  home: HomeRegion,
+  fallback?: ShareState['fallback']
+): PickResult[] {
+  if (fallback === 'wildcard') return [wildcard(film)];
   const regions = [home, ...HOME_REGION_OPTIONS.map((o) => o.id).filter((r) => r !== home)];
+  let nearby: PickResult | undefined;
   for (const region of regions) {
-    const picks = collect([film], on, undefined, region);
-    if (picks.length > 0) return picks;
+    const [pick] = collect([film], on, fallback === 'nearby' ? NEARBY_DAYS : 0, region);
+    if (pick?.has_exact) return [pick];
+    nearby ??= pick;
   }
-  return [];
+  return nearby ? [{ ...nearby, kind: 'nearby' }] : [];
 }

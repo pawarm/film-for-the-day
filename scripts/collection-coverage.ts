@@ -10,6 +10,7 @@ import {
 import { isPrimaryDate } from '../src/engine/judgment';
 import { collect } from '../src/engine/pick';
 import type { HomeRegion } from '../src/engine/region';
+import type { createSchedule } from '../src/engine/schedule';
 import { hasDayOccasion } from '../src/engine/scoring';
 import { loadDefaultCalendar } from '../src/engine/themed';
 import type { PickResult, ThemedDay, TitleRecord } from '../src/engine/types';
@@ -17,6 +18,22 @@ import type { PickResult, ThemedDay, TitleRecord } from '../src/engine/types';
 export interface DailyPick {
   date: CalDate;
   pick: PickResult | null;
+}
+
+export function scheduledYear(
+  schedule: ReturnType<typeof createSchedule>,
+  year: number
+): DailyPick[] {
+  const entries = schedule(year);
+  const days: DailyPick[] = [];
+  for (
+    let date: CalDate = { year, month: 1, day: 1 };
+    date.year === year;
+    date = addDays(date, 1)
+  ) {
+    days.push({ date, pick: entries.get(formatIsoDate(date))?.pick ?? null });
+  }
+  return days;
 }
 
 export function pickYear(films: TitleRecord[], year: number, region: HomeRegion): DailyPick[] {
