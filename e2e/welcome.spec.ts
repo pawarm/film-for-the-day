@@ -10,7 +10,7 @@ test.describe('Welcome', () => {
     const poland = page.getByRole('radio', { name: 'Poland', exact: true });
     const unitedStates = page.getByRole('radio', { name: 'United States', exact: true });
     await expect(poland).toBeChecked();
-    await expect(page.getByRole('button', { name: 'Reveal today’s film' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Tear the stub' })).toHaveCount(0);
     await page.keyboard.press('Tab');
     await expect(poland).toBeFocused();
     await page.keyboard.press('ArrowRight');
@@ -19,7 +19,7 @@ test.describe('Welcome', () => {
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeFocused();
     await page.keyboard.press('Enter');
-    const reveal = page.getByRole('button', { name: 'Reveal today’s film' });
+    const reveal = page.getByRole('button', { name: 'Tear the stub' });
     await expect(reveal).toBeFocused();
     await expect(page.getByRole('button', { name: 'Home country, United States' })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('fftd.welcomeComplete'))).toBe('yes');

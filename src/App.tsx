@@ -9,9 +9,11 @@ import React, {
   useState,
 } from 'react';
 import type { ListTab } from './components/ListView';
+import { DailyReveal } from './components/DailyReveal';
 import { DayNav } from './components/DayNav';
 import { DayStrip } from './components/DayStrip';
-import { CardSkeleton, DailyReveal, TitleCard } from './components/TitleCard';
+import { TicketCountdown } from './components/TicketCountdown';
+import { CardSkeleton, TitleCard } from './components/TitleCard';
 import { Topbar } from './components/Topbar';
 import { WelcomePage } from './components/WelcomePage';
 import {
@@ -20,6 +22,7 @@ import {
   canBrowseDate,
   diffDays,
   formatIsoDate,
+  nextLocalMidnight,
   oldestBrowseDate,
   parseIsoDateString,
   todayCalDate,
@@ -78,8 +81,8 @@ function useToday() {
       window.clearTimeout(timer);
       const current = todayCalDate();
       setToday((previous) => (diffDays(previous, current) === 0 ? previous : current));
-      const nextMidnight = new Date().setHours(24, 0, 0, 0);
-      timer = window.setTimeout(update, nextMidnight - Date.now());
+      const now = new Date();
+      timer = window.setTimeout(update, nextLocalMidnight(now) - now.getTime());
     };
     update();
     window.addEventListener('focus', update);
@@ -160,6 +163,7 @@ const FilmApp: React.FC<FilmAppProps> = ({
 }) => {
   const todayIso = formatIsoDate(today);
   const { revealed, openedFilm, remember, reveal } = useDailyReveal(todayIso);
+  const [clueTicket, setClueTicket] = useState<string | null>(null);
   const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
   const [includeCollection, setIncludeCollection] = useState(
     () => readPref('includeSample') !== 'no'
@@ -442,12 +446,8 @@ const FilmApp: React.FC<FilmAppProps> = ({
     today,
   ]);
   const needsReveal =
-    isToday &&
-    !revealed &&
-    !linkedToday &&
-    !showingCompletion &&
-    Boolean(cardLeadId) &&
-    !waitingForList;
+    isToday && !revealed && !linkedToday && !showingCompletion && cardLead && !waitingForList;
+  const ticketKey = `${todayIso}|${homeRegion}|${cardLeadId}`;
 
   useEffect(() => {
     if (
@@ -513,6 +513,9 @@ const FilmApp: React.FC<FilmAppProps> = ({
 
   const revealFilm = () => {
     if (!cardLead) return;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      navigator.vibrate?.(18);
+    }
     reveal(
       { pick: cardLead, source: recommendationSource, shareUrl: recommendationUrl },
       (update) =>
@@ -727,7 +730,14 @@ const FilmApp: React.FC<FilmAppProps> = ({
             // Nothing for the day yet: the title once known, placeholders for the rest.
             <CardSkeleton title={sharedHere?.film?.title} year={sharedHere?.film?.year} />
           ) : needsReveal ? (
-            <DailyReveal date={today} onReveal={revealFilm} />
+            <DailyReveal
+              key={ticketKey}
+              date={today}
+              pick={cardLead}
+              showingClues={clueTicket === ticketKey}
+              onShowClues={() => setClueTicket(ticketKey)}
+              onReveal={revealFilm}
+            />
           ) : (
             <TitleCard
               key={cardKey}
@@ -758,15 +768,18 @@ const FilmApp: React.FC<FilmAppProps> = ({
               onInspect={openFilmDetails}
             />
           )}
-          <DayNav
-            canGoBack={canBrowseDate(addDays(selectedDate, -1), today)}
-            canGoForward={!isToday}
-            showExtras={
-              !needsReveal && !waitingForList && hasExtras(shownPicks) ? showExtras : null
-            }
-            onToggleExtras={toggleExtras}
-            onShiftDay={shiftDay}
-          />
+          <footer>
+            {isToday && <TicketCountdown />}
+            <DayNav
+              canGoBack={canBrowseDate(addDays(selectedDate, -1), today)}
+              canGoForward={!isToday}
+              showExtras={
+                !needsReveal && !waitingForList && hasExtras(shownPicks) ? showExtras : null
+              }
+              onToggleExtras={toggleExtras}
+              onShiftDay={shiftDay}
+            />
+          </footer>
         </>
       )}
 

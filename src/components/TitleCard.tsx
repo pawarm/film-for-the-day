@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { addDays, type CalDate, fmtDmy, formatIsoDate, todayCalDate } from '../engine/calendar';
+import { addDays, type CalDate, fmtDmy, todayCalDate } from '../engine/calendar';
 import { COLLECTION_NAME } from '../engine/storage';
-import { longDate } from '../engine/dateLabels';
 import { creditByline } from '../engine/credits';
 import { cardLinks } from '../engine/links';
 import { nearDayTag, reasonSentence, typeLabel, WILDCARD_REASON } from '../engine/wording';
@@ -10,6 +9,7 @@ import type { PickResult, ScoredReason } from '../engine/types';
 import { cardFacts, closestShown, leadOf } from '../cardContent';
 import { filmTransitionName } from '../viewTransition';
 import { FilmExternalLink } from './FilmExternalLink';
+import { TicketFace } from './DailyReveal';
 
 interface TitleCardProps {
   /** Ranked picks for the selected day, best first; on a day with no film of its own,
@@ -396,6 +396,11 @@ export const TitleCard: React.FC<TitleCardProps> = ({
       aria-busy={pending?.facts || pending?.credits || undefined}
       {...swipeHandlers}
     >
+      {isToday && (
+        <div className="ticket-admitted">
+          <TicketFace opened />
+        </div>
+      )}
       <h1
         tabIndex={-1}
         className="card-title"
@@ -476,24 +481,6 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         )}
         {seenStatus}
       </div>
-    </main>
-  );
-};
-
-/** The film stays out of the DOM and browser title until the reveal. */
-export const DailyReveal: React.FC<{ date: CalDate; onReveal: () => void }> = ({
-  date,
-  onReveal,
-}) => {
-  usePageTitle(null);
-  return (
-    <main className="card daily-reveal">
-      <h1 className="daily-reveal-date">
-        <time dateTime={formatIsoDate(date)}>{longDate(date)}</time>
-      </h1>
-      <button type="button" className="btn btn-primary daily-reveal-button" onClick={onReveal}>
-        Reveal today’s film
-      </button>
     </main>
   );
 };

@@ -101,6 +101,10 @@ export function formatIsoDate(d: CalDate): string {
   return `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
 }
 
+export function nextLocalMidnight(now: Date): number {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+}
+
 export function todayCalDate(): CalDate {
   const now = new Date();
   return {

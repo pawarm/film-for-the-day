@@ -3,6 +3,7 @@ import { uniqueNames } from '../engine/credits';
 import { filmLinks } from '../engine/links';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { TitleRecord } from '../engine/types';
+import { filmDetailText } from '../interfaceText';
 import { FilmExternalLink } from './FilmExternalLink';
 
 interface FilmDetailModalProps {
@@ -69,6 +70,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({ film, homeRegi
 
   if (!film) return null;
   const localized = localTitle(film.title, film.title_pl, homeRegion);
+  const trailerQuery = [film.title, film.year, 'official trailer'].filter(Boolean).join(' ');
 
   const directors = uniqueNames(film.directors);
   const writers = uniqueNames(film.writers);
@@ -123,6 +125,11 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({ film, homeRegi
           {filmLinks(film, homeRegion).map((link) => (
             <FilmExternalLink key={link.label} className="text-btn" {...link} />
           ))}
+          <FilmExternalLink
+            className="text-btn"
+            label={filmDetailText.trailer}
+            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(trailerQuery)}`}
+          />
         </div>
       </div>
     </div>

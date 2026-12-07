@@ -1,13 +1,19 @@
 import { importSparseList, listButton, openYourList, SAMPLE, seenButton, waitForCard } from './app';
 import { expect, test } from './fixtures';
 
-const revealButton = (page: import('@playwright/test').Page) =>
-  page.getByRole('button', { name: 'Reveal today’s film', exact: true });
+const ticketButton = (page: import('@playwright/test').Page) =>
+  page.getByRole('button', { name: 'Tear the stub', exact: true });
+
+const skipButton = (page: import('@playwright/test').Page) =>
+  page.getByRole('button', { name: 'Just show me', exact: true });
+
+const turnButton = (page: import('@playwright/test').Page) =>
+  page.getByRole('button', { name: 'Turn it over', exact: true });
 
 async function openToday(page: import('@playwright/test').Page) {
   await page.clock.setFixedTime(new Date(2026, 10, 27, 12));
   await page.goto('/');
-  await expect(revealButton(page)).toBeVisible();
+  await expect(ticketButton(page)).toBeVisible();
 }
 
 test('first visit conceals the film until reveal, then remembers the day', async ({ page }) => {
@@ -18,7 +24,14 @@ test('first visit conceals the film until reveal, then remembers the day', async
   await expect(page.getByRole('link', { name: /IMDb/ })).toHaveCount(0);
   await expect(seenButton(page)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Hide details' })).toHaveCount(0);
-  await revealButton(page).click();
+  await ticketButton(page).click();
+  const clue = page.getByRole('heading', { name: 'Why today?' });
+  await expect(clue).toBeFocused();
+  await expect(clue).toHaveAccessibleDescription(/The film/);
+  await expect(page.getByRole('main')).not.toContainText(SAMPLE.network.title);
+  await expect(page).toHaveTitle('Film for the Day');
+  expect(await page.evaluate(() => localStorage.getItem('fftd.openedFilm'))).toBeNull();
+  await turnButton(page).click();
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
   await expect(page.locator('.card-title')).toBeFocused();
   await expect(page.locator('html')).not.toHaveAttribute('data-swap', 'reveal');
@@ -27,22 +40,22 @@ test('first visit conceals the film until reveal, then remembers the day', async
   await expect(page).toHaveTitle(`${SAMPLE.network.title} — Film for the Day`);
   await page.reload();
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
-  await expect(revealButton(page)).toHaveCount(0);
+  await expect(ticketButton(page)).toHaveCount(0);
 });
 
 test('an immediate reload during the animation keeps the reveal', async ({ page }) => {
   await openToday(page);
-  await revealButton(page).click();
+  await skipButton(page).click();
   await page.reload();
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
-  await expect(revealButton(page)).toHaveCount(0);
+  await expect(ticketButton(page)).toHaveCount(0);
 });
 
 test('a replaced film list leaves the revealed card fixed until the film is skipped', async ({
   page,
 }) => {
   await openToday(page);
-  await revealButton(page).click();
+  await skipButton(page).click();
   const reason = await page.locator('.card-reason').innerText();
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
   await expect
@@ -82,9 +95,9 @@ test('archive browsing leaves the current day ready to reveal', async ({ page })
   await page.clock.setFixedTime(new Date(2026, 10, 27, 12));
   await page.goto(`/?date=${SAMPLE.extrasDate}`);
   await expect(page.locator('.card-title')).toHaveText('Come and See');
-  await expect(revealButton(page)).toHaveCount(0);
+  await expect(ticketButton(page)).toHaveCount(0);
   await page.getByRole('button', { name: /Back to today/ }).click();
-  await expect(revealButton(page)).toBeVisible();
+  await expect(ticketButton(page)).toBeVisible();
   await expect(page.locator('body')).not.toContainText(SAMPLE.network.title);
 });
 
@@ -92,39 +105,39 @@ test('a link to today’s film opens it directly and counts as revealed', async 
   await page.clock.setFixedTime(new Date(2026, 10, 27, 12));
   await page.goto(`/?date=${SAMPLE.networkDate}&v=${SAMPLE.fingerprint}&film=${SAMPLE.network.id}`);
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
-  await expect(revealButton(page)).toHaveCount(0);
+  await expect(ticketButton(page)).toHaveCount(0);
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('fftd.revealedDay')))
     .toBe(SAMPLE.networkDate);
   await page.reload();
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
-  await expect(revealButton(page)).toHaveCount(0);
+  await expect(ticketButton(page)).toHaveCount(0);
 });
 
 test('seen actions and returning from the library keep the day open', async ({ page }) => {
   await openToday(page);
-  await revealButton(page).click();
+  await skipButton(page).click();
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
   await seenButton(page).click();
   await expect(page.locator('.card-title')).not.toHaveText(SAMPLE.network.title);
   const next = await page.locator('.card-title').innerText();
-  await expect(revealButton(page)).toHaveCount(0);
+  await expect(ticketButton(page)).toHaveCount(0);
   await listButton(page).click();
   await listButton(page).click();
   await expect(page.locator('.card-title')).toHaveText(next);
-  await expect(revealButton(page)).toHaveCount(0);
+  await expect(ticketButton(page)).toHaveCount(0);
 });
 
 test('a new local day presents a fresh reveal in the open daily view', async ({ page }) => {
   await openToday(page);
-  await revealButton(page).click();
+  await skipButton(page).click();
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
   await page.clock.setFixedTime(new Date(2026, 10, 28, 12));
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(page.locator('h1')).toHaveText('28 November 2026');
-  await expect(revealButton(page)).toBeVisible();
+  await expect(ticketButton(page)).toBeVisible();
   await expect(page).toHaveTitle('Film for the Day');
-  await revealButton(page).click();
+  await skipButton(page).click();
   await expect(page.locator('.card-title')).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('fftd.revealedDay')))
@@ -140,14 +153,19 @@ test('a local day change keeps an archive date pinned', async ({ page }) => {
   await expect(page.locator('.card-title')).toHaveText('Come and See');
   await page.getByRole('button', { name: /Back to today/ }).click();
   await expect(page.locator('h1')).toHaveText('28 November 2026');
-  await expect(revealButton(page)).toBeVisible();
+  await expect(ticketButton(page)).toBeVisible();
 });
 
 test('reduced motion supports keyboard reveal and focuses the film', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openToday(page);
-  await revealButton(page).focus();
+  await ticketButton(page).focus();
   await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Why today?' })).toBeFocused();
+  await expect(page.locator('.ticket-stub')).toHaveCSS('transition-duration', '0s');
+  await page.keyboard.press('Tab');
+  await expect(turnButton(page)).toBeFocused();
+  await page.keyboard.press('Space');
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
   await expect(page.locator('.card-title')).toBeFocused();
   await expect(page.locator('html')).not.toHaveAttribute('data-swap', 'reveal');
@@ -162,12 +180,49 @@ test('a day without an available personal recommendation opens the empty state',
   await page.clock.setFixedTime(new Date(2026, 11, 2, 12));
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(page.locator('.card-title')).toHaveText('No match today.');
-  await expect(revealButton(page)).toHaveCount(0);
+  await expect(ticketButton(page)).toHaveCount(0);
   await page
     .getByRole('button', { name: 'Include the Film for the Day collection', exact: true })
     .click();
-  await expect(revealButton(page)).toBeFocused();
+  await expect(ticketButton(page)).toBeFocused();
   await expect(page).toHaveTitle('Film for the Day');
-  await revealButton(page).click();
+  await skipButton(page).click();
   await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
+});
+
+test('the countdown reaches midnight and a clue does not carry into the next day', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date(2026, 10, 27, 23, 59, 56) });
+  await page.clock.pauseAt(new Date(2026, 10, 27, 23, 59, 57));
+  await page.goto('/');
+  const countdown = page.getByRole('timer', { name: 'Next ticket in' });
+  await expect(countdown).toHaveText('00:00:03');
+  await ticketButton(page).click();
+  await expect(turnButton(page)).toBeVisible();
+  await page.clock.fastForward(3000);
+  await expect(ticketButton(page)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('28 November 2026');
+  await expect(countdown).toHaveText('24:00:00');
+});
+
+test.describe('phone ticket', () => {
+  test.use({ viewport: { width: 320, height: 700 }, isMobile: true, hasTouch: true });
+
+  test('both taps fit on a narrow phone and the film has a trailer link', async ({ page }) => {
+    await openToday(page);
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    expect(await fits()).toBe(true);
+    await ticketButton(page).tap();
+    await expect(page.getByRole('heading', { name: 'Why today?' })).toBeFocused();
+    expect(await fits()).toBe(true);
+    await turnButton(page).tap();
+    await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeFocused();
+    await page.getByRole('button', { name: 'Film details' }).tap();
+    const trailer = page.getByRole('dialog').getByRole('link', { name: /Trailer/ });
+    await expect(trailer).toHaveAttribute(
+      'href',
+      'https://www.youtube.com/results?search_query=Network%201976%20official%20trailer'
+    );
+  });
 });

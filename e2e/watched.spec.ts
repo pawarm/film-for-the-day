@@ -67,9 +67,7 @@ test('a new local day starts a fresh reveal and archive cards have no watched-to
   await expect(completion(page)).toBeVisible();
   await page.clock.setFixedTime(new Date(2026, 10, 28, 12));
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await expect(
-    page.getByRole('button', { name: 'Reveal today’s film', exact: true })
-  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tear the stub', exact: true })).toBeVisible();
   await expect(completion(page)).toHaveCount(0);
   await openCard(page, `?date=${SAMPLE.extrasDate}`);
   await expect(watchedButton(page)).toHaveCount(0);

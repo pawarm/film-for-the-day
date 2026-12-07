@@ -8,3 +8,17 @@ export const welcomeText = {
   start: 'Start',
   importList: 'Use your own list instead',
 };
+
+export const revealText = {
+  admitOne: 'Admit one',
+  admitted: 'Admitted',
+  whyToday: 'Why today?',
+  tearStub: 'Tear the stub',
+  turnOver: 'Turn it over',
+  skip: 'Just show me',
+  nextTicket: 'Next ticket in',
+};
+
+export const filmDetailText = {
+  trailer: 'Trailer',
+};

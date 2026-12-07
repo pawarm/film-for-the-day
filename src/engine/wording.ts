@@ -326,6 +326,45 @@ export function reasonSentence(
   return withPeriod(r.delta === 0 ? r.text : r.text.replace(NEAR_SUFFIX_RE, ''));
 }
 
+const CLUE_ROLES = new Map([
+  ['director', 'Its director'],
+  ['writer', 'One of its writers'],
+  ['composer', 'Its composer'],
+  ['cast', 'One of its actors'],
+  ['voice', 'One of its voice actors'],
+  ['author', 'The author of its source material'],
+  ['cinematographer', 'Its cinematographer'],
+  ['editor', 'One of its editors'],
+  ['producer', 'One of its producers'],
+]);
+
+/** Before the reveal, use only controlled wording and calendar values. */
+export function reasonClue(reason: ScoredReason): string {
+  const { kind, delta, year } = reason;
+  const when = (nearDayTag(reason) ?? 'on this day').toLowerCase();
+  const dated = `${when}${Number.isInteger(year) ? ` in ${year}` : ''}`;
+  if (kind === 'birth' || kind === 'death') {
+    const who = CLUE_ROLES.get(reason.role ?? '') ?? 'Someone who worked on the film';
+    const verb = kind === 'birth' ? 'was born' : 'died';
+    return `${who} ${verb} ${dated}.`;
+  }
+  if (isReleaseKind(kind)) {
+    const verb = releaseVerbs(reason)?.[0] ?? 'premiered';
+    return `The film ${verb} ${dated}.`;
+  }
+  if (kind === 'story') {
+    return delta === 0
+      ? 'Part of its story takes place on this date.'
+      : `Part of its story takes place on a nearby date (${when}).`;
+  }
+  if (reason.match || kind === 'holiday' || kind === 'thematic') {
+    return delta === 0
+      ? 'The film fits a special occasion on today’s calendar.'
+      : `The film fits a special occasion ${when}.`;
+  }
+  return `The film is connected to an event ${dated}.`;
+}
+
 export function typeLabel(t?: string | null): string {
   if (!t) return 'movie';
   const map: Record<string, string> = {

@@ -131,7 +131,7 @@ test.describe('Navigation', () => {
 
       await page.goto('/?date=2026-05-30&v=abc&film=tt0074958');
       await expect(dateButton(page)).toContainText(shortDateLabel('2027-05-31'));
-      await expect(page.getByRole('button', { name: 'Reveal today’s film' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Tear the stub' })).toBeVisible();
       await expect(page).not.toHaveURL(/[?&](date|film)=/);
     });
 
