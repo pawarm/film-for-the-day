@@ -91,9 +91,11 @@ export function DailyReveal({
             {showingClues ? '→' : shortDayMonth(date)}
           </span>
         </button>
-        <button type="button" className="card-link is-dim" onClick={onReveal}>
-          {revealText.skip}
-        </button>
+        {!showingClues && (
+          <button type="button" className="card-link is-dim" onClick={onReveal}>
+            {revealText.skip}
+          </button>
+        )}
       </div>
       {shareUrl && (
         <div className="card-links ticket-share">

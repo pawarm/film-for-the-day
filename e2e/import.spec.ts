@@ -35,6 +35,25 @@ test.describe('Your list', () => {
     await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
   });
 
+  test('a viewing history backup lives in Seen when there is no personal list', async ({
+    page,
+  }) => {
+    await openCard(page);
+    await seenButton(page).click();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Network marked as seen.' })
+    ).toBeVisible();
+
+    await openYourList(page);
+    const backup = page.getByRole('button', { name: 'Download backup' });
+    await expect(backup).toHaveCount(0);
+    await page.getByRole('tab', { name: 'Seen (1)' }).click();
+    const [download] = await Promise.all([page.waitForEvent('download'), backup.click()]);
+    const content = JSON.parse(await readFile(await download.path(), 'utf8'));
+    expect(content.list).toBeNull();
+    expect(content.history.seenFilms).toMatchObject({ [SAMPLE.network.id]: SAMPLE.network.title });
+  });
+
   test('Y03 a dates.json backup imports with no network', async ({ page }) => {
     await openCard(page);
     await page.route('https://query.wikidata.org/**', (route) => route.abort());

@@ -1,10 +1,11 @@
-import { openYourList, SAMPLE } from './app';
+import { listButton, openYourList, SAMPLE } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('First visit', () => {
   test.use({ home: null, locale: 'en-US', timezoneId: 'Europe/Warsaw' });
 
-  test('opens on Today and shows a dismissible tip after the reveal', async ({ page }) => {
+  test('keeps the first reveal clear and shows a dismissible tip in Library', async ({ page }) => {
+    await page.setViewportSize({ width: 1180, height: 757 });
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Home country, Poland' })).toBeVisible();
     const tip = page.getByRole('complementary', { name: 'Getting started' });
@@ -13,11 +14,17 @@ test.describe('First visit', () => {
     await expect(page.getByRole('heading', { name: 'Why today?' })).toBeFocused();
     await expect(tip).toHaveCount(0);
     await page.getByRole('button', { name: 'Reveal the film' }).click();
+    await expect(page.locator('.card-title')).toBeFocused();
+    await expect(page.getByRole('navigation', { name: 'Day' })).toBeInViewport({ ratio: 1 });
+    await expect(tip).toHaveCount(0);
+    await listButton(page).click();
     await expect(tip).toBeVisible();
     await tip.getByRole('button', { name: 'Dismiss' }).click();
-    await expect(page.locator('.card-title')).toBeFocused();
+    await expect(page.getByRole('searchbox', { name: 'Search films' })).toBeFocused();
     await page.reload();
     await expect(page.locator('.card-title')).toBeVisible();
+    await listButton(page).click();
+    await expect(page.getByRole('searchbox', { name: 'Search films' })).toBeVisible();
     await expect(tip).toHaveCount(0);
   });
 

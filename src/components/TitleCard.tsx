@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useId, useMemo, useRef } from 'react';
 import { addDays, type CalDate, fmtDmy, todayCalDate } from '../engine/calendar';
 import { COLLECTION_NAME } from '../engine/storage';
 import { creditByline } from '../engine/credits';
@@ -35,7 +35,6 @@ interface TitleCardProps {
   homeRegion: HomeRegion;
   source?: string;
   ticketAction?: { label: string; onClick: () => void };
-  onDismissWelcome?: () => void;
   shared?: boolean;
   /** Permalink naming the film the card leads with. */
   shareUrl: string;
@@ -141,15 +140,15 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   homeRegion,
   source,
   ticketAction,
-  onDismissWelcome,
   shared,
   shareUrl,
   onShiftDay,
   onJumpTo,
   onInspect,
 }) => {
-  const titleRef = useRef<HTMLHeadingElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const seenActionId = useId();
+  const watchedActionId = useId();
 
   const lead = useMemo(() => leadOf(picks), [picks]);
   usePageTitle(lead?.film.title);
@@ -291,7 +290,6 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         </div>
       )}
       <h1
-        ref={titleRef}
         tabIndex={-1}
         className="card-title"
         data-size={titleSize(lead.film.title)}
@@ -369,13 +367,29 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         {!completed && (onWatchedToday || onSeen) && (
           <div className="card-actions">
             {onWatchedToday && (
-              <button type="button" className="watch-entry" onClick={onWatchedToday}>
-                <span aria-hidden="true">✓</span> Watched today
+              <button
+                type="button"
+                className="watch-entry watch-entry-primary"
+                onClick={onWatchedToday}
+                aria-labelledby={`${watchedActionId}-label`}
+                aria-describedby={`${watchedActionId}-hint`}
+              >
+                <span id={`${watchedActionId}-label`}>
+                  <span aria-hidden="true">✓ </span>Watched today
+                </span>
+                <small id={`${watchedActionId}-hint`}>Closes today’s ticket</small>
               </button>
             )}
             {onSeen && (
-              <button type="button" className="watch-entry" onClick={onSeen}>
-                Seen before · skip <span aria-hidden="true">→</span>
+              <button
+                type="button"
+                className="watch-entry watch-entry-secondary"
+                onClick={onSeen}
+                aria-labelledby={`${seenActionId}-label`}
+                aria-describedby={`${seenActionId}-hint`}
+              >
+                <span id={`${seenActionId}-label`}>Already seen</span>
+                <small id={`${seenActionId}-hint`}>Skips this pick</small>
               </button>
             )}
           </div>
@@ -388,21 +402,6 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           </div>
         )}
         {seenStatus}
-        {onDismissWelcome && (
-          <aside className="card-welcome-note" aria-label="Getting started">
-            <span>Change your home country above or add your own film list in Library.</span>
-            <button
-              type="button"
-              className="card-link"
-              onClick={() => {
-                onDismissWelcome();
-                titleRef.current?.focus({ preventScroll: true });
-              }}
-            >
-              Dismiss
-            </button>
-          </aside>
-        )}
       </div>
     </main>
   );

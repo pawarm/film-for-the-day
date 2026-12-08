@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ListsPanel } from './ListsPanel';
+import { DownloadBackup } from './DownloadBackup';
 import { indexFilmSearch, searchFilms } from '../filmSearch';
 import { creditByline } from '../engine/credits';
 import { localTitle, type HomeRegion } from '../engine/region';
@@ -28,6 +29,7 @@ interface ListViewProps {
   /** The list was rebuilt or cleared. */
   onListChanged: () => Promise<void>;
   onInspect: (id: string) => void;
+  onDismissWelcome?: () => void;
 }
 
 export type ListTab = 'titles' | 'lists' | 'seen';
@@ -87,6 +89,7 @@ export const ListView: React.FC<ListViewProps> = ({
   onListBuilt,
   onListChanged,
   onInspect,
+  onDismissWelcome,
 }) => {
   const seenTabRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -97,6 +100,7 @@ export const ListView: React.FC<ListViewProps> = ({
   const [sort, setSort] = useState<FilmSort>(readFilmSort);
   const narrowSearch = useNarrowSearch();
   const searchRef = useRef<HTMLInputElement>(null);
+  const history = { seenFilms, watchedDays: watchedDays ?? {} };
 
   const sortedTitles = useMemo(
     () => (sort === 'title' ? [...titles].sort(byTitle) : titles),
@@ -186,6 +190,23 @@ export const ListView: React.FC<ListViewProps> = ({
       <div {...panelProps('titles')}>
         {visible && tab === 'titles' && (
           <>
+            {onDismissWelcome && (
+              <aside className="library-welcome-note" aria-label="Getting started">
+                <span>
+                  Choose your home country above or open Add yours to use your own film list.
+                </span>
+                <button
+                  type="button"
+                  className="card-link"
+                  onClick={() => {
+                    onDismissWelcome();
+                    searchRef.current?.focus({ preventScroll: true });
+                  }}
+                >
+                  Dismiss
+                </button>
+              </aside>
+            )}
             <div className="title-search-field">
               <input
                 ref={searchRef}
@@ -273,30 +294,33 @@ export const ListView: React.FC<ListViewProps> = ({
           (Object.keys(seenFilms).length === 0 ? (
             <p className="section-lede">You haven’t marked any films as seen.</p>
           ) : (
-            <ul className="title-rows">
-              {Object.entries(seenFilms).map(([id, title]) => (
-                <li key={id} className="seen-film-row">
-                  <button className="seen-title title-row-name" onClick={() => onInspect(id)}>
-                    {title}
-                  </button>
-                  <button
-                    type="button"
-                    className="text-btn"
-                    onClick={() => onMarkUnseen(id)}
-                    aria-label={`Mark ${title} as unseen`}
-                  >
-                    Mark as unseen
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <>
+              {list.isBuiltin && <DownloadBackup history={history} />}
+              <ul className="title-rows">
+                {Object.entries(seenFilms).map(([id, title]) => (
+                  <li key={id} className="seen-film-row">
+                    <button className="seen-title title-row-name" onClick={() => onInspect(id)}>
+                      {title}
+                    </button>
+                    <button
+                      type="button"
+                      className="text-btn"
+                      onClick={() => onMarkUnseen(id)}
+                      aria-label={`Mark ${title} as unseen`}
+                    >
+                      Mark as unseen
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
           ))}
       </div>
 
       <div {...panelProps('lists')} tabIndex={0}>
         <ListsPanel
           list={list}
-          history={{ seenFilms, watchedDays: watchedDays ?? {} }}
+          history={history}
           onHistoryRestored={onHistoryRestored}
           homeRegion={homeRegion}
           includeCollection={includeCollection}

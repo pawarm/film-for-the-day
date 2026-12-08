@@ -150,7 +150,7 @@ test.describe('Layout', () => {
       expect(prevBox!.x).toBeLessThan(navBox!.x + 16);
       expect(nextBox!.x + nextBox!.width).toBeGreaterThan(navBox!.x + navBox!.width - 16);
       await expect(label).toBeVisible();
-      await expect(label).toHaveText('Details');
+      await expect(label).toHaveText('Card extras');
       await expect(icon).toBeVisible();
       const labelBox = await label.boundingBox();
       const iconBox = await icon.boundingBox();
@@ -163,7 +163,7 @@ test.describe('Layout', () => {
     test('a very narrow phone fits the screening actions and details control', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 700 });
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
-      const details = page.getByRole('button', { name: 'Hide details' });
+      const details = page.getByRole('button', { name: 'Card extras' });
       await expect(details).toBeVisible();
       await expect(seenButton(page)).toBeVisible();
       await expect(page.locator('.details-indicator')).toBeVisible();
@@ -235,8 +235,10 @@ test.describe('Layout', () => {
       await openCard(page, '');
       const actions = page.locator('.card-actions');
       const watched = actions.getByRole('button', { name: 'Watched today' });
-      await expect(watched).toBeVisible();
-      await expect(actions.getByRole('button', { name: 'Seen before · skip' })).toBeVisible();
+      await expect(watched).toHaveAccessibleDescription('Closes today’s ticket');
+      await expect(
+        actions.getByRole('button', { name: 'Already seen' })
+      ).toHaveAccessibleDescription('Skips this pick');
       expect((await watched.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       expect((await seenButton(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await expectDayBarFits(page);
@@ -272,7 +274,7 @@ test.describe('Layout', () => {
     test('details words stay beside the icon at a mid width', async ({ page }) => {
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
       await expect(page.locator('.day-nav-toggle-label')).toBeVisible();
-      await expect(page.locator('.day-nav-toggle-label')).toHaveText('Details');
+      await expect(page.locator('.day-nav-toggle-label')).toHaveText('Card extras');
       await expect(page.locator('.details-indicator')).toBeVisible();
       await expectDayBarFits(page);
     });
@@ -297,7 +299,7 @@ test.describe('Layout', () => {
     const icon = page.locator('.details-indicator');
     await expect(seenButton(page)).toBeVisible();
     await expect(label).toBeVisible();
-    await expect(label).toHaveText('Details');
+    await expect(label).toHaveText('Card extras');
     await expect(icon).toBeVisible();
     const labelBox = await label.boundingBox();
     const iconBox = await icon.boundingBox();
@@ -307,8 +309,8 @@ test.describe('Layout', () => {
     expect(iconBox!.x - (labelBox!.x + labelBox!.width)).toBeLessThan(16);
     await expectDayBarFits(page);
 
-    await page.getByRole('button', { name: 'Hide details' }).click();
-    await expect(label).toHaveText('Details');
+    await page.getByRole('button', { name: 'Card extras' }).click();
+    await expect(label).toHaveText('Card extras');
     await expect(label).toBeVisible();
     await expect(icon).toBeVisible();
     await expectDayBarFits(page);

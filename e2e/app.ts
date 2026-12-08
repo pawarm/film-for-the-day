@@ -42,7 +42,7 @@ export function filmRow(page: Page, title: string) {
 }
 
 export function seenButton(page: Page) {
-  return page.getByRole('button', { name: 'Seen before · skip', exact: true });
+  return page.getByRole('button', { name: 'Already seen', exact: true });
 }
 
 export async function waitForCard(page: Page) {

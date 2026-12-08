@@ -2,8 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { isDatesBackup, parseContent } from '../engine/adapters';
 import { buildDatasetInBrowser } from '../engine/build';
 import { MONTHS, parseIsoDateString } from '../engine/calendar';
-import { makeBackup } from '../engine/backup';
-import { mergeWatchHistory, readWatchHistory } from '../prefs';
+import { mergeWatchHistory } from '../prefs';
 import type { WatchHistory } from '../watchHistory';
 import { countHomePremieres, regionLabel, type HomeRegion } from '../engine/region';
 import {
@@ -19,6 +18,7 @@ import {
 } from '../engine/storage';
 import type { BuildProgress } from '../engine/types';
 import { WikidataRequestError } from '../engine/wikidata';
+import { DownloadBackup } from './DownloadBackup';
 
 /** Move focus to the control that replaced the one just used, and show the ring. */
 function focusControl(el: HTMLElement | null | undefined) {
@@ -505,23 +505,12 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     }
   };
 
-  const handleDownload = () => {
-    const backup = makeBackup(yours?.dataset ?? null, history ?? readWatchHistory());
-    const json = JSON.stringify(backup, null, 2) + '\n';
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'film-for-the-day-backup.json';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <div className="page-sections">
       {yours && (
         <YourListSection
           list={yours}
+          history={history}
           homeRegion={homeRegion}
           isBuilding={isBuilding}
           rebuilding={busy === 'rebuild'}
@@ -531,16 +520,10 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           rebuildError={failedBuild?.kind === 'rebuild' ? failedBuild.message : null}
           onRebuild={() => void handleRebuild(yours)}
           onStop={() => abortRef.current?.abort()}
-          onDownload={handleDownload}
           onAskRemove={() => setConfirmingRemove(true)}
           onKeep={() => setConfirmingRemove(false)}
           onRemove={() => void handleRemove()}
         />
-      )}
-      {!yours && history && Object.keys(history.seenFilms).length > 0 && (
-        <button type="button" className="text-btn list-backup" onClick={handleDownload}>
-          Download backup
-        </button>
       )}
       {yours && (
         <section className="page-section">
@@ -581,15 +564,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           {yours && <> A new list replaces your current list.</>}
         </p>
 
-        <details className="import-help">
-          <summary>Supported files and export instructions</summary>
-          <p>
-            On IMDb, choose Export on your watchlist or list. You can also use a Letterboxd CSV, a
-            file of IMDb IDs, or a Film for the Day backup. Backups restore your list and add
-            viewing history. Older dates.json backups still work.
-          </p>
-        </details>
-
         <div
           className={`dropzone ${isDragging ? 'is-dragging' : ''}`}
           role="button"
@@ -597,6 +571,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           aria-label={
             chosen ? `Chosen file: ${chosen.name}. Choose another file` : 'Choose a file to import'
           }
+          aria-describedby="import-file-hint"
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);
@@ -632,10 +607,13 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             }}
           />
           <span className="dropzone-main">{chosen ? chosen.name : 'Choose a file'}</span>
-          <span className="dropzone-hint">
-            IMDb or Letterboxd export (.csv) · dates.json backup
-          </span>
+          <span className="dropzone-hint">CSV, TXT or JSON</span>
         </div>
+        <p id="import-file-hint" className="section-note">
+          Build a list from an IMDb or Letterboxd CSV export or a text file of IMDb IDs. A Film for
+          the Day JSON backup restores your list and adds viewing history. Older dates.json files
+          restore the list.
+        </p>
 
         <label className="field">
           <span className="field-label">Or paste IMDb links or IDs</span>
@@ -691,6 +669,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
 const YourListSection: React.FC<{
   list: StoredList;
+  history?: WatchHistory;
   homeRegion: HomeRegion;
   isBuilding: boolean;
   rebuilding: boolean;
@@ -700,12 +679,12 @@ const YourListSection: React.FC<{
   rebuildError: string | null;
   onRebuild: () => void;
   onStop: () => void;
-  onDownload: () => void;
   onAskRemove: () => void;
   onKeep: () => void;
   onRemove: () => void;
 }> = ({
   list,
+  history,
   homeRegion,
   isBuilding,
   rebuilding,
@@ -715,7 +694,6 @@ const YourListSection: React.FC<{
   rebuildError,
   onRebuild,
   onStop,
-  onDownload,
   onAskRemove,
   onKeep,
   onRemove,
@@ -754,11 +732,7 @@ const YourListSection: React.FC<{
               Stop
             </button>
           )}
-          {list.dataset && (
-            <button type="button" className="text-btn list-backup" onClick={onDownload}>
-              Download backup
-            </button>
-          )}
+          {list.dataset && <DownloadBackup dataset={list.dataset} history={history} />}
           <span className="list-row-icons">
             {!confirmingRemove && (
               <button

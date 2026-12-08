@@ -9,7 +9,7 @@ interface DayNavProps {
   onShiftDay: (delta: number) => void;
 }
 
-/** The bottom bar: hide or show details, and move between days. */
+/** The bottom bar: toggle card extras and move between days. */
 export const DayNav: React.FC<DayNavProps> = ({
   canGoBack,
   canGoForward,
@@ -33,12 +33,9 @@ export const DayNav: React.FC<DayNavProps> = ({
           type="button"
           className="text-btn day-nav-toggle"
           onClick={onToggleExtras}
-          aria-label={showExtras ? 'Hide details' : 'Show details'}
           aria-pressed={showExtras}
         >
-          <span className="day-nav-toggle-label" aria-hidden="true">
-            Details
-          </span>
+          <span className="day-nav-toggle-label">Card extras</span>
           <span aria-hidden="true" className="details-indicator" />
         </button>
       )}

@@ -23,11 +23,13 @@ test('first visit conceals the film until reveal, then remembers the day', async
   await expect(page.locator('body')).not.toContainText(SAMPLE.network.title);
   await expect(page.getByRole('link', { name: /IMDb/ })).toHaveCount(0);
   await expect(seenButton(page)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Hide details' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Card extras' })).toHaveCount(0);
   await ticketButton(page).click();
   const clue = page.getByRole('heading', { name: 'Why today?' });
   await expect(clue).toBeFocused();
   await expect(clue).toHaveAccessibleDescription(/The film/);
+  await expect(skipButton(page)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Copy ticket link' })).toBeVisible();
   await expect(page.getByRole('main')).not.toContainText(SAMPLE.network.title);
   await expect(page).toHaveTitle('Film for the Day');
   expect(await page.evaluate(() => localStorage.getItem('fftd.openedFilm'))).toBeNull();
@@ -207,7 +209,7 @@ test('the countdown reaches midnight and a clue does not carry into the next day
 });
 
 test.describe('phone ticket', () => {
-  test.use({ viewport: { width: 320, height: 700 }, isMobile: true, hasTouch: true });
+  test.use({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
 
   test('both taps fit on a narrow phone and the film has a trailer link', async ({ page }) => {
     await openToday(page);
@@ -218,6 +220,7 @@ test.describe('phone ticket', () => {
     expect(await fits()).toBe(true);
     await turnButton(page).tap();
     await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeFocused();
+    await expect(page.getByRole('navigation', { name: 'Day' })).toBeInViewport({ ratio: 1 });
     await page.getByRole('button', { name: 'Film details' }).tap();
     const trailer = page.getByRole('dialog').getByRole('link', { name: /Trailer/ });
     await expect(trailer).toHaveAttribute(

@@ -331,7 +331,7 @@ textarea {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 8px;
-  animation: home-menu-in 0.15s ease-out;
+  animation: menu-content-in 0.15s ease-out;
 }
 
 .date-menu-head {
@@ -550,10 +550,13 @@ textarea {
   border: 1px solid var(--border);
   border-radius: 0.7rem;
   box-shadow: 0 0.6rem 1.5rem #0003;
-  animation: home-menu-in 0.15s ease-out;
 }
 
-@keyframes home-menu-in {
+.home-menu > .home-option {
+  animation: menu-content-in 0.15s ease-out;
+}
+
+@keyframes menu-content-in {
   from {
     opacity: 0;
     transform: translateY(-0.2rem);
@@ -561,7 +564,7 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-menu,
+  .home-menu > .home-option,
   .date-menu {
     animation: none;
   }
@@ -907,13 +910,13 @@ p.ticket-date {
   min-height: 48px;
 }
 
-.card-welcome-note {
+.library-welcome-note {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.9rem;
   width: fit-content;
-  margin-top: 1rem;
+  margin-bottom: 1rem;
   padding: 0.5rem 0.75rem;
   border-inline-start: 2px solid var(--accent-border);
   background: var(--accent-soft);
@@ -921,7 +924,7 @@ p.ticket-date {
   font-size: 0.875rem;
 }
 
-.card-welcome-note button {
+.library-welcome-note button {
   min-height: 2.75rem;
 }
 
@@ -1955,7 +1958,6 @@ p.ticket-date {
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--bg);
-  animation: sheet-in 0.2s ease-out;
 }
 
 .sheet {
@@ -1964,16 +1966,18 @@ p.ticket-date {
   margin: 0 auto;
   padding: 0 clamp(1.25rem, 4vw, 3rem) 4rem;
   outline: none;
+  animation: sheet-in 0.2s ease-out;
 }
 
 @keyframes sheet-in {
   from {
-    opacity: 0;
+    opacity: 0.65;
+    transform: translateY(0.25rem);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet-backdrop {
+  .sheet {
     animation: none;
   }
 }
@@ -2228,14 +2232,6 @@ p.ticket-date {
   cursor: pointer;
 }
 
-.import-help {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  margin-block: 0.5rem 1rem;
-}
-.import-help summary {
-  cursor: pointer;
-}
 .sheet-head + .sheet-links {
   margin-block: 1.5rem;
 }
@@ -2261,23 +2257,82 @@ p.ticket-date {
 }
 .watch-entry {
   display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0 0.15rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0.2rem 0.55rem;
   border: 0;
+  border-radius: 0.35rem;
   background: transparent;
   color: var(--text-muted);
   font: inherit;
   font-size: 0.86rem;
   cursor: pointer;
 }
-.watch-entry span {
+
+.watch-entry-primary {
+  background: var(--accent-soft);
   color: var(--accent);
+  font-weight: 600;
+}
+
+.watch-entry-primary:hover {
+  background: var(--accent-border);
+}
+
+.watch-entry-secondary {
+  padding-inline: 0;
+}
+
+.watch-entry small {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-weight: 400;
 }
 .watch-entry:hover,
 .film-inspect:hover {
   color: var(--accent);
 }
+
+@media (max-height: 48rem) {
+  html:has(.app-shell.is-card) {
+    scroll-padding-bottom: 5rem;
+  }
+
+  .app-shell.is-card .card {
+    padding-block: 1rem 1.25rem;
+  }
+
+  .app-shell.is-card .card-import-notice:not(:empty) + .card {
+    padding-top: 0.85rem;
+  }
+
+  .card-detail .card-reason {
+    margin-top: 0.9rem;
+  }
+
+  .card-meta {
+    margin-top: 1rem;
+  }
+
+  .card-actions,
+  .card-completion {
+    margin-top: 0.75rem;
+  }
+
+  .card-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--bg);
+  }
+
+  .card-footer .day-nav {
+    padding-block-start: 0.3rem;
+    background: var(--bg);
+  }
+}
+
 .details-indicator {
   display: inline-flex;
   align-items: center;

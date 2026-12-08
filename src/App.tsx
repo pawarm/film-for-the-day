@@ -752,11 +752,6 @@ export const App: React.FC = () => {
                     }
                   : undefined
               }
-              onDismissWelcome={
-                isToday && revealed && !sharedTicketHome && !complete && firstVisit === todayIso
-                  ? completeWelcome
-                  : undefined
-              }
               seenNotice={lastSeen?.iso === iso && seenFilms[lastSeen.id] ? lastSeen.title : null}
               onUndoSeen={undoSeen}
               source={showingCompletion ? completedSource : recommendationSource}
@@ -771,7 +766,7 @@ export const App: React.FC = () => {
               onInspect={openFilmDetails}
             />
           )}
-          <footer>
+          <footer className="card-footer">
             {isToday && <TicketCountdown />}
             <DayNav
               canGoBack={canBrowseDate(addDays(selectedDate, -1), today)}
@@ -805,6 +800,11 @@ export const App: React.FC = () => {
             onListBuilt={showNewList}
             onListChanged={refreshList}
             onInspect={openFilmDetails}
+            onDismissWelcome={
+              !complete && firstVisit === todayIso && activeList.isBuiltin
+                ? completeWelcome
+                : undefined
+            }
           />
         </Suspense>
       )}
