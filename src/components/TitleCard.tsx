@@ -295,7 +295,18 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         data-size={titleSize(lead.film.title)}
         style={{ '--vt-name': filmTransitionName(lead.film.id) } as React.CSSProperties}
       >
-        {lead.film.title}
+        {onInspect ? (
+          <button
+            type="button"
+            className="card-title-button"
+            aria-haspopup="dialog"
+            onClick={() => onInspect(lead.film.id)}
+          >
+            {lead.film.title}
+          </button>
+        ) : (
+          lead.film.title
+        )}
       </h1>
       {completed && (
         <p className="card-completion" role="status">
@@ -338,15 +349,6 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           </p>
         )}
         <div className="card-links film-tools">
-          {showExtras && onInspect && (
-            <button
-              type="button"
-              className="card-link film-inspect"
-              onClick={() => onInspect(lead.film.id)}
-            >
-              Film details <span aria-hidden="true">→</span>
-            </button>
-          )}
           <ShareLinks
             key={shareUrl}
             url={shareUrl}

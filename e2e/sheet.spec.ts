@@ -45,22 +45,26 @@ test.describe('Film sheet', () => {
     await expect(row).toBeFocused();
   });
 
-  test('the revealed card opens the same sheet without leaving the selected day', async ({
+  test('the revealed film title opens the same sheet without leaving the selected day', async ({
     page,
   }) => {
     await openCard(page);
     const cardUrl = page.url();
-    const details = page.getByRole('button', { name: 'Film details', exact: true });
+    const title = page
+      .getByRole('heading', { level: 1 })
+      .getByRole('button', { name: 'Network', exact: true });
+    await expect(page.getByRole('button', { name: 'Film details', exact: true })).toHaveCount(0);
     const dialog = page.getByRole('dialog', { name: /Network/ });
 
-    await details.click();
+    await title.focus();
+    await title.press('Enter');
     await expect(dialog.getByText('Sidney Lumet')).toBeVisible();
     await expect(dialog.getByRole('heading', { name: /Dates/ })).toHaveCount(0);
     await expect(page).toHaveURL(cardUrl);
 
     await page.goBack();
     await expect(dialog).toHaveCount(0);
-    await expect(details).toBeFocused();
+    await expect(title).toBeFocused();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Network');
 
     await page.goForward();

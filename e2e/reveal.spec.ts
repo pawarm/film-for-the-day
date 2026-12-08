@@ -221,7 +221,7 @@ test.describe('phone ticket', () => {
     await turnButton(page).tap();
     await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeFocused();
     await expect(page.getByRole('navigation', { name: 'Day' })).toBeInViewport({ ratio: 1 });
-    await page.getByRole('button', { name: 'Film details' }).tap();
+    await page.getByRole('button', { name: SAMPLE.network.title, exact: true }).tap();
     const trailer = page.getByRole('dialog').getByRole('link', { name: /Trailer/ });
     await expect(trailer).toHaveAttribute(
       'href',

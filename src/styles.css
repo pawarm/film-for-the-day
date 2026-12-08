@@ -1025,6 +1025,20 @@ p.ticket-date {
   overflow-wrap: break-word;
 }
 
+.card-title-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  max-width: 100%;
+  font: inherit;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+  text-align: inherit;
+  text-wrap: inherit;
+  overflow-wrap: inherit;
+  cursor: pointer;
+}
+
 .card-title[data-size='xl'] {
   font-size: clamp(3.5rem, 13vw, 11rem);
 }
@@ -2243,11 +2257,6 @@ p.ticket-date {
   align-items: center;
   row-gap: 0;
 }
-.film-tools .film-inspect {
-  color: var(--text);
-  text-decoration: none;
-  font-weight: 600;
-}
 .card-actions {
   width: fit-content;
   max-width: 100%;
@@ -2289,8 +2298,7 @@ p.ticket-date {
   font-size: 0.75rem;
   font-weight: 400;
 }
-.watch-entry:hover,
-.film-inspect:hover {
+.watch-entry:hover {
   color: var(--accent);
 }
 
@@ -2403,6 +2411,10 @@ p.ticket-date {
 }
 .film-references .card-link {
   color: var(--text-muted);
+  text-decoration: none;
+}
+.film-references .card-link:is(:hover, :focus-visible) {
+  color: var(--accent);
 }
 @media (max-width: 32rem) {
   .film-references {
