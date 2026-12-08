@@ -322,7 +322,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       setErrorMsg(
         parsed.skippedSeries > 0
           ? 'Everything in there is a TV series. Only films can be added.'
-          : 'No films found. Use an IMDb or Letterboxd export, IMDb links or tt… IDs, or a dates.json backup.'
+          : 'No films found. Use an IMDb or Letterboxd export, IMDb links or tt… IDs, or a Film for the Day backup.'
       );
       return;
     }
@@ -762,8 +762,8 @@ const YourListSection: React.FC<{
                 ref={removeButtonRef}
                 type="button"
                 className="icon-btn is-danger"
-                aria-label="Remove"
-                title="Remove"
+                aria-label="Remove your list"
+                title="Remove your list"
                 disabled={isBuilding}
                 onClick={onAskRemove}
               >
@@ -816,8 +816,7 @@ const YourListSection: React.FC<{
         )}
       </div>
       <p className="section-note">
-        To restore a <code>dates.json</code> backup here, open Replace list. You can also import it
-        on another device.
+        To restore a backup here, open Replace list. You can also import it on another device.
       </p>
     </section>
   );

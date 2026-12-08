@@ -205,6 +205,7 @@ test.describe('Your list', () => {
     await paste.fill('tt0133093');
     await openFilms(page);
     await listButton(page).click();
+    await waitForCard(page);
     await openYourList(page);
     await expect(paste).toHaveValue('tt0133093');
     await expect(page.locator('.dropzone-main')).toHaveText('sparse-dates.json');
@@ -239,6 +240,7 @@ test.describe('Your list', () => {
       await lookupStarted;
       await openFilms(page);
       await listButton(page).click();
+      await waitForCard(page);
       await openYourList(page);
       await expect(page.getByRole('button', { name: 'Building…' })).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeEnabled();
@@ -336,17 +338,17 @@ test.describe('Your list', () => {
     await openCard(page);
     await importSampleList(page);
     await openYourList(page);
-    await page.getByRole('button', { name: 'Remove' }).click();
+    await page.getByRole('button', { name: 'Remove your list' }).click();
     await expect(page.getByRole('alert')).toContainText(
       /return to the Film for the Day collection/
     );
     await expect(page.getByRole('button', { name: 'Keep it' })).toBeFocused();
     await page.getByRole('button', { name: 'Keep it' }).click();
     await expect(page.getByRole('button', { name: 'Yes, remove' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Remove' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Remove your list' })).toBeFocused();
     await expect(page.locator('.list-row-name')).toHaveText('Your list');
 
-    await page.getByRole('button', { name: 'Remove' }).click();
+    await page.getByRole('button', { name: 'Remove your list' }).click();
     await page.getByRole('button', { name: 'Yes, remove' }).click();
     await expect(listButton(page)).toContainText('Library');
     await expect(page.getByRole('heading', { name: 'Add your list' })).toBeFocused();

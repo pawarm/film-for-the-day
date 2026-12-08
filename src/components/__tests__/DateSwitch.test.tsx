@@ -98,7 +98,7 @@ describe('DateSwitch', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('marks a day that has a film', () => {
+  it('names a day without a film, but not one that cannot be picked', () => {
     render(
       <DateSwitch
         selectedDate={november}
@@ -108,11 +108,13 @@ describe('DateSwitch', () => {
       />
     );
     fireEvent.click(screen.getByRole('button', { name: /^Choose a date/ }));
-    const withFilm = screen.getByRole('gridcell', { name: /15 November 2026, has a film$/ });
+    const withFilm = screen.getByRole('gridcell', { name: 'Sunday 15 November 2026' });
     expect(withFilm.querySelector('.date-dot.is-on')).toBeTruthy();
-    const without = screen.getByRole('gridcell', { name: /^Saturday 28 November 2026/ });
-    expect(without.getAttribute('aria-label')).not.toMatch(/has a film/);
+    const without = screen.getByRole('gridcell', { name: 'Saturday 28 November 2026, no film' });
     expect(without.querySelector('.date-dot.is-on')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    const future = screen.getByRole('gridcell', { name: 'Friday 4 December 2026' });
+    expect((future as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('jumps back to today', () => {

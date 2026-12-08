@@ -8,6 +8,14 @@ export const revealText = {
   nextTicket: 'Next ticket in',
 };
 
+/** The first-day line under the sealed ticket's date. */
+export const welcomeText = {
+  intro: 'One film a day, picked for its connection to this date.',
+  home: (country: string) => `Home country: ${country}`,
+  changeHome: 'Change',
+  changeHomeLabel: 'Change home country',
+};
+
 export const filmDetailText = {
   trailer: 'Trailer',
 } as const;

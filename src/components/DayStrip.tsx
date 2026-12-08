@@ -4,11 +4,11 @@ import {
   type CalDate,
   diffDays,
   oldestBrowseDate,
-  fmtDmy,
   formatIsoDate,
   weekdayMon0,
   WEEKDAYS,
 } from '../engine/calendar';
+import { dayButtonLabel } from '../engine/dateLabels';
 
 interface DayStripProps {
   selectedDate: CalDate;
@@ -16,7 +16,8 @@ interface DayStripProps {
   /** Shown while the selected day is not today. */
   active: boolean;
   showOnPhone: boolean;
-  hasMatch: (d: CalDate) => boolean;
+  /** Left out while the list is loading, when no day can be said to have a film or not. */
+  hasMatch?: (d: CalDate) => boolean;
   onSelect: (d: CalDate) => void;
 }
 
@@ -94,7 +95,7 @@ export const DayStrip: React.FC<DayStripProps> = ({
             const isSelected = i === -firstOffset;
             const isToday = iso === todayIso;
             const weekday = WEEKDAYS[weekdayMon0(d)];
-            const film = hasMatch(d);
+            const film = hasMatch?.(d);
             return (
               <button
                 key={iso}
@@ -102,7 +103,7 @@ export const DayStrip: React.FC<DayStripProps> = ({
                 className={`strip-day ${isSelected ? 'is-selected' : ''} ${isToday ? 'is-today' : ''}`}
                 onClick={() => onSelect(d)}
                 tabIndex={isSelected ? 0 : -1}
-                aria-label={`${weekday} ${fmtDmy(d.day, d.month, d.year)}${isToday ? ', today' : ''}${film ? ', has a film' : ''}`}
+                aria-label={dayButtonLabel(d, { isToday, hasFilm: film })}
                 aria-current={isSelected ? 'date' : undefined}
               >
                 <span className="strip-day-body">

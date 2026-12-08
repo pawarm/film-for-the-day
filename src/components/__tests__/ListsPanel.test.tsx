@@ -122,7 +122,7 @@ describe('ListsPanel', () => {
     renderPanel(emptyBuiltinCollection());
     expect(screen.getByText('Add your list')).toBeTruthy();
     expect(screen.queryByText('Your list')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Remove your list' })).toBeNull();
     expect(screen.queryByRole('textbox', { name: /^Name$/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Build list' })).toBeTruthy();
   });
@@ -138,12 +138,12 @@ describe('ListsPanel', () => {
   it('keeps keyboard focus in Your list through remove', async () => {
     const props = renderPanel();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove your list' }));
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it' }));
     fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove your list' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove your list' }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, remove' }));
     await waitFor(() => expect(props.onListChanged).toHaveBeenCalled());
     props.rerender(emptyBuiltinCollection());
@@ -152,7 +152,7 @@ describe('ListsPanel', () => {
 
   it('asks before removing, inline, and can keep the list', () => {
     renderPanel();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove your list' }));
     expect(clearYourList).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
     expect(screen.queryByRole('button', { name: 'Yes, remove' })).toBeNull();
@@ -161,7 +161,7 @@ describe('ListsPanel', () => {
 
   it('removes after "Yes, remove", so the sample comes back', async () => {
     const props = renderPanel();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove your list' }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, remove' }));
     await waitFor(() => expect(props.onListChanged).toHaveBeenCalled());
     expect(clearYourList).toHaveBeenCalled();
@@ -280,7 +280,9 @@ describe('ListsPanel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
-    expect(screen.getByRole('alert').textContent).toMatch(/No films found/);
+    expect(screen.getByRole('alert').textContent).toBe(
+      'No films found. Use an IMDb or Letterboxd export, IMDb links or tt… IDs, or a Film for the Day backup.'
+    );
     expect(saveYourList).not.toHaveBeenCalled();
     expect(buildDatasetInBrowser).not.toHaveBeenCalled();
     expect(pasteField().value).toBe('not a film');

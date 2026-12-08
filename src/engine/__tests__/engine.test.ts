@@ -292,7 +292,9 @@ describe('Title card: display reasons, sentences, and next match', () => {
     expect(sentenceOn(12, 24)).toBe(
       'The story takes place on Christmas Eve 1945 in Bedford Falls.'
     );
-    expect(sentenceOn(12, 6)).toBe('Attack on Pearl Harbor. 85 years ago.');
+    expect(sentenceOn(12, 6)).toBe(
+      'The film shows the Attack on Pearl Harbor, which happened 85 years ago.'
+    );
   });
 
   it('says "on this day" for an exact fact when the day on screen is not today', () => {

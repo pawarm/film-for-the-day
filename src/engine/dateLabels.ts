@@ -1,11 +1,14 @@
 import {
   type CalDate,
   diffDays,
+  fmtDmy,
   holidayOn,
   isValidCalDate,
   MONTHS,
   nextFriday13th,
   parseMmdd,
+  weekdayMon0,
+  WEEKDAYS,
 } from './calendar';
 import { countryFromRelease, isReleaseKind } from './region';
 import type { DateEntry } from './types';
@@ -23,6 +26,19 @@ const KIND_LABELS: Record<string, string> = {
   thematic: 'Theme',
   holiday: 'Holiday',
 };
+
+/**
+ * A day button in the strip or the date picker, as a screen reader says it:
+ * "Thursday 3 December 2026, today". Most days have a film, so only a day without one
+ * says so. Leave hasFilm out while that isn't known, or for a day that can't be picked.
+ */
+export function dayButtonLabel(
+  date: CalDate,
+  { isToday, hasFilm }: { isToday: boolean; hasFilm?: boolean }
+): string {
+  const day = `${WEEKDAYS[weekdayMon0(date)]} ${fmtDmy(date.day, date.month, date.year)}`;
+  return [day, isToday && 'today', hasFilm === false && 'no film'].filter(Boolean).join(', ');
+}
 
 /** A date kind as people read it, e.g. "release_us" → "US premiere". */
 export function kindLabel(kind: string): string {

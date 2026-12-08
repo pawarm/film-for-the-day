@@ -2,7 +2,7 @@
   "meta": {
     "list": "collection",
     "title_count": 511,
-    "imported_at": "2026-12-07",
+    "imported_at": "2026-12-08",
     "source": {
       "kind": "collection",
       "file": "scripts/collection-films.ts",
@@ -1302,7 +1302,7 @@
     {
       "position": 57,
       "id": "tt1675434",
-      "title": "Intouchables",
+      "title": "The Intouchables",
       "original_title": "Intouchables",
       "type": "movie",
       "type_text": null,
@@ -1486,7 +1486,7 @@
     {
       "position": 65,
       "id": "tt5311514",
-      "title": "Kimi no na wa.",
+      "title": "Your Name.",
       "original_title": "Kimi no na wa.",
       "type": "movie",
       "type_text": null,
@@ -1854,7 +1854,7 @@
     {
       "position": 81,
       "id": "tt0087843",
-      "title": "C'era una volta in America",
+      "title": "Once Upon a Time in America",
       "original_title": "C'era una volta in America",
       "type": "movie",
       "type_text": null,
@@ -2889,7 +2889,7 @@
     {
       "position": 126,
       "id": "tt5323662",
-      "title": "Koe no katachi",
+      "title": "A Silent Voice",
       "original_title": "Koe no katachi",
       "type": "movie",
       "type_text": null,
@@ -3349,7 +3349,7 @@
     {
       "position": 146,
       "id": "tt0052572",
-      "title": "Apur Sansar",
+      "title": "The World of Apu",
       "original_title": "Apur Sansar",
       "type": "movie",
       "type_text": null,
@@ -4545,7 +4545,7 @@
     {
       "position": 198,
       "id": "tt0096283",
-      "title": "Tonari no Totoro",
+      "title": "My Neighbor Totoro",
       "original_title": "Tonari no Totoro",
       "type": "movie",
       "type_text": null,
@@ -4591,8 +4591,8 @@
     {
       "position": 200,
       "id": "tt2576852",
-      "title": "The Tale of The Princess Kaguya",
-      "original_title": "The Tale of The Princess Kaguya",
+      "title": "The Tale of the Princess Kaguya",
+      "original_title": "The Tale of the Princess Kaguya",
       "type": "movie",
       "type_text": null,
       "year": 2013,
@@ -5074,7 +5074,7 @@
     {
       "position": 221,
       "id": "tt3745620",
-      "title": "Bogowie",
+      "title": "Gods",
       "original_title": "Bogowie",
       "type": "movie",
       "type_text": null,
@@ -5511,7 +5511,7 @@
     {
       "position": 240,
       "id": "tt4857264",
-      "title": "Contratiempo",
+      "title": "The Invisible Guest",
       "original_title": "Contratiempo",
       "type": "movie",
       "type_text": null,
@@ -5557,7 +5557,7 @@
     {
       "position": 242,
       "id": "tt0065908",
-      "title": "Jak rozpętałem drugą wojnę światową",
+      "title": "How I Unleashed World War II",
       "original_title": "Jak rozpętałem drugą wojnę światową",
       "type": "movie",
       "type_text": null,
@@ -5649,7 +5649,7 @@
     {
       "position": 246,
       "id": "tt0372824",
-      "title": "Les choristes",
+      "title": "The Chorus",
       "original_title": "Les choristes",
       "type": "movie",
       "type_text": null,
@@ -5695,7 +5695,7 @@
     {
       "position": 248,
       "id": "tt1924396",
-      "title": "La migliore offerta",
+      "title": "The Best Offer",
       "original_title": "La migliore offerta",
       "type": "movie",
       "type_text": null,
@@ -6063,7 +6063,7 @@
     {
       "position": 264,
       "id": "tt0330243",
-      "title": "Dzień świra",
+      "title": "Day of the Wacko",
       "original_title": "Dzień świra",
       "type": "movie",
       "type_text": null,
@@ -6408,7 +6408,7 @@
     {
       "position": 279,
       "id": "tt0211915",
-      "title": "Le fabuleux destin d'Amélie Poulain",
+      "title": "Amélie",
       "original_title": "Le fabuleux destin d'Amélie Poulain",
       "type": "movie",
       "type_text": null,
@@ -6638,7 +6638,7 @@
     {
       "position": 289,
       "id": "tt0088083",
-      "title": "Seksmisja",
+      "title": "Sexmission",
       "original_title": "Seksmisja",
       "type": "movie",
       "type_text": null,
@@ -6661,7 +6661,7 @@
     {
       "position": 290,
       "id": "tt0082755",
-      "title": "Miś",
+      "title": "Teddy Bear",
       "original_title": "Miś",
       "type": "movie",
       "type_text": null,
@@ -6730,7 +6730,7 @@
     {
       "position": 293,
       "id": "tt0363163",
-      "title": "Der Untergang",
+      "title": "Downfall",
       "original_title": "Der Untergang",
       "type": "movie",
       "type_text": null,
@@ -6914,7 +6914,7 @@
     {
       "position": 301,
       "id": "tt0084548",
-      "title": "Przesłuchanie",
+      "title": "Interrogation",
       "original_title": "Przesłuchanie",
       "type": "movie",
       "type_text": null,
@@ -7397,7 +7397,7 @@
     {
       "position": 322,
       "id": "tt2991224",
-      "title": "Mandariinid",
+      "title": "Tangerines",
       "original_title": "Mandariinid",
       "type": "movie",
       "type_text": null,
@@ -7535,7 +7535,7 @@
     {
       "position": 328,
       "id": "tt0457430",
-      "title": "El laberinto del fauno",
+      "title": "Pan's Labyrinth",
       "original_title": "El laberinto del fauno",
       "type": "movie",
       "type_text": null,
@@ -7650,7 +7650,7 @@
     {
       "position": 333,
       "id": "tt2043979",
-      "title": "Róża",
+      "title": "Rose",
       "original_title": "Róża",
       "type": "movie",
       "type_text": null,
@@ -7857,7 +7857,7 @@
     {
       "position": 342,
       "id": "tt0381637",
-      "title": "Symetria",
+      "title": "Symmetry",
       "original_title": "Symetria",
       "type": "movie",
       "type_text": null,
@@ -8041,7 +8041,7 @@
     {
       "position": 350,
       "id": "tt0095468",
-      "title": "Krótki film o zabijaniu",
+      "title": "A Short Film About Killing",
       "original_title": "Krótki film o zabijaniu",
       "type": "movie",
       "type_text": null,
@@ -8179,7 +8179,7 @@
     {
       "position": 356,
       "id": "tt0346336",
-      "title": "La meglio gioventù",
+      "title": "The Best of Youth",
       "original_title": "La meglio gioventù",
       "type": "movie",
       "type_text": null,
@@ -8317,7 +8317,7 @@
     {
       "position": 362,
       "id": "tt0042876",
-      "title": "Rashômon",
+      "title": "Rashomon",
       "original_title": "Rashômon",
       "type": "movie",
       "type_text": null,
@@ -8409,7 +8409,7 @@
     {
       "position": 366,
       "id": "tt0091605",
-      "title": "Der Name der Rose",
+      "title": "The Name of the Rose",
       "original_title": "Der Name der Rose",
       "type": "movie",
       "type_text": null,
@@ -8616,7 +8616,7 @@
     {
       "position": 375,
       "id": "tt0118849",
-      "title": "Bacheha-ye aseman",
+      "title": "Children of Heaven",
       "original_title": "Bacheha-ye aseman",
       "type": "movie",
       "type_text": null,
@@ -8892,7 +8892,7 @@
     {
       "position": 387,
       "id": "tt10651230",
-      "title": "Chłopi",
+      "title": "The Peasants",
       "original_title": "Chłopi",
       "type": "movie",
       "type_text": null,
@@ -9191,7 +9191,7 @@
     {
       "position": 400,
       "id": "tt0072446",
-      "title": "Ziemia obiecana",
+      "title": "The Promised Land",
       "original_title": "Ziemia obiecana",
       "type": "movie",
       "type_text": null,
@@ -9444,7 +9444,7 @@
     {
       "position": 411,
       "id": "tt0113568",
-      "title": "Kōkaku Kidōtai",
+      "title": "Ghost in the Shell",
       "original_title": "Kōkaku Kidōtai",
       "type": "movie",
       "type_text": null,
@@ -9490,7 +9490,7 @@
     {
       "position": 413,
       "id": "tt3011894",
-      "title": "Relatos salvajes",
+      "title": "Wild Tales",
       "original_title": "Relatos salvajes",
       "type": "movie",
       "type_text": null,
@@ -9559,7 +9559,7 @@
     {
       "position": 416,
       "id": "tt0084549",
-      "title": "Przypadek",
+      "title": "Blind Chance",
       "original_title": "Przypadek",
       "type": "movie",
       "type_text": null,
@@ -9582,7 +9582,7 @@
     {
       "position": 417,
       "id": "tt1220719",
-      "title": "Yip Man",
+      "title": "Ip Man",
       "original_title": "Yip Man",
       "type": "movie",
       "type_text": null,
@@ -9858,7 +9858,7 @@
     {
       "position": 429,
       "id": "tt0053176",
-      "title": "Pociąg",
+      "title": "Night Train",
       "original_title": "Pociąg",
       "type": "movie",
       "type_text": null,
@@ -10548,7 +10548,7 @@
     {
       "position": 459,
       "id": "tt0417397",
-      "title": "9 rota",
+      "title": "The 9th Company",
       "original_title": "9 rota",
       "type": "movie",
       "type_text": null,
@@ -10755,7 +10755,7 @@
     {
       "position": 468,
       "id": "tt8649186",
-      "title": "Boże Ciało",
+      "title": "Corpus Christi",
       "original_title": "Boże Ciało",
       "type": "movie",
       "type_text": null,
@@ -10847,7 +10847,7 @@
     {
       "position": 472,
       "id": "tt0084953",
-      "title": "Znachor",
+      "title": "The Quack",
       "original_title": "Znachor",
       "type": "movie",
       "type_text": null,
@@ -10870,7 +10870,7 @@
     {
       "position": 473,
       "id": "tt0476735",
-      "title": "Babam ve Oglum",
+      "title": "My Father and My Son",
       "original_title": "Babam ve Oglum",
       "type": "movie",
       "type_text": null,

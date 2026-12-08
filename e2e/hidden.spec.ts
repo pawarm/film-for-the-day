@@ -31,11 +31,13 @@ test('Hide advances to another pick without marking the film watched', async ({ 
 
   await openList(page);
   await expect(page.getByRole('tab', { name: 'Watched (0)', exact: true })).toBeVisible();
-  await page.getByRole('tab', { name: 'Hidden', exact: true }).click();
+  await page.getByRole('tab', { name: 'Hidden (1)', exact: true }).click();
   const remove = page.getByRole('button', { name: 'Unhide Network' });
   await expect(remove).toBeVisible();
   await remove.click();
   await expect(remove).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Hidden (0)', exact: true })).toBeVisible();
+  await expect(page.getByText('You haven’t hidden any films.', { exact: false })).toBeVisible();
 });
 
 test('passing on the last pick shows the empty state and links to Hidden', async ({ page }) => {
@@ -49,7 +51,7 @@ test('passing on the last pick shows the empty state and links to Hidden', async
   await page.getByRole('button', { name: 'Hide', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('No more picks for this day.');
   await page.getByRole('button', { name: 'Manage hidden films' }).click();
-  await expect(page.getByRole('tab', { name: 'Hidden', exact: true })).toBeFocused();
+  await expect(page.getByRole('tab', { name: 'Hidden (1)', exact: true })).toBeFocused();
   await page.getByRole('button', { name: `Unhide ${SPARSE.neighbor.title}` }).click();
   await listButton(page).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(SPARSE.neighbor.title);

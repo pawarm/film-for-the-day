@@ -1104,6 +1104,19 @@
           "source": "curated"
         }
       ]
+    },
+    "tt0434409": {
+      "title": "V for Vendetta",
+      "year": 2005,
+      "dates": [
+        {
+          "date": "11-05",
+          "kind": "story",
+          "confidence": "high",
+          "description": "Remember, remember the fifth of November: the film opens with Guy Fawkes and the Gunpowder Plot, and V's own plan comes due on Guy Fawkes Night.",
+          "source": "curated"
+        }
+      ]
     }
   }
 }

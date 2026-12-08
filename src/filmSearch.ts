@@ -15,7 +15,8 @@ export function indexFilmSearch(titles: TitleRecord[]) {
   return titles.map((film) => ({
     film,
     fields: [
-      ...[film.title, film.title_pl]
+      // The original title too, so "Der Untergang" still finds Downfall.
+      ...[film.title, film.title_pl, film.original_title]
         .filter((title): title is string => !!title)
         .map((title) => ({ text: normalize(title), credit: null })),
       ...[...(film.directors ?? []), ...(film.cast ?? [])]

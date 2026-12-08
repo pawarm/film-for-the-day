@@ -3,7 +3,6 @@ import {
   addDays,
   type CalDate,
   diffDays,
-  fmtDmy,
   formatIsoDate,
   MONTHS,
   oldestBrowseDate,
@@ -11,7 +10,7 @@ import {
   weekdayMon0,
   WEEKDAYS,
 } from '../engine/calendar';
-import { shortDayMonth } from '../engine/dateLabels';
+import { dayButtonLabel, shortDayMonth } from '../engine/dateLabels';
 import { listenForMenuDismiss } from './menuDismiss';
 
 function shortDate(d: CalDate): string {
@@ -183,7 +182,7 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({
                   const isToday = sameDay(day, today);
                   const outside = day.month !== cursor.month;
                   const unavailable = clamp(day) !== day;
-                  const film = !unavailable && (hasMatch?.(day) ?? false);
+                  const film = unavailable ? undefined : hasMatch?.(day);
                   return (
                     <button
                       key={formatIsoDate(day)}
@@ -193,7 +192,7 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({
                       disabled={unavailable}
                       tabIndex={focused ? 0 : -1}
                       aria-selected={selected}
-                      aria-label={`${WEEKDAYS[weekdayMon0(day)]} ${fmtDmy(day.day, day.month, day.year)}${isToday ? ', today' : ''}${film ? ', has a film' : ''}`}
+                      aria-label={dayButtonLabel(day, { isToday, hasFilm: film })}
                       className={`date-day ${outside ? 'is-outside' : ''} ${isToday ? 'is-today' : ''} ${selected ? 'is-selected' : ''}`}
                       onClick={() => choose(day)}
                     >

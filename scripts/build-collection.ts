@@ -33,7 +33,7 @@ function main(): void {
     position: i + 1,
     id: t.id,
     title: t.title,
-    original_title: t.title,
+    original_title: t.originalTitle ?? t.title,
     type: 'movie',
     type_text: null,
     year: t.year,

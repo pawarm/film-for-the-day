@@ -86,7 +86,7 @@ test.describe('Navigation', () => {
       await openCard(page, '?date=2026-12-02');
       const strip = page.locator('.day-strip');
       await expect(strip.getByRole('button').last()).toHaveAccessibleName(
-        'Thursday 3 December 2026, today, has a film'
+        'Thursday 3 December 2026, today'
       );
       await expect(strip.getByRole('button', { name: 'Friday 4 December 2026' })).toHaveCount(0);
 
@@ -253,12 +253,12 @@ test.describe('Navigation', () => {
     await expect(page.locator('.strip-day.is-selected .strip-dot')).not.toHaveClass(/is-on/);
     await expect(
       page
-        .getByRole('button', { name: 'Tuesday 1 December 2026, has a film', exact: true })
+        .getByRole('button', { name: 'Tuesday 1 December 2026', exact: true })
         .locator('.strip-dot')
     ).toHaveClass(/is-on/);
     await expect(
       page
-        .getByRole('button', { name: 'Thursday 3 December 2026', exact: true })
+        .getByRole('button', { name: 'Thursday 3 December 2026, no film', exact: true })
         .locator('.strip-dot')
     ).not.toHaveClass(/is-on/);
   });

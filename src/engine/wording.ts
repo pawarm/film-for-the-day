@@ -173,7 +173,14 @@ function roleClause(r: ScoredReason): string | undefined {
 
 const NEAR_SUFFIX_RE = / \((?:yesterday|tomorrow|\d+ days ago|in \d+ days)\)$/;
 
-const WIKIDATA_SUBJECT_RE = /^Wikidata subject \/ event:\s*(.+?)\s*\([^()]*\)\.?$/;
+/** "Wikidata subject / event: Gunpowder Plot (5 November 1605)." → label, date. */
+const WIKIDATA_SUBJECT_RE = /^Wikidata subject \/ event:\s*(.+?)\s*\(([^()]*)\)\.?$/;
+
+const MONTH_NAMES = Object.values(MONTHS).join('|');
+/** A Wikidata item that is only a date: "October 24, 1988". */
+const DATE_LABEL_RE = new RegExp(
+  `^(?:(?:${MONTH_NAMES}) \\d{1,2},? \\d{4}|\\d{1,2} (?:${MONTH_NAMES}),? \\d{4})$`
+);
 
 /**
  * The day word for a fact on the day on screen: "today", or "on this day" when
@@ -235,6 +242,36 @@ const EVENT_NOUN_RE =
 /** A subject inside a sentence: "the French Revolution", but "Midsummer" and "maypole" as they are. */
 function subjectPhrase(label: string): string {
   return EVENT_NOUN_RE.test(label) ? `the ${label}` : label;
+}
+
+/** Wikidata event labels that read as common nouns: "death of Adolf Hitler", "1966 flood of the Arno". */
+const EVENT_START_RE = /^(?:[a-z0-9]|(?:Assassination|Attack|Bombing|Death|Fall|Sinking)\b)/;
+/** …and event labels that end in one: "Gunpowder Plot", "September 11 attacks". */
+const EVENT_END_RE =
+  /\b(?:affair|agreement|attacks?|bombings?|coup|coup d['’]état|crisis|disaster|evacuation|flood|heist|incident|massacre|plot|raid|riots?|scandal|treaty)$/i;
+
+/**
+ * A dated Wikidata event inside a sentence: "the Gunpowder Plot", "the death
+ * of Adolf Hitler", but "Kristallnacht" and "Woodstock" as they are.
+ */
+function eventPhrase(label: string): string {
+  if (/^the\s/i.test(label)) return label;
+  const common = EVENT_START_RE.test(label) || EVENT_END_RE.test(label);
+  return common ? `the ${label}` : subjectPhrase(label);
+}
+
+/**
+ * A dated Wikidata subject of the film as a sentence. Its label alone is a
+ * noun ("Mishima incident") or just a date ("October 24, 1988").
+ */
+function subjectSentence(r: ScoredReason, label: string, when: string, isToday: boolean): string {
+  if (DATE_LABEL_RE.test(label)) return `Part of the story takes place on ${when}.`;
+  const event = eventPhrase(label);
+  // A story year is when the film is set, not an anniversary.
+  if (r.kind === 'story') return `Part of the story is set during ${event}.`;
+  const age = r.age ?? null;
+  const ago = age !== null && age > 0 ? agoPhrase(age, r.delta, isToday) : '';
+  return ago ? `The film shows ${event}, which happened ${ago}.` : `The film shows ${event}.`;
 }
 
 /**
@@ -315,11 +352,13 @@ export function reasonSentence(
   if (desc && r.match && r.delta === 0) return occasionSentence(desc, r.match);
   if (desc && !verbs && !isPerson) {
     const subject = WIKIDATA_SUBJECT_RE.exec(desc);
-    const base = withPeriod(subject ? subject[1] : desc);
+    if (subject) return subjectSentence(r, subject[1], subject[2], isToday);
+    const base = withPeriod(desc);
     // Story and holiday years are when the film is set, not an anniversary.
     if (r.kind === 'story' || r.kind === 'holiday' || r.kind === 'thematic') return base;
+    // The line already gives the date, so the anniversary follows as its own sentence.
     const tail = age !== null && age > 0 ? agoPhrase(age, r.delta, isToday) : '';
-    return tail ? `${base} ${tail[0].toUpperCase()}${tail.slice(1)}.` : base;
+    return tail ? `${base} That was ${tail}.` : base;
   }
 
   // The long reason text ends a nearby day with "(yesterday)"; the tag says that now.

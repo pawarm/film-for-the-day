@@ -122,11 +122,14 @@ export const ListView: React.FC<ListViewProps> = ({
     writePref('filmSort', next);
   };
 
+  const hiddenFilms = Object.entries(feedback).filter(([, entry]) => entry.choice === 'dismissed');
+  const seenCount = Object.keys(seenFilms).length;
+
   const tabs: Array<{ id: ListTab; label: string }> = [
     { id: 'titles', label: `Films (${titles.length})` },
     { id: 'lists', label: list.isBuiltin ? 'Add yours' : 'Your list' },
-    { id: 'hidden', label: 'Hidden' },
-    { id: 'seen', label: `Watched (${Object.keys(seenFilms).length})` },
+    { id: 'hidden', label: `Hidden (${hiddenFilms.length})` },
+    { id: 'seen', label: `Watched (${seenCount})` },
   ];
 
   const tabId = (id: ListTab) => `${tabsId}-tab-${id}`;
@@ -137,6 +140,22 @@ export const ListView: React.FC<ListViewProps> = ({
     'aria-labelledby': tabId(id),
     hidden: tab !== id,
   });
+
+  // Unhide and Remove take their own row away. Focus stays at that place in the list
+  // (the next row, else the one before), or on the panel once the list is empty.
+  const refocusRow = useRef<{ panel: HTMLElement; index: number } | null>(null);
+  useEffect(() => {
+    const pending = refocusRow.current;
+    if (!pending) return;
+    refocusRow.current = null;
+    const actions = pending.panel.querySelectorAll<HTMLButtonElement>('[data-row-action]');
+    (actions[Math.min(pending.index, actions.length - 1)] ?? pending.panel).focus();
+  }, [hiddenFilms.length, seenCount]);
+  const removeRow = (event: React.MouseEvent<HTMLElement>, index: number, remove: () => void) => {
+    const panel = event.currentTarget.closest<HTMLElement>('[role="tabpanel"]');
+    refocusRow.current = panel ? { panel, index } : null;
+    remove();
+  };
 
   const onTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
     let next: number;
@@ -164,18 +183,8 @@ export const ListView: React.FC<ListViewProps> = ({
 
   return (
     <div className="list-page" hidden={!visible}>
+      {/* The tabs come first, so they stay put while the heading under them changes. */}
       <div className="view-head">
-        {tab !== 'lists' && (
-          <h2 className="view-title">
-            {tab === 'seen'
-              ? 'Watched films'
-              : tab === 'hidden'
-                ? 'Hidden films'
-                : list.isBuiltin
-                  ? COLLECTION_NAME
-                  : YOUR_LIST_LABEL}
-          </h2>
-        )}
         <div className="view-tabs" role="tablist" aria-label="List view">
           {tabs.map((t, index) => (
             <button
@@ -195,6 +204,17 @@ export const ListView: React.FC<ListViewProps> = ({
             </button>
           ))}
         </div>
+        {tab !== 'lists' && (
+          <h2 className="view-title">
+            {tab === 'seen'
+              ? 'Watched films'
+              : tab === 'hidden'
+                ? 'Hidden films'
+                : list.isBuiltin
+                  ? COLLECTION_NAME
+                  : YOUR_LIST_LABEL}
+          </h2>
+        )}
       </div>
 
       <div {...panelProps('titles')}>
@@ -300,42 +320,48 @@ export const ListView: React.FC<ListViewProps> = ({
       </div>
 
       <div {...panelProps('hidden')} tabIndex={0}>
-        {visible && tab === 'hidden' && (
-          <>
+        {visible &&
+          tab === 'hidden' &&
+          (hiddenFilms.length === 0 ? (
             <p className="section-lede">
-              Hidden films stay out of your picks until you unhide them.
+              You haven’t hidden any films. Use <strong>Hide</strong> on a film to keep it out of
+              your picks.
             </p>
-            <ul className="title-rows">
-              {Object.entries(feedback)
-                .filter(([, entry]) => entry.choice === 'dismissed')
-                .map(([id, { title }]) => (
+          ) : (
+            <>
+              <p className="section-lede">
+                Hidden films stay out of your picks until you unhide them.
+              </p>
+              <ul className="title-rows">
+                {hiddenFilms.map(([id, { title }], index) => (
                   <li key={id} className="seen-film-row">
                     <span className="title-row-name">{title}</span>
                     <button
                       type="button"
                       className="text-btn"
+                      data-row-action
                       aria-label={`Unhide ${title}`}
-                      onClick={() => onRemoveFeedback?.(id)}
+                      onClick={(event) => removeRow(event, index, () => onRemoveFeedback?.(id))}
                     >
                       Unhide
                     </button>
                   </li>
                 ))}
-            </ul>
-          </>
-        )}
+              </ul>
+            </>
+          ))}
       </div>
 
       <div {...panelProps('seen')} tabIndex={0}>
         {visible &&
           tab === 'seen' &&
-          (Object.keys(seenFilms).length === 0 ? (
+          (seenCount === 0 ? (
             <p className="section-lede">You haven’t marked any films as watched.</p>
           ) : (
             <>
               {list.isBuiltin && <DownloadBackup history={history} />}
               <ul className="title-rows">
-                {Object.entries(seenFilms).map(([id, title]) => (
+                {Object.entries(seenFilms).map(([id, title], index) => (
                   <li key={id} className="seen-film-row">
                     <button className="seen-title title-row-name" onClick={() => onInspect(id)}>
                       {title}
@@ -343,7 +369,8 @@ export const ListView: React.FC<ListViewProps> = ({
                     <button
                       type="button"
                       className="text-btn"
-                      onClick={() => onMarkUnseen(id)}
+                      data-row-action
+                      onClick={(event) => removeRow(event, index, () => onMarkUnseen(id))}
                       aria-label={`Remove ${title} from Watched`}
                     >
                       Remove from Watched

@@ -1,6 +1,14 @@
 import { listButton, openYourList, SAMPLE, settingsButton } from './app';
 import { expect, test } from './fixtures';
 
+const INTRO = 'One film a day, picked for its connection to this date.';
+
+test('a visitor who chose a home country gets the plain ticket', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Read the clue' })).toBeVisible();
+  await expect(page.getByText(INTRO)).toHaveCount(0);
+});
+
 test('Settings returns to the Library tab and preserves its import draft', async ({ page }) => {
   await page.goto('/');
   await openYourList(page);
@@ -42,6 +50,30 @@ test.describe('First visit', () => {
     await listButton(page).click();
     await expect(page.getByRole('searchbox', { name: 'Search films' })).toBeVisible();
     await expect(tip).toHaveCount(0);
+  });
+
+  test('the first ticket says what it is until a home country is chosen', async ({ page }) => {
+    await page.goto('/');
+    const intro = page.getByText(INTRO);
+    await expect(intro).toBeVisible();
+    await expect(page.getByText('Home country: Poland')).toBeVisible();
+    await page.getByRole('button', { name: 'Read the clue' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Change home country' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeFocused();
+    await page.getByRole('button', { name: 'Home country, Poland' }).click();
+    await page.getByRole('option', { name: 'Poland' }).click();
+    await settingsButton(page).click();
+    await expect(page.getByRole('button', { name: 'Read the clue' })).toBeVisible();
+    await expect(intro).toHaveCount(0);
+  });
+
+  test('later days open on the plain ticket', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('fftd.firstVisit', '2027-02-19'));
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Read the clue' })).toBeVisible();
+    await expect(page.getByText(INTRO)).toHaveCount(0);
   });
 
   test('a dated link opens directly on the shared film', async ({ page }) => {

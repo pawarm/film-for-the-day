@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dayButtonLabel,
   holidayLabel,
   kindLabel,
   longDate,
@@ -32,6 +33,32 @@ describe('labels', () => {
     expect(shortDayMonth(d, { year: 2027, month: 1, day: 1 })).toBe('30 Aug');
     expect(shortDayMonth(d, { year: 2026, month: 11, day: 26 })).toBe('30 Aug 2027');
     expect(longDate(d)).toBe('30 August 2027');
+  });
+});
+
+describe('dayButtonLabel', () => {
+  const thursday = { year: 2026, month: 12, day: 3 };
+
+  it('names only a day without a film', () => {
+    expect(dayButtonLabel(thursday, { isToday: false, hasFilm: true })).toBe(
+      'Thursday 3 December 2026'
+    );
+    expect(dayButtonLabel(thursday, { isToday: false, hasFilm: false })).toBe(
+      'Thursday 3 December 2026, no film'
+    );
+  });
+
+  it('puts today first', () => {
+    expect(dayButtonLabel(thursday, { isToday: true, hasFilm: true })).toBe(
+      'Thursday 3 December 2026, today'
+    );
+    expect(dayButtonLabel(thursday, { isToday: true, hasFilm: false })).toBe(
+      'Thursday 3 December 2026, today, no film'
+    );
+  });
+
+  it('says nothing about films when that is not known', () => {
+    expect(dayButtonLabel(thursday, { isToday: false })).toBe('Thursday 3 December 2026');
   });
 });
 

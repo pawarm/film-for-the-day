@@ -25,7 +25,9 @@ npm run refresh:collection   # fetch the collection's films and people from Wiki
 npm run build:collection     # rebuild lists/collection/ from data/cache/ and the curated overrides
 ```
 
-Edit `scripts/collection-films.ts` to curate the collection. Run `npm run suggest:collection -- --year 2027` to find candidates that address weak daily picks and uncovered occasions across the four home settings. Review the suggestions, add eligible films, then run `refresh:collection`, `build:collection`, and `report:schedule`. A confirmed story date can go in `data/overrides/story_dates.json`. The build checks release age, feature length (more than 40 minutes) and known ineligible genres. Curators also verify that each title is a film, including when a source has missing or inaccurate metadata. [Academy feature-length definition](https://www.oscars.org/oscars/rules-eligibility)
+Run `npx playwright install chromium` after a fresh install or a Playwright upgrade. Then run `npm run test:e2e` for the browser tests or `npm run test:e2e:ui` for the interactive runner. If Linux also needs system dependencies, run `npx playwright install --with-deps chromium`.
+
+Edit `scripts/collection-films.ts` to curate the collection. Give each film the English title it is widely known by, and put its own title in `originalTitle` when that differs; search and themed days still use it. Run `npm run suggest:collection -- --year 2027` to find candidates that address weak daily picks and uncovered occasions across the four home settings. Review the suggestions, add eligible films, then run `refresh:collection`, `build:collection`, and `report:schedule`. A confirmed story date can go in `data/overrides/story_dates.json`. The build checks release age, feature length (more than 40 minutes) and known ineligible genres. Curators also verify that each title is a film, including when a source has missing or inaccurate metadata. [Academy feature-length definition](https://www.oscars.org/oscars/rules-eligibility)
 
 ### Local ranking snapshots
 
@@ -47,11 +49,11 @@ Production is at [Film for the Day](https://pawarm.github.io/film-for-the-day/).
 
 One Pages workflow publishes both versions together. It runs on pushes to `main`, after successful CI for pushes to `development`, and on manual runs from `main`. It builds production from `main` and the preview from the latest successful development push.
 
-Run `npm run test:pwa` to build the preview and check its manifest and offline reload at `/development/`. The smoke test uses Playwright Chromium (`npx playwright install chromium`).
+Run `npm run test:pwa` to build the preview and check its manifest and offline reload at `/development/`. The smoke test uses the same Playwright Chromium install as the browser tests.
 
 ## Using the app
 
-The app suggests a home country from your browser language and time zone. You can change it in **Settings**. Open **Library → Add yours** to use your own film list.
+The app suggests a home country from your browser language and time zone. You can change it in **Settings**. Until you choose one, the sealed ticket on your first day says what the app does and names the suggested country, with a **Change** link to Settings. Open **Library → Add yours** to use your own film list.
 
 On the first visit each local day, **Read the clue** gives a hint about the recommendation. Select **Reveal the film** to open it, or use **Just show me** from the sealed ticket. The browser keeps the revealed film for the rest of the local day. Later visits, archive dates and links to specific films open the full card directly. Each card shows one film and its reason. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top. A dot marks days that have a film. Click the date to jump to today or browse up to a year back, starting no earlier than January 1, 2026.
 

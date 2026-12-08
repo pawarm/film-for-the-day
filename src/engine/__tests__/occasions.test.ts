@@ -116,6 +116,79 @@ describe('reasonSentence for a themed day', () => {
   });
 });
 
+describe('reasonSentence for a hand-written event', () => {
+  const titanic: ScoredReason = {
+    score: 10,
+    delta: 0,
+    kind: 'event',
+    confidence: 'high',
+    text: 'Titanic',
+    description: 'The Titanic sank in the early hours of 15 April 1912.',
+    source: 'wikipedia',
+    age: 114,
+  };
+
+  it('keeps its date and adds the anniversary as a sentence of its own', () => {
+    expect(reasonSentence(titanic)).toBe(
+      'The Titanic sank in the early hours of 15 April 1912. That was 114 years ago today.'
+    );
+    expect(reasonSentence(titanic, { isToday: false })).toBe(
+      'The Titanic sank in the early hours of 15 April 1912. That was 114 years ago on this day.'
+    );
+    expect(reasonSentence({ ...titanic, delta: -1 })).toBe(
+      'The Titanic sank in the early hours of 15 April 1912. That was 114 years ago.'
+    );
+    expect(reasonSentence({ ...titanic, age: 1 })).toBe(
+      'The Titanic sank in the early hours of 15 April 1912. That was a year ago today.'
+    );
+  });
+});
+
+describe('reasonSentence for a dated Wikidata subject', () => {
+  const subjectReason = (kind: string, label: string, when: string, age: number): ScoredReason => ({
+    score: 10,
+    delta: 0,
+    kind,
+    confidence: 'medium',
+    text: label,
+    description: `Wikidata subject / event: ${label} (${when}).`,
+    source: 'wikidata',
+    age,
+  });
+
+  it('says the film shows an event, and how long ago it happened', () => {
+    const death = subjectReason('event', 'death of Adolf Hitler', '30 April 1945', 81);
+    expect(reasonSentence(death)).toBe(
+      'The film shows the death of Adolf Hitler, which happened 81 years ago today.'
+    );
+    expect(reasonSentence(death, { isToday: false })).toBe(
+      'The film shows the death of Adolf Hitler, which happened 81 years ago on this day.'
+    );
+    expect(reasonSentence({ ...death, delta: 1 })).toBe(
+      'The film shows the death of Adolf Hitler, which happened 81 years ago.'
+    );
+  });
+
+  it('puts "the" only before labels that read as common nouns', () => {
+    const shows = (label: string) =>
+      reasonSentence(subjectReason('event', label, '5 November 1605', 0));
+    expect(shows('Gunpowder Plot')).toBe('The film shows the Gunpowder Plot.');
+    expect(shows('1980 Turkish coup d’état')).toBe('The film shows the 1980 Turkish coup d’état.');
+    expect(shows('Battle of Shiroyama')).toBe('The film shows the Battle of Shiroyama.');
+    expect(shows('The Troubles')).toBe('The film shows The Troubles.');
+    expect(shows('Kristallnacht')).toBe('The film shows Kristallnacht.');
+  });
+
+  it('sets the story during an event, or on a date with no other name', () => {
+    expect(
+      reasonSentence(subjectReason('story', 'September 11 attacks', '11 September 2001', 25))
+    ).toBe('Part of the story is set during the September 11 attacks.');
+    expect(reasonSentence(subjectReason('story', 'October 24, 1988', '24 October 1988', 38))).toBe(
+      'Part of the story takes place on 24 October 1988.'
+    );
+  });
+});
+
 describe('withCurrentCalendarNames', () => {
   it("gives an older list's calendar dates the day's name, not the old note", () => {
     const old = {

@@ -4,7 +4,7 @@ import { formatIsoDate, type CalDate } from '../engine/calendar';
 import { longDate, shortDayMonth } from '../engine/dateLabels';
 import type { PickResult } from '../engine/types';
 import { reasonClue, WILDCARD_REASON } from '../engine/wording';
-import { revealText } from '../interfaceText';
+import { revealText, welcomeText } from '../interfaceText';
 import { ShareLinks } from './ShareLinks';
 
 interface DailyRevealProps {
@@ -15,6 +15,8 @@ interface DailyRevealProps {
   onShowClues: () => void;
   onReveal: () => void;
   shareUrl?: string;
+  /** On a visitor's first day: what the app is, and the guessed home country to change. */
+  welcome?: { homeLabel?: string; onChangeHome: () => void };
 }
 
 export function DailyReveal({
@@ -25,6 +27,7 @@ export function DailyReveal({
   onShowClues,
   onReveal,
   shareUrl,
+  welcome,
 }: DailyRevealProps) {
   const clueHeading = useRef<HTMLHeadingElement>(null);
   const focusClues = useRef(false);
@@ -78,6 +81,26 @@ export function DailyReveal({
           {shortDayMonth(date)}
         </span>
       </button>
+      {/* After the ticket in the DOM, so Tab reaches the ticket first; it shows under the date. */}
+      {!showingClues && welcome && (
+        <div className="ticket-intro">
+          <p>{welcomeText.intro}</p>
+          {welcome.homeLabel && (
+            <p className="ticket-home">
+              {welcomeText.home(welcome.homeLabel)}
+              <span aria-hidden="true"> · </span>
+              <button
+                type="button"
+                className="card-link is-dim"
+                aria-label={welcomeText.changeHomeLabel}
+                onClick={welcome.onChangeHome}
+              >
+                {welcomeText.changeHome}
+              </button>
+            </p>
+          )}
+        </div>
+      )}
       {!showingClues && (
         <button type="button" className="card-link is-dim" onClick={onReveal}>
           {revealText.skip}

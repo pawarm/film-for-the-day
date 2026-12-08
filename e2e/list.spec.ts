@@ -14,7 +14,7 @@ test.describe('Films list', () => {
     await expect(filmRow(page, SAMPLE.network.title)).toBeVisible();
     await page.getByRole('tab', { name: 'Add yours' }).click();
     await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Remove' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Remove your list' })).toHaveCount(0);
   });
 
   test('L02 films tab lists the sample', async ({ page }) => {

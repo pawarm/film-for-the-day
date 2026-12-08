@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import collectionDates from '../../../lists/collection/dates.json';
 import { ListView } from '../ListView';
 import type { DatesDataset, TitleRecord } from '../../engine/types';
 import type { StoredList } from '../../engine/storage';
+import type { SuggestionFeedback } from '../../prefs';
 
 afterEach(cleanup);
 
@@ -78,5 +80,115 @@ describe('Film library', () => {
     } finally {
       window.matchMedia = original;
     }
+  });
+});
+
+describe('Hidden tab', () => {
+  function renderHidden(feedback: Record<string, SuggestionFeedback>) {
+    const onRemoveFeedback = vi.fn();
+    render(
+      <ListView
+        tab="hidden"
+        onTabChange={vi.fn()}
+        list={list}
+        titles={[]}
+        seenFilms={{}}
+        feedback={feedback}
+        onRemoveFeedback={onRemoveFeedback}
+        onMarkUnseen={vi.fn()}
+        homeRegion="PL"
+        onShowCard={vi.fn()}
+        includeCollection={true}
+        onIncludeCollectionChange={vi.fn()}
+        onListBuilt={vi.fn(async () => {})}
+        onListChanged={vi.fn(async () => {})}
+        onInspect={vi.fn()}
+      />
+    );
+    return onRemoveFeedback;
+  }
+
+  it('counts hidden films in its tab, leaving liked ones out', () => {
+    const onRemoveFeedback = renderHidden({
+      tt0120689: { title: 'The Green Mile', choice: 'dismissed' },
+      tt0111161: { title: 'The Shawshank Redemption', choice: 'liked' },
+    });
+    expect(screen.getByRole('tab', { name: 'Hidden (1)' })).toBeTruthy();
+    expect(screen.queryByText(/You haven’t hidden any films/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Unhide The Green Mile' }));
+    expect(onRemoveFeedback).toHaveBeenCalledWith('tt0120689');
+    expect(screen.queryByRole('button', { name: 'Unhide The Shawshank Redemption' })).toBeNull();
+  });
+
+  it('says how to hide a film when nothing is hidden', () => {
+    renderHidden({});
+    expect(screen.getByRole('tab', { name: 'Hidden (0)' })).toBeTruthy();
+    expect(screen.getByText(/You haven’t hidden any films/).textContent).toBe(
+      'You haven’t hidden any films. Use Hide on a film to keep it out of your picks.'
+    );
+    expect(screen.queryByRole('list')).toBeNull();
+  });
+});
+
+describe('Removing a row keeps keyboard focus in the list', () => {
+  function Library({
+    tab,
+    hidden = {},
+    seen = {},
+  }: {
+    tab: 'hidden' | 'seen';
+    hidden?: Record<string, SuggestionFeedback>;
+    seen?: Record<string, string>;
+  }) {
+    const [feedback, setFeedback] = useState(hidden);
+    const [seenFilms, setSeenFilms] = useState(seen);
+    const without = <T,>(record: Record<string, T>, id: string) =>
+      Object.fromEntries(Object.entries(record).filter(([key]) => key !== id));
+    return (
+      <ListView
+        tab={tab}
+        onTabChange={vi.fn()}
+        list={list}
+        titles={[]}
+        seenFilms={seenFilms}
+        feedback={feedback}
+        onRemoveFeedback={(id) => setFeedback((current) => without(current, id))}
+        onMarkUnseen={(id) => setSeenFilms((current) => without(current, id))}
+        homeRegion="PL"
+        onShowCard={vi.fn()}
+        includeCollection={true}
+        onIncludeCollectionChange={vi.fn()}
+        onListBuilt={vi.fn(async () => {})}
+        onListChanged={vi.fn(async () => {})}
+        onInspect={vi.fn()}
+      />
+    );
+  }
+
+  const hide = (title: string): SuggestionFeedback => ({ title, choice: 'dismissed' });
+
+  it('moves to the next Unhide, then the one before, then the panel', () => {
+    render(
+      <Library
+        tab="hidden"
+        hidden={{ a: hide('Alien'), b: hide('Brazil'), c: hide('Casablanca') }}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Unhide Brazil' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Unhide Casablanca' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Unhide Casablanca' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Unhide Alien' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Unhide Alien' }));
+    expect(document.activeElement).toBe(screen.getByRole('tabpanel', { name: 'Hidden (0)' }));
+  });
+
+  it('moves to the next Remove from Watched, then the panel', () => {
+    render(<Library tab="seen" seen={{ a: 'Alien', b: 'Brazil' }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Alien from Watched' }));
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Remove Brazil from Watched' })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Brazil from Watched' }));
+    expect(document.activeElement).toBe(screen.getByRole('tabpanel', { name: 'Watched (0)' }));
   });
 });

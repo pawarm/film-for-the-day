@@ -166,9 +166,13 @@ textarea {
   gap: 0.75rem;
 }
 
-.topbar-list {
+/* Every control in the bar is a 44px-tall target, centred on one line. */
+.topbar > .text-btn,
+.date-switch > .text-btn,
+.topbar-side > .text-btn {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
 }
 
 .topbar-side > .topbar-settings {
@@ -203,13 +207,6 @@ textarea {
     flex-wrap: nowrap;
   }
 
-  .date-switch > .text-btn,
-  .topbar-side > .text-btn {
-    display: inline-flex;
-    align-items: center;
-    height: 2.25rem;
-  }
-
   .date-relative-when,
   .date-relative-separator {
     display: none;
@@ -234,12 +231,8 @@ textarea {
     margin-left: auto;
   }
 
-  .date-switch > .text-btn,
-  .topbar-side > .text-btn {
-    display: inline-flex;
-    align-items: center;
+  .date-switch > .text-btn {
     min-width: 0;
-    height: 2.25rem;
   }
 
   .topbar-side > .text-btn {
@@ -293,10 +286,6 @@ textarea {
   .topbar .topbar-date {
     gap: 0.25rem;
   }
-
-  .view-head .view-tabs {
-    column-gap: 0.6rem;
-  }
 }
 
 .app-shell:not(.is-card) .topbar {
@@ -346,7 +335,8 @@ textarea {
 .date-menu {
   position: absolute;
   z-index: 20;
-  top: calc(100% + 0.45rem);
+  /* From the date's centre line, not the bottom of its 44px tap area. */
+  top: calc(50% + 1rem);
   left: 0;
   /* A moderate step up from 17.5rem, so a day is an easier tap. On a narrow
      phone it stops at the screen edge. */
@@ -884,6 +874,32 @@ h1.ticket-date,
 }
 
 .daily-reveal > .card-link {
+  min-height: 44px;
+}
+
+/* A first visit: what the ticket is, set close under the date. */
+.ticket-intro {
+  max-width: 60ch;
+  text-wrap: pretty;
+  margin-top: calc(-0.5 * clamp(1.25rem, 3.5vh, 2rem));
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.ticket-intro p {
+  margin: 0;
+}
+
+.ticket-intro .ticket-home {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.ticket-home .card-link {
   min-height: 44px;
 }
 
@@ -1493,12 +1509,12 @@ h1.ticket-date,
 }
 
 /* List view */
+/* Tabs on top, the tab's heading under them: the tabs never move between tabs. */
 .view-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
   margin-bottom: 1.25rem;
 }
 
@@ -1525,6 +1541,17 @@ h1.ticket-date,
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
+}
+
+/* Four tabs don't fit on one phone line: two even rows, rather than one left on its own. */
+@media (max-width: 30rem) {
+  .view-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: start;
+    align-self: stretch;
+    gap: 0 1rem;
+  }
 }
 
 /* Buttons & Inputs */

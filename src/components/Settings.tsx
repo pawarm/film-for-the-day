@@ -26,8 +26,8 @@ export function Settings({
       </h1>
       <section className="settings-row" aria-labelledby="region-heading">
         <div>
-          <h2 id="region-heading">Language and region</h2>
-          <p>Choose your home country for local film titles and recommendations.</p>
+          <h2 id="region-heading">Home country</h2>
+          <p>Decides which holidays and premieres count when picking the day’s film.</p>
         </div>
         <HomeSwitch homeRegion={homeRegion} onChange={onHomeRegionChange} />
       </section>

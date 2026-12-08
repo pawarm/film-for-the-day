@@ -23,19 +23,15 @@ import { withCurrentCalendarNames } from './engine/themed';
 import {
   collectionFilmsInRegion,
   readHomeRegion,
+  regionLabel,
   writeHomeRegion,
   type HomeRegion,
 } from './engine/region';
 import { COLLECTION_NAME, YOUR_LIST_LABEL } from './engine/storage';
 import { leadOf } from './cardContent';
+import { cardMode } from './cardMode';
 import { withoutSeries } from './engine/titleTypes';
-import {
-  isHomeScreenApp,
-  parseBootSearch,
-  liveShareSearch,
-  replaceShareSearch,
-  ticketSearch,
-} from './urlState';
+import { isHomeScreenApp, parseBootSearch, replaceShareSearch, ticketSearch } from './urlState';
 import { withViewTransition } from './viewTransition';
 import { useYourList } from './useYourList';
 import { readPref, writePref, type SuggestionFeedback } from './prefs';
@@ -162,6 +158,8 @@ export const App: React.FC = () => {
   /** The day the page opened on: the link's film leads only there. */
   const [bootIso] = useState(() => formatIsoDate(bootShare.date ?? today));
   const [homeRegion, setHomeRegion] = useState(readHomeRegion);
+  /** False while the home country is still a guess from the browser. */
+  const [homeChosen, setHomeChosen] = useState(() => Boolean(readPref('homeRegion')));
   const iso = formatIsoDate(selectedDate);
   const sharedTicketHome = visitingTicket && iso === bootIso ? bootShare.home : null;
   const displayHome = sharedTicketHome ?? homeRegion;
@@ -200,6 +198,7 @@ export const App: React.FC = () => {
   const selectHomeRegion = useCallback((region: HomeRegion) => {
     writeHomeRegion(region);
     setHomeRegion(region);
+    setHomeChosen(true);
     setVisitingTicket(false);
   }, []);
 
@@ -349,54 +348,45 @@ export const App: React.FC = () => {
     [watchedDays, getRecommendations]
   );
 
-  const linkedToday = Boolean(isToday && browsingLinkedFilm);
-  const showingCompletion = Boolean(completedDay && !sharedTicketHome && !browsingLinkedFilm);
-  const pinned =
-    isToday && openedFilm && !browsingLinkedFilm && !excludedFilms[openedFilm.pick.film.id]
-      ? openedFilm
-      : null;
-  const shownPicks = sharedTicketHome
-    ? ticketPick
-      ? [ticketPick]
-      : []
-    : showingCompletion
-      ? [completedDay.pick]
-      : pinned
-        ? [pinned.pick]
-        : orderedPicks;
-  const cardLead = leadOf(shownPicks);
-  const cardFilm = cardLead?.film;
-  const cardLeadId = cardFilm?.id ?? null;
-  const inspectedFilm =
-    view === 'card' && cardFilm?.id === inspectedId ? cardFilm : inspectedLibraryFilm;
-  const cardKey = `${showingCompletion ? 'watched' : sharedTicketHome || browsingLinkedFilm ? 'shared' : recommendationList.name}|${iso}|${displayHome}`;
   const ownSource = activeList.isBuiltin
     ? undefined
     : usingCollection
       ? COLLECTION_NAME
       : YOUR_LIST_LABEL;
-  const liveSource =
-    sharedTicketHome || (browsingLinkedFilm && cardLeadId !== ownLead?.film.id)
-      ? undefined
-      : ownSource;
-  const recommendationSource = pinned && !sharedTicketHome ? pinned.source : liveSource;
-  const shareHome = browsingLinkedFilm ? (bootShare.home ?? homeRegion) : displayHome;
-  const namedSearch = cardLead ? ticketSearch(selectedDate, shareHome, cardLead) : '';
-  const recommendationUrl = absoluteShareUrl(namedSearch || `?date=${iso}`);
-  const sealedSearch =
-    sharedTicketHome || (activeList.isBuiltin && cardLeadId === collectionLead?.film.id)
-      ? ticketSearch(selectedDate, displayHome)
-      : '';
-
-  const liveSearch = sharedTicketHome
-    ? sealedSearch
-    : browsingLinkedFilm
-      ? namedSearch
-      : liveShareSearch(
-          selectedDate,
-          today,
-          showingCompletion ? (cardLeadId ?? undefined) : undefined
-        );
+  const card = cardMode({
+    date: selectedDate,
+    today,
+    homeRegion,
+    ticketHome: sharedTicketHome,
+    ticketPick,
+    completedDay,
+    browsingLinkedFilm: Boolean(browsingLinkedFilm),
+    linkHome: bootShare.home,
+    openedFilm,
+    excludedFilms,
+    picks: orderedPicks,
+    ownLeadId: ownLead?.film.id,
+    listName: recommendationList.name,
+    listSource: ownSource,
+    onCollection: Boolean(activeList.isBuiltin),
+    collectionLeadId: collectionLead?.film.id,
+  });
+  const {
+    picks: shownPicks,
+    lead: cardLead,
+    pinned,
+    showingCompletion,
+    linkedToday,
+    key: cardKey,
+    source: recommendationSource,
+    sealedSearch,
+    addressSearch: liveSearch,
+  } = card;
+  const cardFilm = cardLead?.film;
+  const cardLeadId = cardFilm?.id ?? null;
+  const inspectedFilm =
+    view === 'card' && cardFilm?.id === inspectedId ? cardFilm : inspectedLibraryFilm;
+  const recommendationUrl = absoluteShareUrl(card.shareSearch);
   useEffect(() => {
     if (waitingForList) return;
     const sync = () => replaceShareSearch(window.location, window.history, liveSearch);
@@ -693,10 +683,19 @@ export const App: React.FC = () => {
     });
   };
 
+  const openSettings = () => {
+    if (view === 'settings') return;
+    settingsFrom.current = view;
+    navigate('settings');
+  };
+
   const closeSettings = useCallback(() => {
     navigate(settingsFrom.current, true);
     shellRef.current?.querySelector<HTMLElement>('#settings-toggle')?.focus();
   }, [navigate]);
+
+  // A new visitor's first sealed ticket says what this is, until they pick a home country.
+  const showWelcome = isToday && firstVisit === todayIso && !complete && !homeChosen;
 
   const modalOpen = inspectedFilm !== null;
   useEffect(() => {
@@ -744,7 +743,7 @@ export const App: React.FC = () => {
         today={today}
         daysFromToday={daysFromToday}
         onPickDate={selectDate}
-        hasMatch={hasMatch}
+        hasMatch={waitingForList ? undefined : hasMatch}
         onBackToToday={() => selectDate(todayCalDate())}
         onToggleView={() => {
           setShowImportNotice(false);
@@ -755,10 +754,7 @@ export const App: React.FC = () => {
         onToggleSettings={() => {
           if (modalOpen) return;
           if (view === 'settings') closeSettings();
-          else {
-            settingsFrom.current = view;
-            navigate('settings');
-          }
+          else openSettings();
         }}
       />
 
@@ -768,7 +764,7 @@ export const App: React.FC = () => {
           today={today}
           active={!isToday && !waitingForList}
           showOnPhone={homeScreen}
-          hasMatch={waitingForList ? () => false : hasMatch}
+          hasMatch={waitingForList ? undefined : hasMatch}
           onSelect={selectDate}
         />
       )}
@@ -794,6 +790,15 @@ export const App: React.FC = () => {
               onShowClues={() => withViewTransition('clue', () => setClueTicket(ticketKey))}
               onReveal={revealFilm}
               shareUrl={sealedSearch ? absoluteShareUrl(sealedSearch) : undefined}
+              welcome={
+                showWelcome
+                  ? {
+                      // A friend's ticket is for their home, so leave ours out of it.
+                      homeLabel: sharedTicketHome ? undefined : regionLabel(homeRegion),
+                      onChangeHome: openSettings,
+                    }
+                  : undefined
+              }
             />
           ) : (
             <TitleCard

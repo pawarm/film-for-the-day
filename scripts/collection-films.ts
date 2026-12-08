@@ -1,7 +1,10 @@
 /** Curated films in pick order. Update with suggest:collection, refresh:collection and build:collection. */
 export const COLLECTION: Array<{
   id: string;
+  /** The title shown on the card: the English one where a film is widely known by it. */
   title: string;
+  /** The film's own title when it differs from title. Search and themed days still use it. */
+  originalTitle?: string;
   year: number;
   runtimeMinutes: number;
   polishOnly?: true;
@@ -347,7 +350,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt1675434',
-    title: 'Intouchables',
+    title: 'The Intouchables',
+    originalTitle: 'Intouchables',
     year: 2011,
     letterboxd: 'the-intouchables',
     runtimeMinutes: 112,
@@ -397,7 +401,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt5311514',
-    title: 'Kimi no na wa.',
+    title: 'Your Name.',
+    originalTitle: 'Kimi no na wa.',
     year: 2016,
     letterboxd: 'your-name',
     runtimeMinutes: 107,
@@ -491,7 +496,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0087843',
-    title: "C'era una volta in America",
+    title: 'Once Upon a Time in America',
+    originalTitle: "C'era una volta in America",
     year: 1984,
     letterboxd: 'once-upon-a-time-in-america',
     runtimeMinutes: 229,
@@ -748,7 +754,8 @@ export const COLLECTION: Array<{
   { id: 'tt0112641', title: 'Casino', year: 1995, letterboxd: 'casino', runtimeMinutes: 178 },
   {
     id: 'tt5323662',
-    title: 'Koe no katachi',
+    title: 'A Silent Voice',
+    originalTitle: 'Koe no katachi',
     year: 2016,
     letterboxd: 'a-silent-voice-the-movie',
     runtimeMinutes: 130,
@@ -858,7 +865,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0052572',
-    title: 'Apur Sansar',
+    title: 'The World of Apu',
+    originalTitle: 'Apur Sansar',
     year: 1959,
     letterboxd: 'apur-sansar',
     runtimeMinutes: 101,
@@ -1152,7 +1160,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0096283',
-    title: 'Tonari no Totoro',
+    title: 'My Neighbor Totoro',
+    originalTitle: 'Tonari no Totoro',
     year: 1988,
     letterboxd: 'my-neighbor-totoro',
     runtimeMinutes: 86,
@@ -1166,7 +1175,7 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt2576852',
-    title: 'The Tale of The Princess Kaguya',
+    title: 'The Tale of the Princess Kaguya',
     year: 2013,
     letterboxd: 'the-tale-of-the-princess-kaguya',
     runtimeMinutes: 137,
@@ -1309,7 +1318,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt3745620',
-    title: 'Bogowie',
+    title: 'Gods',
+    originalTitle: 'Bogowie',
     year: 2014,
     letterboxd: 'gods-2014',
     runtimeMinutes: 112,
@@ -1418,11 +1428,19 @@ export const COLLECTION: Array<{
     polishOnly: true,
   },
 
-  { id: 'tt4857264', title: 'Contratiempo', year: 2016, runtimeMinutes: 106, polishOnly: true },
+  {
+    id: 'tt4857264',
+    title: 'The Invisible Guest',
+    originalTitle: 'Contratiempo',
+    year: 2016,
+    runtimeMinutes: 106,
+    polishOnly: true,
+  },
   { id: 'tt0079944', title: 'Stalker', year: 1979, letterboxd: 'stalker', runtimeMinutes: 163 },
   {
     id: 'tt0065908',
-    title: 'Jak rozpętałem drugą wojnę światową',
+    title: 'How I Unleashed World War II',
+    originalTitle: 'Jak rozpętałem drugą wojnę światową',
     year: 1969,
     letterboxd: 'how-i-unleashed-world-war-ii-part-i-the-escape',
     runtimeMinutes: 224,
@@ -1448,7 +1466,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0372824',
-    title: 'Les choristes',
+    title: 'The Chorus',
+    originalTitle: 'Les choristes',
     year: 2004,
     letterboxd: 'the-chorus',
     runtimeMinutes: 93,
@@ -1464,7 +1483,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt1924396',
-    title: 'La migliore offerta',
+    title: 'The Best Offer',
+    originalTitle: 'La migliore offerta',
     year: 2013,
     letterboxd: 'the-best-offer',
     runtimeMinutes: 124,
@@ -1581,7 +1601,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0330243',
-    title: 'Dzień świra',
+    title: 'Day of the Wacko',
+    originalTitle: 'Dzień świra',
     year: 2002,
     letterboxd: 'day-of-the-wacko',
     runtimeMinutes: 93,
@@ -1691,7 +1712,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0211915',
-    title: "Le fabuleux destin d'Amélie Poulain",
+    title: 'Amélie',
+    originalTitle: "Le fabuleux destin d'Amélie Poulain",
     year: 2001,
     letterboxd: 'amelie',
     runtimeMinutes: 122,
@@ -1759,7 +1781,8 @@ export const COLLECTION: Array<{
 
   {
     id: 'tt0088083',
-    title: 'Seksmisja',
+    title: 'Sexmission',
+    originalTitle: 'Seksmisja',
     year: 1983,
     letterboxd: 'sexmission',
     runtimeMinutes: 116,
@@ -1767,7 +1790,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0082755',
-    title: 'Miś',
+    title: 'Teddy Bear',
+    originalTitle: 'Miś',
     year: 1980,
     letterboxd: 'teddy-bear-1981',
     runtimeMinutes: 111,
@@ -1791,7 +1815,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0363163',
-    title: 'Der Untergang',
+    title: 'Downfall',
+    originalTitle: 'Der Untergang',
     year: 2004,
     letterboxd: 'downfall',
     runtimeMinutes: 156,
@@ -1837,7 +1862,14 @@ export const COLLECTION: Array<{
     letterboxd: 'perfect-days-2023',
     runtimeMinutes: 123,
   },
-  { id: 'tt0084548', title: 'Przesłuchanie', year: 1982, runtimeMinutes: 111, polishOnly: true },
+  {
+    id: 'tt0084548',
+    title: 'Interrogation',
+    originalTitle: 'Przesłuchanie',
+    year: 1982,
+    runtimeMinutes: 111,
+    polishOnly: true,
+  },
   {
     id: 'tt0107290',
     title: 'Jurassic Park',
@@ -1992,7 +2024,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt2991224',
-    title: 'Mandariinid',
+    title: 'Tangerines',
+    originalTitle: 'Mandariinid',
     year: 2013,
     letterboxd: 'tangerines',
     runtimeMinutes: 87,
@@ -2032,7 +2065,8 @@ export const COLLECTION: Array<{
   { id: 'tt0072443', title: 'Mirror', year: 1975, letterboxd: 'mirror', runtimeMinutes: 108 },
   {
     id: 'tt0457430',
-    title: 'El laberinto del fauno',
+    title: "Pan's Labyrinth",
+    originalTitle: 'El laberinto del fauno',
     year: 2006,
     letterboxd: 'pans-labyrinth',
     runtimeMinutes: 119,
@@ -2063,7 +2097,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt2043979',
-    title: 'Róża',
+    title: 'Rose',
+    originalTitle: 'Róża',
     year: 2011,
     letterboxd: 'rose-2011',
     runtimeMinutes: 90,
@@ -2130,7 +2165,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0381637',
-    title: 'Symetria',
+    title: 'Symmetry',
+    originalTitle: 'Symetria',
     year: 2003,
     letterboxd: 'symmetry',
     runtimeMinutes: 99,
@@ -2186,7 +2222,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0095468',
-    title: 'Krótki film o zabijaniu',
+    title: 'A Short Film About Killing',
+    originalTitle: 'Krótki film o zabijaniu',
     year: 1987,
     letterboxd: 'a-short-film-about-killing',
     runtimeMinutes: 84,
@@ -2230,7 +2267,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0346336',
-    title: 'La meglio gioventù',
+    title: 'The Best of Youth',
+    originalTitle: 'La meglio gioventù',
     year: 2003,
     letterboxd: 'the-best-of-youth',
     runtimeMinutes: 374,
@@ -2267,7 +2305,14 @@ export const COLLECTION: Array<{
     letterboxd: 'the-400-blows',
     runtimeMinutes: 99,
   },
-  { id: 'tt0042876', title: 'Rashômon', year: 1950, letterboxd: 'rashomon', runtimeMinutes: 88 },
+  {
+    id: 'tt0042876',
+    title: 'Rashomon',
+    originalTitle: 'Rashômon',
+    year: 1950,
+    letterboxd: 'rashomon',
+    runtimeMinutes: 88,
+  },
 
   {
     id: 'tt0421715',
@@ -2292,7 +2337,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0091605',
-    title: 'Der Name der Rose',
+    title: 'The Name of the Rose',
+    originalTitle: 'Der Name der Rose',
     year: 1986,
     letterboxd: 'the-name-of-the-rose',
     runtimeMinutes: 131,
@@ -2352,7 +2398,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0118849',
-    title: 'Bacheha-ye aseman',
+    title: 'Children of Heaven',
+    originalTitle: 'Bacheha-ye aseman',
     year: 1997,
     letterboxd: 'children-of-heaven',
     runtimeMinutes: 89,
@@ -2430,7 +2477,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt10651230',
-    title: 'Chłopi',
+    title: 'The Peasants',
+    originalTitle: 'Chłopi',
     year: 2023,
     letterboxd: 'the-peasants-2023',
     runtimeMinutes: 114,
@@ -2504,7 +2552,8 @@ export const COLLECTION: Array<{
 
   {
     id: 'tt0072446',
-    title: 'Ziemia obiecana',
+    title: 'The Promised Land',
+    originalTitle: 'Ziemia obiecana',
     year: 1974,
     letterboxd: 'the-promised-land-1975',
     runtimeMinutes: 179,
@@ -2576,7 +2625,14 @@ export const COLLECTION: Array<{
     letterboxd: 'a-matter-of-life-and-death',
     runtimeMinutes: 108,
   },
-  { id: 'tt0113568', title: 'Kōkaku Kidōtai', year: 1995, runtimeMinutes: 79, polishOnly: true },
+  {
+    id: 'tt0113568',
+    title: 'Ghost in the Shell',
+    originalTitle: 'Kōkaku Kidōtai',
+    year: 1995,
+    runtimeMinutes: 79,
+    polishOnly: true,
+  },
   {
     id: 'tt0110148',
     title: 'Interview with the Vampire: The Vampire Chronicles',
@@ -2587,7 +2643,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt3011894',
-    title: 'Relatos salvajes',
+    title: 'Wild Tales',
+    originalTitle: 'Relatos salvajes',
     year: 2014,
     letterboxd: 'wild-tales',
     runtimeMinutes: 122,
@@ -2607,10 +2664,18 @@ export const COLLECTION: Array<{
     letterboxd: 'tokyo-godfathers',
     runtimeMinutes: 93,
   },
-  { id: 'tt0084549', title: 'Przypadek', year: 1981, runtimeMinutes: 114, polishOnly: true },
+  {
+    id: 'tt0084549',
+    title: 'Blind Chance',
+    originalTitle: 'Przypadek',
+    year: 1981,
+    runtimeMinutes: 114,
+    polishOnly: true,
+  },
   {
     id: 'tt1220719',
-    title: 'Yip Man',
+    title: 'Ip Man',
+    originalTitle: 'Yip Man',
     year: 2008,
     letterboxd: 'ip-man',
     runtimeMinutes: 106,
@@ -2669,7 +2734,8 @@ export const COLLECTION: Array<{
 
   {
     id: 'tt0053176',
-    title: 'Pociąg',
+    title: 'Night Train',
+    originalTitle: 'Pociąg',
     year: 1959,
     letterboxd: 'night-train',
     runtimeMinutes: 99,
@@ -2868,7 +2934,14 @@ export const COLLECTION: Array<{
     letterboxd: 'the-exorcist',
     runtimeMinutes: 122,
   },
-  { id: 'tt0417397', title: '9 rota', year: 2005, runtimeMinutes: 130, polishOnly: true },
+  {
+    id: 'tt0417397',
+    title: 'The 9th Company',
+    originalTitle: '9 rota',
+    year: 2005,
+    runtimeMinutes: 130,
+    polishOnly: true,
+  },
   {
     id: 'tt0061065',
     title: 'The Face of Another',
@@ -2932,7 +3005,8 @@ export const COLLECTION: Array<{
 
   {
     id: 'tt8649186',
-    title: 'Boże Ciało',
+    title: 'Corpus Christi',
+    originalTitle: 'Boże Ciało',
     year: 2019,
     letterboxd: 'corpus-christi-2019',
     runtimeMinutes: 115,
@@ -2956,7 +3030,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0084953',
-    title: 'Znachor',
+    title: 'The Quack',
+    originalTitle: 'Znachor',
     year: 1981,
     letterboxd: 'the-quack',
     runtimeMinutes: 128,
@@ -2964,7 +3039,8 @@ export const COLLECTION: Array<{
   },
   {
     id: 'tt0476735',
-    title: 'Babam ve Oglum',
+    title: 'My Father and My Son',
+    originalTitle: 'Babam ve Oglum',
     year: 2005,
     letterboxd: 'my-father-and-my-son',
     runtimeMinutes: 112,
