@@ -44,20 +44,40 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # A development push redeploys main as it is. Skip its tests when this main
+      # revision already passed them in its own deploy; otherwise test it again.
+      - name: Check whether this main revision already passed
+        id: main
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          passed=$(gh api --method GET "repos/${GITHUB_REPOSITORY}/actions/workflows/deploy.yml/runs" \
+            -f branch=main -f event=push -f head_sha="$sha" -f status=success -F per_page=1 \
+            --jq '.total_count' || echo 0)
+          if [[ "${passed:-0}" -gt 0 ]]; then
+            echo "::notice::main ${sha:0:7} already passed its tests; skipping them."
+            echo "tested=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Run unit tests
+        if: steps.main.outputs.tested != 'true'
         run: npm test
 
       - name: Build static SPA
         run: npm run build
 
       - name: Install Playwright Chromium
+        if: steps.main.outputs.tested != 'true'
         run: npx playwright install --with-deps chromium
 
       - name: Run Playwright tests
+        if: steps.main.outputs.tested != 'true'
         run: npm run test:e2e
 
       - name: Prepare Playwright HTML report
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.main.outputs.tested != 'true' }}
         run: |
           if [ -f playwright-report/index.html ]; then
             cp playwright-report/index.html playwright-report.html
@@ -65,7 +85,7 @@ jobs:
 
       - name: Upload Playwright HTML report
         uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.main.outputs.tested != 'true' }}
         with:
           path: playwright-report.html
           archive: false
