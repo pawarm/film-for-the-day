@@ -1986,25 +1986,14 @@ h1.ticket-date,
   outline: none;
 }
 
-/* iOS overlays light status icons in standalone mode. Paint their background
-   above both page and sheet content, and keep both below the status bar. */
-@supports (-webkit-touch-callout: none) {
-  @media (display-mode: standalone) {
-    html::before {
-      content: '';
-      position: fixed;
-      inset: 0 0 auto;
-      height: env(safe-area-inset-top, 0px);
-      background: #0b2533;
-      z-index: 101;
-      pointer-events: none;
-    }
+/* Match the native status bar to the page and give its edge room even when
+   iOS reserves the status bar outside the viewport and reports a zero inset. */
+html[data-ios-standalone] {
+  background-color: var(--bg);
+}
 
-    .app-shell,
-    .sheet {
-      padding-top: env(safe-area-inset-top, 0px);
-    }
-  }
+[data-ios-standalone] :is(.app-shell, .sheet) {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
 }
 
 /* Keep the toolbar anchored as pages pass beneath it. The sheet has its own layer

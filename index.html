@@ -7,6 +7,8 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf4e3" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b2533" />
     <script>
+      if (navigator.standalone) document.documentElement.setAttribute('data-ios-standalone', '');
+
       // A theme picked by hand, set before the first paint so the page doesn't flash.
       try {
         var prefix = '%MODE%' === 'pages-preview' ? 'fftd-dev.' : 'fftd.';
@@ -24,7 +26,6 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Film for the Day" />
     <meta

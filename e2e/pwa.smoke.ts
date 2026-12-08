@@ -10,6 +10,7 @@ test('the development PWA loads its manifest and reopens offline', async ({
   await page.goto(`/development/?date=${SAMPLE.networkDate}`);
   const film = page.getByRole('heading', { name: SAMPLE.network.title, exact: true });
   await expect(film).toBeVisible();
+  await expect(page.locator('.app-shell')).toHaveCSS('padding-top', '0px');
 
   const manifestLink = page.locator('link[rel="manifest"]');
   await expect(manifestLink).toHaveAttribute('href', /.+/);
@@ -38,4 +39,15 @@ test('the development PWA loads its manifest and reopens offline', async ({
   const navigation = await page.reload();
   expect(navigation?.fromServiceWorker()).toBe(true);
   await expect(film).toBeVisible();
+});
+
+test('the installed iOS layout keeps a gap even with a zero top inset', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'standalone', { value: true });
+  });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/development/');
+
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(250, 244, 227)');
+  await expect(page.locator('.app-shell')).toHaveCSS('padding-top', '12px');
 });
