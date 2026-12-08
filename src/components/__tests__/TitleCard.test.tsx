@@ -291,16 +291,11 @@ describe('Share', () => {
     }
   }
 
-  function follows(earlier: HTMLElement, later: HTMLElement) {
-    return (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-  }
-
-  it('offers Share ahead of Copy link when the browser can share', () => {
+  it('offers only Share when the browser can share', () => {
     allowShare(vi.fn());
     renderCard([pick('Heat')]);
-    const share = screen.getByRole('button', { name: 'Share film' });
-    const copy = screen.getByRole('button', { name: 'Copy film link' });
-    expect(follows(share, copy)).toBe(true);
+    expect(screen.getByRole('button', { name: 'Share film' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Copy film link' })).toBeNull();
   });
 
   it('stays hidden when the browser refuses this link', () => {
@@ -331,7 +326,8 @@ describe('Share', () => {
       text: 'Tonight we’re watching Heat.',
       url: 'https://example.test',
     });
-    expect(screen.getByRole('button', { name: 'Copy film link' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Share film' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Copy film link' })).toBeNull();
   });
 
   it('leaves the row alone when the sheet is dismissed', async () => {
@@ -346,7 +342,8 @@ describe('Share', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Share film' }));
     });
     expect(writeText).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Copy film link' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Share film' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Copy film link' })).toBeNull();
   });
 
   it('says so next to Copy link when the clipboard refuses', async () => {
@@ -379,7 +376,7 @@ describe('Share', () => {
     allowShare(vi.fn());
     renderCard([pick('Heat')], false);
     expect(screen.getByRole('button', { name: 'Share film' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Copy film link' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Copy film link' })).toBeNull();
   });
 });
 

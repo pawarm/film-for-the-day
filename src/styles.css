@@ -1117,7 +1117,7 @@ p.ticket-date {
   color: var(--text-muted);
 }
 
-/* IMDb, Letterboxd, Filmweb, share and copy sit on their own row, under the credits. */
+/* Sharing and film references sit below the credits. */
 .card-links {
   display: flex;
   flex-wrap: wrap;
@@ -1183,35 +1183,24 @@ p.ticket-date {
 }
 
 .film-external-link {
-  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 0.4rem;
+  text-decoration: none;
 }
 
-.service-label[data-service='IMDb'] {
-  padding: 0.08em 0.28em;
-  border-radius: 0.2em;
-  background: #f5c518;
-  color: #141414;
-  font-family: var(--font-sans);
-  font-weight: 700;
+.film-external-link:is(:hover, :focus-visible) {
+  background: var(--accent-soft);
 }
-.service-label[data-service='Letterboxd']::before {
-  content: '';
-  display: inline-block;
-  vertical-align: 0.02em;
-  width: 0.65em;
-  height: 0.65em;
-  margin-inline-end: 1.4em;
-  border-radius: 50%;
-  background: #ff8000;
-  box-shadow:
-    0.52em 0 #00c030,
-    1.04em 0 #40bcf4;
-}
-.external-link-icon {
-  display: inline-block;
-  width: 0.9em;
-  height: 0.9em;
-  vertical-align: -0.08em;
+
+.service-logo {
+  display: block;
+  width: 1.8rem;
+  height: 1.35rem;
+  object-fit: contain;
 }
 
 .card-link.is-accent {
@@ -1223,11 +1212,18 @@ p.ticket-date {
   color: var(--text-muted);
 }
 
-/* Share opens the system sheet. The padding is the tap target; the negative
-   margin keeps the word on the same line as the other links. */
-.card-link.is-share {
-  padding-block: 0.75rem;
-  margin-block: -0.75rem;
+.share-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.share-action svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
 }
 
 .card-actions {
@@ -2009,7 +2005,7 @@ p.ticket-date {
 .sheet-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  gap: 0.125rem;
 }
 
 .sheet-head {
@@ -2405,24 +2401,12 @@ p.ticket-date {
 .film-references {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  padding-inline-start: 1.25rem;
+  gap: 0.125rem;
+  padding-inline-start: 0.6rem;
   border-inline-start: 1px solid var(--border);
 }
-.film-references .card-link {
-  color: var(--text-muted);
-  text-decoration: none;
-}
-.film-references .card-link:is(:hover, :focus-visible) {
-  color: var(--accent);
-}
 @media (max-width: 32rem) {
-  .film-references {
-    width: 100%;
-    border: 0;
-    padding: 0;
-  }
   .film-tools {
-    row-gap: 0.85rem;
+    column-gap: 0.65rem;
   }
 }

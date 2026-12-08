@@ -10,7 +10,7 @@ export const revealText = {
 
 export const filmDetailText = {
   trailer: 'Trailer',
-};
+} as const;
 
 export const shareText = {
   appTitle: 'Film for the Day',

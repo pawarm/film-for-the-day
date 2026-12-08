@@ -18,7 +18,7 @@ test.describe('Card', () => {
       `https://letterboxd.com/imdb/${SAMPLE.network.id}/`
     );
     await expect(imdb).toHaveAttribute('target', '_blank');
-    await expect(imdb.locator('svg.external-link-icon')).toBeVisible();
+    await expect(imdb.locator('img.service-logo')).toBeVisible();
     await expect(letterboxd).toHaveAttribute('rel', 'noreferrer');
     await expect(page.getByRole('button', { name: 'Copy film link' })).toBeVisible();
   });

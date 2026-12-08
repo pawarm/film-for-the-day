@@ -2,7 +2,7 @@ import type { HomeRegion } from './region';
 import type { TitleRecord } from './types';
 
 export interface FilmLink {
-  label: string;
+  label: 'IMDb' | 'Letterboxd' | 'TMDB' | 'Filmweb' | 'Wikipedia';
   href: string;
 }
 
