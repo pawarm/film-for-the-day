@@ -16,15 +16,32 @@ import { expect, test } from './fixtures';
 test.describe('Navigation', () => {
   test('N01 day arrows change the card and the query', async ({ page }) => {
     await openCard(page);
+    const directions: string[] = [];
+    await page.exposeFunction('recordDayTransition', (direction: string) => {
+      directions.push(direction);
+    });
+    await page.evaluate(() => {
+      const root = document.documentElement;
+      const observer = new MutationObserver(() => {
+        const direction = root.dataset.swap;
+        if (direction?.startsWith('day-')) {
+          void (
+            window as Window & { recordDayTransition?: (value: string) => Promise<void> }
+          ).recordDayTransition?.(direction);
+        }
+      });
+      observer.observe(root, { attributeFilter: ['data-swap'] });
+    });
+
     await page.getByRole('button', { name: 'Next day' }).click();
     await expect(page).toHaveURL(/date=2026-11-28/);
     await expect(dateButton(page)).toContainText(shortDateLabel('2026-11-28'));
-    await expect(page.locator('main.card')).toHaveAttribute('data-day-direction', 'forward');
-    await expect(page.locator('main.card')).toHaveCSS('animation-name', 'card-day-in');
+    await expect.poll(() => directions).toEqual(['day-forward']);
+
     await page.getByRole('button', { name: 'Previous day' }).click();
     await expect(page).toHaveURL(/date=2026-11-27/);
     await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
-    await expect(page.locator('main.card')).toHaveAttribute('data-day-direction', 'backward');
+    await expect.poll(() => directions).toEqual(['day-forward', 'day-backward']);
   });
 
   test('N02 arrow keys change the day on the card', async ({ page }) => {
