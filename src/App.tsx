@@ -1,17 +1,9 @@
-import React, {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ListTab } from './components/ListView';
 import { DailyReveal } from './components/DailyReveal';
 import { DayNav } from './components/DayNav';
 import { DayStrip } from './components/DayStrip';
+import { FilmDetailModal } from './components/FilmDetailModal';
 import { TicketCountdown } from './components/TicketCountdown';
 import { CardSkeleton, TitleCard } from './components/TitleCard';
 import { Settings } from './components/Settings';
@@ -58,9 +50,6 @@ import { shareText } from './interfaceText';
 // The list page carries the list builder (CSV parsing, Wikidata): load it
 // only when someone opens it, so the title card starts quicker.
 const ListView = lazy(() => import('./components/ListView').then((m) => ({ default: m.ListView })));
-const FilmDetailModal = lazy(() =>
-  import('./components/FilmDetailModal').then((m) => ({ default: m.FilmDetailModal }))
-);
 
 type View = 'card' | 'list' | 'settings';
 
@@ -153,16 +142,7 @@ export const App: React.FC = () => {
   const sharedTicketHome = visitingTicket && iso === bootIso ? bootShare.home : null;
   const displayHome = sharedTicketHome ?? homeRegion;
   const shellRef = useRef<HTMLDivElement>(null);
-  const previousDate = useRef(selectedDate);
   const focusAfterEnablingSample = useRef(false);
-
-  useLayoutEffect(() => {
-    const delta = diffDays(selectedDate, previousDate.current);
-    previousDate.current = selectedDate;
-    if (delta === 0) return;
-    const card = shellRef.current?.querySelector<HTMLElement>('main.card');
-    if (card) card.dataset.dayDirection = delta > 0 ? 'forward' : 'backward';
-  }, [selectedDate]);
 
   useEffect(() => {
     const shell = shellRef.current;
@@ -434,6 +414,8 @@ export const App: React.FC = () => {
     cardLead &&
     !waitingForList;
   const ticketKey = `${iso}|${displayHome}|${cardLeadId}`;
+  const showingClues = clueTicket === ticketKey;
+  const cardStage = needsReveal ? (showingClues ? 'clues' : 'sealed') : 'film';
 
   useEffect(() => {
     if (
@@ -530,21 +512,34 @@ export const App: React.FC = () => {
     }
   };
 
-  const selectDate = useCallback((date: CalDate, filmId?: string) => {
+  const updateDate = useCallback((date: CalDate) => {
     const currentToday = todayCalDate();
-    if (!canBrowseDate(date, currentToday)) return;
     setVisitingTicket(false);
     setShowImportNotice(false);
     setLastSeen(null);
-    setSelectedFilm(filmId ?? null);
+    setSelectedFilm(null);
     setSelectedDate(diffDays(date, currentToday) === 0 ? null : date);
   }, []);
+
+  const selectDate = useCallback(
+    (date: CalDate, afterUpdate?: () => void) => {
+      if (!canBrowseDate(date, todayCalDate())) return;
+      const apply = () => {
+        updateDate(date);
+        afterUpdate?.();
+      };
+      const delta = diffDays(date, selectedDate);
+      if (delta === 0) apply();
+      else withViewTransition(delta < 0 ? 'day-backward' : 'day-forward', apply);
+    },
+    [selectedDate, updateDate]
+  );
 
   const resetReveal = () => {
     reset();
     setClueTicket(null);
     setTicketOpened(false);
-    selectDate(today);
+    updateDate(today);
     setView('card');
     window.requestAnimationFrame(() => {
       shellRef.current?.querySelector<HTMLElement>('.daily-reveal-button')?.focus();
@@ -673,7 +668,13 @@ export const App: React.FC = () => {
   return (
     <div
       ref={shellRef}
-      className={`app-shell ${view === 'card' ? 'is-card' : ''} ${(isToday && revealed) || (sharedTicketHome && ticketOpened) ? 'is-revealed' : ''}`}
+      style={
+        {
+          '--card-snapshot': `card-${iso}-${cardStage}`,
+          '--ticket-snapshot': `ticket-${cardStage}`,
+        } as React.CSSProperties
+      }
+      className={`app-shell ${view === 'card' ? 'is-card' : ''}`}
     >
       <Topbar
         view={view}
@@ -727,8 +728,8 @@ export const App: React.FC = () => {
               date={selectedDate}
               isToday={isToday}
               pick={cardLead}
-              showingClues={clueTicket === ticketKey}
-              onShowClues={() => setClueTicket(ticketKey)}
+              showingClues={showingClues}
+              onShowClues={() => withViewTransition('reveal', () => setClueTicket(ticketKey))}
               onReveal={revealFilm}
               shareUrl={sealedSearch ? absoluteShareUrl(sealedSearch) : undefined}
             />
@@ -757,13 +758,14 @@ export const App: React.FC = () => {
                   ? {
                       label: shareText.goToTonight,
                       onClick: () => {
-                        selectDate(todayCalDate());
-                        window.requestAnimationFrame(() => {
-                          shellRef.current
-                            ?.querySelector<HTMLElement>(
-                              'main.card .daily-reveal-button, main.card .card-title'
-                            )
-                            ?.focus({ preventScroll: true });
+                        selectDate(todayCalDate(), () => {
+                          window.requestAnimationFrame(() => {
+                            shellRef.current
+                              ?.querySelector<HTMLElement>(
+                                'main.card .daily-reveal-button, main.card .card-title'
+                              )
+                              ?.focus({ preventScroll: true });
+                          });
                         });
                       },
                     }
@@ -831,13 +833,11 @@ export const App: React.FC = () => {
       )}
 
       {inspectedFilm && (
-        <Suspense fallback={null}>
-          <FilmDetailModal
-            film={inspectedFilm}
-            homeRegion={view === 'card' ? displayHome : homeRegion}
-            onClose={closeFilmDetails}
-          />
-        </Suspense>
+        <FilmDetailModal
+          film={inspectedFilm}
+          homeRegion={view === 'card' ? displayHome : homeRegion}
+          onClose={closeFilmDetails}
+        />
       )}
     </div>
   );

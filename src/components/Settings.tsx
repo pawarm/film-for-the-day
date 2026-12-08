@@ -17,7 +17,7 @@ export function Settings({
   onResetReveal,
 }: SettingsProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => titleRef.current?.focus(), []);
+  useEffect(() => titleRef.current?.focus({ preventScroll: true }), []);
 
   return (
     <main className="settings-page" aria-labelledby="settings-heading">

@@ -38,7 +38,7 @@ export function DailyReveal({
   const focusClues = useRef(false);
   useLayoutEffect(() => {
     if (showingClues && focusClues.current) {
-      clueHeading.current?.focus();
+      clueHeading.current?.focus({ preventScroll: true });
       focusClues.current = false;
     }
   }, [showingClues]);
