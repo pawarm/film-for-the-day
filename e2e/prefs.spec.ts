@@ -1,4 +1,4 @@
-import { openCard, SAMPLE } from './app';
+import { openCard, settingsButton, SAMPLE } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Home and theme', () => {
@@ -15,6 +15,7 @@ test.describe('Home and theme', () => {
         test(`H01 defaults to ${country}`, async ({ page }) => {
           await page.goto('/');
           await expect(page.getByRole('button', { name: 'Read the clue' })).toBeVisible();
+          await settingsButton(page).click();
           await page.getByRole('button', { name: `Home country, ${country}` }).click();
           await expect(page.getByRole('option', { name: country })).toHaveAttribute(
             'aria-selected',
@@ -30,14 +31,17 @@ test.describe('Home and theme', () => {
     await expect(page.getByRole('heading', { name: 'Big', exact: true })).toBeVisible();
     await expect(page.locator('.card-reason')).toContainText(/St\. Andrew/);
 
+    await settingsButton(page).click();
     await page.getByRole('button', { name: /^Home country/ }).click();
     await page.getByRole('option', { name: 'United States' }).click();
+    await settingsButton(page).click();
     await expect(page.getByRole('heading', { name: 'Big', exact: true })).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fargo');
   });
 
   test('H03 Escape and a click outside close the home menu', async ({ page }) => {
     await openCard(page);
+    await settingsButton(page).click();
     const home = page.getByRole('button', { name: /^Home country/ });
     await home.click();
     const menu = page.getByRole('listbox', { name: 'Home country' });
@@ -48,7 +52,7 @@ test.describe('Home and theme', () => {
 
     await home.click();
     await expect(menu).toBeVisible();
-    await page.locator('main.card').click({ position: { x: 20, y: 20 } });
+    await page.getByRole('heading', { name: 'Settings', exact: true }).click();
     await expect(menu).toHaveCount(0);
 
     await home.click();
@@ -60,6 +64,7 @@ test.describe('Home and theme', () => {
 
   test('H04 Light, Dark, and Auto apply and persist', async ({ page }) => {
     await openCard(page);
+    await settingsButton(page).click();
     const appearance = page.getByRole('button', { name: /^Appearance/ });
 
     await appearance.click();
@@ -69,6 +74,7 @@ test.describe('Home and theme', () => {
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await settingsButton(page).click();
 
     await appearance.click();
     await page.getByRole('option', { name: 'Dark', exact: true }).click();
@@ -81,6 +87,7 @@ test.describe('Home and theme', () => {
 
   test('H05 Auto follows the system colour scheme', async ({ page }) => {
     await openCard(page);
+    await settingsButton(page).click();
     await page.emulateMedia({ colorScheme: 'light' });
     await expect
       .poll(async () =>

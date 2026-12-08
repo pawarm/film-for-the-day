@@ -55,8 +55,10 @@ test.describe('Films list', () => {
       await expect(filmRow(page, 'Symetria')).toHaveCount(1);
 
       await page.getByRole('button', { name: /^← / }).click();
+      await page.getByRole('button', { name: 'Settings', exact: true }).click();
       await page.getByRole('button', { name: /^Home country/ }).click();
       await page.getByRole('option', { name: 'United States' }).click();
+      await page.getByRole('button', { name: 'Settings', exact: true }).click();
       await openFilms(page);
       await page.getByLabel('Search films').fill('Symetria');
       await expect(filmRow(page, 'Symetria')).toHaveCount(0);

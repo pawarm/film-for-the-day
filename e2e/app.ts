@@ -33,6 +33,10 @@ export function listButton(page: Page) {
   return page.getByTitle('Films, your list and settings');
 }
 
+export function settingsButton(page: Page) {
+  return page.getByRole('button', { name: 'Settings', exact: true });
+}
+
 export function dateButton(page: Page) {
   return page.getByRole('button', { name: /^Choose a date/ });
 }

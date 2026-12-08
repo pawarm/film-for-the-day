@@ -51,7 +51,7 @@ Run `npm run test:pwa` to build the preview and check its manifest and offline r
 
 ## Using the app
 
-The app suggests a home country from your browser language and time zone. You can change it from the top bar. Open **Library → Add yours** to use your own film list.
+The app suggests a home country from your browser language and time zone. You can change it in **Settings**. Open **Library → Add yours** to use your own film list.
 
 On the first visit each local day, **Read the clue** gives a hint about the recommendation. Select **Reveal the film** to open it, or use **Just show me** from the sealed ticket. The browser keeps the revealed film for the rest of the local day. Later visits, archive dates and links to specific films open the full card directly. Each card shows one film and its reason. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top. A dot marks days that have a film. Click the date to jump to today or browse up to a year back, starting no earlier than January 1, 2026.
 
@@ -61,7 +61,7 @@ Sort the films by list order or A–Z. Searches show a result count and matching
 
 "Copy link" copies a link to the day, with a short fingerprint of your list's films and the film on screen. Someone who opens it with different films sees that film anyway (fetched from Wikidata). Changing the day leaves it.
 
-Below the list: your home country (Poland, United States, United Kingdom or World) and light or dark (follows the device unless you pick one).
+**Settings** holds your home country and appearance choices. **Reset title reveal** seals today’s ticket again while keeping your watch history. The countdown to the next ticket sits between the day arrows.
 
 ## Your list
 

@@ -1,9 +1,6 @@
 import React from 'react';
 import { type CalDate, MONTHS, weekdayMon0, WEEKDAYS } from '../engine/calendar';
-import type { HomeRegion } from '../engine/region';
 import { DateSwitch } from './DateSwitch';
-import { HomeSwitch } from './HomeSwitch';
-import { ThemeSwitch } from './ThemeSwitch';
 
 function shortDate(d: CalDate, withYear = true): string {
   const weekday = WEEKDAYS[weekdayMon0(d)].slice(0, 3);
@@ -18,12 +15,10 @@ function relativeDay(daysFromToday: number): string {
 }
 
 interface TopbarProps {
-  view: 'card' | 'list';
+  view: 'card' | 'list' | 'settings';
   selectedDate: CalDate;
   today: CalDate;
   daysFromToday: number;
-  homeRegion: HomeRegion;
-  onHomeRegionChange: (region: HomeRegion) => void;
   onPickDate: (date: CalDate) => void;
   /** Days with a film, drawn on the month calendar. */
   hasMatch?: (date: CalDate) => boolean;
@@ -31,21 +26,21 @@ interface TopbarProps {
   onBackToToday: () => void;
   onToggleView: () => void;
   onShowCard: () => void;
+  onToggleSettings: () => void;
 }
 
-/** The day on the left (a date picker on the card), the list, home country and appearance on the right. */
+/** The day on the left (a date picker on the card), Library and Settings on the right. */
 export const Topbar: React.FC<TopbarProps> = ({
   view,
   selectedDate,
   today,
   daysFromToday,
-  homeRegion,
-  onHomeRegionChange,
   onPickDate,
   hasMatch,
   onBackToToday,
   onToggleView,
   onShowCard,
+  onToggleSettings,
 }) => {
   return (
     <header className="topbar">
@@ -87,8 +82,15 @@ export const Topbar: React.FC<TopbarProps> = ({
         >
           Library
         </button>
-        <HomeSwitch homeRegion={homeRegion} onChange={onHomeRegionChange} />
-        <ThemeSwitch />
+        <button
+          type="button"
+          className={`text-btn topbar-settings ${view === 'settings' ? 'is-active' : ''}`}
+          id="settings-toggle"
+          aria-pressed={view === 'settings'}
+          onClick={onToggleSettings}
+        >
+          Settings
+        </button>
       </div>
     </header>
   );

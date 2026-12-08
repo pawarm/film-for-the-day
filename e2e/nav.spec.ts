@@ -327,6 +327,7 @@ test.describe('Navigation', () => {
 
   test('N12 Home and Appearance swallow left and right arrows', async ({ page }) => {
     await openCard(page);
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('button', { name: /^Home country/ }).click();
     await expect(page.getByRole('listbox', { name: 'Home country' })).toBeVisible();
     await page.keyboard.press('ArrowLeft');

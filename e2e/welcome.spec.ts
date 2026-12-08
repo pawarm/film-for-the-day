@@ -1,4 +1,4 @@
-import { listButton, openYourList, SAMPLE } from './app';
+import { listButton, openYourList, SAMPLE, settingsButton } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('First visit', () => {
@@ -7,7 +7,9 @@ test.describe('First visit', () => {
   test('keeps the first reveal clear and shows a dismissible tip in Library', async ({ page }) => {
     await page.setViewportSize({ width: 1180, height: 757 });
     await page.goto('/');
+    await settingsButton(page).click();
     await expect(page.getByRole('button', { name: 'Home country, Poland' })).toBeVisible();
+    await settingsButton(page).click();
     const tip = page.getByRole('complementary', { name: 'Getting started' });
     await expect(tip).toHaveCount(0);
     await page.getByRole('button', { name: 'Read the clue' }).click();
@@ -40,12 +42,14 @@ test.describe('First visit', () => {
 
     test('can change country and add a list from the main app', async ({ page }) => {
       await page.goto('/');
+      await settingsButton(page).tap();
       await page.getByRole('button', { name: 'Home country, Poland' }).tap();
       await page.getByRole('option', { name: 'World' }).tap();
       await expect(page.getByRole('button', { name: 'Home country, World' })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
       const theme = await page.getByRole('button', { name: /^Appearance/ }).boundingBox();
       expect(theme!.x + theme!.width).toBeLessThanOrEqual(320);
+      await settingsButton(page).tap();
       await openYourList(page);
       await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
     });

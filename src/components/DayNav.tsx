@@ -3,11 +3,17 @@ import React from 'react';
 interface DayNavProps {
   canGoBack: boolean;
   canGoForward: boolean;
+  countdown?: React.ReactNode;
   onShiftDay: (delta: number) => void;
 }
 
 /** The bottom bar: move between days. */
-export const DayNav: React.FC<DayNavProps> = ({ canGoBack, canGoForward, onShiftDay }) => (
+export const DayNav: React.FC<DayNavProps> = ({
+  canGoBack,
+  canGoForward,
+  countdown,
+  onShiftDay,
+}) => (
   <nav className="day-nav" aria-label="Day">
     <button
       type="button"
@@ -18,6 +24,7 @@ export const DayNav: React.FC<DayNavProps> = ({ canGoBack, canGoForward, onShift
     >
       ←
     </button>
+    {countdown}
     <button
       type="button"
       className="day-arrow day-arrow-next"

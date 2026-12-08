@@ -52,7 +52,7 @@ function Icon({ choice }: { choice: ThemeChoice }) {
   );
 }
 
-/** An icon in the top bar. The menu it opens names Light, Dark, and Auto. */
+/** The appearance menu for Light, Dark, and Auto. */
 export const ThemeSwitch: React.FC = () => {
   const [theme, setTheme] = useState<ThemeChoice>(readTheme);
   const [scheme, setScheme] = useState<'light' | 'dark'>(systemScheme);
@@ -138,6 +138,7 @@ export const ThemeSwitch: React.FC = () => {
         onClick={() => setOpen((shown) => !shown)}
       >
         <Icon choice={theme} />
+        <span>{labelFor(theme)}</span>
       </button>
       {open && (
         <ul id={listId} className="home-menu" role="listbox" aria-label="Appearance">

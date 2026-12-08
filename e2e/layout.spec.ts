@@ -69,7 +69,9 @@ test.describe('Layout', () => {
       await expect(dateButton(page)).toBeVisible();
 
       const date = await dateButton(page).boundingBox();
-      const appearance = await page.getByRole('button', { name: /^Appearance/ }).boundingBox();
+      const appearance = await page
+        .getByRole('button', { name: 'Settings', exact: true })
+        .boundingBox();
       expect(date).toBeTruthy();
       expect(appearance).toBeTruthy();
       expect(Math.abs(date!.y - appearance!.y)).toBeLessThan(10);
@@ -154,7 +156,7 @@ test.describe('Layout', () => {
       await expectDayBarFits(page);
     });
 
-    test('month arrows and the country picker have comfortable tap targets', async ({ page }) => {
+    test('month arrows have comfortable tap targets', async ({ page }) => {
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
       await dateButton(page).click();
       const rem = await page.evaluate(() =>
@@ -187,16 +189,6 @@ test.describe('Layout', () => {
         expect(arrow.gw).toBeLessThan(20);
         expect(arrow.gh).toBeLessThan(20);
       }
-      const home = await measure(page.getByRole('button', { name: /^Home country/ }));
-      const theme = await page.getByRole('button', { name: /^Appearance/ }).boundingBox();
-      expect(home.w / rem).toBeGreaterThanOrEqual(2.75);
-      expect(home.h / rem).toBeCloseTo(2.75, 1);
-      expect(home.font).toBe(today.font);
-      expect(home.gw).toBeLessThan(home.w - 8);
-      expect(home.gh).toBeLessThan(home.h - 8);
-      expect(theme).toBeTruthy();
-      expect(theme!.width / rem).toBeCloseTo(2.25, 1);
-      expect(theme!.height / rem).toBeCloseTo(2.25, 1);
     });
 
     test('the calendar stays inside a narrow phone', async ({ page }) => {
@@ -261,7 +253,9 @@ test.describe('Layout', () => {
       await expect(page.locator('.date-label-full')).toBeVisible();
 
       const date = await dateButton(page).boundingBox();
-      const appearance = await page.getByRole('button', { name: /^Appearance/ }).boundingBox();
+      const appearance = await page
+        .getByRole('button', { name: 'Settings', exact: true })
+        .boundingBox();
       expect(date).toBeTruthy();
       expect(appearance).toBeTruthy();
       expect(Math.abs(date!.y - appearance!.y)).toBeLessThan(10);
@@ -278,22 +272,15 @@ test.describe('Layout', () => {
     expect(meta!.y + meta!.height).toBeLessThanOrEqual(links!.y + 1);
   });
 
-  test('X04 the home menu covers the active day strip', async ({ page }) => {
-    await openCard(page, `?date=${SAMPLE.christmasEve}`);
-    await expect(page.locator('.day-strip')).toHaveClass(/is-active/);
+  test('the home menu fits inside Settings on a narrow phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await openCard(page);
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('button', { name: /^Home country/ }).click();
-    const strip = await page.locator('.day-strip').boundingBox();
-    const trigger = await page.getByRole('button', { name: /^Home country/ }).boundingBox();
-    const menu = await page.locator('.home-switch .home-menu').boundingBox();
-    expect(strip).toBeTruthy();
-    expect(trigger).toBeTruthy();
+    const menu = await page.getByRole('listbox', { name: 'Home country' }).boundingBox();
     expect(menu).toBeTruthy();
-    // Opens under the country button and covers the row of days.
-    expect(menu!.y).toBeGreaterThan(trigger!.y + trigger!.height - 8);
-    expect(menu!.y).toBeLessThan(trigger!.y + trigger!.height + 12);
-    expect(menu!.y).toBeLessThan(strip!.y + strip!.height / 2);
-    expect(menu!.y + menu!.height).toBeGreaterThan(strip!.y + strip!.height - 2);
-    expect(Math.abs(menu!.x + menu!.width - (trigger!.x + trigger!.width))).toBeLessThan(2);
+    expect(menu!.x).toBeGreaterThanOrEqual(0);
+    expect(menu!.x + menu!.width).toBeLessThanOrEqual(320);
   });
 
   test('the calendar stays over the day strip and is larger than 17.5rem', async ({ page }) => {

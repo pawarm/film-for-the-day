@@ -27,8 +27,10 @@ test.describe('Card', () => {
     await openCard(page);
     const filmweb = page.getByRole('link', { name: /Filmweb/ });
     await expect(filmweb).toHaveAttribute('href', /filmweb\.pl/);
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('button', { name: /^Home country/ }).click();
     await page.getByRole('option', { name: 'United States' }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await expect(page.getByRole('link', { name: /Filmweb/ })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
   });

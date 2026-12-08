@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { uniqueNames } from '../engine/credits';
 import { filmLinks } from '../engine/links';
-import { localTitle, type HomeRegion } from '../engine/region';
+import { isReleaseKind, localTitle, type HomeRegion } from '../engine/region';
 import type { TitleRecord } from '../engine/types';
 import { filmDetailText } from '../interfaceText';
 import { FilmExternalLink } from './FilmExternalLink';
@@ -70,7 +70,11 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({ film, homeRegi
 
   if (!film) return null;
   const localized = localTitle(film.title, film.title_pl, homeRegion);
-  const trailerQuery = [film.title, film.year, 'official trailer'].filter(Boolean).join(' ');
+  const releaseYears = film.dates.flatMap(({ kind, year }) =>
+    isReleaseKind(kind) && year ? [year] : []
+  );
+  const trailerYear = film.year ?? (releaseYears.length ? Math.min(...releaseYears) : null);
+  const trailerQuery = [film.title, trailerYear, 'official trailer'].filter(Boolean).join(' ');
 
   const directors = uniqueNames(film.directors);
   const writers = uniqueNames(film.writers);

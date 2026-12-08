@@ -40,6 +40,14 @@ describe('FilmDetailModal', () => {
     expect(screen.getByText('Michael Blake')).toBeTruthy();
   });
 
+  it('includes the premiere year in the trailer search when the film year is missing', () => {
+    renderSheet({ ...godzilla, year: null });
+    const trailer = screen.getByRole('link', { name: 'Trailer on YouTube' });
+    expect(new URL(trailer.getAttribute('href')!).searchParams.get('search_query')).toBe(
+      'Godzilla Minus One 2023 official trailer'
+    );
+  });
+
   it('keeps recommendation dates out of the film details', () => {
     renderSheet();
     const dialog = within(screen.getByRole('dialog', { name: 'Godzilla Minus One 2023' }));

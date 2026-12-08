@@ -68,11 +68,21 @@ export function useDailyReveal(todayIso: string) {
     [todayIso]
   );
 
+  // Keep the opened pick pinned while it is sealed, including across reloads.
+  const sealedDay = `sealed:${todayIso}`;
+  const resealed = revealedDay === sealedDay;
+  const reset = () => {
+    writePref('revealedDay', sealedDay);
+    setRevealedDay(sealedDay);
+  };
+
   const openedFilm = opened?.date === todayIso ? opened : null;
   return {
-    revealed: revealedDay === todayIso || openedFilm !== null,
+    revealed: !resealed && (revealedDay === todayIso || openedFilm !== null),
+    resealed,
     openedFilm,
     remember,
     reveal,
+    reset,
   };
 }

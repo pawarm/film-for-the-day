@@ -11,7 +11,7 @@ interface FilmDetailEntry {
 
 /** Give a film sheet its own Back step while keeping the daily card’s URL. */
 export function useFilmDetailHistory(
-  view: FilmDetailView,
+  view: FilmDetailView | null,
   showView: (view: FilmDetailView) => void
 ) {
   const [entry, setEntry] = useState<FilmDetailEntry | null>(null);
@@ -43,7 +43,7 @@ export function useFilmDetailHistory(
   }, [entry]);
 
   const openFilmDetails = (id: string) => {
-    if (window.history.state?.filmDetail?.visit === visit) return;
+    if (!view || window.history.state?.filmDetail?.visit === visit) return;
     scrollY.current = window.scrollY;
     const entry: FilmDetailEntry = { visit, filmId: id, view, scrollY: scrollY.current };
     window.history.pushState({ ...window.history.state, filmDetail: entry }, '');

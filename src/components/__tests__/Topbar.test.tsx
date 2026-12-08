@@ -18,12 +18,11 @@ describe('Topbar', () => {
         selectedDate={{ year: 2026, month: 12, day: 5 }}
         today={{ year: 2026, month: 12, day: 11 }}
         daysFromToday={-6}
-        homeRegion="WORLD"
-        onHomeRegionChange={() => {}}
         onPickDate={() => {}}
         onBackToToday={onBackToToday}
         onToggleView={() => {}}
         onShowCard={() => {}}
+        onToggleSettings={() => {}}
       />
     );
     expect(screen.getByRole('button', { name: '6 days ago · Back to today' })).toBeTruthy();
@@ -36,14 +35,14 @@ describe('Topbar', () => {
         selectedDate={{ year: 2026, month: 12, day: 3 }}
         today={{ year: 2026, month: 12, day: 3 }}
         daysFromToday={0}
-        homeRegion="WORLD"
-        onHomeRegionChange={() => {}}
         onPickDate={() => {}}
         onBackToToday={() => {}}
         onToggleView={() => {}}
         onShowCard={() => {}}
+        onToggleSettings={() => {}}
       />
     );
     expect(screen.getByRole('button', { name: 'Library' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeTruthy();
   });
 });

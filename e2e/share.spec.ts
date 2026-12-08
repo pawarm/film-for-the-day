@@ -128,11 +128,15 @@ test('a shared ticket uses the sender’s home and leaves a different Today film
 }) => {
   await page.clock.setFixedTime(new Date(2026, 10, 29, 12));
   await page.goto('/?d=2026-11-29&home=us');
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Home country, United States' })).toBeVisible();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'Just show me' }).click();
   await expect(page.getByRole('heading', { name: 'Fargo' })).toBeVisible();
   await page.getByRole('button', { name: 'Go to Tonight' }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Home country, Poland' })).toBeVisible();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Read the clue' })).toBeVisible();
   await page.getByRole('button', { name: 'Just show me' }).click();
   await expect(page.getByRole('heading', { name: 'Big', exact: true })).toBeVisible();

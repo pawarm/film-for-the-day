@@ -14,6 +14,7 @@ import { DayNav } from './components/DayNav';
 import { DayStrip } from './components/DayStrip';
 import { TicketCountdown } from './components/TicketCountdown';
 import { CardSkeleton, TitleCard } from './components/TitleCard';
+import { Settings } from './components/Settings';
 import { Topbar } from './components/Topbar';
 import {
   addDays,
@@ -61,7 +62,7 @@ const FilmDetailModal = lazy(() =>
   import('./components/FilmDetailModal').then((m) => ({ default: m.FilmDetailModal }))
 );
 
-type View = 'card' | 'list';
+type View = 'card' | 'list' | 'settings';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -99,7 +100,7 @@ export const App: React.FC = () => {
   const [bootShare] = useState(() => parseBootSearch(window.location.search, homeScreen, today));
   const todayIso = formatIsoDate(today);
   const { firstVisit, complete, completeWelcome } = useWelcomeProgress(todayIso);
-  const { revealed, openedFilm, remember, reveal } = useDailyReveal(todayIso);
+  const { revealed, resealed, openedFilm, remember, reveal, reset } = useDailyReveal(todayIso);
   const [clueTicket, setClueTicket] = useState<string | null>(null);
   const [visitingTicket, setVisitingTicket] = useState(bootShare.sealed);
   const [ticketOpened, setTicketOpened] = useState(false);
@@ -119,6 +120,7 @@ export const App: React.FC = () => {
     opened?: OpenedFilm;
   } | null>(null);
   const [view, setView] = useState<View>('card');
+  const settingsFrom = useRef<'card' | 'list'>('card');
   const [libraryTab, setLibraryTab] = useState<ListTab>('titles');
   // Load the library on first visit, then keep its draft and active import mounted.
   const [libraryOpened, setLibraryOpened] = useState(false);
@@ -131,7 +133,7 @@ export const App: React.FC = () => {
     filmId: inspectedId,
     openFilmDetails,
     closeFilmDetails,
-  } = useFilmDetailHistory(view, showView);
+  } = useFilmDetailHistory(view === 'settings' ? null : view, showView);
   const [showImportNotice, setShowImportNotice] = useState(false);
   // Null follows today when the date rolls over. Archive dates stay pinned.
   const [pickedDate, setSelectedDate] = useState<CalDate | null>(() =>
@@ -428,7 +430,7 @@ export const App: React.FC = () => {
   const needsReveal =
     (sharedTicketHome
       ? !ticketOpened
-      : isToday && !revealed && !linkedToday && !showingCompletion) &&
+      : isToday && !revealed && !linkedToday && (!showingCompletion || resealed)) &&
     cardLead &&
     !waitingForList;
   const ticketKey = `${iso}|${displayHome}|${cardLeadId}`;
@@ -538,6 +540,17 @@ export const App: React.FC = () => {
     setSelectedDate(diffDays(date, currentToday) === 0 ? null : date);
   }, []);
 
+  const resetReveal = () => {
+    reset();
+    setClueTicket(null);
+    setTicketOpened(false);
+    selectDate(today);
+    setView('card');
+    window.requestAnimationFrame(() => {
+      shellRef.current?.querySelector<HTMLElement>('.daily-reveal-button')?.focus();
+    });
+  };
+
   const shiftDay = useCallback(
     (delta: number) => {
       selectDate(addDays(selectedDate, delta));
@@ -629,6 +642,11 @@ export const App: React.FC = () => {
     });
   };
 
+  const closeSettings = useCallback(() => {
+    setView(settingsFrom.current);
+    shellRef.current?.querySelector<HTMLElement>('#settings-toggle')?.focus();
+  }, []);
+
   const modalOpen = inspectedFilm !== null;
   useEffect(() => {
     // The card can change while the sheet is open, including at midnight.
@@ -639,7 +657,10 @@ export const App: React.FC = () => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (modalOpen || e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
       if (view !== 'card') {
-        if (e.key === 'Escape') setView('card');
+        if (e.key === 'Escape') {
+          if (view === 'settings') closeSettings();
+          else setView('card');
+        }
         return;
       }
       if (e.key === 'ArrowLeft') shiftDay(-1);
@@ -647,7 +668,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, modalOpen, shiftDay]);
+  }, [view, modalOpen, shiftDay, closeSettings]);
 
   return (
     <div
@@ -659,17 +680,23 @@ export const App: React.FC = () => {
         selectedDate={selectedDate}
         today={today}
         daysFromToday={daysFromToday}
-        homeRegion={displayHome}
-        onHomeRegionChange={selectHomeRegion}
         onPickDate={selectDate}
         hasMatch={hasMatch}
         onBackToToday={() => selectDate(todayCalDate())}
         onToggleView={() => {
           setShowImportNotice(false);
-          if (view === 'card') showLibrary();
-          else setView('card');
+          if (view === 'list') setView('card');
+          else showLibrary();
         }}
-        onShowCard={() => setView('card')}
+        onShowCard={view === 'settings' ? closeSettings : () => setView('card')}
+        onToggleSettings={() => {
+          if (modalOpen) return;
+          if (view === 'settings') closeSettings();
+          else {
+            settingsFrom.current = view;
+            setView('settings');
+          }
+        }}
       />
 
       {view === 'card' && (
@@ -756,14 +783,23 @@ export const App: React.FC = () => {
             />
           )}
           <footer className="card-footer">
-            {isToday && <TicketCountdown />}
             <DayNav
               canGoBack={canBrowseDate(addDays(selectedDate, -1), today)}
               canGoForward={!isToday}
               onShiftDay={shiftDay}
+              countdown={isToday ? <TicketCountdown /> : null}
             />
           </footer>
         </>
+      )}
+
+      {view === 'settings' && (
+        <Settings
+          homeRegion={displayHome}
+          onHomeRegionChange={selectHomeRegion}
+          canReset={revealed || (!resealed && Boolean(watchedDays[todayIso]))}
+          onResetReveal={resetReveal}
+        />
       )}
 
       {libraryOpened && (

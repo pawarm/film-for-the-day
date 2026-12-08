@@ -45,6 +45,24 @@ test('first visit conceals the film until reveal, then remembers the day', async
   await expect(ticketButton(page)).toHaveCount(0);
 });
 
+test('Settings seals the same daily title again across a reload', async ({ page }) => {
+  await openToday(page);
+  await skipButton(page).click();
+  await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeFocused();
+  await page.getByRole('button', { name: 'Reset title reveal' }).click();
+  await expect(ticketButton(page)).toBeFocused();
+  await expect(page.getByRole('main')).not.toContainText(SAMPLE.network.title);
+  await expect(page.getByRole('navigation', { name: 'Day' }).getByRole('timer')).toBeVisible();
+
+  await page.reload();
+  await expect(ticketButton(page)).toBeVisible();
+  await skipButton(page).click();
+  await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
+});
+
 test('an immediate reload during the animation keeps the reveal', async ({ page }) => {
   await openToday(page);
   await skipButton(page).click();

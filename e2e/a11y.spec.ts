@@ -15,6 +15,7 @@ test.describe('Accessibility', () => {
     await openCard(page);
     await expect(dateButton(page)).toHaveAttribute('aria-label', /^Choose a date, currently /);
     await expect(listButton(page)).toHaveAccessibleName('Library');
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await expect(page.getByRole('button', { name: /^Home country/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Appearance/ })).toBeVisible();
   });
