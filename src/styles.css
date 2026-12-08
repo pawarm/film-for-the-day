@@ -1941,6 +1941,27 @@ p.ticket-date {
   animation: sheet-in 0.2s ease-out;
 }
 
+/* iOS overlays light status icons in standalone mode. Paint their background
+   above both page and sheet content, and keep both below the status bar. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    html::before {
+      content: '';
+      position: fixed;
+      inset: 0 0 auto;
+      height: env(safe-area-inset-top, 0px);
+      background: #0b2533;
+      z-index: 101;
+      pointer-events: none;
+    }
+
+    .app-shell,
+    .sheet {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+  }
+}
+
 @keyframes sheet-in {
   from {
     opacity: 0.65;
