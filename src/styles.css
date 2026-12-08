@@ -316,7 +316,7 @@ textarea {
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.25rem 0.85rem;
 }
 
@@ -1005,15 +1005,30 @@ h1.ticket-date,
   view-transition-name: var(--detail-snapshot);
   view-transition-class: card-facts;
 }
-:root[data-swap^='day-'] .topbar-date {
-  view-transition-name: nav-date;
+:root[data-swap^='day-'] .date-relative {
+  view-transition-name: back-to-today;
 }
 :root[data-swap^='day-'] .card-footer {
   view-transition-name: day-footer;
 }
-::view-transition-group(day-footer),
-::view-transition-group(nav-date) {
+::view-transition-group(day-footer) {
   animation-duration: 380ms;
+}
+
+/* The date updates in place. Fade the divider and shortcut when crossing today. */
+::view-transition-group(back-to-today),
+::view-transition-new(back-to-today) {
+  animation: none;
+}
+::view-transition-old(back-to-today) {
+  display: none;
+}
+::view-transition-old(back-to-today):only-child {
+  display: block;
+  animation: swap-fade-out 140ms ease-out both;
+}
+::view-transition-new(back-to-today):only-child {
+  animation: swap-fade-in 180ms ease-out both;
 }
 
 :root:is(
