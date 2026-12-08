@@ -859,7 +859,8 @@ h1.ticket-date,
 }
 
 .daily-reveal[data-clues='true'] .ticket-stub {
-  transform: translate(12%, 8%) rotate(9deg);
+  transform-origin: left bottom;
+  transform: rotate(7deg);
 }
 
 .admission-ticket:is(:hover, :focus-visible) .ticket-face {
@@ -911,81 +912,143 @@ h1.ticket-date,
   }
 }
 
-/* Keep each card snapshot at its rendered size as the content changes. */
-:root:is([data-swap='reveal'], [data-swap^='day-']) .card {
-  view-transition-name: var(--card-snapshot);
-  view-transition-class: card-content;
+/* Leave the torn face at its original width after the dated stub comes away. */
+.ticket-admitted .ticket-face {
+  flex: 0 0 calc(100% - 4.5rem);
 }
 
-:root[data-swap='reveal'] .admission-ticket {
-  view-transition-name: admission-ticket;
+.ticket-admitted .ticket-face,
+.daily-reveal[data-clues='true'] .ticket-face {
+  mask: radial-gradient(circle at right, transparent 1.8px, #000 2.4px) right / 100% 7px repeat-y;
 }
 
-::view-transition-group(admission-ticket) {
-  z-index: 1;
-  animation-duration: 440ms;
+:root:is([data-swap='clue'], [data-swap='reveal']) .ticket-face {
+  view-transition-name: ticket-paper;
+}
+
+:root:is([data-swap='clue'], [data-swap='reveal']) .ticket-stub {
+  view-transition-name: ticket-stub;
+}
+
+::view-transition-group(ticket-paper),
+::view-transition-group(ticket-stub) {
+  z-index: 2;
+  animation-duration: 460ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-::view-transition-old(admission-ticket) {
-  animation: none;
-}
-
-::view-transition-new(admission-ticket) {
-  mix-blend-mode: normal;
-  animation: print-ticket 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes print-ticket {
-  from {
-    clip-path: inset(-25% 115% -25% -15%);
-  }
-  to {
-    clip-path: inset(-25% -15% -25% -15%);
-  }
-}
-
-:root:is([data-swap='reveal'], [data-swap^='day-'])::view-transition-old(root) {
+::view-transition-old(ticket-stub) {
   display: none;
 }
+::view-transition-new(ticket-stub) {
+  animation: none;
+}
+:root[data-swap='reveal']::view-transition-old(ticket-stub) {
+  display: block;
+  transform-origin: left bottom;
+  animation: tear-stub 520ms both;
+}
+:root[data-swap='reveal']::view-transition-image-pair(ticket-paper) {
+  animation: paper-recoil 420ms ease-out both;
+}
 
-:root:is([data-swap='reveal'], [data-swap^='day-'])::view-transition-new(root),
-::view-transition-group(.card-content) {
+@keyframes tear-stub {
+  18% {
+    transform: translate(-4%, 0) rotate(-5deg) skewY(-4deg);
+  }
+  46% {
+    transform: translate(32%, -22%) rotate(14deg);
+  }
+  58% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(90%, 54%) rotate(30deg);
+  }
+}
+
+@keyframes paper-recoil {
+  20% {
+    transform: translateX(3px) skewY(1deg);
+  }
+  45% {
+    transform: translateX(-3px) rotate(-1deg);
+  }
+}
+
+/* Each block travels at its own rendered size, even across a change in line count. */
+:root:is([data-swap='reveal'], [data-swap='clue'], [data-swap^='day-']) {
+  --card-enter-x: 0px;
+  --card-exit-x: 0px;
+  --card-enter-y: 10px;
+}
+:root[data-swap='day-forward'] {
+  --card-enter-x: 32px;
+  --card-exit-x: -18px;
+}
+:root[data-swap='day-backward'] {
+  --card-enter-x: -32px;
+  --card-exit-x: 18px;
+}
+
+:root:is([data-swap='reveal'], [data-swap='clue'], [data-swap^='day-']) .card {
+  view-transition-name: var(--card-snapshot);
+  view-transition-class: card-content;
+}
+:root:is([data-swap='reveal'], [data-swap='clue'], [data-swap^='day-']) .card h1 {
+  view-transition-name: var(--heading-snapshot);
+  view-transition-class: card-heading;
+}
+:root:is([data-swap='reveal'], [data-swap='clue'], [data-swap^='day-'])
+  :is(.card-detail, #ticket-reasons) {
+  view-transition-name: var(--detail-snapshot);
+  view-transition-class: card-facts;
+}
+:root[data-swap^='day-'] .topbar-date {
+  view-transition-name: nav-date;
+}
+:root[data-swap^='day-'] .card-footer {
+  view-transition-name: day-footer;
+}
+::view-transition-group(day-footer),
+::view-transition-group(nav-date) {
+  animation-duration: 380ms;
+}
+
+:root:is(
+    [data-swap='reveal'],
+    [data-swap='clue'],
+    [data-swap^='day-'],
+    [data-swap='sheet']
+  )::view-transition-old(root) {
+  display: none;
+}
+:root:is(
+    [data-swap='reveal'],
+    [data-swap='clue'],
+    [data-swap^='day-'],
+    [data-swap='sheet']
+  )::view-transition-new(root) {
   animation: none;
 }
 
 ::view-transition-old(.card-content),
-::view-transition-new(.card-content) {
-  height: auto;
-  mix-blend-mode: normal;
-}
-
-:root[data-swap='reveal'] {
-  --card-enter-x: 0px;
-  --card-exit-x: 0px;
-  --card-enter-y: 0px;
-}
-
-:root[data-swap='day-forward'] {
-  --card-enter-x: 16px;
-  --card-exit-x: -16px;
-}
-
-:root[data-swap='day-backward'] {
-  --card-enter-x: -16px;
-  --card-exit-x: 16px;
-}
-
-::view-transition-old(.card-content) {
+::view-transition-old(.card-heading),
+::view-transition-old(.card-facts) {
   animation: card-content-out 160ms ease-in both;
 }
-
-::view-transition-new(.card-content) {
-  animation: card-content-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+::view-transition-new(.card-content),
+::view-transition-new(.card-heading),
+::view-transition-new(.card-facts) {
+  mix-blend-mode: normal;
+  animation: card-content-in 340ms cubic-bezier(0.18, 0.8, 0.2, 1) 100ms both;
 }
-
-:root[data-swap='reveal']::view-transition-new(.card-content) {
+::view-transition-new(.card-facts) {
   animation-delay: 160ms;
+}
+:root[data-swap='reveal']::view-transition-new(.card-heading) {
+  animation-delay: 180ms;
 }
 
 @keyframes card-content-out {
@@ -994,11 +1057,10 @@ h1.ticket-date,
     transform: translateX(var(--card-exit-x));
   }
 }
-
 @keyframes card-content-in {
   from {
     opacity: 0;
-    transform: translate(var(--card-enter-x), var(--card-enter-y, 0px));
+    transform: translate(var(--card-enter-x), var(--card-enter-y));
   }
 }
 
@@ -1945,22 +2007,93 @@ h1.ticket-date,
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .sheet-backdrop {
-    animation: swap-fade-in 220ms ease-out both;
-  }
+/* Keep the toolbar anchored as pages pass beneath it. The sheet has its own layer
+   so browser Back can uncover the exact scroll position it was opened from. */
+:root[data-swap^='page-'] .topbar {
+  view-transition-name: page-toolbar;
+}
+:root[data-swap='sheet'] .sheet-backdrop {
+  view-transition-name: film-sheet;
+}
+/* Carry the selected title into the sheet, including the return to a scrolled list. */
+:root[data-swap='sheet'] .sheet-title,
+:root[data-swap='sheet']
+  .app-shell:not(:has(.sheet-backdrop))
+  :is(.card-title:focus-within, .title-row:focus-within .title-row-name, .seen-title:focus) {
+  view-transition-name: inspected-title;
+}
+::view-transition-group(inspected-title) {
+  z-index: 4;
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(inspected-title),
+::view-transition-new(inspected-title) {
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
+}
+::view-transition-group(film-sheet) {
+  z-index: 3;
+}
+:root[data-swap='page-open'] {
+  --page-shift: 22px;
+}
+:root[data-swap='page-close'] {
+  --page-shift: -22px;
+}
 
-  .sheet,
-  .list-page:not([hidden]),
-  .settings-page {
-    animation: page-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+:root[data-swap^='page-']::view-transition-old(root) {
+  animation: page-away 180ms ease-in both;
+}
+:root[data-swap^='page-']::view-transition-new(root) {
+  animation: page-arrive 330ms cubic-bezier(0.2, 0.8, 0.2, 1) 65ms both;
+}
+::view-transition-new(film-sheet) {
+  animation: sheet-lift 380ms cubic-bezier(0.18, 0.82, 0.22, 1) both;
+}
+::view-transition-old(film-sheet) {
+  animation: sheet-lift 210ms ease-in reverse both;
+}
+@keyframes page-away {
+  to {
+    opacity: 0;
+    transform: translateX(calc(-0.5 * var(--page-shift)));
+  }
+}
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-shift));
+  }
+}
+@keyframes sheet-lift {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
   }
 }
 
-@keyframes page-in {
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-head,
+  .sheet-links,
+  .settings-row,
+  .list-page:not([hidden]) > :not(.view-head) {
+    animation: content-rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 65ms backwards;
+  }
+  .sheet-links,
+  .settings-row:nth-of-type(2) {
+    animation-delay: 115ms;
+  }
+  .settings-row:nth-of-type(3) {
+    animation-delay: 155ms;
+  }
+}
+@keyframes content-rise {
   from {
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: translateY(9px);
   }
 }
 

@@ -56,14 +56,14 @@ test('the ticket keeps its paper dimensions and anchor throughout the reveal', a
       el.offsetHeight,
     ]);
   const start = await paper();
-  const stub = await ticket.locator('.ticket-stub').innerText();
+  await expect(ticket.locator('.ticket-stub')).toBeVisible();
   await ticket.click();
   await expect(turnButton(page)).toBeVisible();
   expect(await paper()).toEqual(start);
   await turnButton(page).click();
   await expect(ticket).toContainText('Admitted');
   expect(await paper()).toEqual(start);
-  await expect(ticket.locator('.ticket-stub')).toHaveText(stub, { ignoreCase: true });
+  await expect(ticket.locator('.ticket-stub')).toHaveCount(0);
 });
 
 test('Settings seals the same daily title again across a reload', async ({ page }) => {

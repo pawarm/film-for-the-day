@@ -7,17 +7,6 @@ import { reasonClue, WILDCARD_REASON } from '../engine/wording';
 import { revealText } from '../interfaceText';
 import { ShareLinks } from './ShareLinks';
 
-export function TicketFace({ date, label }: { date: CalDate; label: string }) {
-  return (
-    <>
-      <span className="ticket-face">{label}</span>
-      <span className="ticket-stub" aria-hidden="true">
-        {shortDayMonth(date)}
-      </span>
-    </>
-  );
-}
-
 interface DailyRevealProps {
   date: CalDate;
   isToday: boolean;
@@ -82,10 +71,12 @@ export function DailyReveal({
               }
         }
       >
-        <TicketFace
-          date={date}
-          label={showingClues ? revealText.revealFilm : revealText.readClue}
-        />
+        <span className="ticket-face">
+          {showingClues ? revealText.revealFilm : revealText.readClue}
+        </span>
+        <span className="ticket-stub" aria-hidden="true">
+          {shortDayMonth(date)}
+        </span>
       </button>
       {!showingClues && (
         <button type="button" className="card-link is-dim" onClick={onReveal}>

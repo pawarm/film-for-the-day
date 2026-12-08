@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { withViewTransition } from './viewTransition';
 
 type FilmDetailView = 'card' | 'list';
 
@@ -26,10 +27,12 @@ export function useFilmDetailHistory(
       closing.current = false;
       if (entry?.visit === visit) {
         scrollY.current = entry.scrollY;
-        showView(entry.view);
-        setEntry(entry);
+        withViewTransition('sheet', () => {
+          showView(entry.view);
+          setEntry(entry);
+        });
       } else {
-        setEntry(null);
+        withViewTransition('sheet', () => setEntry(null));
       }
     };
     window.addEventListener('popstate', onPopState);
@@ -47,7 +50,7 @@ export function useFilmDetailHistory(
     scrollY.current = window.scrollY;
     const entry: FilmDetailEntry = { visit, filmId: id, view, scrollY: scrollY.current };
     window.history.pushState({ ...window.history.state, filmDetail: entry }, '');
-    setEntry(entry);
+    withViewTransition('sheet', () => setEntry(entry));
   };
 
   const closeFilmDetails = useCallback(() => {

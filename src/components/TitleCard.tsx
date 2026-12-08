@@ -9,7 +9,6 @@ import type { PickResult, ScoredReason } from '../engine/types';
 import { cardFacts, closestShown, leadOf } from '../cardContent';
 import { filmTransitionName } from '../viewTransition';
 import { FilmExternalLink } from './FilmExternalLink';
-import { TicketFace } from './DailyReveal';
 import { ShareLinks } from './ShareLinks';
 import { longDate } from '../engine/dateLabels';
 import { revealText, shareText } from '../interfaceText';
@@ -284,7 +283,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     <main className="card" {...swipeHandlers}>
       {(isToday || openedTicket) && (
         <div className="admission-ticket ticket-admitted">
-          <TicketFace date={selectedDate} label={revealText.admitted} />
+          <span className="ticket-face">{revealText.admitted}</span>
         </div>
       )}
       <h1

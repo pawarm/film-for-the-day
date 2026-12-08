@@ -117,7 +117,13 @@ export const App: React.FC = () => {
     if (next === 'list') setLibraryOpened(true);
     setView(next);
   }, []);
-  const showLibrary = () => showView('list');
+  const navigate = useCallback(
+    (next: View, returning = false) => {
+      withViewTransition(returning ? 'page-close' : 'page-open', () => showView(next));
+    },
+    [showView]
+  );
+  const showLibrary = () => navigate('list');
   const {
     filmId: inspectedId,
     openFilmDetails,
@@ -638,9 +644,9 @@ export const App: React.FC = () => {
   };
 
   const closeSettings = useCallback(() => {
-    setView(settingsFrom.current);
+    navigate(settingsFrom.current, true);
     shellRef.current?.querySelector<HTMLElement>('#settings-toggle')?.focus();
-  }, []);
+  }, [navigate]);
 
   const modalOpen = inspectedFilm !== null;
   useEffect(() => {
@@ -654,7 +660,7 @@ export const App: React.FC = () => {
       if (view !== 'card') {
         if (e.key === 'Escape') {
           if (view === 'settings') closeSettings();
-          else setView('card');
+          else navigate('card', true);
         }
         return;
       }
@@ -663,7 +669,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, modalOpen, shiftDay, closeSettings]);
+  }, [view, modalOpen, shiftDay, closeSettings, navigate]);
 
   return (
     <div
@@ -671,6 +677,8 @@ export const App: React.FC = () => {
       style={
         {
           '--card-snapshot': `card-${iso}-${cardStage}`,
+          '--heading-snapshot': `heading-${iso}-${cardStage}`,
+          '--detail-snapshot': `detail-${iso}-${cardStage}`,
         } as React.CSSProperties
       }
       className={`app-shell ${view === 'card' ? 'is-card' : ''}`}
@@ -685,16 +693,16 @@ export const App: React.FC = () => {
         onBackToToday={() => selectDate(todayCalDate())}
         onToggleView={() => {
           setShowImportNotice(false);
-          if (view === 'list') setView('card');
+          if (view === 'list') navigate('card', true);
           else showLibrary();
         }}
-        onShowCard={view === 'settings' ? closeSettings : () => setView('card')}
+        onShowCard={view === 'settings' ? closeSettings : () => navigate('card', true)}
         onToggleSettings={() => {
           if (modalOpen) return;
           if (view === 'settings') closeSettings();
           else {
             settingsFrom.current = view;
-            setView('settings');
+            navigate('settings');
           }
         }}
       />
@@ -728,7 +736,7 @@ export const App: React.FC = () => {
               isToday={isToday}
               pick={cardLead}
               showingClues={showingClues}
-              onShowClues={() => withViewTransition('reveal', () => setClueTicket(ticketKey))}
+              onShowClues={() => withViewTransition('clue', () => setClueTicket(ticketKey))}
               onReveal={revealFilm}
               shareUrl={sealedSearch ? absoluteShareUrl(sealedSearch) : undefined}
             />
@@ -819,7 +827,7 @@ export const App: React.FC = () => {
             includeCollection={includeCollection}
             onIncludeCollectionChange={changeIncludeCollection}
             homeRegion={homeRegion}
-            onShowCard={() => setView('card')}
+            onShowCard={() => navigate('card', true)}
             onListBuilt={showNewList}
             onListChanged={refreshList}
             onInspect={openFilmDetails}
