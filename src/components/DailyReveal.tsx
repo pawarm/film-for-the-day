@@ -7,11 +7,14 @@ import { reasonClue, WILDCARD_REASON } from '../engine/wording';
 import { revealText } from '../interfaceText';
 import { ShareLinks } from './ShareLinks';
 
-export function TicketFace() {
+export function TicketFace({ date, label }: { date: CalDate; label: string }) {
   return (
-    <span className="ticket-face" aria-hidden="true">
-      <span>{revealText.admitted}</span>
-    </span>
+    <>
+      <span className="ticket-face">{label}</span>
+      <span className="ticket-stub" aria-hidden="true">
+        {shortDayMonth(date)}
+      </span>
+    </>
   );
 }
 
@@ -52,11 +55,7 @@ export function DailyReveal({
 
   return (
     <main className="card daily-reveal" data-clues={showingClues}>
-      {showingClues ? (
-        <p className="ticket-date">{dateLabel}</p>
-      ) : (
-        <h1 className="ticket-date">{dateLabel}</h1>
-      )}
+      {!showingClues && <h1 className="ticket-date">{dateLabel}</h1>}
       {showingClues && (
         <div className="ticket-clues">
           <h1 ref={clueHeading} tabIndex={-1} aria-describedby="ticket-reasons">
@@ -71,32 +70,28 @@ export function DailyReveal({
           </div>
         </div>
       )}
-      <div className="ticket-actions">
-        <button
-          type="button"
-          className="admission-ticket daily-reveal-button"
-          onClick={
-            showingClues
-              ? onReveal
-              : () => {
-                  focusClues.current = true;
-                  onShowClues();
-                }
-          }
-        >
-          <span className="ticket-face">
-            {showingClues ? revealText.revealFilm : revealText.readClue}
-          </span>
-          <span className="ticket-stub" aria-hidden="true">
-            {showingClues ? '→' : shortDayMonth(date)}
-          </span>
+      <button
+        type="button"
+        className="admission-ticket daily-reveal-button"
+        onClick={
+          showingClues
+            ? onReveal
+            : () => {
+                focusClues.current = true;
+                onShowClues();
+              }
+        }
+      >
+        <TicketFace
+          date={date}
+          label={showingClues ? revealText.revealFilm : revealText.readClue}
+        />
+      </button>
+      {!showingClues && (
+        <button type="button" className="card-link is-dim" onClick={onReveal}>
+          {revealText.skip}
         </button>
-        {!showingClues && (
-          <button type="button" className="card-link is-dim" onClick={onReveal}>
-            {revealText.skip}
-          </button>
-        )}
-      </div>
+      )}
       {shareUrl && (
         <div className="card-links ticket-share">
           <ShareLinks url={shareUrl} sealed />

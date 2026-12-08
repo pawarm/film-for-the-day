@@ -788,8 +788,11 @@ textarea {
 
 .daily-reveal {
   align-items: flex-start;
-  justify-content: center;
   gap: clamp(1.25rem, 3.5vh, 2rem);
+}
+
+.daily-reveal-button {
+  order: -1;
 }
 
 h1.ticket-date,
@@ -800,14 +803,10 @@ h1.ticket-date,
   text-wrap: balance;
 }
 
-p.ticket-date {
-  margin: 0;
-  color: var(--text-muted);
-  font: 500 0.875rem/1.4 var(--font-mono);
-}
-
 .admission-ticket {
   display: inline-flex;
+  width: min(17rem, 100%);
+  min-height: 3.25rem;
   max-width: 100%;
   padding: 0;
   border: 0;
@@ -829,9 +828,10 @@ p.ticket-date {
 
 .ticket-face {
   position: relative;
-  padding: 0.85rem 1.15rem;
+  flex: 1;
+  padding: 0.6rem;
   border-radius: 0.4rem 0 0 0.4rem;
-  font: 600 1.5rem/1 var(--font-serif);
+  font: 600 1.125rem/1 var(--font-serif);
 }
 
 .ticket-face::before {
@@ -843,6 +843,7 @@ p.ticket-date {
 }
 
 .ticket-stub {
+  width: 4.5rem;
   color: #fffaf0;
   background: #ae302a;
   border-inline-start: 0;
@@ -865,15 +866,8 @@ p.ticket-date {
   background: #ffd279;
 }
 
-.ticket-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.4rem;
-}
-
-.ticket-actions button {
-  min-height: 48px;
+.daily-reveal > .card-link {
+  min-height: 44px;
 }
 
 .library-welcome-note {
@@ -895,14 +889,12 @@ p.ticket-date {
 }
 
 .ticket-admitted {
-  width: fit-content;
-  margin-bottom: 0.9rem;
+  cursor: default;
+  margin-bottom: clamp(1.25rem, 3.5vh, 2rem);
+  transform: rotate(0deg);
 }
 
 .ticket-admitted .ticket-face {
-  border-radius: 0.25rem;
-  padding: 0.4rem 0.7rem;
-  font: 500 0.6875rem/1.2 var(--font-mono);
   letter-spacing: 0.08em;
 }
 
@@ -925,40 +917,31 @@ p.ticket-date {
   view-transition-class: card-content;
 }
 
-:root[data-swap='reveal'] .ticket-stub {
-  transition: none;
+:root[data-swap='reveal'] .admission-ticket {
+  view-transition-name: admission-ticket;
 }
 
-/* Each face turns in its own position, at its own size. */
-:root[data-swap='reveal'] .ticket-face {
-  view-transition-name: var(--ticket-snapshot);
-  view-transition-class: ticket-turn;
-}
-
-::view-transition-group(.ticket-turn) {
-  animation: none;
+::view-transition-group(admission-ticket) {
   z-index: 1;
+  animation-duration: 440ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-::view-transition-old(.ticket-turn) {
-  animation: ticket-turn-away 140ms ease-in both;
+::view-transition-old(admission-ticket) {
+  animation: none;
 }
 
-::view-transition-new(.ticket-turn) {
-  animation: ticket-turn-in 200ms ease-out 140ms both;
+::view-transition-new(admission-ticket) {
+  mix-blend-mode: normal;
+  animation: print-ticket 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes ticket-turn-away {
-  to {
-    opacity: 0;
-    transform: perspective(20rem) rotateY(-70deg);
-  }
-}
-
-@keyframes ticket-turn-in {
+@keyframes print-ticket {
   from {
-    opacity: 0;
-    transform: perspective(20rem) rotateY(70deg);
+    clip-path: inset(-25% 115% -25% -15%);
+  }
+  to {
+    clip-path: inset(-25% -15% -25% -15%);
   }
 }
 
@@ -980,7 +963,7 @@ p.ticket-date {
 :root[data-swap='reveal'] {
   --card-enter-x: 0px;
   --card-exit-x: 0px;
-  --card-enter-y: 8px;
+  --card-enter-y: 0px;
 }
 
 :root[data-swap='day-forward'] {
@@ -999,6 +982,10 @@ p.ticket-date {
 
 ::view-transition-new(.card-content) {
   animation: card-content-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+:root[data-swap='reveal']::view-transition-new(.card-content) {
+  animation-delay: 160ms;
 }
 
 @keyframes card-content-out {

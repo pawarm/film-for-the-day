@@ -12,7 +12,7 @@ import { FilmExternalLink } from './FilmExternalLink';
 import { TicketFace } from './DailyReveal';
 import { ShareLinks } from './ShareLinks';
 import { longDate } from '../engine/dateLabels';
-import { shareText } from '../interfaceText';
+import { revealText, shareText } from '../interfaceText';
 
 interface TitleCardProps {
   /** Ranked picks for the selected day, best first; on a day with no film of its own,
@@ -30,6 +30,7 @@ interface TitleCardProps {
   onUndoCompleted?: () => void;
   selectedDate: CalDate;
   isToday: boolean;
+  openedTicket?: boolean;
   homeRegion: HomeRegion;
   source?: string;
   ticketAction?: { label: string; onClick: () => void };
@@ -134,6 +135,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   onUndoCompleted,
   selectedDate,
   isToday,
+  openedTicket,
   homeRegion,
   source,
   ticketAction,
@@ -280,9 +282,9 @@ export const TitleCard: React.FC<TitleCardProps> = ({
 
   return (
     <main className="card" {...swipeHandlers}>
-      {isToday && (
-        <div className="ticket-admitted">
-          <TicketFace />
+      {(isToday || openedTicket) && (
+        <div className="admission-ticket ticket-admitted">
+          <TicketFace date={selectedDate} label={revealText.admitted} />
         </div>
       )}
       <h1

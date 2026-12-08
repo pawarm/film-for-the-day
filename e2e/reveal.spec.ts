@@ -45,6 +45,27 @@ test('first visit conceals the film until reveal, then remembers the day', async
   await expect(ticketButton(page)).toHaveCount(0);
 });
 
+test('the ticket keeps its paper dimensions and anchor throughout the reveal', async ({ page }) => {
+  await openToday(page);
+  const ticket = page.locator('.admission-ticket');
+  const paper = () =>
+    ticket.evaluate((el: HTMLElement) => [
+      el.offsetLeft,
+      el.offsetTop,
+      el.offsetWidth,
+      el.offsetHeight,
+    ]);
+  const start = await paper();
+  const stub = await ticket.locator('.ticket-stub').innerText();
+  await ticket.click();
+  await expect(turnButton(page)).toBeVisible();
+  expect(await paper()).toEqual(start);
+  await turnButton(page).click();
+  await expect(ticket).toContainText('Admitted');
+  expect(await paper()).toEqual(start);
+  await expect(ticket.locator('.ticket-stub')).toHaveText(stub, { ignoreCase: true });
+});
+
 test('Settings seals the same daily title again across a reload', async ({ page }) => {
   await openToday(page);
   await skipButton(page).click();

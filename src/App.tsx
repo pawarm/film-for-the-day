@@ -671,7 +671,6 @@ export const App: React.FC = () => {
       style={
         {
           '--card-snapshot': `card-${iso}-${cardStage}`,
-          '--ticket-snapshot': `ticket-${cardStage}`,
         } as React.CSSProperties
       }
       className={`app-shell ${view === 'card' ? 'is-card' : ''}`}
@@ -736,6 +735,7 @@ export const App: React.FC = () => {
           ) : (
             <TitleCard
               key={cardKey}
+              openedTicket={Boolean(sharedTicketHome && ticketOpened)}
               picks={shownPicks}
               previousMatch={previousMatch}
               exhausted={!sharedTicketHome && exhausted}
