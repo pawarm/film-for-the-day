@@ -190,23 +190,6 @@ export const ListView: React.FC<ListViewProps> = ({
       <div {...panelProps('titles')}>
         {visible && tab === 'titles' && (
           <>
-            {onDismissWelcome && (
-              <aside className="library-welcome-note" aria-label="Getting started">
-                <span>
-                  Choose your home country above or open Add yours to use your own film list.
-                </span>
-                <button
-                  type="button"
-                  className="card-link"
-                  onClick={() => {
-                    onDismissWelcome();
-                    searchRef.current?.focus({ preventScroll: true });
-                  }}
-                >
-                  Dismiss
-                </button>
-              </aside>
-            )}
             <div className="title-search-field">
               <input
                 ref={searchRef}
@@ -256,6 +239,24 @@ export const ListView: React.FC<ListViewProps> = ({
                   `${shownTitles.length} result${shownTitles.length === 1 ? '' : 's'}`}
               </span>
             </div>
+
+            {onDismissWelcome && (
+              <aside className="library-welcome-note" aria-label="Getting started">
+                <span>
+                  Choose your home country above or open Add yours to use your own film list.
+                </span>
+                <button
+                  type="button"
+                  className="card-link"
+                  onClick={() => {
+                    onDismissWelcome();
+                    searchRef.current?.focus({ preventScroll: true });
+                  }}
+                >
+                  Dismiss
+                </button>
+              </aside>
+            )}
 
             {shownTitles.length === 0 ? (
               <p className="section-lede">No films match “{query}”.</p>
