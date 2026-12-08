@@ -139,7 +139,6 @@ test.describe('Navigation', () => {
       await openCard(page);
       await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
       await swipeCard(page, 0, 90);
-      await expect(page.getByRole('button', { name: 'Card extras' })).toBeVisible();
       await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
       await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
     });
@@ -349,7 +348,6 @@ test.describe('Navigation', () => {
     await page.keyboard.press('ArrowDown');
     await expect(heading).toHaveText(first);
     await expect(page).toHaveURL(/date=2026-12-24/);
-    await expect(page.getByRole('button', { name: 'Card extras' })).toBeVisible();
     await page.keyboard.press('ArrowUp');
     await expect(heading).toHaveText(first);
   });
@@ -363,10 +361,9 @@ test.describe('Navigation', () => {
     await page.locator('main.card').click();
     await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
     await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('button', { name: 'Card extras' })).toBeVisible();
     await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
     await page.keyboard.press('ArrowUp');
-    await expect(page.getByRole('button', { name: 'Card extras' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
   });
 });

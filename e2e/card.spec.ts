@@ -1,4 +1,4 @@
-import { seenButton, importSparseList, openCard, SAMPLE, SPARSE, waitForCard } from './app';
+import { seenButton, importSparseList, openCard, SAMPLE, SPARSE } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Card', () => {
@@ -39,45 +39,13 @@ test.describe('Card', () => {
     await expect(page.locator('button.card-reason-extra')).toHaveCount(0);
   });
 
-  test('C06 C07 hide details leaves a clean card, show restores it', async ({ page }) => {
+  test('a previously saved compact preference leaves the card links visible', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('fftd.showExtras', 'no'));
     await openCard(page);
-    await page.getByRole('button', { name: 'Card extras' }).click();
-    await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
-    await expect(page.locator('.card-reason')).toBeVisible();
-    await expect(page.locator('.card-meta')).toContainText('1976');
-    await expect(page.getByRole('link', { name: /IMDb/ })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /Letterboxd/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'IMDb' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Letterboxd' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Copy film link' })).toBeVisible();
-    await expect(page.locator('.card-reason-extra')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Card extras' })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    );
-
-    await page.getByRole('button', { name: 'Card extras' }).click();
-    await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Copy film link' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Card extras' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
-  });
-
-  test('C08 hide details persists', async ({ page }) => {
-    await openCard(page);
-    await page.getByRole('button', { name: 'Card extras' }).click();
-    await expect(page.getByRole('button', { name: 'Card extras' })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    );
-    expect(await page.evaluate(() => localStorage.getItem('fftd.showExtras'))).toBe('no');
-    await page.reload();
-    await waitForCard(page);
-    await expect(page.getByRole('button', { name: 'Card extras' })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    );
-    await expect(page.getByRole('link', { name: /IMDb/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Card extras' })).toHaveCount(0);
   });
 
   test('the next film appears only after marking the recommendation as seen', async ({ page }) => {

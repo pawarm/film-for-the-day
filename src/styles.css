@@ -1336,48 +1336,10 @@ p.ticket-date {
 
 /* Day navigation */
 .day-nav {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 0.5rem;
-  padding: 1rem 0 1.5rem;
-}
-
-.day-nav-mid {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.35rem 0.75rem;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.day-nav-toggle {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text-dim);
-}
-
-/* The words name the details icon they sit beside. */
-.day-nav-toggle-label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.day-nav-toggle-icon {
-  display: block;
-  flex: none;
+  justify-content: space-between;
+  padding: 1rem 0 1.5rem;
 }
 
 .seen-notice {
@@ -1441,7 +1403,6 @@ p.ticket-date {
   .day-nav {
     width: 100vw;
     margin-left: calc(50% - 50vw);
-    column-gap: 0.15rem;
     padding: 0.55rem max(0.1rem, env(safe-area-inset-right))
       max(0.85rem, env(safe-area-inset-bottom)) max(0.1rem, env(safe-area-inset-left));
   }
@@ -1453,17 +1414,6 @@ p.ticket-date {
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
-  }
-
-  .day-nav-mid {
-    gap: 0.5rem;
-  }
-}
-
-@media (max-width: 30rem), (hover: none) {
-  .day-nav-toggle {
-    min-width: 2.75rem;
-    height: 2.75rem;
   }
 }
 
@@ -2337,38 +2287,6 @@ p.ticket-date {
   }
 }
 
-.details-indicator {
-  display: inline-flex;
-  align-items: center;
-  width: 1.9rem;
-  height: 1.1rem;
-  padding: 2px;
-  border: 1px solid var(--border-strong);
-  border-radius: 1rem;
-  background: var(--bg-elevated);
-}
-.details-indicator::after {
-  content: '';
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
-  background: var(--text-muted);
-}
-.day-nav-toggle[aria-pressed='true'] .details-indicator {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-}
-.day-nav-toggle[aria-pressed='true'] .details-indicator::after {
-  transform: translateX(0.78rem);
-  background: var(--accent);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .details-indicator::after {
-    transition:
-      transform 160ms ease,
-      background 160ms ease;
-  }
-}
 .sheet-caption {
   font: 0.75rem var(--font-mono);
   letter-spacing: 0.09em;

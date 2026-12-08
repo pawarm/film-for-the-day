@@ -34,7 +34,7 @@ import {
   type HomeRegion,
 } from './engine/region';
 import { COLLECTION_NAME, YOUR_LIST_LABEL } from './engine/storage';
-import { hasExtras, leadOf } from './cardContent';
+import { leadOf } from './cardContent';
 import { withoutSeries } from './engine/titleTypes';
 import {
   isHomeScreenApp,
@@ -103,7 +103,6 @@ export const App: React.FC = () => {
   const [clueTicket, setClueTicket] = useState<string | null>(null);
   const [visitingTicket, setVisitingTicket] = useState(bootShare.sealed);
   const [ticketOpened, setTicketOpened] = useState(false);
-  const [showExtras, setShowExtras] = useState(() => readPref('showExtras') !== 'no');
   const [includeCollection, setIncludeCollection] = useState(
     () => readPref('includeSample') !== 'no'
   );
@@ -546,15 +545,6 @@ export const App: React.FC = () => {
     [selectDate, selectedDate]
   );
 
-  const toggleExtras = useCallback(() => {
-    withViewTransition('extras', () => {
-      setShowExtras((shown) => {
-        writePref('showExtras', shown ? 'no' : 'yes');
-        return !shown;
-      });
-    });
-  }, []);
-
   useEffect(() => {
     if (!lastSeen) return;
     const timer = window.setTimeout(() => setLastSeen(null), 10000);
@@ -757,7 +747,6 @@ export const App: React.FC = () => {
               source={showingCompletion ? completedSource : recommendationSource}
               selectedDate={selectedDate}
               isToday={isToday}
-              showExtras={showExtras}
               homeRegion={displayHome}
               shared={Boolean(browsingLinkedFilm)}
               shareUrl={recommendationUrl}
@@ -771,10 +760,6 @@ export const App: React.FC = () => {
             <DayNav
               canGoBack={canBrowseDate(addDays(selectedDate, -1), today)}
               canGoForward={!isToday}
-              showExtras={
-                !needsReveal && !waitingForList && hasExtras(shownPicks) ? showExtras : null
-              }
-              onToggleExtras={toggleExtras}
               onShiftDay={shiftDay}
             />
           </footer>

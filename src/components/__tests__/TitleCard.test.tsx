@@ -64,7 +64,6 @@ function renderEmpty({
       source={source}
       selectedDate={selectedDate}
       isToday={isToday}
-      showExtras
       homeRegion="WORLD"
       shareUrl="https://example.test"
       onShiftDay={() => {}}
@@ -73,13 +72,12 @@ function renderEmpty({
   );
 }
 
-function renderCard(picks: PickResult[], showExtras = true, homeRegion: 'WORLD' | 'PL' = 'WORLD') {
+function renderCard(picks: PickResult[], homeRegion: 'WORLD' | 'PL' = 'WORLD') {
   return render(
     <TitleCard
       picks={picks}
       selectedDate={{ year: 2026, month: 11, day: 28 }}
       isToday
-      showExtras={showExtras}
       homeRegion={homeRegion}
       shareUrl="https://example.test"
       onShiftDay={() => {}}
@@ -100,7 +98,6 @@ function WiredCard({ picks, lead = null }: { picks: PickResult[]; lead?: string 
         picks={orderedPicks}
         selectedDate={{ year: 2026, month: 11, day: 28 }}
         isToday
-        showExtras
         homeRegion="WORLD"
         shareUrl="https://example.test"
         onShiftDay={() => {}}
@@ -109,7 +106,7 @@ function WiredCard({ picks, lead = null }: { picks: PickResult[]; lead?: string 
           orderedPicks[0] ? () => setSeen((ids) => [...ids, orderedPicks[0].film.id]) : undefined
         }
       />
-      <DayNav canGoBack canGoForward showExtras onToggleExtras={() => {}} onShiftDay={() => {}} />
+      <DayNav canGoBack canGoForward onShiftDay={() => {}} />
     </>
   );
 }
@@ -165,13 +162,6 @@ describe('page title', () => {
     expect(document.title).toBe('Pulp Fiction — Film for the Day');
   });
 
-  it('names Card extras on the day bar', () => {
-    window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
-    render(<WiredCard picks={[pick('Heat')]} />);
-    const toggle = screen.getByRole('button', { name: 'Card extras' });
-    expect(toggle.getAttribute('aria-pressed')).toBe('true');
-  });
-
   it('reveals each film only after marking the previous one as seen', () => {
     window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
     render(<WiredCard picks={[pick('Heat'), pick('Pulp Fiction'), pick('Fargo')]} />);
@@ -212,7 +202,7 @@ describe('page title', () => {
     const heat = pick('Heat');
     heat.film.id = 'tt0113277';
     heat.film.links = { filmweb: 'https://www.filmweb.pl/film?Id=1064' };
-    renderCard([heat], true, 'PL');
+    renderCard([heat], 'PL');
     expect(screen.getByRole('link', { name: /Filmweb/ }).getAttribute('href')).toBe(
       'https://www.filmweb.pl/film?Id=1064'
     );
@@ -226,18 +216,8 @@ describe('page title', () => {
     expect(screen.getByText('1995 · Kevin Costner')).toBeTruthy();
   });
 
-  it('hides those links when details are hidden, and keeps the year', () => {
-    renderCard([pick('Heat')], false);
-    expect(screen.queryByRole('link', { name: /IMDb/ })).toBeNull();
-    expect(screen.queryByRole('link', { name: /Letterboxd/ })).toBeNull();
-    expect(screen.queryByRole('link', { name: /Filmweb/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Copy film link' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Heat' })).toBeTruthy();
-    expect(screen.getByText('1995')).toBeTruthy();
-  });
-
   it('still offers Copy link when the day has no film', () => {
-    renderCard([], false);
+    renderCard([]);
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
   });
 
@@ -371,13 +351,6 @@ describe('Share', () => {
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeTruthy();
     expect(writeText).toHaveBeenCalledWith('https://example.test');
   });
-
-  it('keeps sharing available in compact mode', () => {
-    allowShare(vi.fn());
-    renderCard([pick('Heat')], false);
-    expect(screen.getByRole('button', { name: 'Share film' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Copy film link' })).toBeNull();
-  });
 });
 
 describe('empty day', () => {
@@ -477,7 +450,6 @@ describe('empty day', () => {
         picks={[near]}
         selectedDate={{ year: 2026, month: 12, day: 2 }}
         isToday={false}
-        showExtras
         homeRegion="WORLD"
         shareUrl="https://example.test"
         onShiftDay={() => {}}

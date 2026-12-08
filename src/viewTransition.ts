@@ -1,7 +1,7 @@
 import { flushSync } from 'react-dom';
 
 /** Which change is animating; the stylesheet picks the choreography from `html[data-swap]`. */
-export type SwapKind = 'film' | 'extras' | 'reveal';
+export type SwapKind = 'film' | 'reveal';
 
 /** A stable snapshot name for each film headline. */
 export function filmTransitionName(id: string): string {

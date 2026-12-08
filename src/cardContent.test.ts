@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardFacts, closestShown, dayFilms, hasExtras, leadOf } from './cardContent';
+import { cardFacts, closestShown, dayFilms, leadOf } from './cardContent';
 import type { CalDate } from './engine/calendar';
 import type { PickResult, ScoredReason } from './engine/types';
 
@@ -37,7 +37,6 @@ describe('a day with no film of its own', () => {
     const picks = [film('Pulp Fiction', [1]), film('Heat', [-1])];
     expect(dayFilms(picks)).toEqual([]);
     expect(closestShown(picks, TODAY, TODAY)).toEqual({ pick: picks[1], delta: -1 });
-    expect(hasExtras(picks)).toBe(false);
   });
 
   it('keeps its own films and suggests nothing when it has one', () => {
@@ -45,7 +44,6 @@ describe('a day with no film of its own', () => {
     expect(dayFilms(picks).map((p) => p.film.id)).toEqual(['Heat']);
     expect(leadOf(picks)?.film.id).toBe('Heat');
     expect(closestShown(picks, TODAY, TODAY)).toBeNull();
-    expect(hasExtras(picks)).toBe(true);
   });
 
   it('leaves a supporting voice birthday off the card and suggests the nearby premiere', () => {
@@ -62,7 +60,6 @@ describe('a day with no film of its own', () => {
     expect(dayFilms(picks)).toEqual([]);
     expect(leadOf(picks)).toBeNull();
     expect(closestShown(picks, TODAY, TODAY)).toEqual({ pick: near, delta: -1 });
-    expect(hasExtras(picks)).toBe(false);
   });
 
   it('leaves the day empty when the only match is in the future', () => {
@@ -98,10 +95,6 @@ describe('a day with no film of its own', () => {
   it('hides a previous match if it is still after today', () => {
     const picks = [film('Heat', [-1])];
     expect(closestShown(picks, { year: 2026, month: 12, day: 5 }, TODAY)).toBeNull();
-  });
-
-  it('can hide details for a single film', () => {
-    expect(hasExtras([film('Heat', [0])])).toBe(true);
   });
 });
 

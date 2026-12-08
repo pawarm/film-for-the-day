@@ -26,7 +26,6 @@ async function expectDayBarFits(page: Page) {
     const boxes = {
       prev: rect('.day-arrow-prev'),
       seen: rect('.card-actions'),
-      toggle: rect('.day-nav-toggle'),
       next: rect('.day-arrow-next'),
     };
     const vw = document.documentElement.clientWidth;
@@ -34,10 +33,8 @@ async function expectDayBarFits(page: Page) {
     const hits: string[] = [];
     const pairs: Array<[keyof typeof boxes, keyof typeof boxes]> = [
       ['prev', 'seen'],
-      ['prev', 'toggle'],
-      ['seen', 'toggle'],
       ['seen', 'next'],
-      ['toggle', 'next'],
+      ['prev', 'next'],
     ];
     for (const [a, b] of pairs) {
       const A = boxes[a];
@@ -134,13 +131,11 @@ test.describe('Layout', () => {
       await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
     });
 
-    test('X06 day arrows sit at the page edges, and details names itself', async ({ page }) => {
+    test('X06 day arrows sit at the page edges', async ({ page }) => {
       await openCard(page);
       const nav = page.locator('.day-nav');
       const prev = page.getByRole('button', { name: 'Previous day' });
       const next = page.getByRole('button', { name: 'Next day' });
-      const label = page.locator('.day-nav-toggle-label');
-      const icon = page.locator('.details-indicator');
       const navBox = await nav.boundingBox();
       const prevBox = await prev.boundingBox();
       const nextBox = await next.boundingBox();
@@ -149,24 +144,13 @@ test.describe('Layout', () => {
       expect(nextBox).toBeTruthy();
       expect(prevBox!.x).toBeLessThan(navBox!.x + 16);
       expect(nextBox!.x + nextBox!.width).toBeGreaterThan(navBox!.x + navBox!.width - 16);
-      await expect(label).toBeVisible();
-      await expect(label).toHaveText('Card extras');
-      await expect(icon).toBeVisible();
-      const labelBox = await label.boundingBox();
-      const iconBox = await icon.boundingBox();
-      expect(labelBox).toBeTruthy();
-      expect(iconBox).toBeTruthy();
-      expect(labelBox!.x + labelBox!.width).toBeLessThanOrEqual(iconBox!.x + 1);
       await expectDayBarFits(page);
     });
 
-    test('a very narrow phone fits the screening actions and details control', async ({ page }) => {
+    test('a very narrow phone fits the screening actions and day arrows', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 700 });
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
-      const details = page.getByRole('button', { name: 'Card extras' });
-      await expect(details).toBeVisible();
       await expect(seenButton(page)).toBeVisible();
-      await expect(page.locator('.details-indicator')).toBeVisible();
       await expectDayBarFits(page);
     });
 
@@ -271,14 +255,6 @@ test.describe('Layout', () => {
   test.describe('narrow window', () => {
     test.use({ viewport: { width: 640, height: 800 } });
 
-    test('details words stay beside the icon at a mid width', async ({ page }) => {
-      await openCard(page, `?date=${SAMPLE.christmasEve}`);
-      await expect(page.locator('.day-nav-toggle-label')).toBeVisible();
-      await expect(page.locator('.day-nav-toggle-label')).toHaveText('Card extras');
-      await expect(page.locator('.details-indicator')).toBeVisible();
-      await expectDayBarFits(page);
-    });
-
     test('X09 a mid width keeps one top-bar line', async ({ page }) => {
       await openCard(page, `?date=${addLocalDays(-1)}`);
       await expect(page.locator('.date-relative')).toBeVisible();
@@ -291,29 +267,6 @@ test.describe('Layout', () => {
       expect(Math.abs(date!.y - appearance!.y)).toBeLessThan(10);
       await expect(page.locator('.day-strip')).toHaveClass(/is-active/);
     });
-  });
-
-  test('X08 details words sit beside the icon in both states', async ({ page }) => {
-    await openCard(page, `?date=${SAMPLE.christmasEve}`);
-    const label = page.locator('.day-nav-toggle-label');
-    const icon = page.locator('.details-indicator');
-    await expect(seenButton(page)).toBeVisible();
-    await expect(label).toBeVisible();
-    await expect(label).toHaveText('Card extras');
-    await expect(icon).toBeVisible();
-    const labelBox = await label.boundingBox();
-    const iconBox = await icon.boundingBox();
-    expect(labelBox).toBeTruthy();
-    expect(iconBox).toBeTruthy();
-    expect(labelBox!.x + labelBox!.width).toBeLessThanOrEqual(iconBox!.x + 1);
-    expect(iconBox!.x - (labelBox!.x + labelBox!.width)).toBeLessThan(16);
-    await expectDayBarFits(page);
-
-    await page.getByRole('button', { name: 'Card extras' }).click();
-    await expect(label).toHaveText('Card extras');
-    await expect(label).toBeVisible();
-    await expect(icon).toBeVisible();
-    await expectDayBarFits(page);
   });
 
   test('X01 credits sit above the links', async ({ page }) => {

@@ -9,7 +9,6 @@ export type PrefKey =
   | 'homeRegion'
   | 'theme'
   | 'filmSort'
-  | 'showExtras'
   /** Persisted key for the collection fallback preference. */
   | 'includeSample'
   | 'revealedDay'

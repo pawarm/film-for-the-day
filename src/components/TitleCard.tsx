@@ -30,8 +30,6 @@ interface TitleCardProps {
   onUndoCompleted?: () => void;
   selectedDate: CalDate;
   isToday: boolean;
-  /** When false, the card keeps the film, its main fact, and the year and director. */
-  showExtras: boolean;
   homeRegion: HomeRegion;
   source?: string;
   ticketAction?: { label: string; onClick: () => void };
@@ -136,7 +134,6 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   onUndoCompleted,
   selectedDate,
   isToday,
-  showExtras,
   homeRegion,
   source,
   ticketAction,
@@ -153,7 +150,6 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   const lead = useMemo(() => leadOf(picks), [picks]);
   usePageTitle(lead?.film.title);
   const allFacts = lead ? cardFacts(lead.reasons, lead.film) : [];
-  const facts = showExtras ? allFacts : allFacts.slice(0, 1);
 
   const swipeHandlers = {
     onTouchStart: (e: React.TouchEvent) => {
@@ -274,7 +270,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     );
   }
 
-  const [mainFact, ...extraFacts] = facts;
+  const [mainFact, ...extraFacts] = allFacts;
   const meta = [
     localTitle(lead.film.title, lead.film.title_pl, homeRegion),
     lead.film.year ? String(lead.film.year) : null,
@@ -358,13 +354,11 @@ export const TitleCard: React.FC<TitleCardProps> = ({
                 : shareText.onDate(longDate(selectedDate), lead.film.title)
             }
           />
-          {showExtras && (
-            <div className="film-references">
-              {cardLinks(lead.film, homeRegion).map((link) => (
-                <FilmExternalLink key={link.label} className="card-link" {...link} />
-              ))}
-            </div>
-          )}
+          <div className="film-references">
+            {cardLinks(lead.film, homeRegion).map((link) => (
+              <FilmExternalLink key={link.label} className="card-link" {...link} />
+            ))}
+          </div>
         </div>
         {!completed && (onWatchedToday || onSeen) && (
           <div className="card-actions">

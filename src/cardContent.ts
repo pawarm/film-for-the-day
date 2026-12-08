@@ -45,8 +45,3 @@ export function closestShown(
   }
   return null;
 }
-
-/** Whether the day has a film, so its links and further facts can be hidden. */
-export function hasExtras(picks: PickResult[]): boolean {
-  return dayFilms(picks).length > 0;
-}
