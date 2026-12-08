@@ -332,6 +332,16 @@ textarea {
   align-items: center;
 }
 
+.date-switch > .text-btn {
+  gap: 0.35rem;
+}
+
+.date-calendar-icon {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
 .date-menu {
   position: absolute;
   z-index: 20;
@@ -1112,6 +1122,13 @@ h1.ticket-date,
   text-wrap: inherit;
   overflow-wrap: inherit;
   cursor: pointer;
+  text-decoration: underline dotted var(--border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.13em;
+}
+
+.card-title-button:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
 }
 
 .card-title[data-size='xl'] {
@@ -1190,6 +1207,21 @@ h1.ticket-date,
   margin: clamp(1.25rem, 4vw, 2.75rem) 0 0;
   font-size: 0.9rem;
   color: var(--text-muted);
+}
+
+.card-premise {
+  max-width: 58ch;
+  margin: 0.65rem 0 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.card-meta:has(+ .card-premise) {
+  margin-top: clamp(1rem, 3vw, 1.65rem);
+}
+
+.card-premise + .card-links {
+  margin-top: clamp(1.25rem, 3vw, 1.5rem);
 }
 
 /* Sharing and film references sit below the credits. */

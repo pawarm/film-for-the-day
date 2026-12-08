@@ -120,9 +120,11 @@ export function buildOneRecord(
   }
 
   const finalDates = applyReleaseOverrides(t.id, dates, relOv);
+  const plot = t.plot?.trim();
 
   return {
     title: resolvedTitle,
+    ...(plot ? { plot } : {}),
     title_pl: titlePl,
     original_title: hasPlaceholderTitle ? resolvedTitle : t.original_title || resolvedTitle,
     year: resolvedYear,

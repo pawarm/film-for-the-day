@@ -29,6 +29,30 @@ test.describe('Share and URL', () => {
     });
     await page.goto(clipboard);
     await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
+
+    await page.clock.setFixedTime(new Date(2027, 11, 1, 12));
+    await page.goto(clipboard);
+    await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
+    await expect(page.locator('.card-reason')).toContainText('50 years');
+    await expect(page.getByRole('button', { name: 'Previous day' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Next day' })).toBeDisabled();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
+    await page.getByRole('button', { name: /Back to today/ }).click();
+    await expect(page.getByRole('button', { name: 'Read the clue' })).toBeVisible();
+  });
+
+  test('an old shared personal film keeps its name and destination without a local list', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date(2027, 11, 1, 12));
+    await page.goto('/?d=2026-11-27&home=pl&film=tt0000001&title=Shared+title&year=1890');
+    await expect(page.getByRole('heading', { name: 'Shared title' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'IMDb' })).toHaveAttribute(
+      'href',
+      'https://www.imdb.com/title/tt0000001/'
+    );
+    await expect(page.locator('.card-premise')).toHaveCount(0);
   });
 
   test("U03 a refused clipboard says Couldn't copy", async ({ page }) => {

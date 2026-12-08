@@ -137,7 +137,7 @@ test.describe('Navigation', () => {
       await expect(page.locator('[data-iso="2026-05-31"]')).toBeFocused();
       await page.keyboard.press('Escape');
 
-      await page.goto('/?date=2026-05-30&v=abc&film=tt0074958');
+      await page.goto('/?date=2026-05-30');
       await expect(dateButton(page)).toContainText(shortDateLabel('2027-05-31'));
       await expect(page.getByRole('button', { name: 'Read the clue' })).toBeVisible();
       await expect(page).not.toHaveURL(/[?&](date|film)=/);

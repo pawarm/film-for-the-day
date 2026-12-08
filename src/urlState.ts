@@ -71,7 +71,8 @@ export function parseBootSearch(
   today = todayCalDate()
 ): ShareState {
   const share = parseShareSearch(search);
-  if (homeScreen || (share.date && !canBrowseDate(share.date, today))) {
+  const pastFilm = share.date && share.film && diffDays(share.date, today) < 0;
+  if (homeScreen || (share.date && !canBrowseDate(share.date, today) && !pastFilm)) {
     return { date: null, home: null, film: null, sealed: false };
   }
   return share;

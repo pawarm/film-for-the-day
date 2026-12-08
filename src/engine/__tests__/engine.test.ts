@@ -501,6 +501,15 @@ describe('Import adapters & build record backfill', () => {
     expect(lb.titles[0].title).toBe('The Matrix');
     expect(lb.titles[0].year).toBe(1999);
 
+    const imdb = parseContent(
+      'Const,Title,Year,Title Type,Plot,Description\n' +
+        'tt0133093,The Matrix,1999,Movie,A hacker questions his reality.,Watch again\n'
+    );
+    expect(imdb.kind).toBe('imdb_csv');
+    expect(buildOneRecord({ ...imdb.titles[0], id: 'tt0133093' }).plot).toBe(
+      'A hacker questions his reality.'
+    );
+
     const txt = parseContent('# comment\ntt0133093\nhttps://www.imdb.com/title/tt0034583/\n');
     expect(txt.kind).toBe('text_ids');
     expect(txt.titles.map((t) => t.id)).toEqual(['tt0133093', 'tt0034583']);

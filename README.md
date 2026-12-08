@@ -57,13 +57,13 @@ The app suggests a home country from your browser language and time zone. You ca
 
 On the first visit each local day, **Read the clue** gives a hint about the recommendation. Select **Reveal the film** to open it, or use **Just show me** from the sealed ticket. The browser keeps the revealed film for the rest of the local day. Later visits, archive dates and links to specific films open the full card directly. Each card shows one film and its reason. Use the arrow keys, the arrows, or a swipe to change the day. Away from today, a strip of nearby days appears at the top. A dot marks days that have a film. Click the date to jump to today or browse up to a year back, starting no earlier than January 1, 2026.
 
-The card shows one film and up to three reasons for the pick. **Watched** records the film in **Library → Watched**. On today’s card it also closes the day, and Undo reopens it. **Hide** saves the film in **Library → Hidden** and shows another pick if one is available. You can unhide a film from that list. Watched and hidden films are excluded from later recommendations in this browser.
+The card shows one film, up to three reasons for the pick, and a short premise when available. **Watched** records the film in **Library → Watched**. On today’s card it also closes the day, and Undo reopens it. **Hide** saves the film in **Library → Hidden** and shows another pick if one is available. You can unhide a film from that list. Watched and hidden films are excluded from later recommendations in this browser.
 
 The card shows service links and a sharing action, with Copy film link on browsers without native sharing. When a personal list has no match and fallback is off, the card can take you to an earlier pick without revealing its title.
 
 Sort the films by list order or A–Z. Searches show a result count and matching credits. Film rows keep recommendation dates private. Select the film title on a revealed card to open the same credits and links. The films list opens a film's credits and links to IMDb, Letterboxd, TMDB, Filmweb (for a Polish home) and Wikipedia.
 
-"Copy link" copies a link to the day, with a short fingerprint of your list's films and the film on screen. Someone who opens it with different films sees that film anyway (fetched from Wikidata). Changing the day leaves it.
+**Copy film link** shares a revealed film and its original date, even after that date leaves the archive. **Copy ticket link** shares a sealed ticket that can be opened while the date is in the archive.
 
 **Settings** holds your home country and appearance choices. **Reset title reveal** seals today’s ticket again while keeping your watch history. The countdown to the next ticket sits between the day arrows.
 
@@ -77,6 +77,8 @@ A browser holds one list. Open **Library** and choose **Add yours**. If you alre
 4. **A Film for the Day backup** (instant restore with zero network calls). Download one file with your personal list, watched films, and watched days from **Your list**. If you use the built-in collection, download your viewing history from **Watched**. Restoring adds viewing history and keeps newer screenings for films already marked. Older `dates.json` backups still restore the list.
 
 Building a new list replaces the one you have. TV series are left out, and anything that couldn't be read or matched is named after the build. **Rebuild** fetches every fact again from Wikidata; **Remove** deletes it from the browser and brings the collection back.
+
+The collection's premises are in `data/overrides/film_premises.json`, keyed by IMDb ID. A personal CSV can include a `Plot` or `Synopsis` column for films outside the collection.
 
 ## Date sources
 

@@ -121,6 +121,7 @@ export interface ImportedTitle {
 
 export interface TitleRecord {
   title: string;
+  plot?: string | null;
   title_pl?: string | null;
   original_title?: string | null;
   year?: number | null;

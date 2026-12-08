@@ -127,8 +127,21 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({
         aria-expanded={open}
         aria-controls={dialogId}
         aria-label={`Choose a date, currently ${shortDate(selectedDate)}`}
+        title="Browse the archive"
         onClick={() => (open ? setOpen(false) : openMenu())}
       >
+        <svg
+          className="date-calendar-icon"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <rect x="2.25" y="3.25" width="11.5" height="10.5" rx="1.5" />
+          <path d="M5.25 2v3M10.75 2v3M2.5 6.5h11M5.5 9.75h1m3 0h1" />
+        </svg>
         <span className="date-label-full">{shortDate(selectedDate)}</span>
         <span className="date-label-compact">
           <span className={selectedDate.year !== today.year ? 'archive-weekday' : undefined}>

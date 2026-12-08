@@ -12,6 +12,9 @@ import { FilmExternalLink } from './FilmExternalLink';
 import { ShareLinks } from './ShareLinks';
 import { longDate } from '../engine/dateLabels';
 import { revealText, shareText } from '../interfaceText';
+import premises from '../../data/overrides/film_premises.json';
+
+const filmPremises: Partial<Record<string, string>> = premises;
 
 interface TitleCardProps {
   /** Ranked picks for the selected day, best first; on a day with no film of its own,
@@ -312,6 +315,9 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     lead.film.type && lead.film.type !== 'movie' ? typeLabel(lead.film.type) : null,
   ].filter((part): part is string => Boolean(part));
 
+  const premise =
+    filmPremises[lead.film.id] ?? (typeof lead.film.plot === 'string' ? lead.film.plot.trim() : '');
+
   return (
     <main className="card" {...swipeHandlers}>
       {(isToday || openedTicket) && (
@@ -361,6 +367,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             <span>{meta.join(' · ')}</span>
           </p>
         )}
+        {premise && <p className="card-premise">{premise}</p>}
         <div className="card-links film-tools">
           <ShareLinks
             key={shareUrl}

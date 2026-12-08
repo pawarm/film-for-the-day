@@ -151,10 +151,17 @@ export const App: React.FC = () => {
       : null
   );
   const archiveDate = pickedDate && canBrowseDate(pickedDate, today) ? pickedDate : null;
-  const selectedDate = archiveDate ?? today;
+  const [selectedFilm, setSelectedFilm] = useState(bootShare.film);
+  const olderFilmLink = Boolean(
+    selectedFilm &&
+    selectedFilm === bootShare.film &&
+    pickedDate &&
+    diffDays(pickedDate, oldestBrowseDate(today)) < 0
+  );
+  const displayedDate = olderFilmLink ? pickedDate : archiveDate;
+  const selectedDate = displayedDate ?? today;
   const daysFromToday = diffDays(selectedDate, today);
   const isToday = daysFromToday === 0;
-  const [selectedFilm, setSelectedFilm] = useState(bootShare.film);
   /** The day the page opened on: the link's film leads only there. */
   const [bootIso] = useState(() => formatIsoDate(bootShare.date ?? today));
   const [homeRegion, setHomeRegion] = useState(readHomeRegion);
@@ -261,12 +268,13 @@ export const App: React.FC = () => {
       feedback,
     ]
   );
-  const { picks, usingCollection, exhausted, dismissedPicks } = getRecommendations(selectedDate);
+  const { picks, usingCollection, exhausted, dismissedPicks } = olderFilmLink
+    ? { picks: [], usingCollection: false, exhausted: false, dismissedPicks: [] }
+    : getRecommendations(selectedDate);
   const ownLead = leadOf(picks);
   const recommendationList = usingCollection && collection ? collection : activeList;
-  const collectionLead = activeList.isBuiltin
-    ? ownSchedule(selectedDate.year).get(iso)?.pick
-    : null;
+  const collectionLead =
+    activeList.isBuiltin && !olderFilmLink ? ownSchedule(selectedDate.year).get(iso)?.pick : null;
   const ticketSchedule = useMemo(() => {
     if (!sharedTicketHome || sharedTicketHome === homeRegion) return collectionSchedule;
     const available = collectionFilmsInRegion(collection?.dataset?.titles ?? [], sharedTicketHome);
@@ -279,8 +287,7 @@ export const App: React.FC = () => {
 
   const isBootFilm = Boolean(selectedFilm && selectedFilm === bootShare.film && iso === bootIso);
   const bootFallback = isBootFilm ? bootShare.fallback : undefined;
-  let selectedPick: PickResult | undefined =
-    pickedDate && !archiveDate ? undefined : picks.find((pick) => pick.film.id === selectedFilm);
+  let selectedPick: PickResult | undefined = picks.find((pick) => pick.film.id === selectedFilm);
   if (
     selectedPick &&
     isBootFilm &&
@@ -292,7 +299,7 @@ export const App: React.FC = () => {
   if (
     !selectedPick &&
     selectedFilm &&
-    !(pickedDate && !archiveDate) &&
+    !(pickedDate && !displayedDate) &&
     (isBootFilm || !Object.hasOwn(excludedFilms, selectedFilm))
   ) {
     const localFilm =
@@ -300,8 +307,13 @@ export const App: React.FC = () => {
       collection?.dataset?.titles.find((film) => film.id === selectedFilm);
     const film =
       localFilm ??
-      (isBootFilm && bootShare.title
-        ? { id: selectedFilm, title: bootShare.title, year: bootShare.year, dates: [] }
+      (isBootFilm && (bootShare.title || olderFilmLink)
+        ? {
+            id: selectedFilm,
+            title: bootShare.title || shareText.sharedFilmTitle,
+            year: bootShare.year,
+            dates: [],
+          }
         : null);
     if (film) {
       const [pick] = sharedFilmPicks(
@@ -472,9 +484,9 @@ export const App: React.FC = () => {
   ]);
 
   useEffect(() => {
-    if (pickedDate && !archiveDate) setSelectedDate(null);
-    if (!archiveDate && (pickedDate || iso !== bootIso)) setSelectedFilm(null);
-  }, [archiveDate, pickedDate, iso, bootIso]);
+    if (pickedDate && !displayedDate) setSelectedDate(null);
+    if (!displayedDate && (pickedDate || iso !== bootIso)) setSelectedFilm(null);
+  }, [displayedDate, pickedDate, iso, bootIso]);
 
   useEffect(() => {
     if (!focusAfterEnablingSample.current || waitingForList || view !== 'card') return;
@@ -762,7 +774,7 @@ export const App: React.FC = () => {
         <DayStrip
           selectedDate={selectedDate}
           today={today}
-          active={!isToday && !waitingForList}
+          active={!isToday && !olderFilmLink && !waitingForList}
           showOnPhone={homeScreen}
           hasMatch={waitingForList ? undefined : hasMatch}
           onSelect={selectDate}
@@ -820,7 +832,7 @@ export const App: React.FC = () => {
                 !activeList.isBuiltin && !includeCollection ? enableCollectionFromCard : undefined
               }
               completed={showingCompletion}
-              onHide={cardLeadId && !sharedTicketHome ? hideFilm : undefined}
+              onHide={cardLeadId && !sharedTicketHome && !olderFilmLink ? hideFilm : undefined}
               dismissedNotice={
                 lastDismissed?.iso === iso && feedback[lastDismissed.id]?.choice === 'dismissed'
                   ? lastDismissed.title
@@ -829,7 +841,11 @@ export const App: React.FC = () => {
               onUndoDismissal={undoDismissal}
               onUndoCompleted={isToday ? undoCompletedDay : undefined}
               onWatched={
-                !showingCompletion && !sharedTicketHome && cardLeadId && !seenFilms[cardLeadId]
+                !showingCompletion &&
+                !sharedTicketHome &&
+                !olderFilmLink &&
+                cardLeadId &&
+                !seenFilms[cardLeadId]
                   ? isToday && !completedDay
                     ? handleWatchedToday
                     : handleSeen
@@ -869,7 +885,7 @@ export const App: React.FC = () => {
           <footer className="card-footer">
             <DayNav
               canGoBack={canBrowseDate(addDays(selectedDate, -1), today)}
-              canGoForward={!isToday}
+              canGoForward={canBrowseDate(addDays(selectedDate, 1), today)}
               onShiftDay={shiftDay}
               countdown={isToday ? <TicketCountdown /> : null}
             />

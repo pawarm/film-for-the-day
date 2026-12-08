@@ -36,5 +36,6 @@ export const shareText = {
   tonight: (title: string) => `Tonight we’re watching ${title}.`,
   onDate: (date: string, title: string) => `${title} · ${date}`,
   sharedFilm: 'A film shared with you.',
+  sharedFilmTitle: 'Shared film',
   goToTonight: 'Go to Tonight',
 };
