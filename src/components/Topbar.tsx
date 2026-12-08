@@ -86,10 +86,25 @@ export const Topbar: React.FC<TopbarProps> = ({
           type="button"
           className={`text-btn topbar-settings ${view === 'settings' ? 'is-active' : ''}`}
           id="settings-toggle"
+          aria-label="Settings"
+          title="Settings"
           aria-pressed={view === 'settings'}
           onClick={onToggleSettings}
         >
-          Settings
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
+            <path d="M9.8 3h4.4l.5 2.4 1.7 1 2.4-.8 2.2 3.8-1.9 1.6v2l1.9 1.6-2.2 3.8-2.4-.8-1.7 1-.5 2.4H9.8l-.5-2.4-1.7-1-2.4.8L3 14.6 4.9 13v-2L3 9.4l2.2-3.8 2.4.8 1.7-1 .5-2.4Z" />
+          </svg>
         </button>
       </div>
     </header>

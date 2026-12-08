@@ -171,6 +171,14 @@ textarea {
   align-items: center;
 }
 
+.topbar-side > .topbar-settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
 .date-label-compact {
   display: none;
 }
@@ -233,11 +241,6 @@ textarea {
     letter-spacing: 0;
     text-transform: none;
     color: var(--text-dim);
-  }
-
-  .topbar-side > .topbar-settings {
-    letter-spacing: 0;
-    text-transform: none;
   }
 
   .topbar .topbar-date {
