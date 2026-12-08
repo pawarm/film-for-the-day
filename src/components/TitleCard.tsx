@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { addDays, type CalDate, fmtDmy, todayCalDate } from '../engine/calendar';
 import { COLLECTION_NAME } from '../engine/storage';
 import { creditByline } from '../engine/credits';
@@ -20,10 +20,13 @@ interface TitleCardProps {
   previousMatch?: CalDate | null;
   exhausted?: boolean;
   onManageSeen?: () => void;
+  onManageHidden?: () => void;
+  onHide?: () => void;
+  dismissedNotice?: string | null;
+  onUndoDismissal?: () => void;
   onEnableCollection?: () => void;
   completed?: boolean;
-  onWatchedToday?: () => void;
-  onSeen?: () => void;
+  onWatched?: () => void;
   seenNotice?: string | null;
   onUndoSeen?: () => void;
   onUndoCompleted?: () => void;
@@ -125,10 +128,13 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   previousMatch,
   exhausted = false,
   onManageSeen,
+  onManageHidden,
+  onHide,
+  dismissedNotice,
+  onUndoDismissal,
   onEnableCollection,
   completed = false,
-  onWatchedToday,
-  onSeen,
+  onWatched,
   seenNotice,
   onUndoSeen,
   onUndoCompleted,
@@ -145,8 +151,6 @@ export const TitleCard: React.FC<TitleCardProps> = ({
   onInspect,
 }) => {
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const seenActionId = useId();
-  const watchedActionId = useId();
 
   const lead = useMemo(() => leadOf(picks), [picks]);
   usePageTitle(lead?.film.title);
@@ -178,12 +182,12 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     <div className="seen-notice" role="status" aria-atomic="true" aria-hidden={!seenNotice}>
       {seenNotice && (
         <>
-          <span>{seenNotice} marked as seen.</span>
+          <span>{seenNotice} marked as watched.</span>
           <button
             type="button"
             className="text-btn"
             onClick={onUndoSeen}
-            aria-label={`Undo marking ${seenNotice} as seen`}
+            aria-label={`Undo marking ${seenNotice} as watched`}
           >
             Undo
           </button>
@@ -192,21 +196,40 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     </div>
   );
 
+  const dismissalStatus = dismissedNotice && (
+    <div className="seen-notice" role="status" aria-atomic="true">
+      <span>{dismissedNotice} hidden.</span>
+      <button
+        type="button"
+        className="text-btn"
+        aria-label={`Undo hiding ${dismissedNotice}`}
+        onClick={onUndoDismissal}
+      >
+        Undo
+      </button>
+    </div>
+  );
+
   if (!lead) {
     const closest = exhausted ? null : closestShown(picks, selectedDate, todayCalDate());
     const manageSeen = exhausted ? onManageSeen : undefined;
+    const manageHidden = exhausted ? onManageHidden : undefined;
     return (
       <main className="card" {...swipeHandlers}>
         <h1 className="card-title is-empty" data-size="sm" tabIndex={-1}>
-          {exhausted
-            ? 'You’ve seen all this day’s picks.'
-            : isToday
-              ? 'No match today.'
-              : `No match for ${fmtDmy(selectedDate.day, selectedDate.month)}.`}
+          {manageHidden
+            ? 'No more picks for this day.'
+            : exhausted
+              ? 'You’ve watched all this day’s picks.'
+              : isToday
+                ? 'No match today.'
+                : `No match for ${fmtDmy(selectedDate.day, selectedDate.month)}.`}
         </h1>
         {exhausted && (
           <p className="card-reason">
-            Mark a film as unseen to include it in recommendations again.
+            {manageHidden
+              ? 'Unhide a film to see it in recommendations again.'
+              : 'Remove a film from Watched to include it in recommendations again.'}
           </p>
         )}
         {!exhausted && !closest && !previousMatch && (
@@ -226,7 +249,8 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             />
           </p>
         )}
-        {(manageSeen || onEnableCollection || previousMatch) && (
+        {dismissalStatus}
+        {(manageSeen || manageHidden || onEnableCollection || previousMatch) && (
           <div className="card-actions">
             {previousMatch && (
               <button
@@ -242,15 +266,24 @@ export const TitleCard: React.FC<TitleCardProps> = ({
                 )}
               </button>
             )}
+            {manageHidden && (
+              <button type="button" className="btn btn-primary" onClick={manageHidden}>
+                Manage hidden films
+              </button>
+            )}
             {manageSeen && (
-              <button type="button" className="btn btn-primary" onClick={manageSeen}>
-                Manage seen films
+              <button
+                type="button"
+                className={manageHidden ? 'btn' : 'btn btn-primary'}
+                onClick={manageSeen}
+              >
+                Manage watched films
               </button>
             )}
             {onEnableCollection && (
               <button
                 type="button"
-                className={manageSeen || previousMatch ? 'btn' : 'btn btn-primary'}
+                className={manageSeen || manageHidden || previousMatch ? 'btn' : 'btn btn-primary'}
                 onClick={onEnableCollection}
               >
                 Include the {COLLECTION_NAME}
@@ -305,23 +338,6 @@ export const TitleCard: React.FC<TitleCardProps> = ({
           lead.film.title
         )}
       </h1>
-      {completed && (
-        <p className="card-completion" role="status">
-          <span>
-            {isToday ? 'Today’s film watched. See you tomorrow.' : 'Watched on this day.'}
-          </span>
-          {onUndoCompleted && (
-            <button
-              type="button"
-              className="card-link"
-              onClick={onUndoCompleted}
-              aria-label="Undo watching today"
-            >
-              Undo
-            </button>
-          )}
-        </p>
-      )}
       <div className="card-detail">
         <p className={`card-reason ${mainFact?.delta === 0 ? 'is-exact' : ''}`}>
           {mainFact ? (
@@ -361,36 +377,38 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             ))}
           </div>
         </div>
-        {!completed && (onWatchedToday || onSeen) && (
-          <div className="card-actions">
-            {onWatchedToday && (
+        {completed && (
+          <p className="card-completion" role="status">
+            <span>
+              {isToday ? 'Today’s film watched. See you tomorrow.' : 'Watched on this day.'}
+            </span>
+            {onUndoCompleted && (
               <button
                 type="button"
-                className="watch-entry watch-entry-primary"
-                onClick={onWatchedToday}
-                aria-labelledby={`${watchedActionId}-label`}
-                aria-describedby={`${watchedActionId}-hint`}
+                className="card-link"
+                onClick={onUndoCompleted}
+                aria-label="Undo watching today"
               >
-                <span id={`${watchedActionId}-label`}>
-                  <span aria-hidden="true">✓ </span>Watched today
-                </span>
-                <small id={`${watchedActionId}-hint`}>Closes today’s ticket</small>
+                Undo
               </button>
             )}
-            {onSeen && (
-              <button
-                type="button"
-                className="watch-entry watch-entry-secondary"
-                onClick={onSeen}
-                aria-labelledby={`${seenActionId}-label`}
-                aria-describedby={`${seenActionId}-hint`}
-              >
-                <span id={`${seenActionId}-label`}>Already seen</span>
-                <small id={`${seenActionId}-hint`}>Skips this pick</small>
+          </p>
+        )}
+        {!completed && (onWatched || onHide) && (
+          <div className="film-actions" role="group" aria-label="Film actions">
+            {onWatched && (
+              <button type="button" onClick={onWatched}>
+                <span aria-hidden="true">✓</span> Watched
+              </button>
+            )}
+            {onHide && (
+              <button type="button" onClick={onHide}>
+                Hide
               </button>
             )}
           </div>
         )}
+        {dismissalStatus}
         {ticketAction && (
           <div className="card-actions">
             <button type="button" className="btn btn-primary" onClick={ticketAction.onClick}>

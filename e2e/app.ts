@@ -30,7 +30,7 @@ export const SPARSE = {
 export const SPARSE_DATES = path.join(process.cwd(), 'e2e/fixtures/sparse-dates.json');
 
 export function listButton(page: Page) {
-  return page.getByTitle('Films, your list and settings');
+  return page.getByRole('button', { name: 'Library', exact: true });
 }
 
 export function settingsButton(page: Page) {
@@ -45,8 +45,12 @@ export function filmRow(page: Page, title: string) {
   return page.locator('.title-row').filter({ hasText: title });
 }
 
-export function seenButton(page: Page) {
-  return page.getByRole('button', { name: 'Already seen', exact: true });
+export function watchedButton(page: Page) {
+  return page.getByRole('button', { name: 'Watched', exact: true });
+}
+
+export async function markWatched(page: Page) {
+  await watchedButton(page).click();
 }
 
 export async function waitForCard(page: Page) {

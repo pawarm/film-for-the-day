@@ -16,6 +16,7 @@ function relativeDay(daysFromToday: number): string {
 
 interface TopbarProps {
   view: 'card' | 'list' | 'settings';
+  backToLibrary?: boolean;
   selectedDate: CalDate;
   today: CalDate;
   daysFromToday: number;
@@ -32,6 +33,7 @@ interface TopbarProps {
 /** The day on the left (a date picker on the card), Library and Settings on the right. */
 export const Topbar: React.FC<TopbarProps> = ({
   view,
+  backToLibrary,
   selectedDate,
   today,
   daysFromToday,
@@ -61,16 +63,20 @@ export const Topbar: React.FC<TopbarProps> = ({
             >
               <span className="date-relative-when">{relativeDay(daysFromToday)}</span>
               <span className="date-relative-separator"> · </span>
-              <span className="date-relative-back">
-                <span className="back-to-prefix">Back to </span>today
-              </span>
+              <span className="date-relative-back">Back to today</span>
             </button>
           )}
         </div>
       ) : (
         <button className="text-btn is-strong" onClick={onShowCard}>
-          <span className="date-label-full">← {shortDate(selectedDate)}</span>
-          <span className="date-label-compact">← {shortDate(selectedDate, false)}</span>
+          {backToLibrary ? (
+            '← Library'
+          ) : (
+            <>
+              <span className="date-label-full">← {shortDate(selectedDate)}</span>
+              <span className="date-label-compact">← {shortDate(selectedDate, false)}</span>
+            </>
+          )}
         </button>
       )}
       <div className="topbar-side">
@@ -78,7 +84,7 @@ export const Topbar: React.FC<TopbarProps> = ({
           className={`text-btn topbar-list ${view === 'list' ? 'is-active' : ''}`}
           aria-pressed={view === 'list'}
           onClick={onToggleView}
-          title="Films, your list and settings"
+          title="Films, your list and viewing history"
         >
           Library
         </button>
@@ -91,20 +97,7 @@ export const Topbar: React.FC<TopbarProps> = ({
           aria-pressed={view === 'settings'}
           onClick={onToggleSettings}
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
-            <path d="M9.8 3h4.4l.5 2.4 1.7 1 2.4-.8 2.2 3.8-1.9 1.6v2l1.9 1.6-2.2 3.8-2.4-.8-1.7 1-.5 2.4H9.8l-.5-2.4-1.7-1-2.4.8L3 14.6 4.9 13v-2L3 9.4l2.2-3.8 2.4.8 1.7-1 .5-2.4Z" />
-          </svg>
+          Settings
         </button>
       </div>
     </header>

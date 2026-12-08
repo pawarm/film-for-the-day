@@ -22,7 +22,10 @@ export const DayNav: React.FC<DayNavProps> = ({
       disabled={!canGoBack}
       aria-label="Previous day"
     >
-      ←
+      <span aria-hidden="true">←</span>
+      <span className="day-arrow-label" aria-hidden="true">
+        Previous
+      </span>
     </button>
     {countdown}
     <button
@@ -32,7 +35,10 @@ export const DayNav: React.FC<DayNavProps> = ({
       onClick={() => onShiftDay(1)}
       aria-label="Next day"
     >
-      →
+      <span aria-hidden="true">→</span>
+      <span className="day-arrow-label" aria-hidden="true">
+        Next
+      </span>
     </button>
   </nav>
 );

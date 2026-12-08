@@ -42,7 +42,7 @@ describe('FilmDetailModal', () => {
 
   it('includes the premiere year in the trailer search when the film year is missing', () => {
     renderSheet({ ...godzilla, year: null });
-    const trailer = screen.getByRole('link', { name: 'Trailer on YouTube' });
+    const trailer = screen.getByRole('link', { name: 'Find trailer on YouTube' });
     expect(new URL(trailer.getAttribute('href')!).searchParams.get('search_query')).toBe(
       'Godzilla Minus One 2023 official trailer'
     );

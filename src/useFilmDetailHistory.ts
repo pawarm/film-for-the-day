@@ -32,7 +32,7 @@ export function useFilmDetailHistory(
           setEntry(entry);
         });
       } else {
-        withViewTransition('sheet', () => setEntry(null));
+        setEntry(null);
       }
     };
     window.addEventListener('popstate', onPopState);

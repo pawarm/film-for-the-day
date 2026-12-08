@@ -1,4 +1,4 @@
-import { seenButton, importSparseList, openCard, SAMPLE, SPARSE } from './app';
+import { watchedButton, importSparseList, openCard, SAMPLE, SPARSE, markWatched } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Card', () => {
@@ -55,7 +55,7 @@ test.describe('Card', () => {
     const heading = page.getByRole('heading', { level: 1 });
     const first = await heading.innerText();
     await expect(page.getByRole('button', { name: /^Also,/ })).toHaveCount(0);
-    await seenButton(page).click();
+    await markWatched(page);
     await expect(heading).not.toHaveText(first);
     await expect(page).toHaveURL(/date=2026-12-24/);
     await expect(page.getByRole('button', { name: /^Undo marking/ })).toBeVisible();
@@ -68,7 +68,7 @@ test.describe('Card', () => {
     await importSparseList(page);
     await openCard(page, `?date=${SPARSE.emptyDate}`);
     await expect(page.getByRole('heading', { name: 'No match for 2 December.' })).toBeVisible();
-    await expect(seenButton(page)).toHaveCount(0);
+    await expect(watchedButton(page)).toHaveCount(0);
     await page.getByRole('button', { name: 'See the pick for 1 December' }).click();
     await expect(page.locator('h1')).toHaveText(SPARSE.neighbor.title);
   });

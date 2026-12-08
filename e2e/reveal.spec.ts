@@ -1,4 +1,11 @@
-import { importSparseList, listButton, openYourList, SAMPLE, seenButton, waitForCard } from './app';
+import {
+  importSparseList,
+  listButton,
+  openYourList,
+  SAMPLE,
+  watchedButton,
+  waitForCard,
+} from './app';
 import { expect, test } from './fixtures';
 
 const ticketButton = (page: import('@playwright/test').Page) =>
@@ -22,7 +29,7 @@ test('first visit conceals the film until reveal, then remembers the day', async
   await expect(page.locator('h1')).toHaveText('27 November 2026');
   await expect(page.locator('body')).not.toContainText(SAMPLE.network.title);
   await expect(page.getByRole('link', { name: /IMDb/ })).toHaveCount(0);
-  await expect(seenButton(page)).toHaveCount(0);
+  await expect(watchedButton(page)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Card extras' })).toHaveCount(0);
   await ticketButton(page).click();
   const clue = page.getByRole('heading', { name: 'Why today?' });
@@ -126,7 +133,7 @@ test('a replaced film list leaves the revealed card fixed until the film is skip
   await page.reload();
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
   await expect(page.locator('.card-reason')).toHaveText(reason);
-  await seenButton(page).click();
+  await page.getByRole('button', { name: 'Hide', exact: true }).click();
   await expect(page.locator('.card-title')).toHaveText('Replacement film');
   await page.reload();
   await expect(page.locator('.card-title')).toHaveText('Replacement film');
@@ -155,11 +162,11 @@ test('a link to today’s film opens it directly and counts as revealed', async 
   await expect(ticketButton(page)).toHaveCount(0);
 });
 
-test('seen actions and returning from the library keep the day open', async ({ page }) => {
+test('hiding a pick and returning from the library keep the day open', async ({ page }) => {
   await openToday(page);
   await skipButton(page).click();
   await expect(page.locator('.card-title')).toHaveText(SAMPLE.network.title);
-  await seenButton(page).click();
+  await page.getByRole('button', { name: 'Hide', exact: true }).click();
   await expect(page.locator('.card-title')).not.toHaveText(SAMPLE.network.title);
   const next = await page.locator('.card-title').innerText();
   await expect(ticketButton(page)).toHaveCount(0);
@@ -261,7 +268,7 @@ test.describe('phone ticket', () => {
     await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeFocused();
     await expect(page.getByRole('navigation', { name: 'Day' })).toBeInViewport({ ratio: 1 });
     await page.getByRole('button', { name: SAMPLE.network.title, exact: true }).tap();
-    const trailer = page.getByRole('dialog').getByRole('link', { name: /Trailer/ });
+    const trailer = page.getByRole('dialog').getByRole('link', { name: /Find trailer/ });
     await expect(trailer).toHaveAttribute(
       'href',
       'https://www.youtube.com/results?search_query=Network%201976%20official%20trailer'

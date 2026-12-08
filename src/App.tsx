@@ -38,8 +38,9 @@ import {
 } from './urlState';
 import { withViewTransition } from './viewTransition';
 import { useYourList } from './useYourList';
-import { readPref, writePref } from './prefs';
+import { readPref, writePref, type SuggestionFeedback } from './prefs';
 import { useSeenFilms } from './useSeenFilms';
+import { useSuggestionFeedback } from './useSuggestionFeedback';
 import { useDailyReveal, type OpenedFilm } from './useDailyReveal';
 import { useWelcomeProgress } from './useWelcomeProgress';
 import { useFilmDetailHistory } from './useFilmDetailHistory';
@@ -102,6 +103,21 @@ export const App: React.FC = () => {
   };
   const { seenFilms, watchedDays, refreshHistory, markSeen, markUnseen, finishDay } =
     useSeenFilms();
+  const { feedback, setFilmFeedback } = useSuggestionFeedback();
+  const excludedFilms = useMemo(() => {
+    const excluded = Object.assign(Object.create(null), seenFilms);
+    for (const [id, entry] of Object.entries(feedback)) {
+      if (entry.choice === 'dismissed') excluded[id] = entry.title;
+    }
+    return excluded;
+  }, [seenFilms, feedback]);
+  const [lastDismissed, setLastDismissed] = useState<{
+    id: string;
+    title: string;
+    iso: string;
+    previous: SuggestionFeedback | null;
+    opened?: OpenedFilm;
+  } | null>(null);
   const [lastSeen, setLastSeen] = useState<{
     id: string;
     title: string;
@@ -109,12 +125,14 @@ export const App: React.FC = () => {
     opened?: OpenedFilm;
   } | null>(null);
   const [view, setView] = useState<View>('card');
+  const [dayDirection, setDayDirection] = useState<'forward' | 'backward' | null>(null);
   const settingsFrom = useRef<'card' | 'list'>('card');
   const [libraryTab, setLibraryTab] = useState<ListTab>('titles');
   // Load the library on first visit, then keep its draft and active import mounted.
   const [libraryOpened, setLibraryOpened] = useState(false);
   const showView = useCallback((next: View) => {
     if (next === 'list') setLibraryOpened(true);
+    setDayDirection(null);
     setView(next);
   }, []);
   const navigate = useCallback(
@@ -215,20 +233,24 @@ export const App: React.FC = () => {
     (date: CalDate) => {
       const key = formatIsoDate(date);
       const own = ownSchedule(date.year).get(key);
-      const personal = schedulePicks(own, seenFilms);
+      const personal = schedulePicks(own, excludedFilms);
       const mayUseCollection = !activeList.isBuiltin && includeCollection;
       // The collection fills a gap in the personal list before an undated personal wildcard.
       const preferCollection =
         mayUseCollection && (!personal.length || personal[0].kind === 'wildcard');
       const fallback = preferCollection ? collectionSchedule(date.year).get(key) : undefined;
-      const available = schedulePicks(fallback, seenFilms);
+      const available = schedulePicks(fallback, excludedFilms);
       const usingCollection = preferCollection && (!collection || available.length > 0);
       const picks = usingCollection ? available : personal;
-      return {
-        picks,
-        usingCollection,
-        exhausted: !picks.length && Boolean(own?.pick || fallback?.pick),
-      };
+      const exhausted = !picks.length && Boolean(own?.pick || fallback?.pick);
+      const dismissedPicks =
+        exhausted &&
+        [own, fallback].some((day) =>
+          [day?.pick, ...(day?.candidates ?? [])].some(
+            (pick) => pick && feedback[pick.film.id]?.choice === 'dismissed'
+          )
+        );
+      return { picks, usingCollection, exhausted, dismissedPicks };
     },
     [
       ownSchedule,
@@ -236,10 +258,11 @@ export const App: React.FC = () => {
       collection,
       activeList.isBuiltin,
       includeCollection,
-      seenFilms,
+      excludedFilms,
+      feedback,
     ]
   );
-  const { picks, usingCollection, exhausted } = getRecommendations(selectedDate);
+  const { picks, usingCollection, exhausted, dismissedPicks } = getRecommendations(selectedDate);
   const ownLead = leadOf(picks);
   const recommendationList = usingCollection && collection ? collection : activeList;
   const collectionLead = activeList.isBuiltin
@@ -271,7 +294,7 @@ export const App: React.FC = () => {
     !selectedPick &&
     selectedFilm &&
     !(pickedDate && !archiveDate) &&
-    (isBootFilm || !Object.hasOwn(seenFilms, selectedFilm))
+    (isBootFilm || !Object.hasOwn(excludedFilms, selectedFilm))
   ) {
     const localFilm =
       titles.find((film) => film.id === selectedFilm) ??
@@ -329,7 +352,7 @@ export const App: React.FC = () => {
   const linkedToday = Boolean(isToday && browsingLinkedFilm);
   const showingCompletion = Boolean(completedDay && !sharedTicketHome && !browsingLinkedFilm);
   const pinned =
-    isToday && openedFilm && !browsingLinkedFilm && !seenFilms[openedFilm.pick.film.id]
+    isToday && openedFilm && !browsingLinkedFilm && !excludedFilms[openedFilm.pick.film.id]
       ? openedFilm
       : null;
   const shownPicks = sharedTicketHome
@@ -428,13 +451,14 @@ export const App: React.FC = () => {
       !isToday ||
       view !== 'card' ||
       !cardLead ||
-      seenFilms[cardLead.film.id] ||
+      excludedFilms[cardLead.film.id] ||
       sharedTicketHome ||
       waitingForList ||
       showingCompletion
     )
       return;
-    if (pinned || (openedFilm && browsingLinkedFilm && !seenFilms[openedFilm.pick.film.id])) return;
+    if (pinned || (openedFilm && browsingLinkedFilm && !excludedFilms[openedFilm.pick.film.id]))
+      return;
     const film = { pick: cardLead, source: recommendationSource, shareUrl: recommendationUrl };
     if (!revealed && linkedToday) reveal(film);
     else if (revealed) remember(film);
@@ -448,7 +472,7 @@ export const App: React.FC = () => {
     pinned,
     openedFilm,
     browsingLinkedFilm,
-    seenFilms,
+    excludedFilms,
     recommendationSource,
     recommendationUrl,
     revealed,
@@ -523,6 +547,7 @@ export const App: React.FC = () => {
     setVisitingTicket(false);
     setShowImportNotice(false);
     setLastSeen(null);
+    setLastDismissed(null);
     setSelectedFilm(null);
     setSelectedDate(diffDays(date, currentToday) === 0 ? null : date);
   }, []);
@@ -530,13 +555,10 @@ export const App: React.FC = () => {
   const selectDate = useCallback(
     (date: CalDate, afterUpdate?: () => void) => {
       if (!canBrowseDate(date, todayCalDate())) return;
-      const apply = () => {
-        updateDate(date);
-        afterUpdate?.();
-      };
       const delta = diffDays(date, selectedDate);
-      if (delta === 0) apply();
-      else withViewTransition(delta < 0 ? 'day-backward' : 'day-forward', apply);
+      if (delta !== 0) setDayDirection(delta < 0 ? 'backward' : 'forward');
+      updateDate(date);
+      afterUpdate?.();
     },
     [selectedDate, updateDate]
   );
@@ -546,6 +568,7 @@ export const App: React.FC = () => {
     setClueTicket(null);
     setTicketOpened(false);
     updateDate(today);
+    setDayDirection(null);
     setView('card');
     window.requestAnimationFrame(() => {
       shellRef.current?.querySelector<HTMLElement>('.daily-reveal-button')?.focus();
@@ -564,6 +587,33 @@ export const App: React.FC = () => {
     const timer = window.setTimeout(() => setLastSeen(null), 10000);
     return () => window.clearTimeout(timer);
   }, [lastSeen]);
+
+  const hideFilm = () => {
+    if (!cardFilm) return;
+    const { id, title } = cardFilm;
+    const previous = feedback[id] ?? null;
+    if (previous?.choice === 'dismissed') return;
+    setLastDismissed({
+      id,
+      title,
+      iso,
+      previous,
+      opened:
+        isToday && !browsingLinkedFilm && cardLead
+          ? { pick: cardLead, source: recommendationSource, shareUrl: recommendationUrl }
+          : undefined,
+    });
+    setFilmFeedback(id, { title, choice: 'dismissed' });
+    setSelectedFilm(null);
+  };
+
+  const undoDismissal = () => {
+    if (!lastDismissed || feedback[lastDismissed.id]?.choice !== 'dismissed') return;
+    setFilmFeedback(lastDismissed.id, lastDismissed.previous);
+    if (isToday && lastDismissed.opened) remember(lastDismissed.opened);
+    setSelectedFilm(lastDismissed.id);
+    setLastDismissed(null);
+  };
 
   const handleSeen = () => {
     const lead = leadOf(shownPicks);
@@ -674,6 +724,10 @@ export const App: React.FC = () => {
   return (
     <div
       ref={shellRef}
+      data-day-direction={view === 'card' ? dayDirection : undefined}
+      onAnimationEnd={(event) => {
+        if (event.animationName === 'day-card-in') setDayDirection(null);
+      }}
       style={
         {
           '--card-snapshot': `card-${iso}-${cardStage}`,
@@ -685,6 +739,7 @@ export const App: React.FC = () => {
     >
       <Topbar
         view={view}
+        backToLibrary={view === 'settings' && settingsFrom.current === 'list'}
         selectedDate={selectedDate}
         today={today}
         daysFromToday={daysFromToday}
@@ -748,17 +803,31 @@ export const App: React.FC = () => {
               previousMatch={previousMatch}
               exhausted={!sharedTicketHome && exhausted}
               onManageSeen={manageSeenFilms}
+              onManageHidden={
+                dismissedPicks
+                  ? () => {
+                      setLibraryTab('hidden');
+                      showLibrary();
+                    }
+                  : undefined
+              }
               onEnableCollection={
                 !activeList.isBuiltin && !includeCollection ? enableCollectionFromCard : undefined
               }
               completed={showingCompletion}
-              onUndoCompleted={isToday ? undoCompletedDay : undefined}
-              onWatchedToday={
-                isToday && !completedDay && !sharedTicketHome ? handleWatchedToday : undefined
+              onHide={cardLeadId && !sharedTicketHome ? hideFilm : undefined}
+              dismissedNotice={
+                lastDismissed?.iso === iso && feedback[lastDismissed.id]?.choice === 'dismissed'
+                  ? lastDismissed.title
+                  : null
               }
-              onSeen={
+              onUndoDismissal={undoDismissal}
+              onUndoCompleted={isToday ? undoCompletedDay : undefined}
+              onWatched={
                 !showingCompletion && !sharedTicketHome && cardLeadId && !seenFilms[cardLeadId]
-                  ? handleSeen
+                  ? isToday && !completedDay
+                    ? handleWatchedToday
+                    : handleSeen
                   : undefined
               }
               ticketAction={
@@ -821,6 +890,8 @@ export const App: React.FC = () => {
             list={activeList}
             titles={titles}
             seenFilms={seenFilms}
+            feedback={feedback}
+            onRemoveFeedback={(id) => setFilmFeedback(id, null)}
             watchedDays={watchedDays}
             onHistoryRestored={refreshHistory}
             onMarkUnseen={markUnseen}
@@ -840,13 +911,11 @@ export const App: React.FC = () => {
         </Suspense>
       )}
 
-      {inspectedFilm && (
-        <FilmDetailModal
-          film={inspectedFilm}
-          homeRegion={view === 'card' ? displayHome : homeRegion}
-          onClose={closeFilmDetails}
-        />
-      )}
+      <FilmDetailModal
+        film={inspectedFilm}
+        homeRegion={view === 'card' ? displayHome : homeRegion}
+        onClose={closeFilmDetails}
+      />
     </div>
   );
 };

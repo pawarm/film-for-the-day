@@ -6,7 +6,7 @@ import { creditByline } from '../engine/credits';
 import { localTitle, type HomeRegion } from '../engine/region';
 import { COLLECTION_NAME, YOUR_LIST_LABEL, type StoredList } from '../engine/storage';
 import type { TitleRecord } from '../engine/types';
-import { readPref, writePref } from '../prefs';
+import { readPref, writePref, type SuggestionFeedback } from '../prefs';
 import type { WatchHistory } from '../watchHistory';
 
 interface ListViewProps {
@@ -17,6 +17,8 @@ interface ListViewProps {
   list: StoredList;
   titles: TitleRecord[];
   seenFilms: Record<string, string>;
+  feedback?: Record<string, SuggestionFeedback>;
+  onRemoveFeedback?: (id: string) => void;
   watchedDays?: WatchHistory['watchedDays'];
   onHistoryRestored?: () => void;
   onMarkUnseen: (id: string) => void;
@@ -32,7 +34,7 @@ interface ListViewProps {
   onDismissWelcome?: () => void;
 }
 
-export type ListTab = 'titles' | 'lists' | 'seen';
+export type ListTab = 'titles' | 'lists' | 'hidden' | 'seen';
 
 type FilmSort = 'list' | 'title';
 
@@ -79,6 +81,8 @@ export const ListView: React.FC<ListViewProps> = ({
   list,
   titles,
   seenFilms,
+  feedback = {},
+  onRemoveFeedback,
   watchedDays,
   onHistoryRestored,
   onMarkUnseen,
@@ -92,8 +96,11 @@ export const ListView: React.FC<ListViewProps> = ({
   onDismissWelcome,
 }) => {
   const seenTabRef = useRef<HTMLButtonElement>(null);
+  const hiddenTabRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (visible && tab === 'seen') seenTabRef.current?.focus();
+    if (!visible) return;
+    if (tab === 'seen') seenTabRef.current?.focus();
+    if (tab === 'hidden') hiddenTabRef.current?.focus();
   }, [visible, tab]);
   const tabsId = useId();
   const [query, setQuery] = useState('');
@@ -118,7 +125,8 @@ export const ListView: React.FC<ListViewProps> = ({
   const tabs: Array<{ id: ListTab; label: string }> = [
     { id: 'titles', label: `Films (${titles.length})` },
     { id: 'lists', label: list.isBuiltin ? 'Add yours' : 'Your list' },
-    { id: 'seen', label: `Seen (${Object.keys(seenFilms).length})` },
+    { id: 'hidden', label: 'Hidden' },
+    { id: 'seen', label: `Watched (${Object.keys(seenFilms).length})` },
   ];
 
   const tabId = (id: ListTab) => `${tabsId}-tab-${id}`;
@@ -160,10 +168,12 @@ export const ListView: React.FC<ListViewProps> = ({
         {tab !== 'lists' && (
           <h2 className="view-title">
             {tab === 'seen'
-              ? 'Seen across all lists'
-              : list.isBuiltin
-                ? COLLECTION_NAME
-                : YOUR_LIST_LABEL}
+              ? 'Watched films'
+              : tab === 'hidden'
+                ? 'Hidden films'
+                : list.isBuiltin
+                  ? COLLECTION_NAME
+                  : YOUR_LIST_LABEL}
           </h2>
         )}
         <div className="view-tabs" role="tablist" aria-label="List view">
@@ -171,7 +181,7 @@ export const ListView: React.FC<ListViewProps> = ({
             <button
               key={t.id}
               id={tabId(t.id)}
-              ref={t.id === 'seen' ? seenTabRef : undefined}
+              ref={t.id === 'seen' ? seenTabRef : t.id === 'hidden' ? hiddenTabRef : undefined}
               type="button"
               role="tab"
               tabIndex={tab === t.id ? 0 : -1}
@@ -243,7 +253,7 @@ export const ListView: React.FC<ListViewProps> = ({
             {onDismissWelcome && (
               <aside className="library-welcome-note" aria-label="Getting started">
                 <span>
-                  Choose your home country above or open Add yours to use your own film list.
+                  Choose your home country in Settings or open Add yours to use your own film list.
                 </span>
                 <button
                   type="button"
@@ -269,7 +279,7 @@ export const ListView: React.FC<ListViewProps> = ({
                     localized,
                     byline,
                     credit && !byline?.split(', ').includes(credit) ? credit : null,
-                    seenFilms[t.id] ? 'Seen' : null,
+                    seenFilms[t.id] ? 'Watched' : null,
                   ].filter(Boolean);
                   return (
                     <li key={t.id}>
@@ -289,11 +299,38 @@ export const ListView: React.FC<ListViewProps> = ({
         )}
       </div>
 
+      <div {...panelProps('hidden')} tabIndex={0}>
+        {visible && tab === 'hidden' && (
+          <>
+            <p className="section-lede">
+              Hidden films stay out of your picks until you unhide them.
+            </p>
+            <ul className="title-rows">
+              {Object.entries(feedback)
+                .filter(([, entry]) => entry.choice === 'dismissed')
+                .map(([id, { title }]) => (
+                  <li key={id} className="seen-film-row">
+                    <span className="title-row-name">{title}</span>
+                    <button
+                      type="button"
+                      className="text-btn"
+                      aria-label={`Unhide ${title}`}
+                      onClick={() => onRemoveFeedback?.(id)}
+                    >
+                      Unhide
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          </>
+        )}
+      </div>
+
       <div {...panelProps('seen')} tabIndex={0}>
         {visible &&
           tab === 'seen' &&
           (Object.keys(seenFilms).length === 0 ? (
-            <p className="section-lede">You haven’t marked any films as seen.</p>
+            <p className="section-lede">You haven’t marked any films as watched.</p>
           ) : (
             <>
               {list.isBuiltin && <DownloadBackup history={history} />}
@@ -307,9 +344,9 @@ export const ListView: React.FC<ListViewProps> = ({
                       type="button"
                       className="text-btn"
                       onClick={() => onMarkUnseen(id)}
-                      aria-label={`Mark ${title} as unseen`}
+                      aria-label={`Remove ${title} from Watched`}
                     >
-                      Mark as unseen
+                      Remove from Watched
                     </button>
                   </li>
                 ))}

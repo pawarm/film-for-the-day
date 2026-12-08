@@ -1,4 +1,4 @@
-import { filmRow, openCard, openFilms } from './app';
+import { filmRow, listButton, openCard, openFilms } from './app';
 import { expect, test } from './fixtures';
 
 async function openNetworkSheet(page: Parameters<typeof openCard>[0]) {
@@ -72,6 +72,18 @@ test.describe('Film sheet', () => {
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('tablist', { name: 'List view' })).toHaveCount(0);
+  });
+
+  test('Library accepts the first click while film details are fading out', async ({ page }) => {
+    await openCard(page);
+    const library = listButton(page);
+    const target = (await library.boundingBox())!;
+    await page.getByRole('heading', { level: 1 }).getByRole('button').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+    await expect(page.getByRole('tablist', { name: 'List view' })).toBeVisible();
   });
 
   test('Back closes the sheet at the same search result and Forward reopens it', async ({

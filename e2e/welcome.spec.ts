@@ -1,6 +1,20 @@
 import { listButton, openYourList, SAMPLE, settingsButton } from './app';
 import { expect, test } from './fixtures';
 
+test('Settings returns to the Library tab and preserves its import draft', async ({ page }) => {
+  await page.goto('/');
+  await openYourList(page);
+  const draft = page.getByRole('textbox', { name: /paste IMDb links or IDs/ });
+  await draft.fill('tt0133093');
+  await settingsButton(page).click();
+  await page.getByRole('button', { name: '← Library', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Add yours' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  );
+  await expect(draft).toHaveValue('tt0133093');
+});
+
 test.describe('First visit', () => {
   test.use({ home: null, locale: 'en-US', timezoneId: 'Europe/Warsaw' });
 

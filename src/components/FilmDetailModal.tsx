@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { uniqueNames } from '../engine/credits';
 import { filmLinks } from '../engine/links';
 import { isReleaseKind, localTitle, type HomeRegion } from '../engine/region';
@@ -65,10 +65,39 @@ function useDialogFocus(open: boolean, onClose: () => void) {
   return dialogRef;
 }
 
-export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({ film, homeRegion, onClose }) => {
-  const dialogRef = useDialogFocus(film !== null, onClose);
+export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
+  film: openFilm,
+  homeRegion: openRegion,
+  onClose,
+}) => {
+  const [lastOpen, setLastOpen] = useState<{ film: TitleRecord; region: HomeRegion } | null>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useDialogFocus(openFilm !== null, onClose);
 
-  if (!film) return null;
+  useLayoutEffect(() => {
+    if (openFilm) {
+      setLastOpen({ film: openFilm, region: openRegion });
+      return;
+    }
+    const backdrop = backdropRef.current;
+    if (!backdrop) return;
+    if (!backdrop.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setLastOpen(null);
+      return;
+    }
+    // Fade the outgoing sheet in place so the live page can receive input underneath it.
+    const fade = backdrop.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 100,
+      easing: 'ease-out',
+      fill: 'forwards',
+    });
+    fade.onfinish = () => setLastOpen(null);
+    return () => fade.cancel();
+  }, [openFilm, openRegion]);
+
+  const displayedFilm = openFilm ? { film: openFilm, region: openRegion } : lastOpen;
+  if (!displayedFilm) return null;
+  const { film, region: homeRegion } = displayedFilm;
   const localized = localTitle(film.title, film.title_pl, homeRegion);
   const releaseYears = film.dates.flatMap(({ kind, year }) =>
     isReleaseKind(kind) && year ? [year] : []
@@ -91,7 +120,12 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({ film, homeRegi
   ];
 
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div
+      ref={backdropRef}
+      className="sheet-backdrop"
+      inert={!openFilm}
+      onClick={openFilm ? onClose : undefined}
+    >
       <div
         className="sheet"
         role="dialog"
@@ -102,8 +136,8 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({ film, homeRegi
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sheet-top">
-          <button type="button" className="day-arrow" aria-label="Close" onClick={onClose}>
-            ←
+          <button type="button" className="text-btn sheet-close" onClick={onClose}>
+            Close
           </button>
           <span className="sheet-caption">Film details</span>
         </div>

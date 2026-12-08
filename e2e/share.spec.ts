@@ -115,7 +115,7 @@ test('a ticket has no spoilers and a new visitor can keep the matching reveal', 
     await expect(phone.getByRole('heading', { name: SAMPLE.network.title })).toBeFocused();
     await phone.getByRole('button', { name: 'Go to Tonight' }).tap();
     await expect(phone.getByRole('heading', { name: SAMPLE.network.title })).toBeFocused();
-    await expect(phone.getByRole('button', { name: 'Watched today' })).toBeVisible();
+    await expect(phone.getByRole('button', { name: 'Watched' })).toBeVisible();
     await phone.reload();
     await expect(phone.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
   } finally {
@@ -158,7 +158,7 @@ test('a matching shared ticket counts as Today for an existing viewer', async ({
   await page.getByRole('button', { name: 'Just show me' }).click();
   await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
   await page.getByRole('button', { name: 'Go to Tonight' }).click();
-  await expect(page.getByRole('button', { name: 'Watched today' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Watched' })).toBeVisible();
   expect(new URL(page.url()).search).toBe('');
   await page.reload();
   await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
@@ -209,7 +209,7 @@ test('a personal film can be shared by name and opened without Wikidata', async 
     await receiver.clock.setFixedTime(now);
     await receiver.goto(link);
     await expect(receiver.getByRole('heading', { name: title })).toBeVisible();
-    await expect(receiver.locator('.card-meta')).toHaveText('2001');
+    await expect(receiver.locator('.card-meta > span')).toHaveText('2001');
     await expect(receiver.locator('.card-reason')).toHaveText('A film shared with you.');
     expect(wikidataRequests).toBe(0);
   } finally {

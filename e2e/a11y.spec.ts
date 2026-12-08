@@ -43,7 +43,7 @@ test.describe('Accessibility', () => {
     const tabs = page.getByRole('tablist', { name: 'List view' });
     const films = tabs.getByRole('tab', { name: /^Films/ });
     const addYours = tabs.getByRole('tab', { name: 'Add yours' });
-    const seen = tabs.getByRole('tab', { name: /^Seen/ });
+    const seen = tabs.getByRole('tab', { name: /^Watched/ });
     await expect(tabs.locator('[tabindex="0"]')).toHaveCount(1);
     await films.focus();
 

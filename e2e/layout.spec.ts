@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test';
 import {
   addLocalDays,
-  seenButton,
   dateButton,
   importSparseList,
   listButton,
@@ -82,7 +81,7 @@ test.describe('Layout', () => {
       await openCard(page);
       await listButton(page).click();
       const controls = page.locator('.view-tabs button, .title-sort button');
-      await expect(controls).toHaveCount(5);
+      await expect(controls).toHaveCount(6);
       for (const control of await controls.all()) {
         const box = await control.boundingBox();
         expect(box?.width).toBeGreaterThanOrEqual(44);
@@ -152,7 +151,7 @@ test.describe('Layout', () => {
     test('a very narrow phone fits the screening actions and day arrows', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 700 });
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
-      await expect(seenButton(page)).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Hide' })).toBeVisible();
       await expectDayBarFits(page);
     });
 
@@ -205,18 +204,16 @@ test.describe('Layout', () => {
       expect(menu!.width).toBeGreaterThan(17.5 * rem);
     });
 
-    test('today’s screening actions sit together and have full touch targets', async ({ page }) => {
+    test('the paired film actions have full touch targets', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 700 });
       await page.clock.setFixedTime(new Date(2026, 10, 27, 12));
       await openCard(page, '');
-      const actions = page.locator('.card-actions');
-      const watched = actions.getByRole('button', { name: 'Watched today' });
-      await expect(watched).toHaveAccessibleDescription('Closes today’s ticket');
-      await expect(
-        actions.getByRole('button', { name: 'Already seen' })
-      ).toHaveAccessibleDescription('Skips this pick');
-      expect((await watched.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      expect((await seenButton(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      const choices = page.getByRole('group', { name: 'Film actions' });
+      for (const name of ['Watched', 'Hide']) {
+        const button = choices.getByRole('button', { name, exact: true });
+        await expect(button).toBeVisible();
+        expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
       await expectDayBarFits(page);
     });
   });

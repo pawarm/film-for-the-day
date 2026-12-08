@@ -163,7 +163,7 @@ textarea {
 .topbar-side {
   display: flex;
   align-items: center;
-  gap: 1.15rem;
+  gap: 0.75rem;
 }
 
 .topbar-list {
@@ -172,11 +172,20 @@ textarea {
 }
 
 .topbar-side > .topbar-settings {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
+}
+
+.topbar-side > .topbar-settings::before {
+  position: absolute;
+  inset-inline-start: -0.375rem;
+  height: 1rem;
+  border-inline-start: 1px solid var(--border-strong);
+  content: '';
 }
 
 .date-label-compact {
@@ -202,8 +211,7 @@ textarea {
   }
 
   .date-relative-when,
-  .date-relative-separator,
-  .back-to-prefix {
+  .date-relative-separator {
     display: none;
   }
 }
@@ -212,6 +220,7 @@ textarea {
 @media (max-width: 30rem) {
   .topbar {
     flex-wrap: nowrap;
+    align-items: flex-start;
     gap: 0.5rem 0.45rem;
     padding: 0.85rem 0 0.65rem;
   }
@@ -221,7 +230,6 @@ textarea {
   }
 
   .topbar-side {
-    gap: 0.35rem;
     min-width: 0;
     margin-left: auto;
   }
@@ -234,7 +242,7 @@ textarea {
     height: 2.25rem;
   }
 
-  .topbar-side > .topbar-list {
+  .topbar-side > .text-btn {
     min-width: 2.75rem;
     justify-content: center;
     overflow: visible;
@@ -247,9 +255,17 @@ textarea {
     align-items: center;
     gap: 0.4rem;
   }
+  .topbar .topbar-date:has(.date-relative) {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
+  }
   .topbar .date-relative {
-    padding-inline: 0.4rem;
     min-height: 44px;
+    border: 0;
+    padding-inline: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 
   /* The weekday is in the compact date; jump days with the calendar or the arrows. */
@@ -978,73 +994,48 @@ h1.ticket-date,
 }
 
 /* Each block travels at its own rendered size, even across a change in line count. */
-:root:is([data-swap='reveal'], [data-swap='clue'], [data-swap^='day-']) {
-  --card-enter-x: 0px;
-  --card-exit-x: 0px;
-  --card-enter-y: 10px;
-}
-:root[data-swap='day-forward'] {
-  --card-enter-x: 32px;
-  --card-exit-x: -18px;
-}
-:root[data-swap='day-backward'] {
-  --card-enter-x: -32px;
-  --card-exit-x: 18px;
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell[data-day-direction] > .card {
+    animation: day-card-in 160ms ease-out both;
+  }
+
+  .app-shell[data-day-direction='backward'] {
+    --day-enter-x: -12px;
+  }
+
+  .app-shell[data-day-direction='forward'] {
+    --day-enter-x: 12px;
+  }
+
+  .app-shell[data-day-direction] .date-relative {
+    animation: swap-fade-in 160ms ease-out;
+  }
 }
 
-:root:is([data-swap='reveal'], [data-swap='clue'], [data-swap^='day-']) .card {
+@keyframes day-card-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(var(--day-enter-x));
+  }
+}
+
+:root:is([data-swap='reveal'], [data-swap='clue']) .card {
   view-transition-name: var(--card-snapshot);
   view-transition-class: card-content;
 }
-:root:is([data-swap='reveal'], [data-swap='clue'], [data-swap^='day-']) .card h1 {
+:root:is([data-swap='reveal'], [data-swap='clue']) .card h1 {
   view-transition-name: var(--heading-snapshot);
   view-transition-class: card-heading;
 }
-:root:is([data-swap='reveal'], [data-swap='clue'], [data-swap^='day-'])
-  :is(.card-detail, #ticket-reasons) {
+:root:is([data-swap='reveal'], [data-swap='clue']) :is(.card-detail, #ticket-reasons) {
   view-transition-name: var(--detail-snapshot);
   view-transition-class: card-facts;
 }
-:root[data-swap^='day-'] .date-relative {
-  view-transition-name: back-to-today;
-}
-:root[data-swap^='day-'] .card-footer {
-  view-transition-name: day-footer;
-}
-::view-transition-group(day-footer) {
-  animation-duration: 380ms;
-}
 
-/* The date updates in place. Fade the divider and shortcut when crossing today. */
-::view-transition-group(back-to-today),
-::view-transition-new(back-to-today) {
-  animation: none;
-}
-::view-transition-old(back-to-today) {
+:root:is([data-swap='reveal'], [data-swap='clue'], [data-swap='sheet'])::view-transition-old(root) {
   display: none;
 }
-::view-transition-old(back-to-today):only-child {
-  display: block;
-  animation: swap-fade-out 140ms ease-out both;
-}
-::view-transition-new(back-to-today):only-child {
-  animation: swap-fade-in 180ms ease-out both;
-}
-
-:root:is(
-    [data-swap='reveal'],
-    [data-swap='clue'],
-    [data-swap^='day-'],
-    [data-swap='sheet']
-  )::view-transition-old(root) {
-  display: none;
-}
-:root:is(
-    [data-swap='reveal'],
-    [data-swap='clue'],
-    [data-swap^='day-'],
-    [data-swap='sheet']
-  )::view-transition-new(root) {
+:root:is([data-swap='reveal'], [data-swap='clue'], [data-swap='sheet'])::view-transition-new(root) {
   animation: none;
 }
 
@@ -1069,13 +1060,12 @@ h1.ticket-date,
 @keyframes card-content-out {
   to {
     opacity: 0;
-    transform: translateX(var(--card-exit-x));
   }
 }
 @keyframes card-content-in {
   from {
     opacity: 0;
-    transform: translate(var(--card-enter-x), var(--card-enter-y));
+    transform: translateY(10px);
   }
 }
 
@@ -1180,8 +1170,8 @@ h1.ticket-date,
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.35rem 1.25rem;
-  margin: clamp(2rem, 5vw, 3.5rem) 0 0;
+  gap: 0 1rem;
+  margin: clamp(1.25rem, 4vw, 2.75rem) 0 0;
   font-size: 0.9rem;
   color: var(--text-muted);
 }
@@ -1198,7 +1188,6 @@ h1.ticket-date,
 
 /* Under the credits, and on an empty day under the last line of the card.
    The larger margin above is the gap that separates credits from the facts. */
-.card-meta + .card-links,
 .card > .card-links {
   margin-top: 1rem;
 }
@@ -1415,6 +1404,19 @@ h1.ticket-date,
   grid-column: 3;
 }
 
+.day-nav .day-arrow {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 44px;
+}
+
+.day-arrow-label {
+  font: 0.6875rem/1.1 var(--font-sans);
+}
+
 .seen-notice {
   display: flex;
   align-items: center;
@@ -1484,7 +1486,7 @@ h1.ticket-date,
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
+    width: 3.5rem;
     height: 2.75rem;
     padding: 0;
   }
@@ -1771,7 +1773,7 @@ h1.ticket-date,
   flex-direction: column;
   align-items: center;
   gap: 0.35rem;
-  padding: 2rem 1rem;
+  padding: 0.9rem 0.65rem;
   border: 1px dashed var(--border-strong);
   border-radius: 10px;
   text-align: center;
@@ -1795,6 +1797,23 @@ h1.ticket-date,
 
 .dropzone-hint {
   color: var(--text-dim);
+}
+
+.import-backup {
+  margin-top: 1rem;
+}
+
+.import-backup > button {
+  min-height: 44px;
+}
+
+.import-backup > button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.import-backup summary {
+  cursor: pointer;
 }
 
 .field {
@@ -1993,6 +2012,10 @@ h1.ticket-date,
   background: var(--bg);
 }
 
+.sheet-backdrop[inert] {
+  pointer-events: none;
+}
+
 .sheet {
   max-width: 48rem;
   min-height: 100%;
@@ -2057,9 +2080,6 @@ html[data-ios-standalone] {
 ::view-transition-new(film-sheet) {
   animation: sheet-lift 380ms cubic-bezier(0.18, 0.82, 0.22, 1) both;
 }
-::view-transition-old(film-sheet) {
-  animation: sheet-lift 210ms ease-in reverse both;
-}
 @keyframes page-away {
   to {
     opacity: 0;
@@ -2080,13 +2100,10 @@ html[data-ios-standalone] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sheet-head,
-  .sheet-links,
   .settings-row,
   .list-page:not([hidden]) > :not(.view-head) {
     animation: content-rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) 65ms backwards;
   }
-  .sheet-links,
   .settings-row:nth-of-type(2) {
     animation-delay: 115ms;
   }
@@ -2109,6 +2126,10 @@ html[data-ios-standalone] {
   gap: 0.5rem 1.5rem;
   padding: 1.5rem 0;
   border-bottom: 1px solid var(--border);
+}
+
+.sheet-close {
+  min-height: 44px;
 }
 
 .sheet-links {
@@ -2361,6 +2382,9 @@ html[data-ios-standalone] {
 .film-tools {
   align-items: center;
   row-gap: 0;
+  margin-top: clamp(2.5rem, 7vh, 4.5rem);
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
 }
 .card-actions {
   width: fit-content;
@@ -2369,44 +2393,6 @@ html[data-ios-standalone] {
   padding-top: 0.35rem;
   gap: 0.25rem 1.15rem;
 }
-.watch-entry {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 0.2rem 0.55rem;
-  border: 0;
-  border-radius: 0.35rem;
-  background: transparent;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 0.86rem;
-  cursor: pointer;
-}
-
-.watch-entry-primary {
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.watch-entry-primary:hover {
-  background: var(--accent-border);
-}
-
-.watch-entry-secondary {
-  padding-inline: 0;
-}
-
-.watch-entry small {
-  color: var(--text-dim);
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-.watch-entry:hover {
-  color: var(--accent);
-}
-
 @media (max-height: 48rem) {
   html:has(.app-shell.is-card) {
     scroll-padding-bottom: 5rem;
@@ -2532,4 +2518,43 @@ html[data-ios-standalone] {
     left: 0;
     right: auto;
   }
+}
+
+.film-actions {
+  display: inline-flex;
+  margin-top: 1rem;
+  max-width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.45rem;
+}
+
+.film-actions button {
+  min-height: 48px;
+  min-width: 5rem;
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.film-actions button:first-child {
+  border-radius: 0.4rem 0 0 0.4rem;
+}
+
+.film-actions button + button {
+  border-inline-start: 1px solid var(--border-strong);
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+
+.film-actions button:only-child {
+  border-radius: 0.4rem;
+}
+
+.film-actions button:hover {
+  background: var(--bg-card-hover);
+}
+
+.film-actions button:focus-visible {
+  z-index: 1;
+  outline-offset: -3px;
 }

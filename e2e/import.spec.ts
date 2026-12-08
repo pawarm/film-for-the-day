@@ -11,10 +11,10 @@ import {
   openFilms,
   openYourList,
   SAMPLE,
-  seenButton,
   SPARSE,
   SPARSE_DATES,
   waitForCard,
+  markWatched,
 } from './app';
 import { expect, test } from './fixtures';
 
@@ -35,19 +35,19 @@ test.describe('Your list', () => {
     await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
   });
 
-  test('a viewing history backup lives in Seen when there is no personal list', async ({
+  test('a viewing history backup lives in Watched when there is no personal list', async ({
     page,
   }) => {
     await openCard(page);
-    await seenButton(page).click();
+    await markWatched(page);
     await expect(
-      page.getByRole('status').filter({ hasText: 'Network marked as seen.' })
+      page.getByRole('status').filter({ hasText: 'Network marked as watched.' })
     ).toBeVisible();
 
     await openYourList(page);
     const backup = page.getByRole('button', { name: 'Download backup' });
     await expect(backup).toHaveCount(0);
-    await page.getByRole('tab', { name: 'Seen (1)' }).click();
+    await page.getByRole('tab', { name: 'Watched (1)' }).click();
     const [download] = await Promise.all([page.waitForEvent('download'), backup.click()]);
     const content = JSON.parse(await readFile(await download.path(), 'utf8'));
     expect(content.list).toBeNull();
@@ -57,7 +57,14 @@ test.describe('Your list', () => {
   test('Y03 a dates.json backup imports with no network', async ({ page }) => {
     await openCard(page);
     await page.route('https://query.wikidata.org/**', (route) => route.abort());
-    await importSampleList(page);
+    await openYourList(page);
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.getByRole('button', { name: 'Choose a backup file' }).click(),
+    ]);
+    expect(await chooser.element().getAttribute('accept')).toBe('.json');
+    await chooser.setFiles(DATES_JSON);
+    await page.getByRole('button', { name: 'Restore backup', exact: true }).click();
     await expect(page.locator('.card-import-notice strong')).toHaveText('Your list is ready');
     await openFilms(page);
     await expect(page.getByRole('tab', { name: `Films (${SAMPLE.filmCount})` })).toBeVisible();
@@ -112,11 +119,11 @@ test.describe('Your list', () => {
     await openCard(page, `?date=${SAMPLE.networkDate}`);
     await importSparseList(page);
     await openCard(page, `?date=${SAMPLE.networkDate}`);
-    await seenButton(page).click();
+    await markWatched(page);
     await page.clock.setFixedTime(new Date(2026, 11, 1, 12));
     await openCard(page, '');
     await expect(page.locator('.card-title')).toHaveText(SPARSE.neighbor.title);
-    await page.getByRole('button', { name: 'Watched today', exact: true }).click();
+    await markWatched(page);
     await openYourList(page);
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -142,7 +149,7 @@ test.describe('Your list', () => {
       await expect(other.getByText('Watched on this day.')).toBeVisible();
       await openFilms(other);
       await expect(other.getByRole('tab', { name: 'Films (2)', exact: true })).toBeVisible();
-      await other.getByRole('tab', { name: 'Seen (2)', exact: true }).click();
+      await other.getByRole('tab', { name: 'Watched (2)', exact: true }).click();
       await expect(
         other.getByRole('button', { name: SAMPLE.network.title, exact: true })
       ).toBeVisible();
@@ -370,7 +377,7 @@ test.describe('Your list', () => {
     await page2.getByRole('button', { name: 'Restore backup' }).click();
     await waitForCard(page2);
 
-    await page2.getByTitle('Films, your list and settings').click();
+    await page2.getByRole('button', { name: 'Library', exact: true }).click();
     await page2.getByRole('tab', { name: /^Films/ }).click();
     await page2.getByLabel('Search films').fill('Network');
     await filmRow(page2, 'Network').click();

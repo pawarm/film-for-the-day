@@ -1,4 +1,12 @@
-import { importSparseList, openCard, openFilms, openYourList, SPARSE, waitForCard } from './app';
+import {
+  importSparseList,
+  openCard,
+  openFilms,
+  openYourList,
+  SPARSE,
+  waitForCard,
+  markWatched,
+} from './app';
 import { expect, test } from './fixtures';
 
 test('Own matches take priority and empty days use the default collection', async ({ page }) => {
@@ -27,7 +35,7 @@ test('Default recommendations can be disabled, remembered and enabled again', as
   const setting = page.getByRole('checkbox', { name: 'Include the Film for the Day collection' });
   await expect(setting).toBeChecked();
   await setting.uncheck();
-  await page.getByTitle('Films, your list and settings').click();
+  await page.getByRole('button', { name: 'Library', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('No match for 2 December.');
   await expect(page.locator('.strip-day.is-selected .strip-dot')).not.toHaveClass(/is-on/);
   await page.reload();
@@ -35,7 +43,7 @@ test('Default recommendations can be disabled, remembered and enabled again', as
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('No match for 2 December.');
   await openYourList(page);
   await expect(setting).not.toBeChecked();
-  await page.getByTitle('Films, your list and settings').click();
+  await page.getByRole('button', { name: 'Library', exact: true }).click();
   await page
     .getByRole('button', { name: 'Include the Film for the Day collection', exact: true })
     .click();
@@ -82,7 +90,7 @@ test('a personal wildcard keeps its label when shared and watched', async ({ pag
   await page.goto(link);
   await waitForCard(page);
   await expect(reason).toHaveText('A wildcard for tonight');
-  await page.getByRole('button', { name: 'Watched today' }).click();
+  await markWatched(page);
   await page.reload();
   await waitForCard(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);

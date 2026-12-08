@@ -16,6 +16,7 @@ export type PrefKey =
   | 'firstVisit'
   | 'welcomeComplete'
   | `seenFilm.${string}`
+  | `suggestionFeedback.${string}`
   /** The list last chosen, from when a browser could hold several: picks which one stays. */
   | 'activeList';
 
@@ -40,6 +41,39 @@ export function writePref(key: PrefKey, value: string | null): boolean {
     // storage blocked: the choice lasts for this visit only
     return false;
   }
+}
+
+type FeedbackChoice = 'liked' | 'dismissed';
+export interface SuggestionFeedback {
+  title: string;
+  choice: FeedbackChoice;
+}
+
+export function readSuggestionFeedback(): Record<string, SuggestionFeedback> {
+  const feedback: Record<string, SuggestionFeedback> = Object.create(null);
+  const feedbackPrefix = storageKey('suggestionFeedback.');
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(feedbackPrefix)) continue;
+      const id = key.slice(feedbackPrefix.length);
+      try {
+        const entry = JSON.parse(localStorage.getItem(key) ?? 'null');
+        if (
+          id &&
+          typeof entry?.title === 'string' &&
+          (entry.choice === 'liked' || entry.choice === 'dismissed')
+        ) {
+          feedback[id] = entry;
+        }
+      } catch {
+        // Ignore an invalid entry without losing the rest of the list.
+      }
+    }
+  } catch {
+    // Feedback can still be used during this visit if storage is unavailable.
+  }
+  return feedback;
 }
 
 /** Each film has its own key, so edits in separate tabs cannot replace other films. */

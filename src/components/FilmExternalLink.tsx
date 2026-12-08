@@ -25,7 +25,7 @@ export function FilmExternalLink({
   href: string;
   className: string;
 }) {
-  const name = label === filmDetailText.trailer ? 'Trailer on YouTube' : label;
+  const name = label === filmDetailText.trailer ? 'Find trailer on YouTube' : label;
   return (
     <a
       className={`${className} film-external-link`}

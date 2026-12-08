@@ -16,32 +16,13 @@ import { expect, test } from './fixtures';
 test.describe('Navigation', () => {
   test('N01 day arrows change the card and the query', async ({ page }) => {
     await openCard(page);
-    const directions: string[] = [];
-    await page.exposeFunction('recordDayTransition', (direction: string) => {
-      directions.push(direction);
-    });
-    await page.evaluate(() => {
-      const root = document.documentElement;
-      const observer = new MutationObserver(() => {
-        const direction = root.dataset.swap;
-        if (direction?.startsWith('day-')) {
-          void (
-            window as Window & { recordDayTransition?: (value: string) => Promise<void> }
-          ).recordDayTransition?.(direction);
-        }
-      });
-      observer.observe(root, { attributeFilter: ['data-swap'] });
-    });
-
     await page.getByRole('button', { name: 'Next day' }).click();
     await expect(page).toHaveURL(/date=2026-11-28/);
     await expect(dateButton(page)).toContainText(shortDateLabel('2026-11-28'));
-    await expect.poll(() => directions).toEqual(['day-forward']);
 
     await page.getByRole('button', { name: 'Previous day' }).click();
     await expect(page).toHaveURL(/date=2026-11-27/);
     await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
-    await expect.poll(() => directions).toEqual(['day-forward', 'day-backward']);
   });
 
   test('N02 arrow keys change the day on the card', async ({ page }) => {
@@ -85,6 +66,16 @@ test.describe('Navigation', () => {
 
       await swipeCard(page, -70, 80);
       await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
+    });
+
+    test('consecutive swipes each advance the date with and without motion', async ({ page }) => {
+      for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+        await page.emulateMedia({ reducedMotion });
+        await openCard(page);
+        await swipeCard(page, -80);
+        await swipeCard(page, -80);
+        await expect(page).toHaveURL(/date=2026-11-29/);
+      }
     });
 
     test('today caps the day strip, calendar, keyboard, swipes and direct links', async ({

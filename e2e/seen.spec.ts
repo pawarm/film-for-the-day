@@ -5,9 +5,10 @@ import {
   listButton,
   openCard,
   openYourList,
-  seenButton,
+  watchedButton,
   SPARSE,
   waitForCard,
+  markWatched,
 } from './app';
 import { expect, test } from './fixtures';
 
@@ -44,21 +45,21 @@ test('seen films persist across reloads, dates and library navigation, and can b
 }) => {
   await importFourFilms(page);
   await expect(page.locator('h1')).toHaveText('Film 1');
-  await seenButton(page).click();
+  await markWatched(page);
   await expect(page.locator('h1')).toHaveText('Film 2');
-  await expect(page.getByText('Film 1 marked as seen.')).toBeVisible();
+  await expect(page.getByText('Film 1 marked as watched.')).toBeVisible();
   await page.reload();
   await waitForCard(page);
   await expect(page.locator('h1')).toHaveText('Film 2');
   await page.getByRole('button', { name: 'Next day', exact: true }).click();
   await expect(page.locator('h1')).toHaveText('No match for 2 December.');
   await listButton(page).click();
-  await page.getByRole('tab', { name: 'Seen (1)', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Seen across all lists' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Watched (1)', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Watched films' })).toBeVisible();
   await page.getByRole('button', { name: 'Film 1', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('Film 1');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByRole('button', { name: 'Mark Film 1 as unseen', exact: true }).click();
+  await page.getByRole('button', { name: 'Remove Film 1 from Watched', exact: true }).click();
   await listButton(page).click();
   await page.getByRole('button', { name: 'Previous day', exact: true }).click();
   await expect(page.locator('h1')).toHaveText('Film 1');
@@ -68,21 +69,21 @@ test('all matching films are available and exhaustion never loops back', async (
   await importFourFilms(page);
   for (let i = 1; i <= 4; i++) {
     await expect(page.locator('h1')).toHaveText(`Film ${i}`);
-    await seenButton(page).click();
+    await markWatched(page);
   }
-  await expect(page.locator('h1')).toHaveText('You’ve seen all this day’s picks.');
-  await expect(seenButton(page)).toHaveCount(0);
-  await page.getByRole('button', { name: 'Undo marking Film 4 as seen', exact: true }).click();
+  await expect(page.locator('h1')).toHaveText('You’ve watched all this day’s picks.');
+  await expect(watchedButton(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo marking Film 4 as watched', exact: true }).click();
   await expect(page.locator('h1')).toHaveText('Film 4');
-  await seenButton(page).click();
+  await markWatched(page);
   await page.reload();
   await waitForCard(page);
-  await expect(page.locator('h1')).toHaveText('You’ve seen all this day’s picks.');
-  await page.getByRole('button', { name: 'Manage seen films' }).click();
-  const seenTab = page.getByRole('tab', { name: 'Seen (4)' });
+  await expect(page.locator('h1')).toHaveText('You’ve watched all this day’s picks.');
+  await page.getByRole('button', { name: 'Manage watched films' }).click();
+  const seenTab = page.getByRole('tab', { name: 'Watched (4)' });
   await expect(seenTab).toHaveAttribute('aria-selected', 'true');
   await expect(seenTab).toBeFocused();
-  await page.getByRole('button', { name: 'Mark Film 4 as unseen', exact: true }).click();
+  await page.getByRole('button', { name: 'Remove Film 4 from Watched', exact: true }).click();
   await listButton(page).click();
   await expect(page.locator('h1')).toHaveText('Film 4');
 });
@@ -93,7 +94,7 @@ test('watching the last personal match uses the default collection only when ena
   await openCard(page, `?date=${SPARSE.neighborDate}`);
   await importSparseList(page, true);
   await expect(page.locator('h1')).toHaveText(SPARSE.neighbor.title);
-  await seenButton(page).click();
+  await markWatched(page);
   await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
   await expect(page.locator('h1')).not.toHaveText(SPARSE.neighbor.title);
   await page.getByRole('button', { name: /^Undo marking/ }).click();
@@ -101,8 +102,8 @@ test('watching the last personal match uses the default collection only when ena
   await openYourList(page);
   await page.getByRole('checkbox', { name: 'Include the Film for the Day collection' }).uncheck();
   await listButton(page).click();
-  await seenButton(page).click();
-  await expect(page.locator('h1')).toHaveText('You’ve seen all this day’s picks.');
+  await markWatched(page);
+  await expect(page.locator('h1')).toHaveText('You’ve watched all this day’s picks.');
 });
 
 test('watch history synchronizes between tabs without losing other films', async ({
@@ -112,11 +113,11 @@ test('watch history synchronizes between tabs without losing other films', async
   await importFourFilms(page);
   const other = await context.newPage();
   await openCard(other, `?date=${SPARSE.neighborDate}`);
-  await seenButton(page).click();
+  await markWatched(page);
   await expect(other.locator('h1')).toHaveText('Film 2');
-  await seenButton(other).click();
+  await markWatched(other);
   await expect(page.locator('h1')).toHaveText('Film 3');
   await listButton(page).click();
-  await expect(page.getByRole('tab', { name: 'Seen (2)', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Watched (2)', exact: true })).toBeVisible();
   await other.close();
 });

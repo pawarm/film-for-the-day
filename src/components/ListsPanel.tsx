@@ -284,6 +284,14 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     setChosen({ name: file.name, text, backup: isDatesBackup(text) });
   };
 
+  const chooseFile = (backupOnly = false) => {
+    const input = fileInputRef.current;
+    if (isBuilding || !input) return;
+    input.accept = backupOnly ? '.json' : '.csv,.txt,.json';
+    input.value = '';
+    input.click();
+  };
+
   /** A saved import is finished. The summary stays. A failed build never gets here. */
   const clearImportDraft = () => {
     setPasted('');
@@ -564,6 +572,17 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           {yours && <> A new list replaces your current list.</>}
         </p>
 
+        <input
+          ref={fileInputRef}
+          type="file"
+          disabled={isBuilding}
+          accept=".csv,.txt,.json"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void handleFile(f);
+          }}
+        />
         <div
           className={`dropzone ${isDragging ? 'is-dragging' : ''}`}
           role="button"
@@ -571,7 +590,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           aria-label={
             chosen ? `Chosen file: ${chosen.name}. Choose another file` : 'Choose a file to import'
           }
-          aria-describedby="import-file-hint"
+          aria-describedby="import-list-file-hint"
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);
@@ -585,36 +604,19 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             if (file) void handleFile(file);
           }}
           aria-disabled={isBuilding}
-          onClick={() => {
-            if (!isBuilding) fileInputRef.current?.click();
-          }}
+          onClick={() => chooseFile()}
           onKeyDown={(e) => {
             if (!isBuilding && (e.key === 'Enter' || e.key === ' ')) {
               e.preventDefault();
-              fileInputRef.current?.click();
+              chooseFile();
             }
           }}
         >
-          <input
-            ref={fileInputRef}
-            type="file"
-            disabled={isBuilding}
-            accept=".csv,.txt,.json"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void handleFile(f);
-            }}
-          />
           <span className="dropzone-main">{chosen ? chosen.name : 'Choose a file'}</span>
-          <span className="dropzone-hint">CSV, TXT or JSON</span>
+          <span id="import-list-file-hint" className="dropzone-hint">
+            IMDb or Letterboxd CSV · IMDb IDs (.txt)
+          </span>
         </div>
-        <p id="import-file-hint" className="section-note">
-          Build a list from an IMDb or Letterboxd CSV export or a text file of IMDb IDs. A Film for
-          the Day JSON backup restores your list and adds viewing history. Older dates.json files
-          restore the list.
-        </p>
-
         <label className="field">
           <span className="field-label">Or paste IMDb links or IDs</span>
           <textarea
@@ -653,6 +655,27 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
               Stop
             </button>
           )}
+        </div>
+
+        <div className="import-backup">
+          <button
+            type="button"
+            className="card-link"
+            disabled={isBuilding}
+            aria-describedby="import-backup-hint"
+            onClick={() => chooseFile(true)}
+          >
+            Choose a backup file
+          </button>
+          <p id="import-backup-hint" className="field-note">
+            A JSON backup can restore your list and add viewing history.
+          </p>
+          <details className="field-note">
+            <summary>Older backups</summary>
+            <p>
+              A <code>dates.json</code> file restores your list.
+            </p>
+          </details>
         </div>
 
         {addingNew && progress && <ProgressLine progress={progress} retrying={retrying} />}
