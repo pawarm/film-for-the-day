@@ -377,7 +377,10 @@ const CLUE_ROLES = new Map([
   ['producer', 'One of its producers'],
 ]);
 
-/** Before the reveal, use only controlled wording and calendar values. */
+/**
+ * A clue about a reason in controlled wording and calendar values only. A sealed
+ * ticket uses it in place of a reason whose own sentence would name the film.
+ */
 export function reasonClue(reason: ScoredReason): string {
   const { kind, delta, year } = reason;
   const when = (nearDayTag(reason) ?? 'on this day').toLowerCase();

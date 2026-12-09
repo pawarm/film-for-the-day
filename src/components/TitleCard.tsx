@@ -6,7 +6,7 @@ import { cardLinks } from '../engine/links';
 import { nearDayTag, reasonSentence, typeLabel, WILDCARD_REASON } from '../engine/wording';
 import { localTitle, type HomeRegion } from '../engine/region';
 import type { PickResult, ScoredReason } from '../engine/types';
-import { cardFacts, closestShown, leadOf } from '../cardContent';
+import { cardFacts, closestShown, factKey, leadOf } from '../cardContent';
 import { filmTransitionName } from '../viewTransition';
 import { FilmExternalLink } from './FilmExternalLink';
 import { ShareLinks } from './ShareLinks';
@@ -72,10 +72,6 @@ function titleSize(title: string): 'xl' | 'lg' | 'md' | 'sm' {
   if (n <= 20) return 'lg';
   if (n <= 36) return 'md';
   return 'sm';
-}
-
-function factKey(r: ScoredReason): string {
-  return `${r.kind}|${r.date ?? ''}|${r.delta}|${r.person ?? ''}`;
 }
 
 /** A fact's sentence, led by a small tag when the fact is from a nearby day. */

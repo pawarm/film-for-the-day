@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from 'react';
-import { cardFacts } from '../cardContent';
+import { ticketByline, ticketClues } from '../cardContent';
 import { formatIsoDate, type CalDate } from '../engine/calendar';
 import { longDate, shortDayMonth } from '../engine/dateLabels';
 import type { PickResult } from '../engine/types';
-import { reasonClue, WILDCARD_REASON } from '../engine/wording';
+import { WILDCARD_REASON } from '../engine/wording';
 import { revealText, welcomeText } from '../interfaceText';
 import { ShareLinks } from './ShareLinks';
 
@@ -39,11 +39,11 @@ export function DailyReveal({
   }, [showingClues]);
 
   const dateLabel = <time dateTime={formatIsoDate(date)}>{longDate(date)}</time>;
-  const clues =
-    showingClues && pick.kind !== 'wildcard'
-      ? [...new Set(cardFacts(pick.reasons, pick.film).map(reasonClue))]
-      : [];
-  if (showingClues && clues.length === 0) clues.push(WILDCARD_REASON);
+  const clues = showingClues ? ticketClues(pick, isToday) : [];
+  if (showingClues && clues.length === 0) {
+    clues.push({ key: 'wildcard', tag: null, text: WILDCARD_REASON });
+  }
+  const byline = showingClues ? ticketByline(pick.film) : null;
 
   return (
     <main className="card daily-reveal" data-clues={showingClues}>
@@ -55,10 +55,17 @@ export function DailyReveal({
           </h1>
           <div id="ticket-reasons">
             {clues.map((clue, index) => (
-              <p className={index === 0 ? 'card-reason' : 'card-reason-extra'} key={clue}>
-                {clue}
+              <p className={index === 0 ? 'card-reason' : 'card-reason-extra'} key={clue.key}>
+                {clue.tag && (
+                  <span className="fact-tag">
+                    {clue.tag}
+                    <span className="sr-only">: </span>
+                  </span>
+                )}
+                {clue.text}
               </p>
             ))}
+            {byline && <p className="card-meta">{byline}</p>}
           </div>
         </div>
       )}

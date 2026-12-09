@@ -34,7 +34,10 @@ test('first visit conceals the film until reveal, then remembers the day', async
   await ticketButton(page).click();
   const clue = page.getByRole('heading', { name: 'Why today?' });
   await expect(clue).toBeFocused();
-  await expect(clue).toHaveAccessibleDescription(/The film/);
+  // The clue gives the reason and the year and director, but never the title.
+  await expect(clue).toHaveAccessibleDescription(
+    /^Premiered in the US 50 years ago today\.\s*1976 · Sidney Lumet$/
+  );
   await expect(skipButton(page)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Copy ticket link' })).toBeVisible();
   await expect(page.getByRole('main')).not.toContainText(SAMPLE.network.title);

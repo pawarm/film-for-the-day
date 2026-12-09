@@ -8,7 +8,14 @@ import { welcomeText } from '../../interfaceText';
 afterEach(cleanup);
 
 const pick: PickResult = {
-  film: { id: 'tt0065234', title: 'Z', year: 1969, type: 'movie', dates: [] },
+  film: {
+    id: 'tt0065234',
+    title: 'Z',
+    year: 1969,
+    type: 'movie',
+    directors: ['Costa-Gavras'],
+    dates: [],
+  },
   score: 10,
   reasons: [
     {
@@ -76,5 +83,23 @@ describe('DailyReveal welcome', () => {
   it('shows nothing extra without a welcome', () => {
     renderTicket();
     expect(screen.queryByText(welcomeText.intro)).toBeNull();
+  });
+});
+
+describe('DailyReveal clue', () => {
+  it('tells why the film was picked, with its year and director but not its title', () => {
+    renderTicket({ showingClues: true });
+    const heading = screen.getByRole('heading', { name: 'Why today?' });
+    const reasons = document.getElementById(heading.getAttribute('aria-describedby') ?? '');
+    expect(reasons?.textContent).toContain('Premiered in the US 57 years ago today.');
+    expect(screen.getByText('1969 · Costa-Gavras')).toBeTruthy();
+    expect(reasons?.textContent).toContain('1969 · Costa-Gavras');
+    expect(screen.queryByText(/\bZ\b/)).toBeNull();
+  });
+
+  it('calls a wildcard a wildcard, and still offers the year and director', () => {
+    renderTicket({ showingClues: true, pick: { ...pick, kind: 'wildcard' } });
+    expect(screen.getByText('A wildcard for tonight')).toBeTruthy();
+    expect(screen.getByText('1969 · Costa-Gavras')).toBeTruthy();
   });
 });
