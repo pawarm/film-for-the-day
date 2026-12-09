@@ -1,4 +1,13 @@
-import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ListTab } from './components/ListView';
 import { DailyReveal } from './components/DailyReveal';
 import { DayNav } from './components/DayNav';
@@ -138,6 +147,15 @@ export const App: React.FC = () => {
     [showView]
   );
   const showLibrary = () => navigate('list');
+  // The pages share one window scroll, so a long Library page would otherwise open
+  // the card part way down, with the top bar out of sight. Each page opens at its top.
+  // A layout effect runs inside the view transition, before the new page is captured.
+  const shownView = useRef(view);
+  useLayoutEffect(() => {
+    if (shownView.current === view) return;
+    shownView.current = view;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [view]);
   const {
     filmId: inspectedId,
     openFilmDetails,

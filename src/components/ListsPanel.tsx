@@ -141,10 +141,11 @@ const NamedItems: React.FC<{ items: string[] }> = ({ items }) => {
 export const BuildSummaryNote: React.FC<{
   summary: BuildSummary;
   onShowCard: () => void;
-}> = ({ summary, onShowCard }) => {
+  ref?: React.Ref<HTMLDivElement>;
+}> = ({ summary, onShowCard, ref }) => {
   const { films, unit, dropped, unmatched, series = 0 } = summary;
   return (
-    <div className="build-summary" role="status">
+    <div ref={ref} className="build-summary" role="status" tabIndex={-1}>
       <p className="build-summary-head">
         {films > 0
           ? `Added ${count(films, 'film')} to your list.`
@@ -243,6 +244,9 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const fileTicket = useRef(0);
   const addHeadingRef = useRef<HTMLHeadingElement>(null);
   const focusImport = useRef(false);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  /** Set when a build closes the form, so focus moves to the note that says what it did. */
+  const focusSummary = useRef(false);
   /**
    * After a list is removed, the section that held it is gone. Focus moves to
    * the heading that takes its place, so the keyboard does not fall back to the page.
@@ -263,6 +267,12 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     }
     hadYourList.current = hasYourList;
   }, [list.isBuiltin]);
+
+  useLayoutEffect(() => {
+    if (!focusSummary.current || !summaryRef.current) return;
+    focusSummary.current = false;
+    summaryRef.current.focus();
+  }, [summary, isBuilding]);
 
   const handleFile = async (file: File) => {
     if (writing.current) return;
@@ -407,10 +417,12 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       const series = dataset.meta.skipped_series ?? 0;
       const hasOmissions = parsed.dropped.length > 0 || unmatched.length > 0 || series > 0;
       clearImportDraft();
-      if (!hasOmissions) setShowReplace(false);
+      setShowReplace(false);
       await onListBuilt(!hasOmissions);
       if (hasOmissions) {
         // Something was left out: stay here and say what, rather than hide it behind the card.
+        // The note sits under the list it describes, in view, and takes focus from the form.
+        focusSummary.current = true;
         setSummary({
           films: dataset.titles.length,
           unit: parsed.kind === 'text_ids' ? 'line' : 'row',
@@ -513,6 +525,10 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     }
   };
 
+  const summaryNote = summary && !isBuilding && (
+    <BuildSummaryNote ref={summaryRef} summary={summary} onShowCard={onShowCard} />
+  );
+
   return (
     <div className="page-sections">
       {yours && (
@@ -531,7 +547,9 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           onAskRemove={() => setConfirmingRemove(true)}
           onKeep={() => setConfirmingRemove(false)}
           onRemove={() => void handleRemove()}
-        />
+        >
+          {summaryNote}
+        </YourListSection>
       )}
       {yours && (
         <section className="page-section">
@@ -679,7 +697,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         </div>
 
         {addingNew && progress && <ProgressLine progress={progress} retrying={retrying} />}
-        {summary && !isBuilding && <BuildSummaryNote summary={summary} onShowCard={onShowCard} />}
+        {!yours && summaryNote}
         {(errorMsg || failedBuild?.kind === 'new') && (
           <p className="form-error" role="alert">
             {errorMsg ?? failedBuild?.message}
@@ -705,6 +723,8 @@ const YourListSection: React.FC<{
   onAskRemove: () => void;
   onKeep: () => void;
   onRemove: () => void;
+  /** What the latest import left out, shown under the list it built. */
+  children?: React.ReactNode;
 }> = ({
   list,
   history,
@@ -720,6 +740,7 @@ const YourListSection: React.FC<{
   onAskRemove,
   onKeep,
   onRemove,
+  children,
 }) => {
   const films = list.dataset?.titles.length ?? list.titles.length;
   const facts = listFacts(list, homeRegion);
@@ -815,6 +836,7 @@ const YourListSection: React.FC<{
           </div>
         )}
       </div>
+      {children}
       <p className="section-note">
         To restore a backup here, open Replace list. You can also import it on another device.
       </p>

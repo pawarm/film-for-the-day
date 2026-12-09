@@ -376,11 +376,35 @@ describe('ListsPanel', () => {
 
     const [saved] = saveYourList.mock.calls[0] as unknown as [StoredList];
     props.rerender(saved);
-    expect(screen.getByRole('heading', { name: 'Replace your list' })).toBeTruthy();
     expect(screen.getByText('Added 1 film to your list.')).toBeTruthy();
     expect(screen.getByText('nonsense line')).toBeTruthy();
+    openReplacement();
     expect(pasteField().value).toBe('');
     expect(document.querySelector('.dropzone-main')?.textContent).toBe('Choose a file');
+  });
+
+  it('after a save that left something out, closes the form and shows the note under the list', async () => {
+    buildDatasetInBrowser.mockResolvedValue(builtDataset());
+    const props = renderPanel(emptyBuiltinCollection());
+    // Like the app, hand the saved list back before the build finishes.
+    props.onListBuilt.mockImplementation(async () => {
+      const [saved] = saveYourList.mock.calls[0] as unknown as [StoredList];
+      props.rerender(saved);
+    });
+    fireEvent.change(pasteField(), { target: { value: 'tt0133093\nnonsense line' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
+    await screen.findByText('Added 1 film to your list.');
+
+    const note = screen.getByText('Added 1 film to your list.').closest('.build-summary');
+    expect(document.activeElement).toBe(note);
+    expect(note?.closest('#list-import')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Your list' }).closest('section')).toBe(
+      note?.closest('section')
+    );
+    expect(
+      screen.getByRole('button', { name: 'Replace list…' }).getAttribute('aria-expanded')
+    ).toBe('false');
+    expect(screen.queryByRole('heading', { name: 'Replace your list' })).toBeNull();
   });
 
   it('keeps the pasted text and the chosen file when the build fails', async () => {

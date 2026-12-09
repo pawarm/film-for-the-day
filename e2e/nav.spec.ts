@@ -375,4 +375,18 @@ test.describe('Navigation', () => {
     await page.keyboard.press('ArrowUp');
     await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
   });
+
+  test('N17 the card opens at its top after a scrolled Library', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 520 });
+    await openCard(page);
+    await openFilms(page);
+    await page.locator('.title-row').nth(40).scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+    // Escape leaves the Library without scrolling up to the top bar first.
+    await page.keyboard.press('Escape');
+    await waitForCard(page);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.getByRole('banner')).toBeInViewport();
+  });
 });
