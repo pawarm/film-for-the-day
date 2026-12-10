@@ -81,7 +81,9 @@ test.describe('Your list', () => {
     await importSparseList(page, true);
     await expectAddressDate(page, SPARSE.emptyDate);
     await expect(notice).toBeInViewport();
-    await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
+    await expect(page.locator('.card-source')).toContainText(
+      'From the Film for the Day collection'
+    );
     await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/No match/);
     await expect(page.getByRole('link', { name: /IMDb/ })).toBeInViewport();
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { addDays, type CalDate, fmtDmy, todayCalDate } from '../engine/calendar';
-import { COLLECTION_NAME } from '../engine/storage';
+import { COLLECTION_NAME, YOUR_LIST_LABEL } from '../engine/storage';
 import { creditByline } from '../engine/credits';
 import { cardLinks } from '../engine/links';
 import { nearDayTag, reasonSentence, typeLabel, WILDCARD_REASON } from '../engine/wording';
@@ -72,6 +72,13 @@ function titleSize(title: string): 'xl' | 'lg' | 'md' | 'sm' {
   if (n <= 20) return 'lg';
   if (n <= 36) return 'md';
   return 'sm';
+}
+
+/** "the Film for the Day collection", "your list": the source as it reads after "From". */
+function sourcePhrase(source: string): string {
+  if (source === COLLECTION_NAME) return `the ${COLLECTION_NAME}`;
+  if (source === YOUR_LIST_LABEL) return YOUR_LIST_LABEL.toLowerCase();
+  return source;
 }
 
 /** A fact's sentence, led by a small tag when the fact is from a nearby day. */
@@ -352,7 +359,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             WILDCARD_REASON
           )}
         </p>
-        {source && <p className="card-source">From {source}</p>}
+        {source && <p className="card-source">From {sourcePhrase(source)}</p>}
         {extraFacts.map((r) => (
           <p key={factKey(r)} className="card-reason-extra">
             <FactText r={r} isToday={isToday} />

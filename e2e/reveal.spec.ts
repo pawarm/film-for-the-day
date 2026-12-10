@@ -238,7 +238,7 @@ test('a day without an available personal recommendation opens the empty state',
   await expect(ticketButton(page)).toBeFocused();
   await expect(page).toHaveTitle('Film for the Day');
   await skipButton(page).click();
-  await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
+  await expect(page.locator('.card-source')).toContainText('From the Film for the Day collection');
 });
 
 test('the countdown reaches midnight and a clue does not carry into the next day', async ({

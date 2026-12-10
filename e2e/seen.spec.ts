@@ -95,7 +95,7 @@ test('watching the last personal match uses the default collection only when ena
   await importSparseList(page, true);
   await expect(page.locator('h1')).toHaveText(SPARSE.neighbor.title);
   await markWatched(page);
-  await expect(page.locator('.card-source')).toContainText('From Film for the Day collection');
+  await expect(page.locator('.card-source')).toContainText('From the Film for the Day collection');
   await expect(page.locator('h1')).not.toHaveText(SPARSE.neighbor.title);
   await page.getByRole('button', { name: /^Undo marking/ }).click();
   await expect(page.locator('h1')).toHaveText(SPARSE.neighbor.title);

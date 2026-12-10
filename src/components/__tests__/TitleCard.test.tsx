@@ -367,7 +367,7 @@ describe('empty day', () => {
     expect(screen.queryByRole('button', { name: /Network/ })).toBeNull();
     expect(screen.queryByText(/in 16 days/)).toBeNull();
     expect(screen.queryByText(/coming year/)).toBeNull();
-    expect(screen.getByText(/From Film for the Day collection/)).toBeTruthy();
+    expect(screen.getByText(/From the Film for the Day collection/)).toBeTruthy();
     expect(screen.getByRole('link', { name: /IMDb/ })).toBeTruthy();
   });
 
