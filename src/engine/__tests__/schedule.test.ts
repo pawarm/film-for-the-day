@@ -46,6 +46,21 @@ describe('yearly schedule', () => {
     ]);
   });
 
+  it('keeps every film with an occasion for it, not only the first choice', () => {
+    const christmas = { kind: 'story', date: '12-25', year: 1950, confidence: 'high' };
+    // Last year's showing rules out the first choice for Christmas.
+    const first: TitleRecord = { ...film('tt0000001', [], undefined, 9), dates: [christmas] };
+    const second = film('tt0000002', ['03-01'], undefined, 8);
+    second.dates.push(christmas);
+    const other = film('tt0000003', ['03-01'], undefined, 7);
+    const lastYear = buildSchedule([first], year, 'PL');
+    expect(lastYear.get('2026-12-25')?.pick?.film.id).toBe(first.id);
+    const picks = yearPicks(lastYear, year);
+    const schedule = buildSchedule([first, second, other], year + 1, 'PL', picks);
+    expect(schedule.get('2027-03-01')?.pick?.film.id).toBe(other.id);
+    expect(schedule.get('2027-12-25')?.pick).toMatchObject({ kind: 'exact', film: second });
+  });
+
   it('uses the longest gap when every candidate is in cooldown', () => {
     const earlier = film('tt0000001', ['03-01', '03-20']);
     const later = film('tt0000002', ['03-10', '03-20'], undefined, 10);

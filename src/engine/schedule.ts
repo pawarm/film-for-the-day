@@ -153,13 +153,15 @@ export function buildSchedule(
     const exactCount = candidates.filter(({ has_exact }) => has_exact).length;
     days.push({ date, index, candidates, exactCount });
   }
+  // Every film with an occasion on a day (a holiday, story or event date) waits
+  // for it, not only the day's first choice: a holiday has several films, and
+  // last year's showing can rule out the first.
   const occasionDates = new Map<string, number[]>();
   for (const { index, candidates } of days) {
-    const first = candidates[0];
-    if (!first || !hasDayOccasion(first.reasons)) continue;
-    const dates = occasionDates.get(first.film.id) ?? [];
-    dates.push(index);
-    occasionDates.set(first.film.id, dates);
+    for (const { film, reasons } of candidates) {
+      if (!hasDayOccasion(reasons)) continue;
+      occasionDates.set(film.id, [...(occasionDates.get(film.id) ?? []), index]);
+    }
   }
   days.sort(
     (a, b) =>
