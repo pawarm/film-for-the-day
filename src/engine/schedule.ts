@@ -9,7 +9,7 @@ import {
   type CalDate,
 } from './calendar';
 import { isKeptDate } from './judgment';
-import { collect } from './pick';
+import { collect, compareQuality } from './pick';
 import { dateVisibleInRegion, type HomeRegion } from './region';
 import { hasDayOccasion } from './scoring';
 import type { PickResult, TitleRecord } from './types';
@@ -85,7 +85,7 @@ function compareReasons(a: ScheduledPick, b: ScheduledPick): number {
 }
 
 function byQuality(a: ScheduledPick, b: ScheduledPick): number {
-  return (b.film.imdb_rating ?? 0) - (a.film.imdb_rating ?? 0) || compareIds(a.film.id, b.film.id);
+  return compareQuality(a.film, b.film) || compareIds(a.film.id, b.film.id);
 }
 
 function decade(film: TitleRecord): number {

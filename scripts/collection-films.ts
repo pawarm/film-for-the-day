@@ -1,4 +1,8 @@
-/** Curated films in pick order. Update with suggest:collection, refresh:collection and build:collection. */
+/**
+ * Curated films in pick order: broadly, films more rankings agree on first and films
+ * added for a particular date last. The order breaks ties in the schedule as each
+ * film's collection_rank. Update with suggest:collection, refresh:collection and build:collection.
+ */
 export const COLLECTION: Array<{
   id: string;
   /** The title shown on the card: the English one where a film is widely known by it. */
@@ -9,6 +13,8 @@ export const COLLECTION: Array<{
   runtimeMinutes: number;
   polishOnly?: true;
   letterboxd?: string;
+  /** Genres Wikidata states for the film in error, which the build leaves out. */
+  ignoreGenres?: string[];
 }> = [
   {
     id: 'tt0111161',
@@ -501,6 +507,8 @@ export const COLLECTION: Array<{
     year: 1984,
     letterboxd: 'once-upon-a-time-in-america',
     runtimeMinutes: 229,
+    // Wikidata (Q206388) also lists it as a documentary film.
+    ignoreGenres: ['Documentary'],
   },
   {
     id: 'tt0053604',
