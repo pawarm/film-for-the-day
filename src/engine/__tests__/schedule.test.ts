@@ -116,6 +116,24 @@ describe('yearly schedule', () => {
     expect(getYear(2028)).toEqual(buildSchedule(films, 2028, 'PL', known));
   });
 
+  it('tells which years it builds, and not those built from known picks', () => {
+    const films = [film('tt0000001', ['01-02'], 'One'), film('tt0000002', ['01-03'], 'Two')];
+    const built: number[] = [];
+    const chain = createSchedule(films, 'PL', {}, (year, picks) => {
+      built.push(year);
+      expect(picks).toEqual(yearPicks(chain(year), year));
+    });
+    chain(2028);
+    chain(2025);
+    expect(built).toEqual([2026, 2027, 2028]);
+
+    const later: number[] = [];
+    const known = { 2027: yearPicks(chain(2027), 2027) };
+    const getYear = createSchedule(films, 'PL', known, (year) => later.push(year));
+    expect(getYear(2028)).toEqual(chain(2028));
+    expect(later).toEqual([2028]);
+  });
+
   it('builds from 2026 when known picks do not fit the list', () => {
     const films = [film('tt0000001', ['01-02'], 'One'), film('tt0000002', ['01-03'], 'Two')];
     const chain = createSchedule(films, 'PL');

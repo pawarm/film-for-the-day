@@ -261,9 +261,15 @@ export function buildSchedule(
  * Cache years per list and home setting. The chain always starts in 2026, and
  * each year keeps clear of the films picked around the same dates the year
  * before. `known` holds picks worked out ahead: a year is built from the latest
- * year before it with known picks, rather than from 2026.
+ * year before it with known picks, rather than from 2026. `remember` hears the
+ * picks of each year from 2026 that is built here.
  */
-export function createSchedule(films: TitleRecord[], region: HomeRegion, known: PicksByYear = {}) {
+export function createSchedule(
+  films: TitleRecord[],
+  region: HomeRegion,
+  known: PicksByYear = {},
+  remember?: (year: number, picks: YearPicks) => void
+) {
   const years = new Map<number, Schedule>();
   const filmIds = new Set(films.map(({ id }) => id));
   const picksOf = (year: number): YearPicks | undefined => {
@@ -286,8 +292,12 @@ export function createSchedule(films: TitleRecord[], region: HomeRegion, known: 
       from--;
     }
     for (; ; from++) {
-      const schedule = years.get(from) ?? buildSchedule(films, from, region, previous);
-      years.set(from, schedule);
+      let schedule = years.get(from);
+      if (!schedule) {
+        schedule = buildSchedule(films, from, region, previous);
+        years.set(from, schedule);
+        if (remember && from >= FIRST_SCHEDULE_YEAR) remember(from, yearPicks(schedule, from));
+      }
       if (from === year) return schedule;
       previous = yearPicks(schedule, from);
     }

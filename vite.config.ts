@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,33 +45,48 @@ function appShellPlugin(mode: string): Plugin {
 }
 
 /**
- * Serves `virtual:collection-picks`: the collection's picks for each home,
- * worked out from the engine and data in this build. A page then builds only
- * the years it shows, not every year since the schedule began.
+ * Serves two modules worked out from the schedule engine in this build, so a
+ * page builds only the years it shows, not every year since the schedule began:
+ * - `virtual:collection-picks`: the collection's picks for each home;
+ * - `virtual:schedule-version`: a hash of the engine's code and data, so picks
+ *   a browser kept for a personal list are not used after the engine changes.
  */
-function collectionPicksPlugin(): Plugin {
-  const id = 'virtual:collection-picks';
-  const resolvedId = `\0${id}`;
+function schedulePlugin(): Plugin {
   const root = fileURLToPath(new URL('.', import.meta.url));
   const datesFile = join(root, 'lists/collection/dates.json');
-  const engineFile = join(root, 'src/engine/collectionSchedule.ts');
-  return {
-    name: 'collection-picks',
-    resolveId: (source) => (source === id ? resolvedId : undefined),
-    async load(source) {
-      if (source !== resolvedId) return;
-      const { module, dependencies } = await runnerImport<
+  /** The engine module and every file it loads (runnerImport leaves the module out). */
+  const importEngine = async <T>(path: string) => {
+    const entry = join(root, path);
+    const options = { root, configFile: false as const, logLevel: 'error' as const };
+    const { module, dependencies } = await runnerImport<T>(entry, options);
+    return { module, files: [entry, ...dependencies].sort() };
+  };
+  const modules: Record<string, () => Promise<{ code: string; files: string[] }>> = {
+    'virtual:collection-picks': async () => {
+      const { module, files } = await importEngine<
         typeof import('./src/engine/collectionSchedule')
-      >(engineFile, {
-        root,
-        configFile: false,
-        logLevel: 'error',
-      });
-      // The dev server works the picks out again when the engine or collection changes.
-      for (const file of [datesFile, engineFile, ...dependencies]) this.addWatchFile(file);
+      >('src/engine/collectionSchedule.ts');
       const { titles } = JSON.parse(readFileSync(datesFile, 'utf8')) as DatesDataset;
       const picks = module.collectionPicks(titles, new Date().getFullYear());
-      return `export default ${JSON.stringify(picks)};`;
+      return { code: `export default ${JSON.stringify(picks)};`, files: [datesFile, ...files] };
+    },
+    'virtual:schedule-version': async () => {
+      const { files } = await importEngine('src/engine/schedule.ts');
+      const hash = createHash('sha256');
+      for (const file of files) hash.update(relative(root, file)).update(readFileSync(file));
+      return { code: `export default ${JSON.stringify(hash.digest('hex').slice(0, 16))};`, files };
+    },
+  };
+  return {
+    name: 'schedule-modules',
+    resolveId: (source) => (Object.hasOwn(modules, source) ? `\0${source}` : undefined),
+    async load(id) {
+      const make = id.startsWith('\0') ? modules[id.slice(1)] : undefined;
+      if (!make) return;
+      const { code, files } = await make();
+      // The dev server works the module out again when one of these files changes.
+      for (const file of files) this.addWatchFile(file);
+      return code;
     },
   };
 }
@@ -80,7 +96,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     appShellPlugin(mode),
-    collectionPicksPlugin(),
+    schedulePlugin(),
     mode === 'pages-preview' && {
       name: 'pages-preview-manifest',
       apply: 'build' as const,

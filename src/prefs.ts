@@ -18,7 +18,9 @@ export type PrefKey =
   | `seenFilm.${string}`
   | `suggestionFeedback.${string}`
   /** The list last chosen, from when a browser could hold several: picks which one stays. */
-  | 'activeList';
+  | 'activeList'
+  /** Not a choice: your list's recent schedule picks, so a visit need not build every year. */
+  | 'schedulePicks';
 
 const prefix = import.meta.env.MODE === 'pages-preview' ? 'fftd-dev' : 'fftd';
 const storageKey = (key: PrefKey) => `${prefix}.${key}`;

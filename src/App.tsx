@@ -29,6 +29,7 @@ import {
 } from './engine/calendar';
 import { createSchedule, schedulePicks } from './engine/schedule';
 import { collectionScheduleFilms } from './engine/collectionSchedule';
+import { rememberedPicks } from './rememberedPicks';
 import { withCurrentCalendarNames } from './engine/themed';
 import { readHomeRegion, regionLabel, writeHomeRegion, type HomeRegion } from './engine/region';
 import { COLLECTION_NAME, YOUR_LIST_LABEL } from './engine/storage';
@@ -241,11 +242,15 @@ export const App: React.FC = () => {
           ? { id: inspectedId, title: seenFilms[inspectedId], dates: [] }
           : null))
       : null;
-  // The collection's picks from the build spare a page building every year since 2026.
-  const ownSchedule = useMemo(
-    () => createSchedule(titles, homeRegion, activeList.schedulePicks?.[homeRegion]),
-    [titles, homeRegion, activeList.schedulePicks]
-  );
+  // Picks from the build (the collection) or kept from an earlier visit (your list)
+  // spare a page building every year since 2026.
+  const ownSchedule = useMemo(() => {
+    if (activeList.isBuiltin || !titles.length) {
+      return createSchedule(titles, homeRegion, activeList.schedulePicks?.[homeRegion]);
+    }
+    const { known, remember } = rememberedPicks(titles, homeRegion);
+    return createSchedule(titles, homeRegion, known, remember);
+  }, [titles, homeRegion, activeList.isBuiltin, activeList.schedulePicks]);
   const collectionSchedule = useMemo(
     () => createSchedule(collectionTitles, homeRegion, collection?.schedulePicks?.[homeRegion]),
     [collectionTitles, homeRegion, collection?.schedulePicks]
