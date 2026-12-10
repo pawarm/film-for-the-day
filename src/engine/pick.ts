@@ -21,6 +21,17 @@ import { reasonText } from './wording';
 /** A film also counts for a day when one of its dates is this many days before or after. */
 const NEAR_DAYS = 1;
 
+/**
+ * Which of two films with equal reasons goes first: the collection's curated
+ * order, which every collection film has, then IMDb rating, which a personal
+ * list usually has from its CSV. Wikidata records a rating for only some
+ * collection films, so the order comes first.
+ */
+export function compareQuality(a: TitleRecord, b: TitleRecord): number {
+  const rank = (film: TitleRecord) => film.collection_rank ?? Number.MAX_SAFE_INTEGER;
+  return rank(a) - rank(b) || (b.imdb_rating ?? 0) - (a.imdb_rating ?? 0);
+}
+
 function candidateForYear(year: number, month: number, day: number): CalDate | null {
   if (isValidCalDate(year, month, day)) {
     return { year, month, day };
@@ -123,7 +134,7 @@ export function collect(
     if (b.score !== a.score) {
       return b.score - a.score;
     }
-    return (b.film.imdb_rating || 0) - (a.film.imdb_rating || 0);
+    return compareQuality(a.film, b.film);
   });
   return results;
 }

@@ -21,13 +21,13 @@ npm run build    # build static bundle into dist/
 npm run report:schedule # measure the collection's daily picks in each home region
 
 npm run suggest:collection   # propose films that would address weak days and uncovered occasions across homes
-npm run refresh:collection   # fetch the collection's films and people from Wikidata into data/cache/ (-- --force to refetch all)
+npm run refresh:collection   # fetch the collection's films and people from Wikidata into data/cache/, again for films an older version fetched (-- --force to refetch all)
 npm run build:collection     # rebuild lists/collection/ from data/cache/ and the curated overrides
 ```
 
 Run `npx playwright install chromium` after a fresh install or a Playwright upgrade. Then run `npm run test:e2e` for the browser tests or `npm run test:e2e:ui` for the interactive runner. If Linux also needs system dependencies, run `npx playwright install --with-deps chromium`.
 
-Edit `scripts/collection-films.ts` to curate the collection. Give each film the English title it is widely known by, and put its own title in `originalTitle` when that differs; search and themed days still use it. Run `npm run suggest:collection -- --year 2027` to find candidates that address weak daily picks and uncovered occasions across the four home settings. Review the suggestions, add eligible films, then run `refresh:collection`, `build:collection`, and `report:schedule`. A confirmed story date can go in `data/overrides/story_dates.json`. The build checks release age, feature length (more than 40 minutes) and known ineligible genres. Curators also verify that each title is a film, including when a source has missing or inaccurate metadata. [Academy feature-length definition](https://www.oscars.org/oscars/rules-eligibility)
+Edit `scripts/collection-films.ts` to curate the collection. Give each film the English title it is widely known by, and put its own title in `originalTitle` when that differs; search and themed days still use it. Run `npm run suggest:collection -- --year 2027` to find candidates that address weak daily picks and uncovered occasions across the four home settings. Review the suggestions, add eligible films, then run `refresh:collection`, `build:collection`, and `report:schedule`. Keep the file in its curated order: broadly, films that more of the rankings agree on first, and films added for a particular date last. The schedule uses that order to break ties. A confirmed story date can go in `data/overrides/story_dates.json`. The build checks release age, feature length (more than 40 minutes) and known ineligible genres. Curators also verify that each title is a film, including when a source has missing or inaccurate metadata; `ignoreGenres` leaves out a genre Wikidata states in error. [Academy feature-length definition](https://www.oscars.org/oscars/rules-eligibility)
 
 ### Local ranking snapshots
 
@@ -95,7 +95,7 @@ The app builds a deterministic schedule for each home setting, starting with 202
 
 Exact dates come first. The schedule can use a reason up to three days away or show an undated film as a wildcard. A personal list has its own schedule. When collection fallback is enabled, a collection recommendation takes priority over an undated personal wildcard. Watched and hidden films are skipped in the day's order without rebuilding the yearly schedule.
 
-The date engine ranks premieres, people and calendar occasions by their reasons and round anniversaries. Films tied strongly to another date get preference there when alternatives are available. Decade balance and IMDb rating break ties among otherwise comparable films.
+The date engine ranks premieres, people and calendar occasions by their reasons and round anniversaries. Films tied strongly to another date get preference there when alternatives are available. Decade balance breaks ties among otherwise comparable films, then the collection's curated order. In your own list, IMDb rating takes the place of that order.
 
 ## Directory layout
 

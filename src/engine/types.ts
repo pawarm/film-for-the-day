@@ -130,6 +130,11 @@ export interface TitleRecord {
   imdb_rating?: number | null;
   /** Home countries allowed for this title in the bundled collection. */
   collection_regions?: string[];
+  /**
+   * Place in the bundled collection's curated order, 1 first: films more rankings
+   * agree on come before films added for one date. It breaks ties before rating.
+   */
+  collection_rank?: number;
   genres?: string[];
   directors?: string[];
   writers?: string[];

@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildOneRecord, coverageStats } from '../src/engine/build';
 import { parseIsoDateString } from '../src/engine/calendar';
+import { LABELS_VERSION } from '../src/engine/labelsVersion';
 import type { FilmCacheRecord, ImportedTitle, PersonCacheRecord } from '../src/engine/types';
 import { COLLECTION } from './collection-films';
 import { isFeatureFilm, isReleasedAtLeastAYearAgo } from './collection-rules';
@@ -27,6 +28,15 @@ function main(): void {
   const missing = COLLECTION.filter((t) => !films[t.id] && !candidateFilms[t.id]).map((t) => t.id);
   if (missing.length > 0) {
     throw new Error(`Missing from data/cache/films.json: ${missing.join(', ')}`);
+  }
+  // An older fetch has no cast, genres or links to build from.
+  const stale = COLLECTION.filter(
+    (t) => ((films[t.id] ?? candidateFilms[t.id]).labels_version ?? 0) < LABELS_VERSION
+  ).map((t) => t.id);
+  if (stale.length > 0) {
+    throw new Error(
+      `Fetched before LABELS_VERSION ${LABELS_VERSION}, run npm run refresh:collection: ${stale.join(', ')}`
+    );
   }
 
   const imported: Array<ImportedTitle & { id: string }> = COLLECTION.map((t, i) => ({
@@ -59,7 +69,10 @@ function main(): void {
   const buildDate = parseIsoDateString(builtAt);
   const records = imported.map((title, index) => {
     const entry = COLLECTION[index];
-    const film = films[title.id] ?? candidateFilms[title.id];
+    const cached = films[title.id] ?? candidateFilms[title.id];
+    const film = entry.ignoreGenres
+      ? { ...cached, genres: cached.genres?.filter((g) => !entry.ignoreGenres?.includes(g)) }
+      : cached;
     const credits = films[title.id] ? people : candidatePeople;
     const record = buildOneRecord(title, film, credits, looked, matched);
     if (
@@ -69,7 +82,8 @@ function main(): void {
     ) {
       throw new Error(`Ineligible collection title: ${title.title} (${title.id})`);
     }
-    return entry.polishOnly ? { ...record, collection_regions: ['PL'] } : record;
+    const ranked = { ...record, collection_rank: index + 1 };
+    return entry.polishOnly ? { ...ranked, collection_regions: ['PL'] } : ranked;
   });
 
   const stats = coverageStats(records);

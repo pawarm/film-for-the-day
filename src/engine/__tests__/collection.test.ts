@@ -42,6 +42,7 @@ describe('bundled collection', () => {
       expect(isFeatureFilm(film, COLLECTION[i].runtimeMinutes), film.title).toBe(true);
       expect(isReleasedAtLeastAYearAgo(film, builtOn), film.title).toBe(true);
       expect(film.collection_regions).toEqual(COLLECTION[i].polishOnly ? ['PL'] : undefined);
+      expect(film.collection_rank).toBe(i + 1);
     }
   });
 

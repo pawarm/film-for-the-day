@@ -35,6 +35,17 @@ describe('yearly schedule', () => {
     expect(buildSchedule([...films].reverse(), year, 'PL')).toEqual(schedule);
   });
 
+  it('breaks ties by the collection order before IMDb rating', () => {
+    const rated = { ...film('tt0000001', ['01-02'], undefined, 9), collection_rank: 2 };
+    const ranked = { ...film('tt0000002', ['01-02'], undefined, 0), collection_rank: 1 };
+    const schedule = buildSchedule([rated, ranked], year, 'PL');
+    expect(schedule.get('2026-01-02')?.pick?.film.id).toBe(ranked.id);
+    expect(schedule.get('2026-01-02')?.candidates.map(({ film }) => film.id)).toEqual([
+      ranked.id,
+      rated.id,
+    ]);
+  });
+
   it('uses the longest gap when every candidate is in cooldown', () => {
     const earlier = film('tt0000001', ['03-01', '03-20']);
     const later = film('tt0000002', ['03-10', '03-20'], undefined, 10);
