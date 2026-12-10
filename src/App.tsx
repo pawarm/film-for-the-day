@@ -28,14 +28,9 @@ import {
   todayCalDate,
 } from './engine/calendar';
 import { createSchedule, schedulePicks } from './engine/schedule';
+import { collectionScheduleFilms } from './engine/collectionSchedule';
 import { withCurrentCalendarNames } from './engine/themed';
-import {
-  collectionFilmsInRegion,
-  readHomeRegion,
-  regionLabel,
-  writeHomeRegion,
-  type HomeRegion,
-} from './engine/region';
+import { readHomeRegion, regionLabel, writeHomeRegion, type HomeRegion } from './engine/region';
 import { COLLECTION_NAME, YOUR_LIST_LABEL } from './engine/storage';
 import { leadOf } from './cardContent';
 import { cardMode } from './cardMode';
@@ -229,15 +224,13 @@ export const App: React.FC = () => {
 
   // Films only: lists built before series were left out may still hold some.
   const titles = useMemo(() => {
-    const films = withoutSeries(activeList.dataset?.titles || []).films;
-    const visible = activeList.isBuiltin ? collectionFilmsInRegion(films, homeRegion) : films;
-    return withCurrentCalendarNames(visible);
+    const films = activeList.dataset?.titles || [];
+    return activeList.isBuiltin
+      ? collectionScheduleFilms(films, homeRegion)
+      : withCurrentCalendarNames(withoutSeries(films).films);
   }, [activeList, homeRegion]);
   const collectionTitles = useMemo(
-    () =>
-      withCurrentCalendarNames(
-        collectionFilmsInRegion(collection?.dataset?.titles ?? [], homeRegion)
-      ),
+    () => collectionScheduleFilms(collection?.dataset?.titles ?? [], homeRegion),
     [collection, homeRegion]
   );
   const inspectedLibraryFilm =
@@ -248,10 +241,14 @@ export const App: React.FC = () => {
           ? { id: inspectedId, title: seenFilms[inspectedId], dates: [] }
           : null))
       : null;
-  const ownSchedule = useMemo(() => createSchedule(titles, homeRegion), [titles, homeRegion]);
+  // The collection's picks from the build spare a page building every year since 2026.
+  const ownSchedule = useMemo(
+    () => createSchedule(titles, homeRegion, activeList.schedulePicks?.[homeRegion]),
+    [titles, homeRegion, activeList.schedulePicks]
+  );
   const collectionSchedule = useMemo(
-    () => createSchedule(collectionTitles, homeRegion),
-    [collectionTitles, homeRegion]
+    () => createSchedule(collectionTitles, homeRegion, collection?.schedulePicks?.[homeRegion]),
+    [collectionTitles, homeRegion, collection?.schedulePicks]
   );
   const getRecommendations = useCallback(
     (date: CalDate) => {
@@ -295,10 +292,10 @@ export const App: React.FC = () => {
     activeList.isBuiltin && !olderFilmLink ? ownSchedule(selectedDate.year).get(iso)?.pick : null;
   const ticketSchedule = useMemo(() => {
     if (!sharedTicketHome || sharedTicketHome === homeRegion) return collectionSchedule;
-    const available = collectionFilmsInRegion(collection?.dataset?.titles ?? [], sharedTicketHome);
     return createSchedule(
-      withCurrentCalendarNames(withoutSeries(available).films),
-      sharedTicketHome
+      collectionScheduleFilms(collection?.dataset?.titles ?? [], sharedTicketHome),
+      sharedTicketHome,
+      collection?.schedulePicks?.[sharedTicketHome]
     );
   }, [sharedTicketHome, homeRegion, collection, collectionSchedule]);
   const ticketPick = sharedTicketHome ? ticketSchedule(selectedDate.year).get(iso)?.pick : null;

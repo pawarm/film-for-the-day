@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, runnerImport, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import type { DatesDataset } from './src/engine/types';
 import { PREVIEW_ICONS, previewManifest, type WebManifest } from './src/pwaPreview';
 import { serviceWorkerSource, shellCacheName, shellCachePrefix } from './src/swSource';
 
@@ -41,11 +43,44 @@ function appShellPlugin(mode: string): Plugin {
   };
 }
 
+/**
+ * Serves `virtual:collection-picks`: the collection's picks for each home,
+ * worked out from the engine and data in this build. A page then builds only
+ * the years it shows, not every year since the schedule began.
+ */
+function collectionPicksPlugin(): Plugin {
+  const id = 'virtual:collection-picks';
+  const resolvedId = `\0${id}`;
+  const root = fileURLToPath(new URL('.', import.meta.url));
+  const datesFile = join(root, 'lists/collection/dates.json');
+  const engineFile = join(root, 'src/engine/collectionSchedule.ts');
+  return {
+    name: 'collection-picks',
+    resolveId: (source) => (source === id ? resolvedId : undefined),
+    async load(source) {
+      if (source !== resolvedId) return;
+      const { module, dependencies } = await runnerImport<
+        typeof import('./src/engine/collectionSchedule')
+      >(engineFile, {
+        root,
+        configFile: false,
+        logLevel: 'error',
+      });
+      // The dev server works the picks out again when the engine or collection changes.
+      for (const file of [datesFile, engineFile, ...dependencies]) this.addWatchFile(file);
+      const { titles } = JSON.parse(readFileSync(datesFile, 'utf8')) as DatesDataset;
+      const picks = module.collectionPicks(titles, new Date().getFullYear());
+      return `export default ${JSON.stringify(picks)};`;
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [
     react(),
     appShellPlugin(mode),
+    collectionPicksPlugin(),
     mode === 'pages-preview' && {
       name: 'pages-preview-manifest',
       apply: 'build' as const,

@@ -1,5 +1,6 @@
 import {
   addDays,
+  diffDays,
   expandHolidayDates,
   FIRST_SCHEDULE_YEAR,
   formatIsoDate,
@@ -29,6 +30,28 @@ interface ScheduleDay {
 }
 
 type Schedule = ReadonlyMap<string, ScheduleDay>;
+
+/**
+ * A year's films in day order from 1 January, as IMDb IDs ('' for a day
+ * without a film). The next year needs only this from it.
+ */
+export type YearPicks = readonly string[];
+
+/** Years whose picks were worked out ahead, such as the collection's at build time. */
+export type PicksByYear = Readonly<Partial<Record<number, YearPicks>>>;
+
+function daysInYear(year: number): number {
+  return isLeapYear(year) ? 366 : 365;
+}
+
+/** The films a year's schedule picked, in day order. */
+export function yearPicks(schedule: Schedule, year: number): string[] {
+  const start = { year, month: 1, day: 1 };
+  return Array.from(
+    { length: daysInYear(year) },
+    (_, index) => schedule.get(formatIsoDate(addDays(start, index)))?.pick?.film.id ?? ''
+  );
+}
 
 function monthDay(month: number, day: number): number {
   return month * 32 + day;
@@ -107,7 +130,7 @@ export function buildSchedule(
   films: TitleRecord[],
   year: number,
   region: HomeRegion,
-  previousYear?: Schedule
+  previousYear?: YearPicks
 ): Schedule {
   const schedule = new Map<string, ScheduleDay>();
   if (!films.length) return schedule;
@@ -120,7 +143,7 @@ export function buildSchedule(
     candidates: ScheduledPick[];
     exactCount: number;
   }> = [];
-  const dayCount = isLeapYear(year) ? 366 : 365;
+  const dayCount = daysInYear(year);
   const start = { year, month: 1, day: 1 };
   for (let index = 0; index < dayCount; index++) {
     const date = addDays(start, index);
@@ -151,7 +174,8 @@ export function buildSchedule(
   const byDecade = (a: ScheduledPick, b: ScheduledPick) =>
     (decades.get(decade(a.film)) ?? 0) - (decades.get(decade(b.film)) ?? 0);
   const chosen: Array<ScheduledPick | null> = Array.from({ length: dayCount }, () => null);
-  const previous = (date: CalDate) => previousYear?.get(formatIsoDate(date))?.pick ?? null;
+  const lastYearStart = { year: year - 1, month: 1, day: 1 };
+  const previous = (date: CalDate) => previousYear?.[diffDays(date, lastYearStart)] || null;
   const previousTail = Array.from({ length: DIRECTOR_WINDOW_DAYS }, (_, index) =>
     previous(addDays(start, index - DIRECTOR_WINDOW_DAYS))
   );
@@ -163,7 +187,7 @@ export function buildSchedule(
       for (let offset = -LAST_YEAR_WINDOW_DAYS; offset <= LAST_YEAR_WINDOW_DAYS; offset++) {
         const previousDate = addDays(lastYear, offset);
         const pick = previousDate.year === year - 1 ? previous(previousDate) : null;
-        if (pick) blockedFilms.add(pick.film.id);
+        if (pick) blockedFilms.add(pick);
       }
     }
 
@@ -173,9 +197,9 @@ export function buildSchedule(
       offset <= index + DIRECTOR_WINDOW_DAYS;
       offset++
     ) {
-      const neighbor = offset < 0 ? previousTail[offset + DIRECTOR_WINDOW_DAYS] : chosen[offset];
-      if (!neighbor) continue;
-      for (const name of directorKeys.get(neighbor.film.id) ?? directors(neighbor.film)) {
+      const neighbor =
+        offset < 0 ? previousTail[offset + DIRECTOR_WINDOW_DAYS] : chosen[offset]?.film.id;
+      for (const name of (neighbor && directorKeys.get(neighbor)) || []) {
         blockedDirectors.add(name);
       }
     }
@@ -233,20 +257,40 @@ export function buildSchedule(
   return schedule;
 }
 
-/** Cache years per list and home setting. The chain always starts in 2026. */
-export function createSchedule(films: TitleRecord[], region: HomeRegion) {
+/**
+ * Cache years per list and home setting. The chain always starts in 2026, and
+ * each year keeps clear of the films picked around the same dates the year
+ * before. `known` holds picks worked out ahead: a year is built from the latest
+ * year before it with known picks, rather than from 2026.
+ */
+export function createSchedule(films: TitleRecord[], region: HomeRegion, known: PicksByYear = {}) {
   const years = new Map<number, Schedule>();
-  let latest = FIRST_SCHEDULE_YEAR - 1;
+  const filmIds = new Set(films.map(({ id }) => id));
+  const picksOf = (year: number): YearPicks | undefined => {
+    const built = years.get(year);
+    if (built) return yearPicks(built, year);
+    const picks = known[year];
+    // Picks made from another list would not give the chain's schedule.
+    return picks?.length === daysInYear(year) && picks.every((id) => !id || filmIds.has(id))
+      ? picks
+      : undefined;
+  };
   return (year: number): Schedule => {
-    if (year < FIRST_SCHEDULE_YEAR && !years.has(year)) {
-      years.set(year, buildSchedule(films, year, region));
+    const cached = years.get(year);
+    if (cached) return cached;
+    let from = year;
+    let previous: YearPicks | undefined;
+    while (from > FIRST_SCHEDULE_YEAR) {
+      previous = picksOf(from - 1);
+      if (previous) break;
+      from--;
     }
-    while (latest < year) {
-      const next = latest + 1;
-      years.set(next, buildSchedule(films, next, region, years.get(latest)));
-      latest = next;
+    for (; ; from++) {
+      const schedule = years.get(from) ?? buildSchedule(films, from, region, previous);
+      years.set(from, schedule);
+      if (from === year) return schedule;
+      previous = yearPicks(schedule, from);
     }
-    return years.get(year)!;
   };
 }
 

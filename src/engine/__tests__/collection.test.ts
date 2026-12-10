@@ -7,7 +7,8 @@ import type { DatesDataset } from '../types';
 import { pickYear, reasonStrength } from '../../../scripts/collection-coverage';
 import { isFeatureFilm, isReleasedAtLeastAYearAgo } from '../../../scripts/collection-rules';
 import { collectionFilmsInRegion, HOME_REGION_OPTIONS } from '../region';
-import { createSchedule } from '../schedule';
+import { createSchedule, yearPicks } from '../schedule';
+import { collectionScheduleFilms } from '../collectionSchedule';
 import { COLLECTION } from '../../../scripts/collection-films';
 import collectionDates from '../../../lists/collection/dates.json';
 import letterboxdCsv from '../../../samples/letterboxd_sample.csv?raw';
@@ -181,6 +182,29 @@ describe('bundled collection', () => {
       }
     },
     15_000
+  );
+
+  it.each(HOME_REGION_OPTIONS.map(({ id }) => id))(
+    'builds the same 2026–2029 schedules from known picks as the whole chain for %s',
+    async (home) => {
+      const films = collectionScheduleFilms(titles, home);
+      const chain = createSchedule(films, home);
+      const years = [2026, 2027, 2028, 2029];
+      const picks = Object.fromEntries(years.map((year) => [year, yearPicks(chain(year), year)]));
+      // What this build ships matches the chain.
+      const shipped = (await loadBuiltinCollection()).schedulePicks?.[home] ?? {};
+      expect(shipped[new Date().getFullYear()]).toBeDefined();
+      for (const [year, ids] of Object.entries(shipped)) {
+        if (picks[year]) expect(ids).toEqual(picks[year]);
+      }
+      // A page opened in a later year builds only that year, the same as the chain.
+      for (const year of years.slice(1)) {
+        expect(createSchedule(films, home, { [year - 1]: picks[year - 1] })(year)).toEqual(
+          chain(year)
+        );
+      }
+    },
+    30_000
   );
 
   it('keeps the ranking-union Letterboxd CSV importable, with an IMDb id on every row', () => {

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, formatIsoDate, parseIsoDateString, shiftMonth } from '../calendar';
-import { buildSchedule, createSchedule, LAST_YEAR_WINDOW_DAYS, schedulePicks } from '../schedule';
+import { collectionPicks, collectionScheduleFilms } from '../collectionSchedule';
+import { HOME_REGION_OPTIONS } from '../region';
+import {
+  buildSchedule,
+  createSchedule,
+  LAST_YEAR_WINDOW_DAYS,
+  schedulePicks,
+  yearPicks,
+} from '../schedule';
 import type { TitleRecord } from '../types';
 
 function film(id: string, dates: string[], director?: string, rating = 8): TitleRecord {
@@ -81,5 +89,45 @@ describe('yearly schedule', () => {
         expect(first.get(formatIsoDate(prior))?.pick?.film.id).not.toBe(pick.film.id);
       }
     }
+    // Last year's picks alone carry both rules into the next year.
+    const known = { 2026: yearPicks(first, 2026) };
+    expect(createSchedule(films, 'PL', known)(2027)).toEqual(second);
+  });
+
+  it('builds a year from known picks for the year before rather than from 2026', () => {
+    const first = film('tt0000001', ['01-02'], 'One', 9);
+    const second = film('tt0000002', ['01-02'], 'Two', 8);
+    const films = [first, second];
+    // Not what 2027 would pick: the known picks win, so 2027 was not built.
+    const known = Array.from({ length: 365 }, (_, index) => (index === 1 ? first.id : ''));
+    const getYear = createSchedule(films, 'PL', { 2027: known });
+    expect(getYear(2028).get('2028-01-02')?.pick?.film.id).toBe(second.id);
+    expect(getYear(2028)).toEqual(buildSchedule(films, 2028, 'PL', known));
+  });
+
+  it('builds from 2026 when known picks do not fit the list', () => {
+    const films = [film('tt0000001', ['01-02'], 'One'), film('tt0000002', ['01-03'], 'Two')];
+    const chain = createSchedule(films, 'PL');
+    const stranger = Array.from({ length: 365 }, () => 'tt9999999');
+    expect(createSchedule(films, 'PL', { 2027: stranger })(2028)).toEqual(chain(2028));
+    expect(createSchedule(films, 'PL', { 2027: ['tt0000001'] })(2028)).toEqual(chain(2028));
+  });
+
+  it("works out each home's collection picks from two years back to the next year", () => {
+    const titles = [
+      film('tt0000001', ['01-02'], 'One'),
+      { ...film('tt0000002', ['01-03'], 'Two'), collection_regions: ['PL'] },
+    ];
+    const picks = collectionPicks(titles, 2029);
+    expect(Object.keys(picks)).toEqual(HOME_REGION_OPTIONS.map(({ id }) => id));
+    for (const { id: home } of HOME_REGION_OPTIONS) {
+      const chain = createSchedule(collectionScheduleFilms(titles, home), home);
+      expect(Object.keys(picks[home] ?? {})).toEqual(['2027', '2028', '2029', '2030']);
+      for (const year of [2027, 2028, 2029, 2030]) {
+        expect(picks[home]?.[year]).toEqual(yearPicks(chain(year), year));
+      }
+    }
+    expect(collectionScheduleFilms(titles, 'US').map(({ id }) => id)).toEqual(['tt0000001']);
+    expect(Object.keys(collectionPicks(titles, 2026).PL ?? {})).toEqual(['2026', '2027']);
   });
 });

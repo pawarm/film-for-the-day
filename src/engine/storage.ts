@@ -1,5 +1,6 @@
 import { mergeWatchHistory } from '../prefs';
 import type { WatchHistory } from '../watchHistory';
+import type { CollectionPicks } from './collectionSchedule';
 import { LABELS_VERSION } from './labelsVersion';
 import type { DatesDataset, FilmCacheRecord, ImportedTitle, PersonCacheRecord } from './types';
 
@@ -11,6 +12,8 @@ export interface StoredList {
   source?: Record<string, unknown>;
   updatedAt: string;
   isBuiltin?: boolean;
+  /** The collection only: each home's picks, worked out when the app was built. */
+  schedulePicks?: CollectionPicks;
 }
 
 const DB_NAME = import.meta.env.MODE === 'pages-preview' ? 'fftd_dev_db_v1' : 'fftd_db_v1';
@@ -207,7 +210,8 @@ export function emptyBuiltinCollection(): StoredList {
 
 function builtinCollectionFrom(
   collectionDatesJson: unknown,
-  collectionTitlesJson: unknown
+  collectionTitlesJson: unknown,
+  schedulePicks: CollectionPicks
 ): StoredList {
   const dataset = collectionDatesJson as DatesDataset;
   const rawTitles = (collectionTitlesJson as { titles?: ImportedTitle[] }).titles || [];
@@ -218,6 +222,7 @@ function builtinCollectionFrom(
     source: { kind: 'collection' },
     updatedAt: dataset.meta?.built_at || '2026-11-27',
     isBuiltin: true,
+    schedulePicks,
   };
 }
 
@@ -233,8 +238,9 @@ export async function loadBuiltinCollection(): Promise<StoredList> {
   builtinCollectionLoading ??= Promise.all([
     import('../../lists/collection/dates.json'),
     import('../../lists/collection/titles.json'),
-  ]).then(([dates, titles]) => {
-    builtinCollection = builtinCollectionFrom(dates.default, titles.default);
+    import('virtual:collection-picks'),
+  ]).then(([dates, titles, picks]) => {
+    builtinCollection = builtinCollectionFrom(dates.default, titles.default, picks.default);
     return builtinCollection;
   });
   return builtinCollectionLoading;
