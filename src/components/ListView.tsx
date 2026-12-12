@@ -72,8 +72,8 @@ function readFilmSort(): FilmSort {
   return v === 'title' ? 'title' : 'list';
 }
 
-const byTitle = (a: TitleRecord, b: TitleRecord) =>
-  a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true });
+const titleOrder = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+const byTitle = (a: TitleRecord, b: TitleRecord) => titleOrder.compare(a.title, b.title);
 
 export const ListView: React.FC<ListViewProps> = ({
   visible = true,

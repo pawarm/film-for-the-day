@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { formatIsoDate, type CalDate } from './engine/calendar';
+import type { CalDate } from './engine/calendar';
 import { collectionScheduleFilms } from './engine/collectionSchedule';
 import type { HomeRegion } from './engine/region';
 import { createSchedule, schedulePicks } from './engine/schedule';
@@ -44,8 +44,11 @@ export function useRecommendations({
       : withCurrentCalendarNames(withoutSeries(films).films);
   }, [activeList, homeRegion]);
   const collectionTitles = useMemo(
-    () => collectionScheduleFilms(collection?.dataset?.titles ?? [], homeRegion),
-    [collection, homeRegion]
+    () =>
+      collection === activeList
+        ? titles
+        : collectionScheduleFilms(collection?.dataset?.titles ?? [], homeRegion),
+    [collection, activeList, titles, homeRegion]
   );
 
   // Precomputed collection picks and remembered personal picks avoid rebuilding past years.
@@ -57,8 +60,11 @@ export function useRecommendations({
     return createSchedule(titles, homeRegion, known, remember);
   }, [titles, homeRegion, activeList.isBuiltin, activeList.schedulePicks]);
   const collectionSchedule = useMemo(
-    () => createSchedule(collectionTitles, homeRegion, collection?.schedulePicks?.[homeRegion]),
-    [collectionTitles, homeRegion, collection?.schedulePicks]
+    () =>
+      collection === activeList
+        ? ownSchedule
+        : createSchedule(collectionTitles, homeRegion, collection?.schedulePicks?.[homeRegion]),
+    [collection, activeList, ownSchedule, collectionTitles, homeRegion]
   );
   const ticketSchedule = useMemo(() => {
     if (!sharedTicketHome || sharedTicketHome === homeRegion) return collectionSchedule;
@@ -71,14 +77,13 @@ export function useRecommendations({
 
   const getRecommendations = useCallback(
     (date: CalDate) => {
-      const key = formatIsoDate(date);
-      const own = ownSchedule(date.year).get(key);
+      const own = ownSchedule.day(date);
       const personal = schedulePicks(own, excludedFilms);
       const mayUseCollection = !activeList.isBuiltin && includeCollection;
       // The collection fills a gap in the personal list before an undated personal wildcard.
       const preferCollection =
         mayUseCollection && (!personal.length || personal[0].kind === 'wildcard');
-      const fallback = preferCollection ? collectionSchedule(date.year).get(key) : undefined;
+      const fallback = preferCollection ? collectionSchedule.day(date) : undefined;
       const available = schedulePicks(fallback, excludedFilms);
       const usingCollection = preferCollection && (!collection || available.length > 0);
       const picks = usingCollection ? available : personal;
@@ -103,12 +108,35 @@ export function useRecommendations({
     ]
   );
 
+  const hasMatch = useCallback(
+    (date: CalDate) => {
+      if (activeList.isBuiltin || !includeCollection)
+        return ownSchedule.hasMatch(date, excludedFilms);
+      // A personal wildcard waits for the collection when it failed to load.
+      if (!collection) return getRecommendations(date).picks.length > 0;
+      return (
+        ownSchedule.hasMatch(date, excludedFilms) ||
+        collectionSchedule.hasMatch(date, excludedFilms)
+      );
+    },
+    [
+      activeList.isBuiltin,
+      includeCollection,
+      ownSchedule,
+      excludedFilms,
+      collection,
+      getRecommendations,
+      collectionSchedule,
+    ]
+  );
+
   return {
     titles,
     collectionTitles,
     excludedFilms,
     ownSchedule,
     ticketSchedule,
+    hasMatch,
     getRecommendations,
   };
 }

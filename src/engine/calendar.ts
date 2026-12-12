@@ -208,6 +208,36 @@ export function holidayOn(name: string, year: number): CalDate | null {
   }
 }
 
+/** A unique key for a recurring calendar day, independent of the year. */
+export function monthDay(month: number, day: number): number {
+  return month * 32 + day;
+}
+
+/** Work out the distance to each nearby anniversary once for all films. */
+export function nearbyDays(on: CalDate, near: number): Map<number, number> {
+  const offsets = new Map<number, number>();
+  const record = (key: number, delta: number) => {
+    const previous = offsets.get(key);
+    if (
+      previous === undefined ||
+      Math.abs(delta) < Math.abs(previous) ||
+      (Math.abs(delta) === Math.abs(previous) && addDays(on, delta).year === on.year)
+    ) {
+      offsets.set(key, delta);
+    }
+  };
+  const radius = Math.min(Math.floor(near), 366);
+  for (let offset = -radius; offset <= radius; offset++) {
+    const { year, month, day } = addDays(on, offset);
+    record(monthDay(month, day), offset || 0);
+    // In a common year, 29 February counts near 28 February, never as exact.
+    if (month === 2 && day === 28 && !isLeapYear(year) && radius > 0) {
+      record(monthDay(2, 29), offset || 1);
+    }
+  }
+  return offsets;
+}
+
 export function parseMmdd(s?: string | null): [number | null, number | null] {
   if (!s || !s.includes('-')) return [null, null];
   const [mStr, dStr] = s.split('-');

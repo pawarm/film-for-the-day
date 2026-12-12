@@ -260,7 +260,10 @@ export async function buildDatasetInBrowser(
       }
 
       const hits = await wikidata.resolveTitleYear(t.title, t.year, signal, onRetrying);
-      await wikidata.sleep(600, signal);
+      // Keep requests spaced out, but don't delay an empty import summary.
+      if (hits.length || done < unresolvedCount || titles.some((title) => title.id)) {
+        await wikidata.sleep(600, signal);
+      }
       const tt: string | null = hits[0]?.id || null;
 
       if (tt) {
@@ -361,7 +364,7 @@ export async function buildDatasetInBrowser(
       }
     }
     await cache.save();
-    await wikidata.sleep(800, signal);
+    if (peopleStep < totalPeopleSteps) await wikidata.sleep(800, signal);
   }
 
   for (const batch of qBatches) {
@@ -389,7 +392,7 @@ export async function buildDatasetInBrowser(
       }
     }
     await cache.save();
-    await wikidata.sleep(800, signal);
+    if (peopleStep < totalPeopleSteps) await wikidata.sleep(800, signal);
   }
 
   onProgress?.({

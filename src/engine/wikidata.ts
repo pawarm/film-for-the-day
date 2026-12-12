@@ -245,10 +245,10 @@ LIMIT 20
   }
 
   let rows: SparqlBinding[] = [];
-  for (const q of queries) {
+  for (const [index, q] of queries.entries()) {
+    if (index > 0) await sleep(400, signal);
     rows = await runSparql(q, 3, signal, false, onRetrying);
     if (rows.length > 0) break;
-    await sleep(400, signal);
   }
 
   const out: ResolvedCandidate[] = [];

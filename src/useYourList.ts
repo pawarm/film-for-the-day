@@ -22,9 +22,12 @@ export function useYourList(includeCollection = true) {
 
   const refresh = useCallback(async () => {
     const request = ++latestRefresh.current;
+    // When fallback is enabled, start the download alongside the IndexedDB read.
+    const loadCollection = () => loadBuiltinCollection().catch(() => null);
+    const loading = includeCollection ? loadCollection() : null;
     const yours = await loadYourList(readPref('activeList'));
     const needsCollection = includeCollection || !yours;
-    const builtin = needsCollection ? await loadBuiltinCollection().catch(() => null) : null;
+    const builtin = needsCollection ? await (loading ?? loadCollection()) : null;
     if (request !== latestRefresh.current) return;
 
     const activeList = yours ?? builtin;

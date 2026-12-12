@@ -158,6 +158,8 @@ export function localTitle(
   return local;
 }
 
+const titleCollator = new Intl.Collator('en', { sensitivity: 'base' });
+
 /**
  * Titles that say the same thing. Case, a leading article, punctuation, and
  * diacritics don't count: "The Matrix" and "Matrix", "Rashômon" and "Rashomon",
@@ -170,5 +172,5 @@ function sameTitle(a: string, b: string): boolean {
       .replace(/[^\p{L}\p{N}]+/gu, ' ')
       .trim()
       .replace(/^(?:the|a|an) /, '');
-  return bare(a).localeCompare(bare(b), 'en', { sensitivity: 'base' }) === 0;
+  return titleCollator.compare(bare(a), bare(b)) === 0;
 }

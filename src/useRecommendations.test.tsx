@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { formatIsoDate } from './engine/calendar';
 import type { StoredList } from './engine/storage';
 import type { TitleRecord } from './engine/types';
 import { useRecommendations } from './useRecommendations';
@@ -62,6 +61,7 @@ describe('recommendations', () => {
     });
 
     rerender({ ...initialProps, seenFilms, includeCollection: false });
+    expect(result.current.hasMatch(date)).toBe(false);
     expect(recommend()).toEqual({
       picks: [],
       usingCollection: false,
@@ -79,11 +79,14 @@ describe('recommendations', () => {
     const recommend = () => result.current.getRecommendations(date);
 
     expect(recommend()).toMatchObject({ picks: [], usingCollection: true });
+    expect(result.current.hasMatch(date)).toBe(false);
 
     rerender({ ...initialProps, collection });
     expect(recommend()).toMatchObject({ picks: [{ film: fallback }], usingCollection: true });
+    expect(result.current.hasMatch(date)).toBe(true);
 
     rerender({ ...initialProps, collection, seenFilms: { [fallback.id]: fallback.title } });
+    expect(result.current.hasMatch(date)).toBe(true);
     expect(recommend()).toMatchObject({
       picks: [{ film: undated, kind: 'wildcard' }],
       usingCollection: false,
@@ -128,8 +131,6 @@ describe('recommendations', () => {
     );
 
     expect(result.current.getRecommendations(date)).toMatchObject({ picks: [{ film: polish }] });
-    expect(result.current.ticketSchedule(date.year).get(formatIsoDate(date))?.pick?.film).toEqual(
-      american
-    );
+    expect(result.current.ticketSchedule.day(date)?.pick?.film).toEqual(american);
   });
 });

@@ -120,6 +120,45 @@ describe('yearly schedule', () => {
     expect(createSchedule(films, 'PL', known)(2027)).toEqual(second);
   });
 
+  it('restores dated picks and alternatives without building the year, including leap day', () => {
+    const first = film('tt0000001', ['02-29', '03-01'], undefined, 10);
+    const second = film('tt0000002', ['03-01']);
+    const films = [first, second];
+    const full = buildSchedule(films, 2028, 'PL');
+    const built: number[] = [];
+    const saved = createSchedule(films, 'PL', { 2028: yearPicks(full, 2028) }, (y) =>
+      built.push(y)
+    );
+
+    for (const iso of ['2028-02-29', '2028-03-01', '2028-03-02']) {
+      const date = parseIsoDateString(iso);
+      const day = saved.day(date);
+      expect(day).toEqual(full.get(iso));
+      expect(saved.day(date)).toBe(day);
+    }
+    const march = parseIsoDateString('2028-03-01');
+    expect(saved.day(march)?.pick?.film.id).toBe(second.id);
+    expect(saved.hasMatch(march, { [second.id]: second.title })).toBe(true);
+    expect(saved.hasMatch(march, { [second.id]: second.title, [first.id]: first.title })).toBe(
+      false
+    );
+    expect(built).toEqual([]);
+  });
+
+  it('uses the saved ID for a wildcard dot but rebuilds its year for the ordered alternatives', () => {
+    const films = [film('tt0000001', []), film('tt0000002', [])];
+    const full = buildSchedule(films, year, 'PL');
+    const built: number[] = [];
+    const saved = createSchedule(films, 'PL', { [year]: yearPicks(full, year) }, (y) =>
+      built.push(y)
+    );
+    const date = parseIsoDateString('2026-01-02');
+    expect(saved.hasMatch(date, {})).toBe(true);
+    expect(built).toEqual([]);
+    expect(saved.day(date)).toEqual(full.get(formatIsoDate(date)));
+    expect(built).toEqual([year]);
+  });
+
   it('builds a year from known picks for the year before rather than from 2026', () => {
     const first = film('tt0000001', ['01-02'], 'One', 9);
     const second = film('tt0000002', ['01-02'], 'Two', 8);

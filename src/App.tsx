@@ -207,6 +207,7 @@ export const App: React.FC = () => {
     excludedFilms,
     ownSchedule,
     ticketSchedule,
+    hasMatch: hasRecommendation,
     getRecommendations,
   } = useRecommendations({
     activeList,
@@ -231,8 +232,8 @@ export const App: React.FC = () => {
   const ownLead = leadOf(picks);
   const recommendationList = usingCollection && collection ? collection : activeList;
   const collectionLead =
-    activeList.isBuiltin && !olderFilmLink ? ownSchedule(selectedDate.year).get(iso)?.pick : null;
-  const ticketPick = sharedTicketHome ? ticketSchedule(selectedDate.year).get(iso)?.pick : null;
+    activeList.isBuiltin && !olderFilmLink ? ownSchedule.day(selectedDate)?.pick : null;
+  const ticketPick = sharedTicketHome ? ticketSchedule.day(selectedDate)?.pick : null;
 
   const isBootFilm = Boolean(selectedFilm && selectedFilm === bootShare.film && iso === bootIso);
   const bootFallback = isBootFilm ? bootShare.fallback : undefined;
@@ -300,9 +301,8 @@ export const App: React.FC = () => {
   const waitingForList = !loaded || ((usingCollection || sharedTicketHome) && !collection);
 
   const hasMatch = useCallback(
-    (date: CalDate) =>
-      Boolean(watchedDays[formatIsoDate(date)]) || getRecommendations(date).picks.length > 0,
-    [watchedDays, getRecommendations]
+    (date: CalDate) => Boolean(watchedDays[formatIsoDate(date)]) || hasRecommendation(date),
+    [watchedDays, hasRecommendation]
   );
 
   const ownSource = activeList.isBuiltin

@@ -1,3 +1,4 @@
+import type { Locator, Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
@@ -13,10 +14,25 @@ import {
   SAMPLE,
   SPARSE,
   SPARSE_DATES,
+  TEST_TODAY,
   waitForCard,
   markWatched,
 } from './app';
 import { expect, test } from './fixtures';
+
+// Each mocked response can schedule another delay. Advance the browser clock
+// until the UI responds, leaving the real retry and request logic in place.
+async function advanceUntilVisible(page: Page, result: Locator) {
+  await expect
+    .poll(
+      async () => {
+        await page.clock.fastForward(6000);
+        return result.isVisible();
+      },
+      { intervals: [50, 100] }
+    )
+    .toBe(true);
+}
 
 test.describe('Your list', () => {
   test('Y01 build with nothing pasted is refused', async ({ page }) => {
@@ -335,6 +351,7 @@ test.describe('Your list', () => {
   test('a failed Letterboxd lookup keeps the current list and retries the selected file', async ({
     page,
   }) => {
+    await page.clock.install({ time: TEST_TODAY });
     await openCard(page);
     await importSparseList(page);
     await openYourList(page);
@@ -347,20 +364,22 @@ test.describe('Your list', () => {
     await expect(page.locator('.dropzone-main')).toHaveText('new-list.csv');
 
     let wikidataAvailable = false;
+    let attempts = 0;
     await page.route('https://query.wikidata.org/**', (route) => {
-      if (!wikidataAvailable) return route.abort();
+      if (!wikidataAvailable) {
+        attempts++;
+        return route.abort();
+      }
       const query = new URLSearchParams(route.request().postData() ?? '').get('query');
       const bindings = query?.includes('EntitySearch') ? [{ imdb: { value: 'tt0111161' } }] : [];
       return route.fulfill({ json: { results: { bindings } } });
     });
     await page.getByRole('button', { name: 'Build list' }).click();
     await expect(page.getByText('Retrying the Wikidata request…')).toBeVisible();
-    await expect(page.getByRole('alert')).toContainText(
-      'Couldn’t reach Wikidata. Your current list is safe.',
-      {
-        timeout: 15_000,
-      }
-    );
+    const alert = page.getByRole('alert');
+    await advanceUntilVisible(page, alert);
+    expect(attempts).toBe(3);
+    await expect(alert).toContainText('Couldn’t reach Wikidata. Your current list is safe.');
     await expect(page.locator('.list-row-meta')).toContainText('2 films');
     await expect(page.locator('.dropzone-main')).toHaveText('new-list.csv');
 
@@ -373,6 +392,7 @@ test.describe('Your list', () => {
   test('a replacement with zero matches keeps the saved list and import draft', async ({
     page,
   }) => {
+    await page.clock.install({ time: TEST_TODAY });
     await openCard(page);
     await importSparseList(page);
     await openYourList(page);
@@ -388,6 +408,7 @@ test.describe('Your list', () => {
     await page.getByRole('button', { name: 'Build list' }).click();
 
     const summary = page.getByRole('status').filter({ hasText: 'No films could be added' });
+    await advanceUntilVisible(page, summary);
     await expect(summary).toContainText('An Unmatched Film (1994)');
     await expect(page.locator('.list-row-meta')).toContainText('2 films');
     await expect(summary).toContainText('Your current list is safe.');

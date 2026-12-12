@@ -14,9 +14,8 @@ export function collectionScheduleFilms(titles: TitleRecord[], home: HomeRegion)
 }
 
 /**
- * Each home's picks from two years before `year` to the year after it. A page
- * opened up to two years after `year` then builds only this year and last
- * year, which the day strip can reach, instead of every year since 2026.
+ * Include the archive, the year before it (for rebuilding wildcard days)
+ * and next year so the app still has daily picks after New Year.
  */
 export function collectionPicks(titles: TitleRecord[], year: number): CollectionPicks {
   const picks: Partial<Record<HomeRegion, PicksByYear>> = {};

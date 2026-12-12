@@ -211,7 +211,7 @@ export function emptyBuiltinCollection(): StoredList {
 
 let builtinCollectionLoading: Promise<StoredList> | null = null;
 
-/** Load the built collection and schedule after checking for a personal list. */
+/** Share one collection and schedule download across list refreshes. */
 export function loadBuiltinCollection(): Promise<StoredList> {
   builtinCollectionLoading ??= Promise.all([
     import('../../lists/collection/dates.json'),
