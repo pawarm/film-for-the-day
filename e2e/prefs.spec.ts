@@ -32,7 +32,11 @@ test.describe('Home and theme', () => {
     await expect(page.locator('.card-reason')).toContainText(/St\. Andrew/);
 
     await settingsButton(page).click();
-    await page.getByRole('button', { name: /^Home country/ }).click();
+    const home = page.getByRole('button', { name: /^Home country/ });
+    await expect(home).toHaveAccessibleDescription(
+      /built-in collection.*holidays and premieres.*Polish film titles/
+    );
+    await home.click();
     await page.getByRole('option', { name: 'United States' }).click();
     await settingsButton(page).click();
     await expect(page.getByRole('heading', { name: 'Big', exact: true })).toHaveCount(0);

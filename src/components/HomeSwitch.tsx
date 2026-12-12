@@ -13,9 +13,10 @@ const HOME_HINTS: Record<HomeRegion, string> = {
 interface HomeSwitchProps {
   homeRegion: HomeRegion;
   onChange: (region: HomeRegion) => void;
+  descriptionId?: string;
 }
 
-export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange }) => {
+export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange, descriptionId }) => {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -85,6 +86,7 @@ export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange }) 
         aria-expanded={open}
         aria-controls={listId}
         aria-label={`Home country, ${name}`}
+        aria-describedby={descriptionId}
         title={HOME_HINTS[homeRegion]}
         onClick={() => setOpen((current) => !current)}
       >

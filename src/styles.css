@@ -2562,6 +2562,10 @@ html[data-ios-standalone] {
   border-top: 1px solid var(--border);
 }
 
+.settings-row > :first-child {
+  flex: 1;
+}
+
 .settings-row h2 {
   margin: 0;
   font: 600 1.3rem var(--font-serif);

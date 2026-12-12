@@ -27,9 +27,16 @@ export function Settings({
       <section className="settings-row" aria-labelledby="region-heading">
         <div>
           <h2 id="region-heading">Home country</h2>
-          <p>Decides which holidays and premieres count when picking the day’s film.</p>
+          <p id="region-description">
+            Changes which films appear in the built-in collection and which holidays and premieres
+            shape the daily pick. Choose Poland to see Polish film titles where available.
+          </p>
         </div>
-        <HomeSwitch homeRegion={homeRegion} onChange={onHomeRegionChange} />
+        <HomeSwitch
+          homeRegion={homeRegion}
+          onChange={onHomeRegionChange}
+          descriptionId="region-description"
+        />
       </section>
       <section className="settings-row" aria-labelledby="appearance-heading">
         <h2 id="appearance-heading">Appearance</h2>
