@@ -75,6 +75,11 @@ test.describe('Films list', () => {
 
     await search.fill('Network');
     await expect(filmRow(page, 'Network')).toBeVisible();
+    await search.fill('Network 1976');
+    await expect(filmRow(page, 'Network')).toBeVisible();
+    await expect(page.locator('.search-count')).toHaveText('1 result');
+    await search.fill('Network 1975');
+    await expect(page.getByText('No films match “Network 1975”.')).toBeVisible();
     await search.fill('Sieć');
     await expect(filmRow(page, 'Network')).toBeVisible();
     await search.fill('Lumet');

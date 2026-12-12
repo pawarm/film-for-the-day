@@ -56,10 +56,11 @@ function wordDistance(query: string, word: string): number {
   return distance <= limit ? distance : Infinity;
 }
 
-function phraseDistance(query: string[], field: string): number {
+function phraseDistance(query: string[], field: string, lastWord?: string): number {
   const words = field.split(' ');
   let best = Infinity;
   for (let start = 0; start + query.length <= words.length; start++) {
+    if (lastWord && words[start + query.length - 1] !== lastWord) continue;
     let score = 0;
     for (let offset = 0; offset < query.length && score < best; offset++) {
       score += wordDistance(query[offset], words[start + offset]);
@@ -69,18 +70,17 @@ function phraseDistance(query: string[], field: string): number {
   return best;
 }
 
-export function searchFilms(index: ReturnType<typeof indexFilmSearch>, text: string) {
-  const trimmed = text.trim();
-  if (!trimmed) return index.map(({ film }) => ({ film, credit: null }));
-  const query = normalize(trimmed);
-  if (!query) return [];
-  const direct = index.flatMap(({ film, fields }) => {
+type FilmSearchIndex = ReturnType<typeof indexFilmSearch>;
+
+function directMatches(index: FilmSearchIndex, query: string) {
+  return index.flatMap(({ film, fields }) => {
     const field = fields.find((field) => field.text.includes(query));
     return field || film.id.includes(query) ? [{ film, credit: field?.credit ?? null }] : [];
   });
-  if (direct.length) return direct;
-  if (/^(tt)?\d+$/.test(query)) return [];
+}
 
+function fuzzyMatches(index: FilmSearchIndex, query: string, lastWord?: string) {
+  if (/^(tt)?\d+$/.test(query)) return [];
   const words = query.split(' ');
   if (words.every((word) => word.length < 4)) return [];
   return index
@@ -88,7 +88,7 @@ export function searchFilms(index: ReturnType<typeof indexFilmSearch>, text: str
       let score = Infinity;
       let credit: string | null = null;
       for (const field of fields) {
-        const distance = phraseDistance(words, field.text);
+        const distance = phraseDistance(words, field.text, lastWord);
         if (distance < score) {
           score = distance;
           credit = field.credit;
@@ -98,4 +98,28 @@ export function searchFilms(index: ReturnType<typeof indexFilmSearch>, text: str
     })
     .filter((result) => Number.isFinite(result.score))
     .sort((a, b) => a.score - b.score);
+}
+
+export function searchFilms(index: FilmSearchIndex, text: string) {
+  const trimmed = text.trim();
+  if (!trimmed) return index.map(({ film }) => ({ film, credit: null }));
+  const query = normalize(trimmed);
+  if (!query) return [];
+
+  // Full titles can end in a number, as in Blade Runner 2049.
+  const direct = directMatches(index, query);
+  if (direct.length) return direct;
+
+  const [, title, year] = /^(.+) (\d{4})$/.exec(query) ?? [];
+  if (year) {
+    const releaseYear = Number(year);
+    const inYear = index.filter(({ film }) => film.year === releaseYear);
+    const directInYear = directMatches(inYear, title);
+    if (directInYear.length) return directInYear;
+    const fuzzyInYear = fuzzyMatches(inYear, title);
+    if (fuzzyInYear.length) return fuzzyInYear;
+  }
+
+  // A typo in the title may still match, provided the final number is literal.
+  return fuzzyMatches(index, query, year);
 }
