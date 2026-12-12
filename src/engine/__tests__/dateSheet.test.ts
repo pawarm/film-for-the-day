@@ -75,12 +75,12 @@ describe('dateSheetRows', () => {
     expect(people).not.toContain('Don Barclay');
   });
 
-  it('groups both sources for Network’s nationwide premiere', () => {
+  it('groups both sources for Network’s nationwide opening', () => {
     const film = sampleFilm('tt0074958');
     const rows = dateSheetRows(film, on, 'PL').filter((row) => row.item.date === '11-27');
 
     expect(rows).toHaveLength(1);
-    expect(rows[0].item.description).toMatch(/^US nationwide premiere/);
+    expect(rows[0].item.description).toMatch(/^US nationwide opening/);
     expect(rows[0].items.map((item) => item.source)).toEqual(['tmdb', 'imdb']);
   });
 

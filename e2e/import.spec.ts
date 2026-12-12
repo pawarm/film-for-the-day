@@ -336,6 +336,38 @@ test.describe('Your list', () => {
     await expect(page.getByText('Your list is ready', { exact: true })).toBeVisible();
   });
 
+  test('a replacement with zero matches keeps the saved list and import draft', async ({
+    page,
+  }) => {
+    await openCard(page);
+    await importSparseList(page);
+    await openYourList(page);
+    await page.getByRole('button', { name: 'Replace list…' }).click();
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'unmatched.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('Name,Year\nAn Unmatched Film,1994\n'),
+    });
+    await page.route('https://query.wikidata.org/**', (route) =>
+      route.fulfill({ json: { results: { bindings: [] } } })
+    );
+    await page.getByRole('button', { name: 'Build list' }).click();
+
+    const summary = page.getByRole('status').filter({ hasText: 'No films could be added' });
+    await expect(summary).toContainText('An Unmatched Film (1994)');
+    await expect(page.locator('.list-row-meta')).toContainText('2 films');
+    await expect(summary).toContainText('Your current list is safe.');
+    await expect(summary).toBeFocused();
+    await expect(page.locator('.dropzone-main')).toHaveText('unmatched.csv');
+    await expect(page.getByRole('button', { name: 'Build list' })).toBeEnabled();
+
+    await page.reload();
+    await openFilms(page);
+    await expect(page.getByRole('tab', { name: 'Films (2)', exact: true })).toBeVisible();
+    await expect(filmRow(page, SAMPLE.network.title)).toBeVisible();
+    await expect(filmRow(page, SPARSE.neighbor.title)).toBeVisible();
+  });
+
   test('Y10 remove asks, Keep does nothing, Yes brings the sample back', async ({ page }) => {
     await openCard(page);
     await importSampleList(page);

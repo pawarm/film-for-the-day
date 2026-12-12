@@ -5,7 +5,7 @@ test.describe('Card', () => {
   test('C01 C03 Network on 27 Nov with IMDb and Letterboxd', async ({ page }) => {
     await openCard(page);
     await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
-    await expect(page.locator('.card-reason')).toContainText(/premiered in the US/i);
+    await expect(page.locator('.card-reason')).toContainText(/opened across the US/i);
     await expect(page.locator('.card-reason')).toContainText(/50 years/);
     await expect(page.locator('.card-meta')).toContainText('1976');
     await expect(page.locator('.card-meta')).toContainText('Sidney Lumet');

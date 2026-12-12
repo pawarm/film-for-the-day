@@ -141,8 +141,9 @@ const NamedItems: React.FC<{ items: string[] }> = ({ items }) => {
 export const BuildSummaryNote: React.FC<{
   summary: BuildSummary;
   onShowCard: () => void;
+  keptCurrentList?: boolean;
   ref?: React.Ref<HTMLDivElement>;
-}> = ({ summary, onShowCard, ref }) => {
+}> = ({ summary, onShowCard, keptCurrentList, ref }) => {
   const { films, unit, dropped, unmatched, series = 0 } = summary;
   return (
     <div ref={ref} className="build-summary" role="status" tabIndex={-1}>
@@ -151,6 +152,7 @@ export const BuildSummaryNote: React.FC<{
           ? `Added ${count(films, 'film')} to your list.`
           : 'No films could be added to your list.'}
       </p>
+      {keptCurrentList && <p>Your current list is safe.</p>}
       {dropped.length > 0 && (
         <>
           <p>
@@ -245,7 +247,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const addHeadingRef = useRef<HTMLHeadingElement>(null);
   const focusImport = useRef(false);
   const summaryRef = useRef<HTMLDivElement>(null);
-  /** Set when a build closes the form, so focus moves to the note that says what it did. */
+  /** Move focus to the build summary when it appears. */
   const focusSummary = useRef(false);
   /**
    * After a list is removed, the section that held it is gone. Focus moves to
@@ -395,6 +397,23 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       );
 
       controller?.signal.throwIfAborted();
+      const unmatched = resolvedTitles
+        .filter((t) => !t.id)
+        .map((t) => (t.year ? `${t.title} (${t.year})` : t.title));
+      const series = dataset.meta.skipped_series ?? 0;
+      const importSummary: BuildSummary = {
+        films: dataset.titles.length,
+        unit: parsed.kind === 'text_ids' ? 'line' : 'row',
+        dropped: parsed.dropped,
+        unmatched,
+        series,
+      };
+      if (importSummary.films === 0) {
+        focusSummary.current = true;
+        setSummary(importSummary);
+        return;
+      }
+
       abortRef.current = null;
       setBusy('saving');
       await saveYourList(
@@ -411,10 +430,6 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         revision
       );
 
-      const unmatched = resolvedTitles
-        .filter((t) => !t.id)
-        .map((t) => (t.year ? `${t.title} (${t.year})` : t.title));
-      const series = dataset.meta.skipped_series ?? 0;
       const hasOmissions = parsed.dropped.length > 0 || unmatched.length > 0 || series > 0;
       clearImportDraft();
       setShowReplace(false);
@@ -423,13 +438,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         // Something was left out: stay here and say what, rather than hide it behind the card.
         // The note sits under the list it describes, in view, and takes focus from the form.
         focusSummary.current = true;
-        setSummary({
-          films: dataset.titles.length,
-          unit: parsed.kind === 'text_ids' ? 'line' : 'row',
-          dropped: parsed.dropped,
-          unmatched,
-          series,
-        });
+        setSummary(importSummary);
       }
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') {
@@ -525,8 +534,15 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     }
   };
 
+  const emptyImport = summary?.films === 0;
+  const summaryInForm = !yours || emptyImport;
   const summaryNote = summary && !isBuilding && (
-    <BuildSummaryNote ref={summaryRef} summary={summary} onShowCard={onShowCard} />
+    <BuildSummaryNote
+      ref={summaryRef}
+      summary={summary}
+      onShowCard={onShowCard}
+      keptCurrentList={!!yours && emptyImport}
+    />
   );
 
   return (
@@ -548,7 +564,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           onKeep={() => setConfirmingRemove(false)}
           onRemove={() => void handleRemove()}
         >
-          {summaryNote}
+          {!summaryInForm && summaryNote}
         </YourListSection>
       )}
       {yours && (
@@ -697,7 +713,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
         </div>
 
         {addingNew && progress && <ProgressLine progress={progress} retrying={retrying} />}
-        {!yours && summaryNote}
+        {summaryInForm && summaryNote}
         {(errorMsg || failedBuild?.kind === 'new') && (
           <p className="form-error" role="alert">
             {errorMsg ?? failedBuild?.message}

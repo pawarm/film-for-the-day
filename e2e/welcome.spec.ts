@@ -1,4 +1,4 @@
-import { listButton, openYourList, SAMPLE, settingsButton } from './app';
+import { filmRow, listButton, openYourList, SAMPLE, settingsButton } from './app';
 import { expect, test } from './fixtures';
 
 const INTRO = 'One film a day, picked for its connection to this date.';
@@ -43,12 +43,18 @@ test.describe('First visit', () => {
     await expect(tip).toHaveCount(0);
     await listButton(page).click();
     await expect(tip).toBeVisible();
+    const search = page.getByRole('searchbox', { name: 'Search films' });
+    await search.fill(SAMPLE.network.title);
+    await expect(tip).toHaveCount(0);
+    await expect(filmRow(page, SAMPLE.network.title)).toBeVisible();
+    await page.getByRole('button', { name: 'Clear search' }).click();
+    await expect(tip).toBeVisible();
     await tip.getByRole('button', { name: 'Dismiss' }).click();
-    await expect(page.getByRole('searchbox', { name: 'Search films' })).toBeFocused();
+    await expect(search).toBeFocused();
     await page.reload();
     await expect(page.locator('.card-title')).toBeVisible();
     await listButton(page).click();
-    await expect(page.getByRole('searchbox', { name: 'Search films' })).toBeVisible();
+    await expect(search).toBeVisible();
     await expect(tip).toHaveCount(0);
   });
 

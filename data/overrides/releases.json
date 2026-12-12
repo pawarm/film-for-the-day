@@ -27,10 +27,11 @@
           "date": "11-27",
           "year": 1976,
           "kind": "release_us",
-          "description": "US nationwide premiere 27 November 1976",
+          "description": "US nationwide opening 27 November 1976",
           "person": null,
           "confidence": "high",
-          "source": "tmdb"
+          "source": "tmdb",
+          "release_stage": "wide"
         },
         {
           "date": "11-27",

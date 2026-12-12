@@ -270,7 +270,7 @@ export const ListView: React.FC<ListViewProps> = ({
               </span>
             </div>
 
-            {onDismissWelcome && (
+            {onDismissWelcome && !query.trim() && (
               <aside className="library-welcome-note" aria-label="Getting started">
                 <span>
                   Choose your home country in Settings or open Add yours to use your own film list.

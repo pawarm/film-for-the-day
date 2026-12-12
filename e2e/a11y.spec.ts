@@ -1,4 +1,4 @@
-import { dateButton, listButton, openCard, openList, waitForCard } from './app';
+import { dateButton, listButton, openCard, openList, SAMPLE, waitForCard } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Accessibility', () => {
@@ -21,15 +21,27 @@ test.describe('Accessibility', () => {
   });
 
   test('A03 Copy link is a live region, and skeletons are hidden from AT', async ({ page }) => {
-    const pending = page.goto('/?date=2026-11-27', { waitUntil: 'commit' });
-    const skeleton = page.locator('.skeleton').first();
+    let releaseDates!: () => void;
+    const datesPaused = new Promise<void>((resolve) => {
+      releaseDates = resolve;
+    });
+    // The collection loads from JSON in dev and from a bundled chunk in preview.
+    const collectionDatesUrl =
+      /\/(?:lists\/collection\/dates\.json|assets\/dates-[^/]+\.js)(?:\?.*)?$/;
+    await page.route(collectionDatesUrl, async (route) => {
+      await datesPaused;
+      await route.continue();
+    });
     try {
-      await skeleton.waitFor({ state: 'attached', timeout: 500 });
-      await expect(page.locator('.skeleton')).toHaveAttribute('aria-hidden', 'true');
-    } catch {
-      // The list can finish before the skeleton is observable.
+      await Promise.all([
+        page.waitForRequest(collectionDatesUrl),
+        page.goto(`/?date=${SAMPLE.networkDate}`, { waitUntil: 'commit' }),
+      ]);
+      await expect(page.locator('.skeleton').first()).toBeVisible();
+      await expect(page.locator('.skeleton:not([aria-hidden="true"])')).toHaveCount(0);
+    } finally {
+      releaseDates();
     }
-    await pending;
     await waitForCard(page);
     await expect(page.getByRole('button', { name: 'Copy film link' })).toHaveAttribute(
       'aria-live',
