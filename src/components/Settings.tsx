@@ -3,9 +3,6 @@ import type { HomeRegion } from '../engine/region';
 import { HomeSwitch } from './HomeSwitch';
 import { ThemeSwitch } from './ThemeSwitch';
 
-const docsBranch = import.meta.env.MODE === 'production' ? 'main' : 'development';
-const collectionNotes = `https://github.com/pawarm/film-for-the-day/blob/${docsBranch}/docs/collection.md#ai-use-and-data-sources`;
-
 interface SettingsProps {
   homeRegion: HomeRegion;
   onHomeRegionChange: (region: HomeRegion) => void;
@@ -58,9 +55,13 @@ export function Settings({
         <div>
           <h2 id="about-heading">About</h2>
           <p>
-            <a className="card-link" href={collectionNotes} target="_blank" rel="noreferrer">
-              AI use and data sources
-            </a>
+            Large language models helped write the code and documentation. The app picks films using
+            calendar and scheduling rules in your browser.
+          </p>
+          <p>
+            Film metadata comes mainly from Wikidata, with curated additions and corrections. The
+            built-in collection draws on IMDb, Letterboxd, and Filmweb rankings and includes films
+            chosen for particular dates. Film dates and credits may be incomplete or inaccurate.
           </p>
         </div>
       </section>

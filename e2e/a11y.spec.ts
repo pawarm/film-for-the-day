@@ -83,4 +83,15 @@ test.describe('Accessibility', () => {
     await page.keyboard.press('Tab');
     await expect(page.getByRole('searchbox', { name: 'Search films' })).toBeFocused();
   });
+
+  test('A05 the AI and data disclosure is readable at the bottom of Settings', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await openCard(page);
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    const about = page.getByRole('main', { name: 'Settings' }).getByRole('region').last();
+    await expect(about).toHaveAccessibleName('About');
+    await expect(about.getByText(/large language models helped write the code/i)).toBeVisible();
+    await expect(about.getByText(/film metadata comes mainly from Wikidata/i)).toBeVisible();
+    await expect(about.getByRole('link')).toHaveCount(0);
+  });
 });

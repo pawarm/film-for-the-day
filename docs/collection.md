@@ -4,12 +4,6 @@
 
 Recommendations can come from premiere anniversaries, eligible birthdays and death anniversaries, confirmed story and historical dates, and themed days such as holidays and world days.
 
-## AI use and data sources
-
-Large language models helped write the code and documentation for Film for the Day. The app picks films using calendar and scheduling rules in your browser.
-
-Film metadata comes mainly from Wikidata, with curated additions and corrections. The built-in collection draws on IMDb, Letterboxd, and Filmweb rankings and includes films chosen for particular dates. If you add your own list, the app uses it for your picks. Film facts such as dates and credits may be incomplete or inaccurate. [Date sources](#date-sources) · [Ranking inputs](#local-ranking-snapshots)
-
 ## Date sources
 
 - **Premieres** — Wikidata (`P577`), split into world, US, UK and Poland, with corrections in `data/overrides/releases.json`. A national premiere counts only in its own country, except the US one, which counts everywhere (so a UK user never sees "premiered in Poland").

@@ -20,7 +20,7 @@ Sort the films by list order or A–Z. Searches show a result count and matching
 
 **Settings** holds your home country and appearance choices. **Reset title reveal** seals today’s ticket again while keeping your watch history. The countdown to the next ticket sits between the day arrows.
 
-**Settings → About** links to the project’s disclosure on how AI was used and where film data comes from. [AI use and data sources](collection.md#ai-use-and-data-sources)
+**Settings → About** explains how AI was used and where film data comes from.
 
 ## Your list
 
