@@ -86,21 +86,29 @@ test.describe('Film sheet', () => {
     await expect(page.getByRole('tablist', { name: 'List view' })).toBeVisible();
   });
 
-  test('Back closes the sheet at the same search result and Forward reopens it', async ({
+  test('Back returns from details through the Library to the ticket, and Forward restores the search', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.route('**/previous-page', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<h1>Previous page</h1>',
+      })
+    );
+    await page.goto('/previous-page');
     await openCard(page);
     await openFilms(page);
     const search = page.getByLabel('Search films');
     await search.fill('a');
     const row = page.locator('.title-row').nth(40);
     await row.scrollIntoViewIfNeeded();
+    await row.focus();
     const scrollY = await page.evaluate(() => window.scrollY);
     expect(scrollY).toBeGreaterThan(0);
     const cardUrl = page.url();
 
-    await row.click();
+    await row.press('Enter');
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect(page).toHaveURL(cardUrl);
@@ -108,6 +116,17 @@ test.describe('Film sheet', () => {
     await expect(dialog).toHaveCount(0);
     await expect(search).toHaveValue('a');
     await expect(row).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollY);
+
+    await page.goBack();
+    await expect(page.getByRole('heading', { level: 1, name: 'Network' })).toBeVisible();
+    await expect(page).toHaveURL(cardUrl);
+    await expect(search).toBeHidden();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
+    await page.goForward();
+    await expect(search).toHaveValue('a');
+    await expect(dialog).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollY);
 
     await page.goForward();

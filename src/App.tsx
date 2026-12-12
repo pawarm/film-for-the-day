@@ -44,7 +44,7 @@ import { useSeenFilms } from './useSeenFilms';
 import { useSuggestionFeedback } from './useSuggestionFeedback';
 import { useDailyReveal, type OpenedFilm } from './useDailyReveal';
 import { useWelcomeProgress } from './useWelcomeProgress';
-import { useFilmDetailHistory } from './useFilmDetailHistory';
+import { useViewHistory } from './useViewHistory';
 import { sharedFilmPicks } from './sharedFilm';
 import type { PickResult } from './engine/types';
 import { shareText } from './interfaceText';
@@ -52,8 +52,6 @@ import { shareText } from './interfaceText';
 // The list page carries the list builder (CSV parsing, Wikidata): load it
 // only when someone opens it, so the title card starts quicker.
 const ListView = lazy(() => import('./components/ListView').then((m) => ({ default: m.ListView })));
-
-type View = 'card' | 'list' | 'settings';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -125,38 +123,19 @@ export const App: React.FC = () => {
     iso: string;
     opened?: OpenedFilm;
   } | null>(null);
-  const [view, setView] = useState<View>('card');
   const [dayDirection, setDayDirection] = useState<'forward' | 'backward' | null>(null);
-  const settingsFrom = useRef<'card' | 'list'>('card');
   const [libraryTab, setLibraryTab] = useState<ListTab>('titles');
-  // Load the library on first visit, then keep its draft and active import mounted.
-  const [libraryOpened, setLibraryOpened] = useState(false);
-  const showView = useCallback((next: View) => {
-    if (next === 'list') setLibraryOpened(true);
-    setDayDirection(null);
-    setView(next);
-  }, []);
-  const navigate = useCallback(
-    (next: View, returning = false) => {
-      withViewTransition(returning ? 'page-close' : 'page-open', () => showView(next));
-    },
-    [showView]
-  );
-  const showLibrary = () => navigate('list');
-  // The pages share one window scroll, so a long Library page would otherwise open
-  // the card part way down, with the top bar out of sight. Each page opens at its top.
-  // A layout effect runs inside the view transition, before the new page is captured.
-  const shownView = useRef(view);
-  useLayoutEffect(() => {
-    if (shownView.current === view) return;
-    shownView.current = view;
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [view]);
+  const clearDayDirection = useCallback(() => setDayDirection(null), []);
   const {
-    filmId: inspectedId,
+    view,
+    libraryOpened,
+    backToLibrary,
+    inspectedId,
+    navigate,
     openFilmDetails,
     closeFilmDetails,
-  } = useFilmDetailHistory(view === 'settings' ? null : view, showView);
+  } = useViewHistory(clearDayDirection);
+  const showLibrary = () => navigate('list');
   const [showImportNotice, setShowImportNotice] = useState(false);
   // Null follows today when the date rolls over. Archive dates stay pinned.
   const [pickedDate, setSelectedDate] = useState<CalDate | null>(() =>
@@ -185,7 +164,7 @@ export const App: React.FC = () => {
   const sharedTicketHome = visitingTicket && iso === bootIso ? bootShare.home : null;
   const displayHome = sharedTicketHome ?? homeRegion;
   const shellRef = useRef<HTMLDivElement>(null);
-  const focusAfterEnablingSample = useRef(false);
+  const focusNextCard = useRef(false);
 
   useEffect(() => {
     const shell = shellRef.current;
@@ -364,12 +343,9 @@ export const App: React.FC = () => {
       setVisitingTicket(false);
       setSelectedFilm(null);
       setShowImportNotice(showCard);
-      if (showCard) {
-        closeFilmDetails();
-        setView('card');
-      }
+      if (showCard) navigate('card');
     },
-    [refreshList, closeFilmDetails]
+    [refreshList, navigate]
   );
 
   const waitingForList = !loaded || ((usingCollection || sharedTicketHome) && !collection);
@@ -510,16 +486,16 @@ export const App: React.FC = () => {
     if (!displayedDate && (pickedDate || iso !== bootIso)) setSelectedFilm(null);
   }, [displayedDate, pickedDate, iso, bootIso]);
 
-  useEffect(() => {
-    if (!focusAfterEnablingSample.current || waitingForList || view !== 'card') return;
-    focusAfterEnablingSample.current = false;
+  useLayoutEffect(() => {
+    if (!focusNextCard.current || waitingForList || view !== 'card') return;
+    focusNextCard.current = false;
     shellRef.current
       ?.querySelector<HTMLElement>('main.card .daily-reveal-button, main.card .card-title')
       ?.focus({ preventScroll: true });
   }, [includeCollection, waitingForList, view]);
 
   const enableCollectionFromCard = () => {
-    focusAfterEnablingSample.current = true;
+    focusNextCard.current = true;
     changeIncludeCollection(true);
   };
 
@@ -592,11 +568,8 @@ export const App: React.FC = () => {
     setClueTicket(null);
     setTicketOpened(false);
     updateDate(today);
-    setDayDirection(null);
-    setView('card');
-    window.requestAnimationFrame(() => {
-      shellRef.current?.querySelector<HTMLElement>('.daily-reveal-button')?.focus();
-    });
+    focusNextCard.current = true;
+    navigate('card');
   };
 
   const shiftDay = useCallback(
@@ -717,16 +690,14 @@ export const App: React.FC = () => {
     });
   };
 
-  const openSettings = () => {
-    if (view === 'settings') return;
-    settingsFrom.current = view;
-    navigate('settings');
-  };
+  const openSettings = () => navigate('settings');
 
   const closeSettings = useCallback(() => {
-    navigate(settingsFrom.current, true);
-    shellRef.current?.querySelector<HTMLElement>('#settings-toggle')?.focus();
-  }, [navigate]);
+    navigate(backToLibrary ? 'list' : 'card');
+    shellRef.current
+      ?.querySelector<HTMLElement>('#settings-toggle')
+      ?.focus({ preventScroll: true });
+  }, [backToLibrary, navigate]);
 
   // A new visitor's first sealed ticket says what this is, until they pick a home country.
   const showWelcome = isToday && firstVisit === todayIso && !complete && !homeChosen;
@@ -743,7 +714,7 @@ export const App: React.FC = () => {
       if (view !== 'card') {
         if (e.key === 'Escape') {
           if (view === 'settings') closeSettings();
-          else navigate('card', true);
+          else navigate('card');
         }
         return;
       }
@@ -772,7 +743,7 @@ export const App: React.FC = () => {
     >
       <Topbar
         view={view}
-        backToLibrary={view === 'settings' && settingsFrom.current === 'list'}
+        backToLibrary={backToLibrary}
         selectedDate={selectedDate}
         today={today}
         daysFromToday={daysFromToday}
@@ -781,10 +752,10 @@ export const App: React.FC = () => {
         onBackToToday={() => selectDate(todayCalDate())}
         onToggleView={() => {
           setShowImportNotice(false);
-          if (view === 'list') navigate('card', true);
+          if (view === 'list') navigate('card');
           else showLibrary();
         }}
-        onShowCard={view === 'settings' ? closeSettings : () => navigate('card', true)}
+        onShowCard={view === 'settings' ? closeSettings : () => navigate('card')}
         onToggleSettings={() => {
           if (modalOpen) return;
           if (view === 'settings') closeSettings();
@@ -943,7 +914,7 @@ export const App: React.FC = () => {
             includeCollection={includeCollection}
             onIncludeCollectionChange={changeIncludeCollection}
             homeRegion={homeRegion}
-            onShowCard={() => navigate('card', true)}
+            onShowCard={() => navigate('card')}
             onListBuilt={showNewList}
             onListChanged={refreshList}
             onInspect={openFilmDetails}

@@ -99,8 +99,8 @@ export const ListView: React.FC<ListViewProps> = ({
   const hiddenTabRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!visible) return;
-    if (tab === 'seen') seenTabRef.current?.focus();
-    if (tab === 'hidden') hiddenTabRef.current?.focus();
+    if (tab === 'seen') seenTabRef.current?.focus({ preventScroll: true });
+    if (tab === 'hidden') hiddenTabRef.current?.focus({ preventScroll: true });
   }, [visible, tab]);
   const tabsId = useId();
   const [query, setQuery] = useState('');

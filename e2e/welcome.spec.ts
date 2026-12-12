@@ -21,6 +21,16 @@ test('Settings returns to the Library tab and preserves its import draft', async
     'true'
   );
   await expect(draft).toHaveValue('tt0133093');
+
+  await page.goForward();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '← Library', exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('tab', { name: 'Add yours' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  );
+  await expect(draft).toHaveValue('tt0133093');
 });
 
 test.describe('First visit', () => {
