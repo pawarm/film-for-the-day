@@ -31,7 +31,7 @@ interface ListViewProps {
   onListBuilt: (showCard: boolean) => Promise<void>;
   /** The list was rebuilt or cleared. */
   onListChanged: () => Promise<void>;
-  onInspect: (id: string) => void;
+  onInspect: (id: string, trigger: HTMLButtonElement) => void;
   onDismissWelcome?: () => void;
 }
 
@@ -311,7 +311,11 @@ export const ListView: React.FC<ListViewProps> = ({
                   ].filter(Boolean);
                   return (
                     <li key={t.id}>
-                      <button className="title-row" onClick={() => onInspect(t.id)}>
+                      <button
+                        className="title-row"
+                        aria-haspopup="dialog"
+                        onClick={(event) => onInspect(t.id, event.currentTarget)}
+                      >
                         <span className="title-row-name">
                           {t.title}
                           {t.year && <span className="title-row-year"> {t.year}</span>}
@@ -373,7 +377,11 @@ export const ListView: React.FC<ListViewProps> = ({
               <ul className="title-rows">
                 {Object.entries(seenFilms).map(([id, title], index) => (
                   <li key={id} className="seen-film-row">
-                    <button className="seen-title title-row-name" onClick={() => onInspect(id)}>
+                    <button
+                      className="seen-title title-row-name"
+                      aria-haspopup="dialog"
+                      onClick={(event) => onInspect(id, event.currentTarget)}
+                    >
                       {title}
                     </button>
                     <button

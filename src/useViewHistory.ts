@@ -21,6 +21,7 @@ export function useViewHistory(onViewChange: () => void) {
   const shown = useRef(root);
   const scrollPositions = useRef([0]);
   const goingBack = useRef(false);
+  const filmDetailsTrigger = useRef<HTMLButtonElement | null>(null);
 
   const rememberScroll = useCallback(() => {
     scrollPositions.current[shown.current.depth] = window.scrollY;
@@ -70,8 +71,9 @@ export function useViewHistory(onViewChange: () => void) {
   }, [entry]);
 
   const pushEntry = useCallback(
-    (location: ViewLocation) => {
+    (location: ViewLocation, trigger?: HTMLButtonElement) => {
       if (goingBack.current || shown.current !== current.current) return;
+      if (trigger) filmDetailsTrigger.current = trigger;
       rememberScroll();
       const depth = current.current.depth + 1;
       const next = { ...location, visit, depth };
@@ -106,10 +108,10 @@ export function useViewHistory(onViewChange: () => void) {
     [goBack, pushEntry]
   );
 
-  const openFilmDetails = (id: string) => {
+  const openFilmDetails = (id: string, trigger: HTMLButtonElement) => {
     const location = current.current;
     if (location.view === 'settings' || location.filmId) return;
-    pushEntry({ view: location.view, filmId: id });
+    pushEntry({ view: location.view, filmId: id }, trigger);
   };
 
   const closeFilmDetails = useCallback(() => {
@@ -121,6 +123,7 @@ export function useViewHistory(onViewChange: () => void) {
     libraryOpened,
     backToLibrary: entry.view === 'settings' && entry.from === 'list',
     inspectedId: filmId(entry),
+    filmDetailsTrigger,
     navigate,
     openFilmDetails,
     closeFilmDetails,

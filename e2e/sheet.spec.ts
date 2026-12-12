@@ -60,11 +60,38 @@ test.describe('Film sheet', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog).toBeFocused();
+    const close = dialog.getByRole('button', { name: 'Close', exact: true });
+    const watched = dialog.getByRole('button', { name: 'Mark as watched' });
+    const trailer = dialog.getByRole('link', { name: 'Find trailer on YouTube' });
     await page.keyboard.press('Tab');
-    expect(
-      await page.evaluate(() => document.querySelector('.sheet')?.contains(document.activeElement))
-    ).toBe(true);
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(watched).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(trailer).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
     await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(row).toBeFocused();
+  });
+
+  test('closing details returns focus to a result activated without moving focus first', async ({
+    page,
+  }) => {
+    await openCard(page);
+    await openFilms(page);
+    const search = page.getByRole('searchbox', { name: 'Search films' });
+    await search.fill('Network');
+    await expect(search).toBeFocused();
+
+    const row = filmRow(page, 'Network');
+    await row.dispatchEvent('click');
+    const dialog = page.getByRole('dialog', { name: /Network/ });
+    await expect(dialog).toBeFocused();
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(dialog).toHaveCount(0);
     await expect(row).toBeFocused();
   });

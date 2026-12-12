@@ -42,7 +42,7 @@ interface TitleCardProps {
   shareUrl: string;
   onShiftDay: (delta: number) => void;
   onJumpTo: (date: CalDate) => void;
-  onInspect?: (id: string) => void;
+  onInspect?: (id: string, trigger: HTMLButtonElement) => void;
 }
 
 const SWIPE_MIN_PX = 60;
@@ -337,7 +337,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             type="button"
             className="card-title-button"
             aria-haspopup="dialog"
-            onClick={() => onInspect(lead.film.id)}
+            onClick={(event) => onInspect(lead.film.id, event.currentTarget)}
           >
             {lead.film.title}
           </button>

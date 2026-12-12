@@ -17,6 +17,7 @@ interface FilmDetailModalProps {
   film: TitleRecord | null;
   homeRegion: HomeRegion;
   onClose: () => void;
+  returnFocusRef?: React.RefObject<HTMLButtonElement | null>;
   watchAction?: WatchAction;
 }
 
@@ -25,16 +26,24 @@ const FOCUSABLE =
 
 /**
  * Dialog focus handling: focus moves into the dialog when it opens, Tab stays
- * inside it, Escape closes it, and focus goes back where it was on close.
+ * inside it, Escape closes it, and focus returns to its trigger on close.
  */
-function useDialogFocus(open: boolean, onClose: () => void) {
+function useDialogFocus(
+  open: boolean,
+  onClose: () => void,
+  returnFocusRef?: FilmDetailModalProps['returnFocusRef']
+) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
+    // A touch or screen-reader activation can open the sheet without focusing its trigger.
+    const trigger = returnFocusRef?.current;
+    const previous = trigger?.isConnected
+      ? trigger
+      : (document.activeElement as HTMLElement | null);
     dialogRef.current?.focus({ preventScroll: true });
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -47,20 +56,16 @@ function useDialogFocus(open: boolean, onClose: () => void) {
         return;
       }
       if (e.key !== 'Tab') return;
-      const items = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE));
-      if (items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      const active = document.activeElement;
-      if (e.shiftKey && (active === first || active === dialog)) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault();
-        first.focus();
-      } else if (!dialog.contains(active)) {
-        e.preventDefault();
-        first.focus();
+      // Some browser keyboard settings can skip the sheet's buttons and links.
+      e.preventDefault();
+      const items = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (item) => item.tabIndex >= 0 && item.getClientRects().length > 0
+      );
+      const active = items.findIndex((item) => item === document.activeElement);
+      if (e.shiftKey) {
+        (items[active - 1] ?? items.at(-1))?.focus();
+      } else {
+        (items[active + 1] ?? items[0])?.focus();
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -68,7 +73,7 @@ function useDialogFocus(open: boolean, onClose: () => void) {
       document.removeEventListener('keydown', onKeyDown);
       if (previous && document.contains(previous)) previous.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [open, returnFocusRef]);
 
   return dialogRef;
 }
@@ -77,6 +82,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   film: openFilm,
   homeRegion: openRegion,
   onClose,
+  returnFocusRef,
   watchAction,
 }) => {
   const [lastOpen, setLastOpen] = useState<{
@@ -85,7 +91,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
     watchAction?: WatchAction;
   } | null>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
-  const dialogRef = useDialogFocus(openFilm !== null, onClose);
+  const dialogRef = useDialogFocus(openFilm !== null, onClose, returnFocusRef);
 
   useLayoutEffect(() => {
     if (openFilm) {

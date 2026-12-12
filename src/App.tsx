@@ -128,6 +128,7 @@ export const App: React.FC = () => {
     libraryOpened,
     backToLibrary,
     inspectedId,
+    filmDetailsTrigger,
     navigate,
     openFilmDetails,
     closeFilmDetails,
@@ -879,6 +880,7 @@ export const App: React.FC = () => {
         film={inspectedFilm}
         homeRegion={view === 'card' ? displayHome : homeRegion}
         onClose={closeFilmDetails}
+        returnFocusRef={filmDetailsTrigger}
         watchAction={
           inspectedLibraryFilm
             ? {
