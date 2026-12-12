@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   emptyBuiltinCollection,
   loadBuiltinCollection,
@@ -17,18 +17,26 @@ export function useYourList(includeCollection = true) {
   const [collection, setCollection] = useState<StoredList | null>(null);
   const [list, setList] = useState<StoredList>(emptyBuiltinCollection);
   const [loaded, setLoaded] = useState(false);
+  const [collectionFailed, setCollectionFailed] = useState(false);
+  const latestRefresh = useRef(0);
 
   const refresh = useCallback(async () => {
+    const request = ++latestRefresh.current;
     const yours = await loadYourList(readPref('activeList'));
-    const builtin = includeCollection || !yours ? await loadBuiltinCollection() : null;
+    const needsCollection = includeCollection || !yours;
+    const builtin = needsCollection ? await loadBuiltinCollection().catch(() => null) : null;
+    if (request !== latestRefresh.current) return;
+
+    const activeList = yours ?? builtin;
     setCollection(builtin);
-    setList(yours ?? builtin!);
-    setLoaded(true);
+    setList(activeList ?? emptyBuiltinCollection());
+    setLoaded(activeList !== null);
+    setCollectionFailed(needsCollection && !builtin);
   }, [includeCollection]);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
-  return { list, collection, loaded, refresh };
+  return { list, collection, loaded, collectionFailed, refresh };
 }

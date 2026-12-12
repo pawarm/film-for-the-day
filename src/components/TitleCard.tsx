@@ -451,3 +451,19 @@ export function CardSkeleton() {
     </main>
   );
 }
+
+export function CollectionLoadError() {
+  usePageTitle(null);
+  return (
+    <main className="card">
+      <h1 className="card-title is-empty" data-size="sm">
+        <span role="alert">Couldn’t load the film collection.</span>
+      </h1>
+      <div className="card-actions">
+        <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+          Reload page
+        </button>
+      </div>
+    </main>
+  );
+}

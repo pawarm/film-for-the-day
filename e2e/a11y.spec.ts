@@ -1,4 +1,12 @@
-import { dateButton, listButton, openCard, openList, SAMPLE, waitForCard } from './app';
+import {
+  COLLECTION_DATES_URL,
+  dateButton,
+  listButton,
+  openCard,
+  openList,
+  SAMPLE,
+  waitForCard,
+} from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Accessibility', () => {
@@ -25,16 +33,13 @@ test.describe('Accessibility', () => {
     const datesPaused = new Promise<void>((resolve) => {
       releaseDates = resolve;
     });
-    // The collection loads from JSON in dev and from a bundled chunk in preview.
-    const collectionDatesUrl =
-      /\/(?:lists\/collection\/dates\.json|assets\/dates-[^/]+\.js)(?:\?.*)?$/;
-    await page.route(collectionDatesUrl, async (route) => {
+    await page.route(COLLECTION_DATES_URL, async (route) => {
       await datesPaused;
       await route.continue();
     });
     try {
       await Promise.all([
-        page.waitForRequest(collectionDatesUrl),
+        page.waitForRequest(COLLECTION_DATES_URL),
         page.goto(`/?date=${SAMPLE.networkDate}`, { waitUntil: 'commit' }),
       ]);
       await expect(page.locator('.skeleton').first()).toBeVisible();

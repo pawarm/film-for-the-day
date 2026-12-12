@@ -5,6 +5,9 @@ import type { DatesDataset } from '../src/engine/types';
 
 export const TEST_TODAY = new Date(2027, 1, 20, 12);
 export const DATES_JSON = path.join(process.cwd(), 'lists/collection/dates.json');
+// Vite serves JSON in development and a JavaScript chunk in the preview.
+export const COLLECTION_DATES_URL =
+  /\/(?:lists\/collection\/dates\.json|assets\/dates-[^/]+\.js)(?:\?.*)?$/;
 const collectionDates: DatesDataset = JSON.parse(readFileSync(DATES_JSON, 'utf8'));
 
 /** Stable fixture dates and the current collection's membership. */

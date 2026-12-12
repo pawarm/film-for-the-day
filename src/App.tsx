@@ -14,7 +14,7 @@ import { DayNav } from './components/DayNav';
 import { DayStrip } from './components/DayStrip';
 import { FilmDetailModal } from './components/FilmDetailModal';
 import { TicketCountdown } from './components/TicketCountdown';
-import { CardSkeleton, TitleCard } from './components/TitleCard';
+import { CardSkeleton, CollectionLoadError, TitleCard } from './components/TitleCard';
 import { Settings } from './components/Settings';
 import { Topbar } from './components/Topbar';
 import {
@@ -212,6 +212,7 @@ export const App: React.FC = () => {
     list: activeList,
     collection,
     loaded,
+    collectionFailed,
     refresh: refreshList,
   } = useYourList(includeCollection || Boolean(bootShare.film || sharedTicketHome));
   const completedDay = watchedDays[iso];
@@ -371,8 +372,7 @@ export const App: React.FC = () => {
     [refreshList, closeFilmDetails]
   );
 
-  const loadingLists = !loaded || ((usingCollection || sharedTicketHome) && !collection);
-  const waitingForList = loadingLists;
+  const waitingForList = !loaded || ((usingCollection || sharedTicketHome) && !collection);
 
   const hasMatch = useCallback(
     (date: CalDate) =>
@@ -419,13 +419,15 @@ export const App: React.FC = () => {
   const inspectedFilm =
     view === 'card' && cardFilm?.id === inspectedId ? cardFilm : inspectedLibraryFilm;
   const recommendationUrl = absoluteShareUrl(card.shareSearch);
+  // Keep the original URL until the collection can resolve a shared ticket or film.
+  const canSyncAddress = !waitingForList || (collectionFailed && !sharedTicketHome && !isBootFilm);
   useEffect(() => {
-    if (waitingForList) return;
+    if (!canSyncAddress) return;
     const sync = () => replaceShareSearch(window.location, window.history, liveSearch);
     sync();
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
-  }, [waitingForList, liveSearch]);
+  }, [canSyncAddress, liveSearch]);
   const completedSource = completedDay?.source
     ? completedDay.source === COLLECTION_NAME
       ? COLLECTION_NAME
@@ -810,7 +812,9 @@ export const App: React.FC = () => {
       </p>
       {view === 'card' && (
         <>
-          {waitingForList ? (
+          {waitingForList && collectionFailed ? (
+            <CollectionLoadError />
+          ) : waitingForList ? (
             <CardSkeleton />
           ) : needsReveal ? (
             <DailyReveal
