@@ -18,13 +18,14 @@ const dataset = collectionDates as unknown as DatesDataset;
 const titles = dataset.titles;
 
 describe('bundled collection', () => {
-  it('loads on demand, so the first JS chunk does not carry the JSON', async () => {
+  it('loads the built film records without personal-list import data', async () => {
     const list = await loadBuiltinCollection();
     expect(list.isBuiltin).toBe(true);
     expect(list.name).toBe(COLLECTION_LIST_KEY);
     expect(list.dataset?.meta.list).toBe('collection');
     expect(list.dataset?.meta.title_count).toBe(dataset.meta.title_count);
-    expect(list.titles).toHaveLength(dataset.meta.title_count);
+    expect(list.dataset?.titles).toHaveLength(dataset.meta.title_count);
+    expect(list.titles).toEqual([]);
   });
 
   it('is large enough to feel like a list, with story and holiday dates', () => {

@@ -7,6 +7,7 @@ import type { DatesDataset, FilmCacheRecord, ImportedTitle, PersonCacheRecord } 
 export interface StoredList {
   /** The key: lowercase letters, digits, - and _, as used in links. */
   name: string;
+  /** Original import data used to rebuild a personal list. */
   titles: ImportedTitle[];
   dataset: DatesDataset | null;
   source?: Record<string, unknown>;
@@ -208,40 +209,21 @@ export function emptyBuiltinCollection(): StoredList {
   };
 }
 
-function builtinCollectionFrom(
-  collectionDatesJson: unknown,
-  collectionTitlesJson: unknown,
-  schedulePicks: CollectionPicks
-): StoredList {
-  const dataset = collectionDatesJson as DatesDataset;
-  const rawTitles = (collectionTitlesJson as { titles?: ImportedTitle[] }).titles || [];
-  return {
-    name: COLLECTION_LIST_KEY,
-    titles: rawTitles,
-    dataset,
-    source: { kind: 'collection' },
-    updatedAt: dataset.meta?.built_at || '2026-11-27',
-    isBuiltin: true,
-    schedulePicks,
-  };
-}
-
-let builtinCollection: StoredList | null = null;
 let builtinCollectionLoading: Promise<StoredList> | null = null;
 
-/**
- * The bundled collection. Loaded on demand so its JSON stays out of the
- * first JS chunk — the card already waits for IndexedDB before naming a film.
- */
-export async function loadBuiltinCollection(): Promise<StoredList> {
-  if (builtinCollection) return builtinCollection;
+/** Load the built collection and schedule after checking for a personal list. */
+export function loadBuiltinCollection(): Promise<StoredList> {
   builtinCollectionLoading ??= Promise.all([
     import('../../lists/collection/dates.json'),
-    import('../../lists/collection/titles.json'),
     import('virtual:collection-picks'),
-  ]).then(([dates, titles, picks]) => {
-    builtinCollection = builtinCollectionFrom(dates.default, titles.default, picks.default);
-    return builtinCollection;
+  ]).then(([dates, picks]) => {
+    const dataset = dates.default as DatesDataset;
+    return {
+      ...emptyBuiltinCollection(),
+      dataset,
+      updatedAt: dataset.meta?.built_at || '2026-11-27',
+      schedulePicks: picks.default,
+    };
   });
   return builtinCollectionLoading;
 }
