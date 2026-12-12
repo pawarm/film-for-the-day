@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import {
   importSparseList,
   listButton,
@@ -6,6 +7,7 @@ import {
   openYourList,
   SAMPLE,
   SPARSE,
+  waitForCard,
 } from './app';
 import { expect, test } from './fixtures';
 
@@ -55,4 +57,50 @@ test('passing on the last pick shows the empty state and links to Hidden', async
   await page.getByRole('button', { name: `Unhide ${SPARSE.neighbor.title}` }).click();
   await listButton(page).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(SPARSE.neighbor.title);
+});
+
+test('a hidden-only backup restores the hidden film in another browser', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const today = new Date(2026, 10, 27, 12);
+  await page.clock.setFixedTime(today);
+  await openCard(page, '');
+  await page.getByRole('button', { name: 'Hide', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(SAMPLE.network.title);
+  await openList(page);
+  await page.getByRole('tab', { name: 'Watched (0)', exact: true }).click();
+  const backupButton = page.getByRole('button', { name: 'Download backup' });
+  await expect(backupButton).toBeVisible();
+  await page.getByRole('tab', { name: 'Hidden (1)', exact: true }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), backupButton.click()]);
+  const backup = await readFile(await download.path());
+
+  const other = await browser.newPage({ baseURL });
+  try {
+    await other.clock.setFixedTime(today);
+    await other.addInitScript(() => localStorage.setItem('fftd.homeRegion', 'PL'));
+    await openCard(other, '');
+    const title = other.getByRole('heading', { level: 1 });
+    await expect(title).toHaveText(SAMPLE.network.title);
+    await openYourList(other);
+    await other.locator('input[type=file]').setInputFiles({
+      name: download.suggestedFilename(),
+      mimeType: 'application/json',
+      buffer: backup,
+    });
+    await other.getByRole('button', { name: 'Restore backup' }).click();
+    await waitForCard(other);
+    await expect(title).not.toHaveText(SAMPLE.network.title);
+    await other.reload();
+    await waitForCard(other);
+    await expect(title).not.toHaveText(SAMPLE.network.title);
+    await openList(other);
+    await expect(other.getByRole('tab', { name: 'Watched (0)', exact: true })).toBeVisible();
+    await other.getByRole('tab', { name: 'Hidden (1)', exact: true }).click();
+    await expect(other.getByRole('button', { name: 'Unhide Network' })).toBeVisible();
+  } finally {
+    await other.close();
+  }
 });

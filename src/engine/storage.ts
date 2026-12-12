@@ -1,5 +1,5 @@
-import { mergeWatchHistory } from '../prefs';
-import type { WatchHistory } from '../watchHistory';
+import { mergeBackupHistory } from '../prefs';
+import type { BackupHistory } from './backup';
 import type { CollectionPicks } from './collectionSchedule';
 import { LABELS_VERSION } from './labelsVersion';
 import type { DatesDataset, FilmCacheRecord, ImportedTitle, PersonCacheRecord } from './types';
@@ -279,7 +279,7 @@ export class ListChangedError extends Error {}
 export function saveYourList(
   list: StoredList,
   expectedRevision?: number,
-  restoreHistory?: WatchHistory
+  restoreHistory?: BackupHistory
 ): Promise<void> {
   const saved: StoredList & { title?: string } = { ...list };
   delete saved.title;
@@ -289,7 +289,7 @@ export function saveYourList(
 async function writeYourList(
   list: StoredList | null,
   expectedRevision?: number,
-  restoreHistory?: WatchHistory
+  restoreHistory?: BackupHistory
 ): Promise<void> {
   const db = await openDb();
   try {
@@ -317,7 +317,7 @@ async function writeYourList(
           return;
         }
         try {
-          if (restoreHistory) rollbackHistory = mergeWatchHistory(restoreHistory);
+          if (restoreHistory) rollbackHistory = mergeBackupHistory(restoreHistory);
           cache.put(current + 1, LIST_REVISION_KEY);
           if (list) lists.put(list);
           for (const key of keys.result) if (key !== list?.name) lists.delete(key);

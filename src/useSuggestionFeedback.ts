@@ -3,16 +3,17 @@ import { readSuggestionFeedback, writePref, type SuggestionFeedback } from './pr
 
 export function useSuggestionFeedback() {
   const [feedback, setFeedback] = useState(readSuggestionFeedback);
+  const refreshFeedback = useCallback(() => setFeedback(readSuggestionFeedback()), []);
 
   useEffect(() => {
     const refresh = (event: StorageEvent) => {
       if (event.key === null || event.key.includes('.suggestionFeedback.')) {
-        setFeedback(readSuggestionFeedback());
+        refreshFeedback();
       }
     };
     window.addEventListener('storage', refresh);
     return () => window.removeEventListener('storage', refresh);
-  }, []);
+  }, [refreshFeedback]);
 
   const setFilmFeedback = useCallback((id: string, entry: SuggestionFeedback | null) => {
     writePref(`suggestionFeedback.${id}`, entry ? JSON.stringify(entry) : null);
@@ -24,5 +25,5 @@ export function useSuggestionFeedback() {
     });
   }, []);
 
-  return { feedback, setFilmFeedback };
+  return { feedback, setFilmFeedback, refreshFeedback };
 }

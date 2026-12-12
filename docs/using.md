@@ -27,7 +27,7 @@ A browser holds one list. Open **Library** and choose **Add yours**. If you alre
 1. **IMDb CSV export** (`watchlist`, `list`, or `ratings` — columns include `Const`, `Title`, `Year`, `Title Type`, `Release Date`).
 2. **Letterboxd CSV export** (`watchlist.csv` or `films.csv` — columns `Name`, `Year`). Missing IMDb `tt…` IDs are resolved automatically via Wikidata SPARQL.
 3. **Plain text list of `tt…` IDs or IMDb URLs**.
-4. **A Film for the Day backup** (instant restore with zero network calls). Download one file with your personal list, watched films, and watched days from **Your list**. If you use the built-in collection, download your viewing history from **Watched**. Restoring adds viewing history and keeps newer screenings for films already marked. Older `dates.json` backups still restore the list.
+4. **A Film for the Day backup** (instant restore with zero network calls). Download one file with your personal list, watched films, watched days, and hidden films from **Your list**. For the built-in collection, download from **Watched** whenever you have viewing history or hidden films. You can also download from **Hidden** when it contains films. Restoring adds viewing history and hidden films, keeps existing saved feedback for a film, and keeps newer screenings. Older `dates.json` backups still restore the list.
 
 Building a new list replaces the one you have. TV series are left out, and anything that couldn't be read or matched is named after the build. **Rebuild** fetches every fact again from Wikidata; **Remove** deletes it from the browser and brings the collection back.
 

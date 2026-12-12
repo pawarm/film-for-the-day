@@ -1,17 +1,15 @@
-import { makeBackup } from '../engine/backup';
+import { makeBackup, type BackupHistory } from '../engine/backup';
 import type { DatesDataset } from '../engine/types';
-import { readWatchHistory } from '../prefs';
-import type { WatchHistory } from '../watchHistory';
 
 export function DownloadBackup({
   dataset,
   history,
 }: {
   dataset?: DatesDataset;
-  history?: WatchHistory;
+  history: BackupHistory;
 }) {
   const download = () => {
-    const backup = makeBackup(dataset ?? null, history ?? readWatchHistory());
+    const backup = makeBackup(dataset ?? null, history);
     const json = JSON.stringify(backup, null, 2) + '\n';
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);

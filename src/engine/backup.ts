@@ -3,11 +3,16 @@ import type { DateEntry, DatesDataset } from './types';
 
 export const BACKUP_KIND = 'film-for-the-day-backup';
 
+export interface BackupHistory extends WatchHistory {
+  /** Added to version 1 backups after the original format shipped. */
+  hiddenFilms?: Record<string, string>;
+}
+
 interface Backup {
   kind: typeof BACKUP_KIND;
   version: 1;
   list: DatesDataset | null;
-  history: WatchHistory;
+  history: BackupHistory;
 }
 
 /** Legacy date backups may include the old hidden flag on individual entries. */
@@ -25,7 +30,7 @@ export function cleanBackupDataset(dataset: DatesDataset): DatesDataset {
   return { meta, titles };
 }
 
-export function makeBackup(dataset: DatesDataset | null, history: WatchHistory): Backup {
+export function makeBackup(dataset: DatesDataset | null, history: BackupHistory): Backup {
   return {
     kind: BACKUP_KIND,
     version: 1,
@@ -36,6 +41,15 @@ export function makeBackup(dataset: DatesDataset | null, history: WatchHistory):
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+}
+
+function parseFilmTitles(value: Record<string, unknown>, error: string): Record<string, string> {
+  const films: Record<string, string> = Object.create(null);
+  for (const [id, title] of Object.entries(value)) {
+    if (!/^tt\d+$/.test(id) || typeof title !== 'string') throw new Error(error);
+    films[id] = title;
+  }
+  return films;
 }
 
 export function parseBackup(value: unknown): Backup {
@@ -63,15 +77,13 @@ export function parseBackup(value: unknown): Backup {
   if (!isRecord(history) || !isRecord(history.seenFilms) || !isRecord(history.watchedDays)) {
     throw new Error('The backup contains invalid viewing history.');
   }
-  const seenFilms: WatchHistory['seenFilms'] = Object.create(null);
+  const hidden = history.hiddenFilms;
+  const hiddenError = 'The backup contains invalid hidden films.';
+  if (hidden !== undefined && !isRecord(hidden)) throw new Error(hiddenError);
+
+  const seenFilms = parseFilmTitles(history.seenFilms, 'The backup contains an invalid seen film.');
   const watchedDays: WatchHistory['watchedDays'] = Object.create(null);
   const watchedIds = new Set<string>();
-  for (const [id, title] of Object.entries(history.seenFilms)) {
-    if (!/^tt\d+$/.test(id) || typeof title !== 'string') {
-      throw new Error('The backup contains an invalid seen film.');
-    }
-    seenFilms[id] = title;
-  }
   for (const [date, candidate] of Object.entries(history.watchedDays)) {
     if (!isRecord(candidate)) throw new Error('The backup contains an invalid watched day.');
     const pick = candidate.pick as { film?: { id?: string } } | undefined;
@@ -90,6 +102,10 @@ export function parseBackup(value: unknown): Backup {
     kind: BACKUP_KIND,
     version: 1,
     list: list as DatesDataset | null,
-    history: { seenFilms, watchedDays },
+    history: {
+      seenFilms,
+      watchedDays,
+      ...(hidden && { hiddenFilms: parseFilmTitles(hidden, hiddenError) }),
+    },
   };
 }

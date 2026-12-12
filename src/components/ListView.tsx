@@ -2,6 +2,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ListsPanel } from './ListsPanel';
 import { DownloadBackup } from './DownloadBackup';
 import { indexFilmSearch, searchFilms } from '../filmSearch';
+import type { BackupHistory } from '../engine/backup';
 import { creditByline } from '../engine/credits';
 import { localTitle, type HomeRegion } from '../engine/region';
 import { COLLECTION_NAME, YOUR_LIST_LABEL, type StoredList } from '../engine/storage';
@@ -20,7 +21,7 @@ interface ListViewProps {
   feedback?: Record<string, SuggestionFeedback>;
   onRemoveFeedback?: (id: string) => void;
   watchedDays?: WatchHistory['watchedDays'];
-  onHistoryRestored?: () => void;
+  onHistoryRestored?: (history: BackupHistory) => void;
   onMarkUnseen: (id: string) => void;
   homeRegion: HomeRegion;
   includeCollection: boolean;
@@ -107,7 +108,6 @@ export const ListView: React.FC<ListViewProps> = ({
   const [sort, setSort] = useState<FilmSort>(readFilmSort);
   const narrowSearch = useNarrowSearch();
   const searchRef = useRef<HTMLInputElement>(null);
-  const history = { seenFilms, watchedDays: watchedDays ?? {} };
 
   const sortedTitles = useMemo(
     () => (sort === 'title' ? [...titles].sort(byTitle) : titles),
@@ -123,6 +123,11 @@ export const ListView: React.FC<ListViewProps> = ({
   };
 
   const hiddenFilms = Object.entries(feedback).filter(([, entry]) => entry.choice === 'dismissed');
+  const history = {
+    seenFilms,
+    watchedDays: watchedDays ?? {},
+    hiddenFilms: Object.fromEntries(hiddenFilms.map(([id, { title }]) => [id, title])),
+  };
   const seenCount = Object.keys(seenFilms).length;
 
   const tabs: Array<{ id: ListTab; label: string }> = [
@@ -332,6 +337,7 @@ export const ListView: React.FC<ListViewProps> = ({
               <p className="section-lede">
                 Hidden films stay out of your picks until you unhide them.
               </p>
+              {list.isBuiltin && <DownloadBackup history={history} />}
               <ul className="title-rows">
                 {hiddenFilms.map(([id, { title }], index) => (
                   <li key={id} className="seen-film-row">
@@ -353,13 +359,14 @@ export const ListView: React.FC<ListViewProps> = ({
       </div>
 
       <div {...panelProps('seen')} tabIndex={0}>
-        {visible &&
-          tab === 'seen' &&
-          (seenCount === 0 ? (
-            <p className="section-lede">You haven’t marked any films as watched.</p>
-          ) : (
-            <>
-              {list.isBuiltin && <DownloadBackup history={history} />}
+        {visible && tab === 'seen' && (
+          <>
+            {list.isBuiltin && (seenCount > 0 || hiddenFilms.length > 0) && (
+              <DownloadBackup history={history} />
+            )}
+            {seenCount === 0 ? (
+              <p className="section-lede">You haven’t marked any films as watched.</p>
+            ) : (
               <ul className="title-rows">
                 {Object.entries(seenFilms).map(([id, title], index) => (
                   <li key={id} className="seen-film-row">
@@ -378,8 +385,9 @@ export const ListView: React.FC<ListViewProps> = ({
                   </li>
                 ))}
               </ul>
-            </>
-          ))}
+            )}
+          </>
+        )}
       </div>
 
       <div {...panelProps('lists')} tabIndex={0}>

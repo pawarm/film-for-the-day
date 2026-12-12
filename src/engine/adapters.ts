@@ -1,5 +1,4 @@
-import { BACKUP_KIND, cleanBackupDataset, parseBackup } from './backup';
-import type { WatchHistory } from '../watchHistory';
+import { BACKUP_KIND, cleanBackupDataset, parseBackup, type BackupHistory } from './backup';
 import { parseRuntimeSeconds } from './runtime';
 import { withoutSeries } from './titleTypes';
 import type { DatesDataset, ImportedTitle } from './types';
@@ -14,7 +13,7 @@ export interface ParsedImport {
   kind: ImportFormat;
   titles: ImportedTitle[];
   prebuiltDataset?: DatesDataset;
-  watchHistory?: WatchHistory;
+  backupHistory?: BackupHistory;
   /** TV series, miniseries and episodes left out because the import named their type. */
   skippedSeries: number;
   /**
@@ -405,7 +404,7 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
     const parsed = JSON.parse(raw.replace(/^\ufeff/, '').trim());
     const backup = parsed?.kind === BACKUP_KIND ? parseBackup(parsed) : null;
     if (backup && !backup.list)
-      return { kind, titles: [], dropped: [], watchHistory: backup.history };
+      return { kind, titles: [], dropped: [], backupHistory: backup.history };
     const legacy: DatesDataset = Array.isArray(parsed)
       ? {
           meta: {
@@ -438,7 +437,7 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
       titles,
       prebuiltDataset: dataset,
       dropped: [],
-      ...(backup ? { watchHistory: backup.history } : {}),
+      ...(backup ? { backupHistory: backup.history } : {}),
     };
   }
   if (kind === 'titles_json') {

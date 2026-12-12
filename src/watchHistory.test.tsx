@@ -1,8 +1,15 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
+import { BACKUP_KIND, parseBackup } from './engine/backup';
 import { collect } from './engine/pick';
-import { mergeWatchHistory, readPref, readWatchHistory, writePref } from './prefs';
+import {
+  mergeBackupHistory,
+  readPref,
+  readSuggestionFeedback,
+  readWatchHistory,
+  writePref,
+} from './prefs';
 import { useSeenFilms } from './useSeenFilms';
 import { parseWatchedDay, type WatchedDay } from './watchHistory';
 
@@ -43,7 +50,7 @@ describe('completed screenings', () => {
     const older = screening('tt0113277', 'Heat', 10);
     const newer = screening('tt0113277', 'Heat', 20);
     writePref('seenFilm.tt0113277', JSON.stringify(newer));
-    const rollback = mergeWatchHistory({
+    const rollback = mergeBackupHistory({
       seenFilms: { tt0113277: 'Heat', tt0110912: 'Pulp Fiction' },
       watchedDays: { [older.date]: older },
     });
@@ -62,7 +69,7 @@ describe('completed screenings', () => {
       setItem.call(this, key, value);
     });
     expect(() =>
-      mergeWatchHistory({
+      mergeBackupHistory({
         seenFilms: { tt0113277: 'Heat', tt0110912: 'Pulp Fiction' },
         watchedDays: {},
       })
@@ -177,5 +184,61 @@ describe('completed screenings', () => {
     expect(
       parseWatchedDay(JSON.stringify({ kind: 'watched-day', version: 1 }), 'tt0113277')
     ).toBeNull();
+  });
+});
+
+describe('hidden films in backups', () => {
+  it('adds hidden films and keeps existing local feedback for the same film', () => {
+    const local = { title: 'Heat', choice: 'liked' };
+    writePref('suggestionFeedback.tt0113277', JSON.stringify(local));
+    const rollback = mergeBackupHistory({
+      seenFilms: {},
+      watchedDays: {},
+      hiddenFilms: { tt0113277: 'Heat', tt0074958: 'Network' },
+    });
+    expect(readSuggestionFeedback()).toEqual({
+      tt0113277: local,
+      tt0074958: { title: 'Network', choice: 'dismissed' },
+    });
+    rollback();
+    expect(readSuggestionFeedback()).toEqual({ tt0113277: local });
+  });
+
+  it('rolls back watched and hidden films together if a hidden film cannot be saved', () => {
+    const setItem = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (key.endsWith('suggestionFeedback.tt0133093')) throw new Error('quota');
+      setItem.call(this, key, value);
+    });
+    expect(() =>
+      mergeBackupHistory({
+        seenFilms: { tt0113277: 'Heat' },
+        watchedDays: {},
+        hiddenFilms: { tt0074958: 'Network', tt0133093: 'The Matrix' },
+      })
+    ).toThrow('Backup history could not be saved.');
+    expect(readWatchHistory().seenFilms).toEqual({});
+    expect(readSuggestionFeedback()).toEqual({});
+  });
+
+  it('restores a version 1 backup created before hidden films were included', () => {
+    const history = { seenFilms: { tt0113277: 'Heat' }, watchedDays: {} };
+    const backup = parseBackup({ kind: BACKUP_KIND, version: 1, list: null, history });
+    const network = { title: 'Network', choice: 'dismissed' };
+    writePref('suggestionFeedback.tt0074958', JSON.stringify(network));
+    mergeBackupHistory(backup.history);
+    expect(readWatchHistory()).toEqual(history);
+    expect(readSuggestionFeedback()).toEqual({ tt0074958: network });
+  });
+
+  it('rejects invalid hidden film entries in a backup', () => {
+    expect(() =>
+      parseBackup({
+        kind: BACKUP_KIND,
+        version: 1,
+        list: null,
+        history: { seenFilms: {}, watchedDays: {}, hiddenFilms: { invalid: 'Network' } },
+      })
+    ).toThrow('invalid hidden films');
   });
 });

@@ -2,8 +2,8 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { isDatesBackup, parseContent } from '../engine/adapters';
 import { buildDatasetInBrowser } from '../engine/build';
 import { MONTHS, parseIsoDateString } from '../engine/calendar';
-import { mergeWatchHistory } from '../prefs';
-import type { WatchHistory } from '../watchHistory';
+import type { BackupHistory } from '../engine/backup';
+import { mergeBackupHistory } from '../prefs';
 import { countHomePremieres, regionLabel, type HomeRegion } from '../engine/region';
 import {
   clearYourList,
@@ -197,8 +197,8 @@ export const BuildSummaryNote: React.FC<{
 interface ListsPanelProps {
   /** Your list, or the collection until you build one. */
   list: StoredList;
-  history?: WatchHistory;
-  onHistoryRestored?: () => void;
+  history: BackupHistory;
+  onHistoryRestored?: (history: BackupHistory) => void;
   homeRegion: HomeRegion;
   includeCollection: boolean;
   onIncludeCollectionChange: (enabled: boolean) => void;
@@ -330,7 +330,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
       return;
     }
 
-    if (parsed.titles.length === 0 && !parsed.prebuiltDataset && !parsed.watchHistory) {
+    if (parsed.titles.length === 0 && !parsed.prebuiltDataset && !parsed.backupHistory) {
       setErrorMsg(
         parsed.skippedSeries > 0
           ? 'Everything in there is a TV series. Only films can be added.'
@@ -343,7 +343,8 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
     writing.current = true;
     setBusy('new');
     setProgress(null);
-    const controller = parsed.prebuiltDataset || parsed.watchHistory ? null : new AbortController();
+    const controller =
+      parsed.prebuiltDataset || parsed.backupHistory ? null : new AbortController();
     abortRef.current = controller;
 
     try {
@@ -364,18 +365,18 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             updatedAt: new Date().toISOString().slice(0, 10),
           },
           await readYourListRevision(),
-          parsed.watchHistory
+          parsed.backupHistory
         );
-        if (parsed.watchHistory) onHistoryRestored?.();
+        if (parsed.backupHistory) onHistoryRestored?.(parsed.backupHistory);
         clearImportDraft();
         setShowReplace(false);
         await onListBuilt(true);
         return;
       }
 
-      if (parsed.watchHistory) {
-        mergeWatchHistory(parsed.watchHistory);
-        onHistoryRestored?.();
+      if (parsed.backupHistory) {
+        mergeBackupHistory(parsed.backupHistory);
+        onHistoryRestored?.(parsed.backupHistory);
         clearImportDraft();
         setShowReplace(false);
         onShowCard();
@@ -451,7 +452,9 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
               ? 'Your list changed in another tab. The newer list is safe. Review it before trying again.'
               : err instanceof WikidataRequestError
                 ? 'Couldn’t reach Wikidata. Your current list is safe. You can try again with the same import.'
-                : 'Couldn’t save the list. Try again with the same import.',
+                : parsed.backupHistory
+                  ? 'Couldn’t restore the backup. Try again with the same import.'
+                  : 'Couldn’t save the list. Try again with the same import.',
         });
         if (err instanceof ListChangedError) await onListChanged();
       }
@@ -702,7 +705,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             Choose a backup file
           </button>
           <p id="import-backup-hint" className="field-note">
-            A JSON backup can restore your list and add viewing history.
+            A JSON backup can restore your list and add watched and hidden films.
           </p>
           <details className="field-note">
             <summary>Older backups</summary>
@@ -726,7 +729,7 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
 
 const YourListSection: React.FC<{
   list: StoredList;
-  history?: WatchHistory;
+  history: BackupHistory;
   homeRegion: HomeRegion;
   isBuilding: boolean;
   rebuilding: boolean;

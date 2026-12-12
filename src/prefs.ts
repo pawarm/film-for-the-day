@@ -1,3 +1,4 @@
+import type { BackupHistory } from './engine/backup';
 import { parseWatchedDay, type WatchHistory } from './watchHistory';
 
 /**
@@ -113,15 +114,22 @@ export function readSeenFilms(): Record<string, string> {
   return readWatchHistory().seenFilms;
 }
 
-/** Restore adds viewing history and keeps newer screenings for films already present. */
-export function mergeWatchHistory(history: WatchHistory): () => void {
-  const changes = new Map<string, { before: string | null; after: string }>();
+/** Restore adds history, keeping newer screenings and existing local feedback. */
+export function mergeBackupHistory(history: BackupHistory): () => void {
+  const changes = new Map<PrefKey, { before: string | null; after: string }>();
   const watched = new Map(Object.values(history.watchedDays).map((day) => [day.pick.film.id, day]));
   const rollback = () => {
-    for (const [id, { before, after }] of changes) {
-      const key = `seenFilm.${id}` as const;
+    for (const [key, { before, after }] of changes) {
       if (readPref(key) === after) writePref(key, before);
     }
+  };
+  const save = (key: PrefKey, before: string | null, after: string) => {
+    if (after === before) return;
+    if (!writePref(key, after)) {
+      rollback();
+      throw new Error('Backup history could not be saved.');
+    }
+    changes.set(key, { before, after });
   };
   for (const [id, title] of Object.entries(history.seenFilms)) {
     const key = `seenFilm.${id}` as const;
@@ -132,12 +140,12 @@ export function mergeWatchHistory(history: WatchHistory): () => void {
       incoming && (!saved || incoming.watchedAt > saved.watchedAt)
         ? JSON.stringify(incoming)
         : (before ?? title);
-    if (after === before) continue;
-    if (!writePref(key, after)) {
-      rollback();
-      throw new Error('Viewing history could not be saved.');
-    }
-    changes.set(id, { before, after });
+    save(key, before, after);
+  }
+  for (const [id, title] of Object.entries(history.hiddenFilms ?? {})) {
+    const key = `suggestionFeedback.${id}` as const;
+    if (readPref(key) !== null) continue;
+    save(key, null, JSON.stringify({ title, choice: 'dismissed' } satisfies SuggestionFeedback));
   }
   return rollback;
 }

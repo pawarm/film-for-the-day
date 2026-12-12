@@ -17,6 +17,7 @@ import { TicketCountdown } from './components/TicketCountdown';
 import { CardSkeleton, CollectionLoadError, TitleCard } from './components/TitleCard';
 import { Settings } from './components/Settings';
 import { Topbar } from './components/Topbar';
+import type { BackupHistory } from './engine/backup';
 import {
   addDays,
   type CalDate,
@@ -102,7 +103,14 @@ export const App: React.FC = () => {
   };
   const { seenFilms, watchedDays, refreshHistory, markSeen, markUnseen, finishDay } =
     useSeenFilms();
-  const { feedback, setFilmFeedback } = useSuggestionFeedback();
+  const { feedback, setFilmFeedback, refreshFeedback } = useSuggestionFeedback();
+  const refreshBackupHistory = useCallback(
+    (history: BackupHistory) => {
+      if (Object.keys(history.seenFilms).length) refreshHistory();
+      if (Object.keys(history.hiddenFilms ?? {}).length) refreshFeedback();
+    },
+    [refreshHistory, refreshFeedback]
+  );
   const excludedFilms = useMemo(() => {
     const excluded = Object.assign(Object.create(null), seenFilms);
     for (const [id, entry] of Object.entries(feedback)) {
@@ -909,7 +917,7 @@ export const App: React.FC = () => {
             feedback={feedback}
             onRemoveFeedback={(id) => setFilmFeedback(id, null)}
             watchedDays={watchedDays}
-            onHistoryRestored={refreshHistory}
+            onHistoryRestored={refreshBackupHistory}
             onMarkUnseen={markUnseen}
             includeCollection={includeCollection}
             onIncludeCollectionChange={changeIncludeCollection}

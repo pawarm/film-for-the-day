@@ -62,6 +62,7 @@ function renderPanel(
 ) {
   const props = {
     list,
+    history: { seenFilms: {}, watchedDays: {} },
     includeCollection: true,
     onIncludeCollectionChange: vi.fn(),
     homeRegion: 'PL' as const,

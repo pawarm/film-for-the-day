@@ -137,11 +137,15 @@ test.describe('Your list', () => {
     expect((await downloadPromise).suggestedFilename()).toBe('film-for-the-day-backup.json');
   });
 
-  test('one backup restores the list, seen films and watched days in another browser', async ({
+  test('one backup restores the list, watched days and hidden films in another browser', async ({
     page,
     browser,
     baseURL,
   }) => {
+    await openCard(page, `?date=${SAMPLE.stAndrew}`);
+    const hiddenTitle = await page.locator('.card-title').innerText();
+    await page.getByRole('button', { name: 'Hide', exact: true }).click();
+    await expect(page.getByRole('button', { name: `Undo hiding ${hiddenTitle}` })).toBeVisible();
     await openCard(page, `?date=${SAMPLE.networkDate}`);
     await importSparseList(page);
     await openCard(page, `?date=${SAMPLE.networkDate}`);
@@ -182,6 +186,8 @@ test.describe('Your list', () => {
       await expect(
         other.getByRole('button', { name: SPARSE.neighbor.title, exact: true })
       ).toBeVisible();
+      await other.getByRole('tab', { name: 'Hidden (1)', exact: true }).click();
+      await expect(other.getByRole('button', { name: `Unhide ${hiddenTitle}` })).toBeVisible();
     } finally {
       await other.close();
     }
