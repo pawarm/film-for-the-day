@@ -87,24 +87,33 @@ test.describe('Card', () => {
     }
   });
 
-  const themedDays: Array<{ date: string; film: string | RegExp; id: string }> = [
-    { date: SAMPLE.christmasEve, film: "It's a Wonderful Life", id: 'tt0038650' },
-    { date: '2026-10-31', film: 'The Batman', id: 'tt1877830' },
-    { date: '2026-05-04', film: /Star Wars/, id: 'tt0076759' },
-    { date: '2026-02-02', film: 'Groundhog Day', id: 'tt0107048' },
-    { date: '2026-03-14', film: 'Pi', id: 'tt0138704' },
-    { date: '2026-11-11', film: '1917', id: 'tt8579674' },
-    { date: SAMPLE.thanksgiving, film: 'Prisoners', id: 'tt1392214' },
+  // The schedule's own picks, not a shared link: a `film=` query would pin the film.
+  // `hides` counts the picks ahead of the themed film on that day.
+  const themedDays: Array<{ date: string; film: string | RegExp; hides?: number }> = [
+    { date: SAMPLE.christmasEve, film: 'How the Grinch Stole Christmas' },
+    { date: SAMPLE.christmasEve, film: "It's a Wonderful Life", hides: 1 },
+    { date: '2026-10-31', film: 'The Batman' },
+    { date: '2026-05-04', film: /Star Wars/ },
+    { date: '2026-02-02', film: 'Groundhog Day' },
+    { date: '2026-03-14', film: 'Pi' },
+    { date: '2026-11-11', film: '1917', hides: 1 },
+    { date: SAMPLE.thanksgiving, film: 'Prisoners' },
   ];
 
-  for (const { date, film, id } of themedDays) {
-    test(`C13 themed day ${date} names ${typeof film === 'string' ? film : film.source}`, async ({
+  for (const { date, film, hides = 0 } of themedDays) {
+    const name = typeof film === 'string' ? film : film.source;
+    test(`C13 themed day ${date} picks ${name}${hides ? ` after ${hides}` : ''}`, async ({
       page,
     }) => {
       await page.clock.setFixedTime(new Date(2027, 0, 1, 12));
-
-      await openCard(page, `?date=${date}&film=${id}`);
-      await expect(page.getByRole('heading', { level: 1 })).toContainText(film);
+      await openCard(page, `?date=${date}`);
+      const heading = page.getByRole('heading', { level: 1 });
+      for (let i = 0; i < hides; i++) {
+        const shown = await heading.innerText();
+        await page.getByRole('button', { name: 'Hide', exact: true }).click();
+        await expect(heading).not.toHaveText(shown);
+      }
+      await expect(heading).toContainText(film);
     });
   }
 });

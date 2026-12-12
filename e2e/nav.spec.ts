@@ -143,6 +143,31 @@ test.describe('Navigation', () => {
       await expect(page).not.toHaveURL(/[?&](date|film)=/);
     });
 
+    test('the first year of the archive starts on 1 January 2026', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2026, 11, 12, 12));
+      await openCard(page, '?date=2026-01-01');
+      await expect(page.getByRole('button', { name: 'Previous day' })).toBeDisabled();
+      await expect(page.locator('.day-strip button').first()).toHaveAttribute(
+        'aria-current',
+        'date'
+      );
+
+      await page.keyboard.press('ArrowLeft');
+      await swipeCard(page, 80);
+      await expect(page).toHaveURL(/date=2026-01-01/);
+
+      await dateButton(page).click();
+      await expect(page.getByRole('grid', { name: 'January 2026' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Previous month' })).toBeDisabled();
+      const lastUnavailableDay = page.locator('[data-iso="2025-12-31"]');
+      await expect(lastUnavailableDay).toBeDisabled();
+      await page.keyboard.press('Escape');
+
+      await page.goto('/?date=2025-12-31');
+      await expect(dateButton(page)).toContainText(shortDateLabel('2026-12-12'));
+      await expect(page).not.toHaveURL(/[?&](date|film)=/);
+    });
+
     test('N13 a vertical flick does not hide details', async ({ page }) => {
       await openCard(page);
       await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
