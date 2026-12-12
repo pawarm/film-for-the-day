@@ -5,6 +5,7 @@ import { creditByline } from '../engine/credits';
 import { cardLinks } from '../engine/links';
 import { nearDayTag, reasonSentence, typeLabel, WILDCARD_REASON } from '../engine/wording';
 import { localTitle, type HomeRegion } from '../engine/region';
+import { formatRuntime } from '../engine/runtime';
 import type { PickResult, ScoredReason } from '../engine/types';
 import { cardFacts, closestShown, factKey, leadOf } from '../cardContent';
 import { filmTransitionName } from '../viewTransition';
@@ -315,6 +316,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     localTitle(lead.film.title, lead.film.title_pl, homeRegion),
     lead.film.year ? String(lead.film.year) : null,
     creditByline(lead.film.directors),
+    formatRuntime(lead.film.runtime_seconds),
     lead.film.type && lead.film.type !== 'movie' ? typeLabel(lead.film.type) : null,
   ].filter((part): part is string => Boolean(part));
 

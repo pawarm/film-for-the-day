@@ -8,6 +8,7 @@ import {
   loadReleaseOverrides,
   RELEASE_KINDS,
 } from './releases';
+import { parseRuntimeSeconds } from './runtime';
 import { SharedCache } from './storage';
 import { autoStoryDates, loadStoryOverrides } from './stories';
 import { loadDefaultCalendar, themedDatesFor } from './themed';
@@ -121,6 +122,7 @@ export function buildOneRecord(
 
   const finalDates = applyReleaseOverrides(t.id, dates, relOv);
   const plot = t.plot?.trim();
+  const runtime = parseRuntimeSeconds(t.runtime_seconds);
 
   return {
     title: resolvedTitle,
@@ -128,6 +130,7 @@ export function buildOneRecord(
     title_pl: titlePl,
     original_title: hasPlaceholderTitle ? resolvedTitle : t.original_title || resolvedTitle,
     year: resolvedYear,
+    ...(runtime === null ? {} : { runtime_seconds: runtime }),
     id: t.id,
     type: t.type || 'movie',
     imdb_rating: t.imdb_rating ?? film.imdb_rating ?? null,

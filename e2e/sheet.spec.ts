@@ -16,6 +16,7 @@ test.describe('Film sheet', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toHaveAttribute('aria-modal', 'true');
     await expect(dialog.getByRole('definition').filter({ hasText: 'Sidney Lumet' })).toBeVisible();
+    await expect(dialog.getByRole('definition').filter({ hasText: '2h 1m' })).toBeVisible();
     await expect(
       dialog.getByRole('link', { name: 'IMDb', exact: true }).locator('img.service-logo')
     ).toBeVisible();

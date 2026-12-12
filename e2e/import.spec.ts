@@ -35,6 +35,30 @@ test.describe('Your list', () => {
     await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
   });
 
+  test('an IMDb export keeps its film running time after a reload', async ({ page }) => {
+    await page.addInitScript(() => {
+      const fetch = window.fetch.bind(window);
+      window.fetch = (input, init) =>
+        input === 'https://query.wikidata.org/sparql'
+          ? Promise.resolve(Response.json({ results: { bindings: [] } }))
+          : fetch(input, init);
+    });
+    await openCard(page);
+    await openYourList(page);
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'imdb-list.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(
+        'Const,Title,Year,Runtime (mins),Release Date\ntt0212345,Runtime Test Film,2000,97,2000-11-27\n'
+      ),
+    });
+    await page.getByRole('button', { name: 'Build list' }).click();
+    await expect(page.getByRole('heading', { name: 'Runtime Test Film' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Runtime Test Film' })).toBeVisible();
+    await expect(page.locator('.card-meta')).toContainText('1h 37m');
+  });
+
   test('a viewing history backup lives in Watched when there is no personal list', async ({
     page,
   }) => {
@@ -417,9 +441,9 @@ test.describe('Your list', () => {
     await page2.getByRole('tab', { name: /^Films/ }).click();
     await page2.getByLabel('Search films').fill('Network');
     await filmRow(page2, 'Network').click();
-    await expect(
-      page2.getByRole('dialog', { name: /Network/ }).getByText('Sidney Lumet')
-    ).toBeVisible();
+    const dialog = page2.getByRole('dialog', { name: /Network/ });
+    await expect(dialog.getByText('Sidney Lumet')).toBeVisible();
+    await expect(dialog.getByRole('definition').filter({ hasText: '2h 1m' })).toBeVisible();
     await context.close();
   });
 });

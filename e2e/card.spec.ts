@@ -9,6 +9,7 @@ test.describe('Card', () => {
     await expect(page.locator('.card-reason')).toContainText(/50 years/);
     await expect(page.locator('.card-meta')).toContainText('1976');
     await expect(page.locator('.card-meta')).toContainText('Sidney Lumet');
+    await expect(page.locator('.card-meta')).toContainText('2h 1m');
     await expect(page.locator('.card-premise')).toContainText('anchorman');
 
     const imdb = page.getByRole('link', { name: /IMDb/ });

@@ -125,6 +125,7 @@ export interface TitleRecord {
   title_pl?: string | null;
   original_title?: string | null;
   year?: number | null;
+  runtime_seconds?: number | null;
   id: string;
   type?: string | null;
   imdb_rating?: number | null;

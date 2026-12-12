@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { uniqueNames } from '../engine/credits';
 import { filmLinks } from '../engine/links';
 import { isReleaseKind, localTitle, type HomeRegion } from '../engine/region';
+import { formatRuntime } from '../engine/runtime';
 import type { TitleRecord } from '../engine/types';
 import { filmDetailText } from '../interfaceText';
 import { FilmExternalLink } from './FilmExternalLink';
@@ -99,6 +100,7 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   if (!displayedFilm) return null;
   const { film, region: homeRegion } = displayedFilm;
   const localized = localTitle(film.title, film.title_pl, homeRegion);
+  const runtime = formatRuntime(film.runtime_seconds);
   const releaseYears = film.dates.flatMap(({ kind, year }) =>
     isReleaseKind(kind) && year ? [year] : []
   );
@@ -149,6 +151,12 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
           </h2>
           {localized && <p className="sheet-local">{localized}</p>}
           <dl className="sheet-credits">
+            {runtime && (
+              <div>
+                <dt>Running time</dt>
+                <dd>{runtime}</dd>
+              </div>
+            )}
             {credits.map(([label, names]) =>
               names && names.length > 0 ? (
                 <div key={label}>

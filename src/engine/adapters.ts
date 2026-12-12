@@ -1,5 +1,6 @@
 import { BACKUP_KIND, cleanBackupDataset, parseBackup } from './backup';
 import type { WatchHistory } from '../watchHistory';
+import { parseRuntimeSeconds } from './runtime';
 import { withoutSeries } from './titleTypes';
 import type { DatesDataset, ImportedTitle } from './types';
 
@@ -285,7 +286,7 @@ function parseImdbCsv(text: string): { titles: ImportedTitle[]; dropped: string[
       cast: [],
       writers: [],
       composers: [],
-      runtime_seconds: null,
+      runtime_seconds: parseRuntimeSeconds(Number(row['Runtime (mins)']) * 60),
       source: 'imdb_csv',
     });
   }
@@ -423,6 +424,7 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
       original_title: t.original_title || t.title,
       type: t.type || 'movie',
       year: t.year ?? null,
+      runtime_seconds: parseRuntimeSeconds(t.runtime_seconds),
       imdb_rating: t.imdb_rating ?? null,
       genres: t.genres || [],
       directors: (t.directors || []).map((name) => ({ name })),
@@ -449,6 +451,7 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
       original_title: String(t.original_title || t.title || t.name || ''),
       type: typeof t.type === 'string' ? t.type : 'movie',
       year: typeof t.year === 'number' ? t.year : parseYear(String(t.year || '')),
+      runtime_seconds: parseRuntimeSeconds(t.runtime_seconds),
       imdb_rating: typeof t.imdb_rating === 'number' ? t.imdb_rating : null,
       genres: Array.isArray(t.genres) ? (t.genres as string[]) : [],
       directors: Array.isArray(t.directors)
