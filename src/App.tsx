@@ -28,15 +28,10 @@ import {
   oldestBrowseDate,
   todayCalDate,
 } from './engine/calendar';
-import { createSchedule, schedulePicks } from './engine/schedule';
-import { collectionScheduleFilms } from './engine/collectionSchedule';
-import { rememberedPicks } from './rememberedPicks';
-import { withCurrentCalendarNames } from './engine/themed';
 import { readHomeRegion, regionLabel, writeHomeRegion, type HomeRegion } from './engine/region';
 import { COLLECTION_NAME, YOUR_LIST_LABEL } from './engine/storage';
 import { leadOf } from './cardContent';
 import { cardMode } from './cardMode';
-import { withoutSeries } from './engine/titleTypes';
 import { isHomeScreenApp, parseBootSearch, replaceShareSearch, ticketSearch } from './urlState';
 import { withViewTransition } from './viewTransition';
 import { useYourList } from './useYourList';
@@ -44,6 +39,7 @@ import { readPref, writePref, type SuggestionFeedback } from './prefs';
 import { useSeenFilms } from './useSeenFilms';
 import { useSuggestionFeedback } from './useSuggestionFeedback';
 import { useDailyReveal, type OpenedFilm } from './useDailyReveal';
+import { useRecommendations } from './useRecommendations';
 import { useWelcomeProgress } from './useWelcomeProgress';
 import { useViewHistory } from './useViewHistory';
 import { sharedFilmPicks } from './sharedFilm';
@@ -111,13 +107,6 @@ export const App: React.FC = () => {
     },
     [refreshHistory, refreshFeedback]
   );
-  const excludedFilms = useMemo(() => {
-    const excluded = Object.assign(Object.create(null), seenFilms);
-    for (const [id, entry] of Object.entries(feedback)) {
-      if (entry.choice === 'dismissed') excluded[id] = entry.title;
-    }
-    return excluded;
-  }, [seenFilms, feedback]);
   const [lastDismissed, setLastDismissed] = useState<{
     id: string;
     title: string;
@@ -211,17 +200,22 @@ export const App: React.FC = () => {
     setVisitingTicket(false);
   }, []);
 
-  // Films only: lists built before series were left out may still hold some.
-  const titles = useMemo(() => {
-    const films = activeList.dataset?.titles || [];
-    return activeList.isBuiltin
-      ? collectionScheduleFilms(films, homeRegion)
-      : withCurrentCalendarNames(withoutSeries(films).films);
-  }, [activeList, homeRegion]);
-  const collectionTitles = useMemo(
-    () => collectionScheduleFilms(collection?.dataset?.titles ?? [], homeRegion),
-    [collection, homeRegion]
-  );
+  const {
+    titles,
+    collectionTitles,
+    excludedFilms,
+    ownSchedule,
+    ticketSchedule,
+    getRecommendations,
+  } = useRecommendations({
+    activeList,
+    collection,
+    includeCollection,
+    homeRegion,
+    sharedTicketHome,
+    seenFilms,
+    feedback,
+  });
   const inspectedLibraryFilm =
     view === 'list' && inspectedId
       ? (titles.find((film) => film.id === inspectedId) ??
@@ -230,52 +224,6 @@ export const App: React.FC = () => {
           ? { id: inspectedId, title: seenFilms[inspectedId], dates: [] }
           : null))
       : null;
-  // Picks from the build (the collection) or kept from an earlier visit (your list)
-  // spare a page building every year since 2026.
-  const ownSchedule = useMemo(() => {
-    if (activeList.isBuiltin || !titles.length) {
-      return createSchedule(titles, homeRegion, activeList.schedulePicks?.[homeRegion]);
-    }
-    const { known, remember } = rememberedPicks(titles, homeRegion);
-    return createSchedule(titles, homeRegion, known, remember);
-  }, [titles, homeRegion, activeList.isBuiltin, activeList.schedulePicks]);
-  const collectionSchedule = useMemo(
-    () => createSchedule(collectionTitles, homeRegion, collection?.schedulePicks?.[homeRegion]),
-    [collectionTitles, homeRegion, collection?.schedulePicks]
-  );
-  const getRecommendations = useCallback(
-    (date: CalDate) => {
-      const key = formatIsoDate(date);
-      const own = ownSchedule(date.year).get(key);
-      const personal = schedulePicks(own, excludedFilms);
-      const mayUseCollection = !activeList.isBuiltin && includeCollection;
-      // The collection fills a gap in the personal list before an undated personal wildcard.
-      const preferCollection =
-        mayUseCollection && (!personal.length || personal[0].kind === 'wildcard');
-      const fallback = preferCollection ? collectionSchedule(date.year).get(key) : undefined;
-      const available = schedulePicks(fallback, excludedFilms);
-      const usingCollection = preferCollection && (!collection || available.length > 0);
-      const picks = usingCollection ? available : personal;
-      const exhausted = !picks.length && Boolean(own?.pick || fallback?.pick);
-      const dismissedPicks =
-        exhausted &&
-        [own, fallback].some((day) =>
-          [day?.pick, ...(day?.candidates ?? [])].some(
-            (pick) => pick && feedback[pick.film.id]?.choice === 'dismissed'
-          )
-        );
-      return { picks, usingCollection, exhausted, dismissedPicks };
-    },
-    [
-      ownSchedule,
-      collectionSchedule,
-      collection,
-      activeList.isBuiltin,
-      includeCollection,
-      excludedFilms,
-      feedback,
-    ]
-  );
   const { picks, usingCollection, exhausted, dismissedPicks } = olderFilmLink
     ? { picks: [], usingCollection: false, exhausted: false, dismissedPicks: [] }
     : getRecommendations(selectedDate);
@@ -283,14 +231,6 @@ export const App: React.FC = () => {
   const recommendationList = usingCollection && collection ? collection : activeList;
   const collectionLead =
     activeList.isBuiltin && !olderFilmLink ? ownSchedule(selectedDate.year).get(iso)?.pick : null;
-  const ticketSchedule = useMemo(() => {
-    if (!sharedTicketHome || sharedTicketHome === homeRegion) return collectionSchedule;
-    return createSchedule(
-      collectionScheduleFilms(collection?.dataset?.titles ?? [], sharedTicketHome),
-      sharedTicketHome,
-      collection?.schedulePicks?.[sharedTicketHome]
-    );
-  }, [sharedTicketHome, homeRegion, collection, collectionSchedule]);
   const ticketPick = sharedTicketHome ? ticketSchedule(selectedDate.year).get(iso)?.pick : null;
 
   const isBootFilm = Boolean(selectedFilm && selectedFilm === bootShare.film && iso === bootIso);
