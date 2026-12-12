@@ -914,46 +914,10 @@
         }
       ]
     },
-    "tt2953050": {
-      "title": "Encanto",
-      "year": 2021,
-      "dates": [
-        {
-          "date": "11-18",
-          "year": 1928,
-          "kind": "thematic",
-          "confidence": "medium",
-          "description": "On 18 November 1928 Steamboat Willie premiered — Mickey Mouse's unofficial birthday, celebrated by Disney.",
-          "source": "curated"
-        }
-      ]
-    },
-    "tt26443597": {
-      "title": "Zootopia 2",
-      "year": 2025,
-      "dates": [
-        {
-          "date": "11-18",
-          "year": 1928,
-          "kind": "thematic",
-          "confidence": "medium",
-          "description": "On 18 November 1928 Steamboat Willie premiered — Mickey Mouse's unofficial birthday, celebrated by Disney.",
-          "source": "curated"
-        }
-      ]
-    },
     "tt1142977": {
       "title": "Frankenweenie",
       "year": 2012,
       "dates": [
-        {
-          "date": "11-18",
-          "year": 1928,
-          "kind": "thematic",
-          "confidence": "medium",
-          "description": "On 18 November 1928 Steamboat Willie premiered — Mickey Mouse's unofficial birthday, celebrated by Disney.",
-          "source": "curated"
-        },
         {
           "date": "10-31",
           "kind": "thematic",
