@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { filmPremise } from '../cardContent';
 import { uniqueNames } from '../engine/credits';
 import { filmLinks } from '../engine/links';
 import { isReleaseKind, localTitle, type HomeRegion } from '../engine/region';
@@ -7,10 +8,16 @@ import type { TitleRecord } from '../engine/types';
 import { filmDetailText } from '../interfaceText';
 import { FilmExternalLink } from './FilmExternalLink';
 
+interface WatchAction {
+  watched: boolean;
+  markWatched: () => void;
+}
+
 interface FilmDetailModalProps {
   film: TitleRecord | null;
   homeRegion: HomeRegion;
   onClose: () => void;
+  watchAction?: WatchAction;
 }
 
 const FOCUSABLE =
@@ -70,14 +77,19 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   film: openFilm,
   homeRegion: openRegion,
   onClose,
+  watchAction,
 }) => {
-  const [lastOpen, setLastOpen] = useState<{ film: TitleRecord; region: HomeRegion } | null>(null);
+  const [lastOpen, setLastOpen] = useState<{
+    film: TitleRecord;
+    region: HomeRegion;
+    watchAction?: WatchAction;
+  } | null>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const dialogRef = useDialogFocus(openFilm !== null, onClose);
 
   useLayoutEffect(() => {
     if (openFilm) {
-      setLastOpen({ film: openFilm, region: openRegion });
+      setLastOpen({ film: openFilm, region: openRegion, watchAction });
       return;
     }
     const backdrop = backdropRef.current;
@@ -94,13 +106,14 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
     });
     fade.onfinish = () => setLastOpen(null);
     return () => fade.cancel();
-  }, [openFilm, openRegion]);
+  }, [openFilm, openRegion, watchAction]);
 
-  const displayedFilm = openFilm ? { film: openFilm, region: openRegion } : lastOpen;
+  const displayedFilm = openFilm ? { film: openFilm, region: openRegion, watchAction } : lastOpen;
   if (!displayedFilm) return null;
-  const { film, region: homeRegion } = displayedFilm;
+  const { film, region: homeRegion, watchAction: displayedWatchAction } = displayedFilm;
   const localized = localTitle(film.title, film.title_pl, homeRegion);
   const runtime = formatRuntime(film.runtime_seconds);
+  const premise = filmPremise(film);
   const releaseYears = film.dates.flatMap(({ kind, year }) =>
     isReleaseKind(kind) && year ? [year] : []
   );
@@ -150,6 +163,19 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
             {film.year ? <span className="sheet-year"> {film.year}</span> : null}
           </h2>
           {localized && <p className="sheet-local">{localized}</p>}
+          {premise && <p className="sheet-premise">{premise}</p>}
+          {displayedWatchAction && (
+            <button
+              type="button"
+              className="btn sheet-watch"
+              aria-disabled={displayedWatchAction.watched || undefined}
+              onClick={displayedWatchAction.watched ? undefined : displayedWatchAction.markWatched}
+            >
+              <span aria-live="polite">
+                {displayedWatchAction.watched ? 'Watched' : 'Mark as watched'}
+              </span>
+            </button>
+          )}
           <dl className="sheet-credits">
             {runtime && (
               <div>

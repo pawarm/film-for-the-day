@@ -96,14 +96,12 @@ export const ListView: React.FC<ListViewProps> = ({
   onInspect,
   onDismissWelcome,
 }) => {
-  const seenTabRef = useRef<HTMLButtonElement>(null);
-  const hiddenTabRef = useRef<HTMLButtonElement>(null);
+  const activeTabRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!visible) return;
-    if (tab === 'seen') seenTabRef.current?.focus({ preventScroll: true });
-    if (tab === 'hidden') hiddenTabRef.current?.focus({ preventScroll: true });
+    if (visible) activeTabRef.current?.focus({ preventScroll: true });
   }, [visible, tab]);
   const tabsId = useId();
+  const headingId = `${tabsId}-heading`;
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<FilmSort>(readFilmSort);
   const narrowSearch = useNarrowSearch();
@@ -187,15 +185,20 @@ export const ListView: React.FC<ListViewProps> = ({
   };
 
   return (
-    <div className="list-page" hidden={!visible}>
+    <main className="list-page" aria-labelledby={visible ? headingId : undefined} hidden={!visible}>
       {/* The tabs come first, so they stay put while the heading under them changes. */}
       <div className="view-head">
+        {visible && (
+          <h1 className="sr-only" id={headingId}>
+            Library
+          </h1>
+        )}
         <div className="view-tabs" role="tablist" aria-label="List view">
           {tabs.map((t, index) => (
             <button
               key={t.id}
               id={tabId(t.id)}
-              ref={t.id === 'seen' ? seenTabRef : t.id === 'hidden' ? hiddenTabRef : undefined}
+              ref={tab === t.id ? activeTabRef : undefined}
               type="button"
               role="tab"
               tabIndex={tab === t.id ? 0 : -1}
@@ -409,6 +412,6 @@ export const ListView: React.FC<ListViewProps> = ({
           onListChanged={onListChanged}
         />
       </div>
-    </div>
+    </main>
   );
 };

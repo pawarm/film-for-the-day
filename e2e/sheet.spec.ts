@@ -17,6 +17,7 @@ test.describe('Film sheet', () => {
     await expect(dialog).toHaveAttribute('aria-modal', 'true');
     await expect(dialog.getByRole('definition').filter({ hasText: 'Sidney Lumet' })).toBeVisible();
     await expect(dialog.getByRole('definition').filter({ hasText: '2h 1m' })).toBeVisible();
+    await expect(dialog.getByText(/anchorman/)).toBeVisible();
     await expect(
       dialog.getByRole('link', { name: 'IMDb', exact: true }).locator('img.service-logo')
     ).toBeVisible();
@@ -26,6 +27,28 @@ test.describe('Film sheet', () => {
     await expect(dialog.getByRole('link', { name: /Filmweb/ })).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Close' })).toBeVisible();
     await expect(dialog.getByRole('heading', { name: /Dates/ })).toHaveCount(0);
+  });
+
+  test('marking a film watched in Library leaves today’s ticket open', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 10, 27, 12));
+    await openCard(page, '');
+    await expect(page.locator('.card-title')).toHaveText('Network');
+    await openFilms(page);
+    await page.getByLabel('Search films').fill('Network');
+    const row = filmRow(page, 'Network');
+    await row.press('Enter');
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Mark as watched' }).press('Enter');
+    const watched = dialog.getByRole('button', { name: 'Watched', exact: true });
+    await expect(watched).toBeDisabled();
+    await expect(watched).toBeFocused();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(row).toContainText('Watched');
+    await expect(page.getByRole('tab', { name: 'Watched (1)', exact: true })).toBeVisible();
+
+    await listButton(page).click();
+    await expect(page.locator('.card-title')).not.toHaveText('Network');
+    await expect(page.getByRole('group', { name: 'Film actions' })).toBeVisible();
   });
 
   test('S07 focus stays in the sheet and Escape restores it', async ({ page }) => {
@@ -60,6 +83,7 @@ test.describe('Film sheet', () => {
     await title.focus();
     await title.press('Enter');
     await expect(dialog.getByText('Sidney Lumet')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Mark as watched' })).toHaveCount(0);
     await expect(dialog.getByRole('heading', { name: /Dates/ })).toHaveCount(0);
     await expect(page).toHaveURL(cardUrl);
 

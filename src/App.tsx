@@ -939,6 +939,14 @@ export const App: React.FC = () => {
         film={inspectedFilm}
         homeRegion={view === 'card' ? displayHome : homeRegion}
         onClose={closeFilmDetails}
+        watchAction={
+          inspectedLibraryFilm
+            ? {
+                watched: Boolean(seenFilms[inspectedLibraryFilm.id]),
+                markWatched: () => markSeen(inspectedLibraryFilm.id, inspectedLibraryFilm.title),
+              }
+            : undefined
+        }
       />
     </div>
   );

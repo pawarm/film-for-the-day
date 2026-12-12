@@ -1209,7 +1209,8 @@ h1.ticket-date,
   color: var(--text-muted);
 }
 
-.card-premise {
+.card-premise,
+.sheet-premise {
   max-width: 58ch;
   margin: 0.65rem 0 0;
   line-height: 1.5;
@@ -1603,12 +1604,13 @@ h1.ticket-date,
   transition: all 0.15s ease;
 }
 
-.btn:hover:not(:disabled) {
+.btn:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--bg-card-hover);
   border-color: var(--border-strong);
 }
 
-.btn:disabled {
+.btn:disabled,
+.btn[aria-disabled='true'] {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -2221,6 +2223,11 @@ html[data-ios-standalone] {
   font-family: var(--font-serif);
   font-size: 1.15rem;
   color: var(--text-muted);
+}
+
+.sheet-watch {
+  margin-top: 1.25rem;
+  min-height: 44px;
 }
 
 .sheet-credits {

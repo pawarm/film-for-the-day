@@ -1,12 +1,4 @@
-import {
-  COLLECTION_DATES_URL,
-  dateButton,
-  listButton,
-  openCard,
-  openList,
-  SAMPLE,
-  waitForCard,
-} from './app';
+import { COLLECTION_DATES_URL, dateButton, listButton, openCard, SAMPLE, waitForCard } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Accessibility', () => {
@@ -56,13 +48,19 @@ test.describe('Accessibility', () => {
 
   test('A04 library tabs use arrow keys and a single Tab stop', async ({ page }) => {
     await openCard(page);
-    await openList(page);
-    const tabs = page.getByRole('tablist', { name: 'List view' });
+    await listButton(page).press('Enter');
+    const library = page.getByRole('main', { name: 'Library' });
+    await expect(library.getByRole('heading', { level: 1, name: 'Library' })).toHaveCount(1);
+    const tabs = library.getByRole('tablist', { name: 'List view' });
     const films = tabs.getByRole('tab', { name: /^Films/ });
     const addYours = tabs.getByRole('tab', { name: 'Add yours' });
     const seen = tabs.getByRole('tab', { name: /^Watched/ });
     await expect(tabs.locator('[tabindex="0"]')).toHaveCount(1);
-    await films.focus();
+    await expect(films).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(library.getByRole('searchbox', { name: 'Search films' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(films).toBeFocused();
 
     await page.keyboard.press('ArrowRight');
     await expect(addYours).toBeFocused();

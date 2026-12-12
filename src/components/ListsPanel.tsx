@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { isDatesBackup, parseContent } from '../engine/adapters';
 import { buildDatasetInBrowser } from '../engine/build';
 import { MONTHS, parseIsoDateString } from '../engine/calendar';
@@ -259,7 +259,10 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
   const addingNew = busy === 'new';
   const yours = list.isBuiltin ? null : list;
   const pastedText = pasted.trim();
-  const restoring = pastedText.length === 0 && chosen?.backup === true;
+  const restoring = useMemo(
+    () => (pastedText ? isDatesBackup(pastedText) : chosen?.backup === true),
+    [pastedText, chosen]
+  );
 
   useLayoutEffect(() => {
     const hasYourList = !list.isBuiltin;
@@ -675,10 +678,13 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
           <button
             className="btn btn-primary"
             disabled={isBuilding || (!chosen && !pastedText)}
+            aria-describedby="list-import-notice"
             onClick={() => void handleImportAndBuild()}
           >
             {addingNew
-              ? 'Building…'
+              ? restoring
+                ? 'Restoring…'
+                : 'Building…'
               : busy === 'saving'
                 ? 'Saving…'
                 : failedBuild?.kind === 'new'
@@ -693,6 +699,11 @@ export const ListsPanel: React.FC<ListsPanelProps> = ({
             </button>
           )}
         </div>
+        <p id="list-import-notice" className="field-note">
+          {restoring
+            ? 'Backup restore runs in this browser.'
+            : 'Building a list may look up film details on Wikidata using IMDb IDs or film titles and years.'}
+        </p>
 
         <div className="import-backup">
           <button

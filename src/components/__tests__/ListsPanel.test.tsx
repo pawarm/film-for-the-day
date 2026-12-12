@@ -341,11 +341,11 @@ describe('ListsPanel', () => {
     expect(pasteField().value).toBe('tt0133093');
   });
 
-  it('restores a backup pasted into the box, and still says Build list', async () => {
+  it('labels a pasted backup as a local restore', async () => {
     renderPanel(emptyBuiltinCollection());
     fireEvent.change(pasteField(), { target: { value: BACKUP } });
-    expect(screen.getByRole('button', { name: 'Build list' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Build list' }));
+    expect(screen.getByText('Backup restore runs in this browser.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Restore backup' }));
     await waitFor(() => expect(saveYourList).toHaveBeenCalled());
     expect(buildDatasetInBrowser).not.toHaveBeenCalled();
     expect(saveYourList).toHaveBeenCalledWith(

@@ -22,7 +22,9 @@ test.describe('Your list', () => {
   test('Y01 build with nothing pasted is refused', async ({ page }) => {
     await openCard(page);
     await openYourList(page);
-    await expect(page.getByRole('button', { name: 'Build list' })).toBeDisabled();
+    const build = page.getByRole('button', { name: 'Build list' });
+    await expect(build).toBeDisabled();
+    await expect(build).toHaveAccessibleDescription(/Wikidata/);
     await expect(page.getByRole('heading', { name: 'Add your list' })).toBeVisible();
   });
 
@@ -88,7 +90,9 @@ test.describe('Your list', () => {
     ]);
     expect(await chooser.element().getAttribute('accept')).toBe('.json');
     await chooser.setFiles(DATES_JSON);
-    await page.getByRole('button', { name: 'Restore backup', exact: true }).click();
+    const restore = page.getByRole('button', { name: 'Restore backup', exact: true });
+    await expect(restore).toHaveAccessibleDescription('Backup restore runs in this browser.');
+    await restore.click();
     await expect(page.locator('.card-import-notice strong')).toHaveText('Your list is ready');
     await openFilms(page);
     await expect(page.getByRole('tab', { name: `Films (${SAMPLE.filmCount})` })).toBeVisible();

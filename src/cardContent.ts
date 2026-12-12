@@ -1,3 +1,4 @@
+import premises from '../data/overrides/film_premises.json';
 import { addDays, diffDays, type CalDate } from './engine/calendar';
 import { creditByline } from './engine/credits';
 import { hasPrimaryReason, isKeptDate } from './engine/judgment';
@@ -7,6 +8,13 @@ import type { PickResult, ScoredReason, TitleRecord } from './engine/types';
 
 /** At most this many facts per film, the first one leading. */
 const MAX_FACTS = 3;
+const filmPremises: Partial<Record<string, string>> = premises;
+
+export function filmPremise(film: Pick<TitleRecord, 'id' | 'plot'>): string {
+  const curated = filmPremises[film.id];
+  if (typeof curated === 'string') return curated;
+  return typeof film.plot === 'string' ? film.plot.trim() : '';
+}
 
 /**
  * Facts for the card: primary reasons only. Once the day itself has a fact,

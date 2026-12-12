@@ -7,15 +7,12 @@ import { nearDayTag, reasonSentence, typeLabel, WILDCARD_REASON } from '../engin
 import { localTitle, type HomeRegion } from '../engine/region';
 import { formatRuntime } from '../engine/runtime';
 import type { PickResult, ScoredReason } from '../engine/types';
-import { cardFacts, closestShown, factKey, leadOf } from '../cardContent';
+import { cardFacts, closestShown, factKey, filmPremise, leadOf } from '../cardContent';
 import { filmTransitionName } from '../viewTransition';
 import { FilmExternalLink } from './FilmExternalLink';
 import { ShareLinks } from './ShareLinks';
 import { longDate } from '../engine/dateLabels';
 import { revealText, shareText } from '../interfaceText';
-import premises from '../../data/overrides/film_premises.json';
-
-const filmPremises: Partial<Record<string, string>> = premises;
 
 interface TitleCardProps {
   /** Ranked picks for the selected day, best first; on a day with no film of its own,
@@ -320,8 +317,7 @@ export const TitleCard: React.FC<TitleCardProps> = ({
     lead.film.type && lead.film.type !== 'movie' ? typeLabel(lead.film.type) : null,
   ].filter((part): part is string => Boolean(part));
 
-  const premise =
-    filmPremises[lead.film.id] ?? (typeof lead.film.plot === 'string' ? lead.film.plot.trim() : '');
+  const premise = filmPremise(lead.film);
 
   return (
     <main className="card" {...swipeHandlers}>

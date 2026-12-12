@@ -27,6 +27,11 @@ function renderSheet(film: TitleRecord = godzilla) {
 }
 
 describe('FilmDetailModal', () => {
+  it('uses the imported plot when there is no collection premise', () => {
+    renderSheet({ id: 'tt0000000', title: 'Imported film', plot: 'A new beginning.', dates: [] });
+    expect(screen.getByText('A new beginning.')).toBeTruthy();
+  });
+
   it('lists a repeated director once', () => {
     renderSheet({
       ...godzilla,
