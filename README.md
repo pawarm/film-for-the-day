@@ -26,7 +26,7 @@ Run `npx playwright install chromium` once, then `npm run test:e2e` for the brow
 
 Production is at [Film for the Day](https://pawarm.github.io/film-for-the-day/). Push to `development` and wait for CI and the Pages deployment, then open [Film for the Day Dev](https://pawarm.github.io/film-for-the-day/development/). Use your browser's install or Add to Home Screen command from that address to install the second app. The development app stores its own film list and preferences.
 
-One Pages workflow publishes both versions together. It runs on pushes to `main`, after successful CI for pushes to `development`, and on manual runs from `main`. It builds production from `main` and the preview from the latest successful development push.
+CI saves the production build on pushes to `main` and the PWA preview on pushes to `development`. After either push passes CI, Pages publishes the latest successful push builds from both branches together. Manual deployments from `main` use the same builds. If an artifact has expired, Pages rebuilds that revision without repeating the tests. The first deployment requires a successful CI push to `main`.
 
 ## More
 

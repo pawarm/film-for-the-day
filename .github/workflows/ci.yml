@@ -1,10 +1,9 @@
 name: CI
 
-# Test pull requests and branch pushes. The Pages workflow tests main separately.
 on:
   pull_request:
   push:
-    branches-ignore: ['main', 'master']
+    branches-ignore: ['master']
 
 permissions:
   contents: read
@@ -50,14 +49,44 @@ jobs:
       - name: Type-check and build
         run: npm run build
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Read installed Playwright version
+        id: playwright
+        run: |
+          version=$(node -p "require('playwright-core/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-shell-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+
+      # System libraries are runner-local. Playwright skips browser downloads on cache hits.
+      - name: Install Chromium headless shell and system dependencies
+        run: npx playwright install --with-deps --only-shell chromium
 
       - name: Run Playwright tests
         run: npm run test:e2e
 
+      # test:pwa replaces dist with the preview. Pages only consumes successful runs.
+      - name: Save tested production site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+
       - name: Smoke-test the development PWA
         run: npm run test:pwa
+
+      - name: Save tested development preview
+        if: github.event_name == 'push' && github.ref == 'refs/heads/development'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
 
       - name: Prepare Playwright HTML report
         if: ${{ !cancelled() }}
