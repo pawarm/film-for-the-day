@@ -8,6 +8,14 @@ import { addDays, fmtDmy, todayCalDate, type CalDate } from '../../engine/calend
 import type { PickResult, ScoredReason } from '../../engine/types';
 import { dayFilms } from '../../cardContent';
 
+vi.mock('../../../data/film-charts.json', () => ({
+  default: {
+    IMDb: { name: 'IMDb Top 250', date: '29 November 2026', ranks: { tt0113277: 34 } },
+    TMDB: { name: 'TMDB Top Rated Movies', date: '29 November 2026', ranks: { tt0113277: 72 } },
+    Filmweb: { name: 'Filmweb World', date: '28 November 2026', ranks: { tt0113277: 65 } },
+  },
+}));
+
 afterEach(() => {
   cleanup();
   document.title = 'Film for the Day';
@@ -198,11 +206,42 @@ describe('page title', () => {
     expect(screen.queryByRole('button', { name: 'Share film' })).toBeNull();
   });
 
+  it('keeps chart positions separate from the source and only shows them for linked services', () => {
+    const heat = pick('Heat');
+    heat.film.id = 'tt0113277';
+    const tmdb = 'https://www.themoviedb.org/movie/949';
+    heat.film.links = { tmdb, filmweb: 'https://www.filmweb.pl/film?Id=1064' };
+    renderEmpty({
+      picks: [heat],
+      source: 'Your list',
+      selectedDate: todayCalDate(),
+      isToday: true,
+    });
+    expect(screen.getByText('From your list')).toBeTruthy();
+    expect(screen.queryByText('#65')).toBeNull();
+    expect(screen.getByRole('link', { name: 'TMDB' }).getAttribute('href')).toBe(tmdb);
+    expect(screen.getByText('#72')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Letterboxd' })).toBeTruthy();
+    const explanation = '#34 in IMDb Top 250 · 29 November 2026';
+    const rank = screen.getByRole('button', { name: explanation });
+    expect(rank.textContent).toBe('#34');
+    expect(screen.queryByText(explanation)).toBeNull();
+    fireEvent.click(rank);
+    expect(screen.getByText(explanation)).toBeTruthy();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByText(explanation)).toBeNull();
+    act(() => rank.focus());
+    expect(screen.getByText(explanation)).toBeTruthy();
+    act(() => rank.blur());
+    expect(screen.queryByText(explanation)).toBeNull();
+  });
+
   it('adds Filmweb for a Polish home when the film has a page', () => {
     const heat = pick('Heat');
     heat.film.id = 'tt0113277';
     heat.film.links = { filmweb: 'https://www.filmweb.pl/film?Id=1064' };
     renderCard([heat], 'PL');
+    expect(screen.getByText('#65')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Filmweb/ }).getAttribute('href')).toBe(
       'https://www.filmweb.pl/film?Id=1064'
     );

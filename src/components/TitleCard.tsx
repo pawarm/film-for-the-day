@@ -9,7 +9,7 @@ import { formatRuntime } from '../engine/runtime';
 import type { PickResult, ScoredReason } from '../engine/types';
 import { cardFacts, closestShown, factKey, filmPremise, leadOf } from '../cardContent';
 import { filmTransitionName } from '../viewTransition';
-import { FilmExternalLink } from './FilmExternalLink';
+import { FilmReferences } from './FilmExternalLink';
 import { ShareLinks } from './ShareLinks';
 import { longDate } from '../engine/dateLabels';
 import { revealText, shareText } from '../interfaceText';
@@ -380,9 +380,12 @@ export const TitleCard: React.FC<TitleCardProps> = ({
             }
           />
           <div className="film-references">
-            {cardLinks(lead.film, homeRegion).map((link) => (
-              <FilmExternalLink key={link.label} className="card-link" {...link} />
-            ))}
+            <FilmReferences
+              key={lead.film.id}
+              filmId={lead.film.id}
+              links={cardLinks(lead.film, homeRegion)}
+              className="card-link"
+            />
           </div>
         </div>
         {completed && (

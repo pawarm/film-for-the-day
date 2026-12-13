@@ -1,8 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { FilmDetailModal } from '../FilmDetailModal';
 import type { TitleRecord } from '../../engine/types';
+
+vi.mock('../../../data/film-charts.json', () => ({
+  default: {
+    TMDB: { name: 'TMDB Top Rated Movies', date: '29 November 2026', ranks: { tt23289160: 47 } },
+  },
+}));
 
 afterEach(cleanup);
 
@@ -27,6 +33,29 @@ function renderSheet(film: TitleRecord = godzilla) {
 }
 
 describe('FilmDetailModal', () => {
+  it('explains the rank separately from the TMDB link and dismisses it before the sheet', () => {
+    const onClose = vi.fn();
+    const tmdb = 'https://www.themoviedb.org/movie/940721';
+    render(
+      <FilmDetailModal film={{ ...godzilla, links: { tmdb } }} homeRegion="PL" onClose={onClose} />
+    );
+    expect(screen.getByRole('link', { name: 'TMDB' }).getAttribute('href')).toBe(tmdb);
+    const rank = screen.getByText('#47');
+    // jsdom has no PointerEvent constructor.
+    const mouse = (type: string) =>
+      Object.assign(new Event(type, { bubbles: true }), { pointerType: 'mouse' });
+    fireEvent(rank, mouse('pointerover'));
+    expect(screen.getByText(/#47 in TMDB Top Rated Movies/)).toBeTruthy();
+    fireEvent(rank, mouse('pointerout'));
+    expect(screen.queryByText(/#47 in TMDB Top Rated Movies/)).toBeNull();
+    fireEvent.click(rank);
+    fireEvent.keyDown(rank, { key: 'Escape' });
+    expect(screen.queryByText(/#47 in TMDB Top Rated Movies/)).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(rank, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it('uses the imported plot when there is no collection premise', () => {
     renderSheet({ id: 'tt0000000', title: 'Imported film', plot: 'A new beginning.', dates: [] });
     expect(screen.getByText('A new beginning.')).toBeTruthy();

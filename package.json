@@ -20,6 +20,7 @@
     "test:pwa": "npm run build:pages-preview && playwright test --config e2e/playwright.pwa.config.ts",
     "test:e2e:ui": "playwright test --ui",
     "report:schedule": "vite-node scripts/schedule-report.ts",
+    "build:charts": "vite-node scripts/build-charts.ts",
     "build:collection": "vite-node scripts/build-collection.ts",
     "refresh:collection": "vite-node scripts/refresh-collection-cache.ts",
     "suggest:collection": "vite-node scripts/suggest-collection.ts"

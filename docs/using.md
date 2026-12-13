@@ -12,6 +12,8 @@ On the first visit each local day, **Read the clue** shows why the film was pick
 
 The card shows one film, up to three reasons for the pick, and a short premise when available. **Watched** records the film in **Library → Watched**. On today’s card it also closes the day, and Undo reopens it. **Hide** saves the film in **Library → Hidden** and shows another pick if one is available. You can unhide a film from that list. Watched and hidden films are excluded from later recommendations in this browser.
 
+With a personal list active, the card says **From your list** or **From the Film for the Day collection**. The card links to IMDb, Letterboxd and, when available, TMDB and Filmweb (for a Polish home). A number next to a service logo shows the film’s position in that service’s chart, wherever the recommendation came from. When ranking data is available, hover over, focus, or tap the number to see the chart and snapshot date. The logo opens the film page.
+
 The card shows service links and a sharing action, with Copy film link on browsers without native sharing. When a personal list has no match and fallback is off, the card can take you to an earlier pick without revealing its title.
 
 Sort the films by list order or A–Z. Searches show a result count and matching credits. Film rows keep recommendation dates private. Select the film title on a revealed card to open the same credits and links. The films list opens a film's credits and links to IMDb, Letterboxd, TMDB, Filmweb (for a Polish home) and Wikipedia.

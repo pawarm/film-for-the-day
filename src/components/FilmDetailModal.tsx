@@ -6,7 +6,7 @@ import { isReleaseKind, localTitle, type HomeRegion } from '../engine/region';
 import { formatRuntime } from '../engine/runtime';
 import type { TitleRecord } from '../engine/types';
 import { filmDetailText } from '../interfaceText';
-import { FilmExternalLink } from './FilmExternalLink';
+import { FilmExternalLink, FilmReferences } from './FilmExternalLink';
 
 interface WatchAction {
   watched: boolean;
@@ -200,9 +200,12 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
           </dl>
         </header>
         <div className="sheet-links">
-          {filmLinks(film, homeRegion).map((link) => (
-            <FilmExternalLink key={link.label} className="text-btn" {...link} />
-          ))}
+          <FilmReferences
+            key={film.id}
+            filmId={film.id}
+            links={filmLinks(film, homeRegion)}
+            className="text-btn"
+          />
           <FilmExternalLink
             className="text-btn"
             label={filmDetailText.trailer}

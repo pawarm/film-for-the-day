@@ -6,6 +6,10 @@ export interface FilmLink {
   href: string;
 }
 
+export type FilmCharts = Partial<
+  Record<FilmLink['label'], { name: string; date: string; ranks: Record<string, number> }>
+>;
+
 /**
  * Where to read more about a film, in the order shown: IMDb and Letterboxd
  * always (both open from the IMDb id), then TMDB, Filmweb for a Polish home,
@@ -27,12 +31,10 @@ export function filmLinks(
   return out;
 }
 
-/** The links on the title card. TMDB and Wikipedia stay on the film's page. */
+/** The links on the title card. Wikipedia stays on the film's page. */
 export function cardLinks(
   film: Pick<TitleRecord, 'id' | 'links'>,
   homeRegion: HomeRegion
 ): FilmLink[] {
-  return filmLinks(film, homeRegion).filter(
-    (link) => link.label === 'IMDb' || link.label === 'Letterboxd' || link.label === 'Filmweb'
-  );
+  return filmLinks(film, homeRegion).filter((link) => link.label !== 'Wikipedia');
 }

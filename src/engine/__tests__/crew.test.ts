@@ -163,15 +163,17 @@ describe('Links to other services', () => {
     expect(filmLinks({ id: 'tt0133093', links }, 'GB').at(-1)?.href).toBe(links.wikipedia_en);
   });
 
-  it('keeps the card to IMDb, Letterboxd, and Filmweb for a Polish home', () => {
+  it('shows TMDB on the card and limits Filmweb to a Polish home', () => {
     expect(cardLinks({ id: 'tt0133093', links }, 'PL').map((l) => l.label)).toEqual([
       'IMDb',
       'Letterboxd',
+      'TMDB',
       'Filmweb',
     ]);
     expect(cardLinks({ id: 'tt0133093', links }, 'US').map((l) => l.label)).toEqual([
       'IMDb',
       'Letterboxd',
+      'TMDB',
     ]);
   });
 

@@ -1303,6 +1303,49 @@ h1.ticket-date,
   background: var(--accent-soft);
 }
 
+.film-references,
+.sheet-links {
+  position: relative;
+}
+
+.ranked-service {
+  display: inline-flex;
+  align-items: center;
+}
+
+.film-rank {
+  min-height: 44px;
+  min-width: 1.75rem;
+  padding: 0 0.4rem 0 0;
+  border: none;
+  border-radius: 0.4rem;
+  background: none;
+  color: var(--text-muted);
+  font: 0.78rem var(--font-mono);
+  cursor: pointer;
+}
+
+.film-rank:is(:hover, :focus-visible, [aria-expanded='true']) {
+  color: var(--accent);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+}
+
+.rank-explanation {
+  position: absolute;
+  z-index: 2;
+  bottom: 100%;
+  left: 0;
+  width: max-content;
+  max-width: 100%;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: 0.8rem/1.45 var(--font-sans);
+}
+
 .service-logo {
   display: block;
   width: 1.8rem;
@@ -2539,6 +2582,11 @@ html[data-ios-standalone] {
 @media (max-width: 32rem) {
   .film-tools {
     column-gap: 0.65rem;
+  }
+
+  .film-references:has(.ranked-service) {
+    padding-inline-start: 0;
+    border-inline-start: 0;
   }
 }
 
