@@ -1,45 +1,29 @@
-import { openCard, SAMPLE, waitForCard } from './app';
+import { openCard, settingsButton, SAMPLE } from './app';
 import { expect, test } from './fixtures';
 
 test.describe('Home and theme', () => {
   test.describe('first-visit home from the browser language', () => {
-    test.use({ home: null });
+    test.use({ home: null, timezoneId: 'UTC' });
 
-    test.describe('en-US', () => {
-      test.use({ locale: 'en-US' });
-      test('H01 English (US) guesses the United States', async ({ page }) => {
-        await page.goto('/');
-        await waitForCard(page);
-        await expect(page.getByRole('button', { name: /^Home country/ })).toHaveAttribute(
-          'aria-label',
-          'Home country, United States'
-        );
+    for (const [locale, country] of [
+      ['en-US', 'United States'],
+      ['pl-PL', 'Poland'],
+      ['de-DE', 'World'],
+    ]) {
+      test.describe(locale, () => {
+        test.use({ locale });
+        test(`H01 defaults to ${country}`, async ({ page }) => {
+          await page.goto('/');
+          await expect(page.getByRole('button', { name: 'Read the clue' })).toBeVisible();
+          await settingsButton(page).click();
+          await page.getByRole('button', { name: `Home country, ${country}` }).click();
+          await expect(page.getByRole('option', { name: country })).toHaveAttribute(
+            'aria-selected',
+            'true'
+          );
+        });
       });
-    });
-
-    test.describe('pl', () => {
-      test.use({ locale: 'pl-PL' });
-      test('H01 Polish guesses Poland', async ({ page }) => {
-        await page.goto('/');
-        await waitForCard(page);
-        await expect(page.getByRole('button', { name: /^Home country/ })).toHaveAttribute(
-          'aria-label',
-          'Home country, Poland'
-        );
-      });
-    });
-
-    test.describe('de', () => {
-      test.use({ locale: 'de-DE' });
-      test('H01 an unknown language guesses World', async ({ page }) => {
-        await page.goto('/');
-        await waitForCard(page);
-        await expect(page.getByRole('button', { name: /^Home country/ })).toHaveAttribute(
-          'aria-label',
-          'Home country, World'
-        );
-      });
-    });
+    }
   });
 
   test('H02 home country can change the lead film', async ({ page }) => {
@@ -47,14 +31,21 @@ test.describe('Home and theme', () => {
     await expect(page.getByRole('heading', { name: 'Big', exact: true })).toBeVisible();
     await expect(page.locator('.card-reason')).toContainText(/St\. Andrew/);
 
-    await page.getByRole('button', { name: /^Home country/ }).click();
+    await settingsButton(page).click();
+    const home = page.getByRole('button', { name: /^Home country/ });
+    await expect(home).toHaveAccessibleDescription(
+      /built-in collection.*holidays and premieres.*Polish film titles/
+    );
+    await home.click();
     await page.getByRole('option', { name: 'United States' }).click();
+    await settingsButton(page).click();
     await expect(page.getByRole('heading', { name: 'Big', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Big Deal on Madonna Street');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fargo');
   });
 
   test('H03 Escape and a click outside close the home menu', async ({ page }) => {
     await openCard(page);
+    await settingsButton(page).click();
     const home = page.getByRole('button', { name: /^Home country/ });
     await home.click();
     const menu = page.getByRole('listbox', { name: 'Home country' });
@@ -65,12 +56,19 @@ test.describe('Home and theme', () => {
 
     await home.click();
     await expect(menu).toBeVisible();
-    await page.locator('main.card').click({ position: { x: 20, y: 20 } });
+    await page.getByRole('heading', { name: 'Settings', exact: true }).click();
     await expect(menu).toHaveCount(0);
+
+    await home.click();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(menu).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Appearance/ })).toBeFocused();
   });
 
   test('H04 Light, Dark, and Auto apply and persist', async ({ page }) => {
     await openCard(page);
+    await settingsButton(page).click();
     const appearance = page.getByRole('button', { name: /^Appearance/ });
 
     await appearance.click();
@@ -80,6 +78,7 @@ test.describe('Home and theme', () => {
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await settingsButton(page).click();
 
     await appearance.click();
     await page.getByRole('option', { name: 'Dark', exact: true }).click();
@@ -92,12 +91,13 @@ test.describe('Home and theme', () => {
 
   test('H05 Auto follows the system colour scheme', async ({ page }) => {
     await openCard(page);
+    await settingsButton(page).click();
     await page.emulateMedia({ colorScheme: 'light' });
     await expect
       .poll(async () =>
         page.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--bg').trim())
       )
-      .toBe('#f7f5f0');
+      .toBe('#faf4e3');
     await expect(page.getByRole('button', { name: /^Appearance/ })).toHaveAttribute(
       'aria-label',
       /which is light/
@@ -108,7 +108,7 @@ test.describe('Home and theme', () => {
       .poll(async () =>
         page.locator('html').evaluate((el) => getComputedStyle(el).getPropertyValue('--bg').trim())
       )
-      .toBe('#0f1115');
+      .toBe('#0b2533');
     await expect(page.getByRole('button', { name: /^Appearance/ })).toHaveAttribute(
       'aria-label',
       /which is dark/

@@ -1,7 +1,12 @@
 import { flushSync } from 'react-dom';
 
 /** Which change is animating; the stylesheet picks the choreography from `html[data-swap]`. */
-export type SwapKind = 'film' | 'fact' | 'extras';
+export type SwapKind = 'film' | 'clue' | 'reveal' | 'page-open' | 'page-close' | 'sheet';
+
+/** A stable snapshot name for each film headline. */
+export function filmTransitionName(id: string): string {
+  return `film-${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+}
 
 let latest = 0;
 
@@ -10,7 +15,7 @@ let latest = 0;
  * or with reduced motion, the change is applied at once.
  */
 export function withViewTransition(kind: SwapKind, apply: () => void): void {
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if (reducedMotion || typeof document.startViewTransition !== 'function') {
     apply();
     return;
@@ -19,8 +24,9 @@ export function withViewTransition(kind: SwapKind, apply: () => void): void {
   const token = ++latest;
   root.dataset.swap = kind;
   const transition = document.startViewTransition(() => flushSync(apply));
-  void transition.finished.finally(() => {
+  const cleanup = () => {
     // A newer transition may have started meanwhile; it owns the attribute now.
     if (token === latest) delete root.dataset.swap;
-  });
+  };
+  void transition.finished.then(cleanup, cleanup);
 }

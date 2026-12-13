@@ -1,58 +1,54 @@
-import { type CalDate, diffDays, formatIsoDate, parseIsoDateString } from './engine/calendar';
+import {
+  type CalDate,
+  canBrowseDate,
+  diffDays,
+  formatIsoDate,
+  parseIsoDateString,
+  todayCalDate,
+} from './engine/calendar';
+import { parseHomeRegion, type HomeRegion } from './engine/region';
+import type { PickResult } from './engine/types';
 
-const LIST_NAME_RE = /^[a-z0-9][a-z0-9_-]*$/i;
-const FINGERPRINT_RE = /^[a-z0-9]{1,12}$/;
 const FILM_ID_RE = /^tt\d{7,}$/;
 
 export interface ShareState {
   date: CalDate | null;
-  /** `list`: only on links made when a browser could hold several. */
-  list: string | null;
-  /** `v`: which films the list held, so another browser's list isn't taken for it. */
-  fingerprint: string | null;
-  /** `film`: the film the card led with when the link was copied. */
+  home: HomeRegion | null;
   film: string | null;
+  sealed: boolean;
+  title?: string;
+  year?: number;
+  fallback?: 'nearby' | 'wildcard';
 }
 
-/** What a link adds to the day. */
-export interface ShareExtras {
-  fingerprint?: string | null;
-  film?: string | null;
-}
-
-/**
- * Reads `date`, `v` (which films the list held), `film`, and `list` from a
- * query string (`?date=…` or without `?`). `list` is only on links made when
- * a browser could hold several. Anything malformed reads as null, so a bad
- * date simply opens on today.
- */
-export function parseShareSearch(search: string): ShareState {
-  const q = search.startsWith('?') ? search.slice(1) : search;
-  const params = new URLSearchParams(q);
-
+function parseShareSearch(search: string): ShareState {
+  const params = new URLSearchParams(search);
+  const ticketDate = params.get('d');
   let date: CalDate | null = null;
-  const dateRaw = (params.get('date') || '').trim();
-  if (dateRaw) {
-    try {
-      date = parseIsoDateString(dateRaw);
-    } catch {
-      date = null;
-    }
+  try {
+    date = parseIsoDateString(ticketDate ?? params.get('date') ?? '');
+  } catch {
+    // Invalid dates open on Today.
   }
 
-  const listRaw = (params.get('list') || '').trim().toLowerCase();
-  const list = LIST_NAME_RE.test(listRaw) ? listRaw : null;
-  const vRaw = (params.get('v') || '').trim().toLowerCase();
-  const fingerprint = FINGERPRINT_RE.test(vRaw) ? vRaw : null;
-  const filmRaw = (params.get('film') || '').trim();
-  const film = FILM_ID_RE.test(filmRaw) ? filmRaw : null;
-  return { date, list, fingerprint, film };
+  const home = date ? parseHomeRegion(params.get('home')) : null;
+  const filmRaw = params.get('film')?.trim() ?? '';
+  const film = date && FILM_ID_RE.test(filmRaw) ? filmRaw : null;
+  const title = film ? params.get('title')?.trim() : undefined;
+  const year = params.get('year') ?? '';
+  const fallback = params.get('fallback');
+  return {
+    date,
+    home,
+    film,
+    sealed: Boolean(ticketDate && home && !params.has('film')),
+    ...(title ? { title } : {}),
+    ...(title && /^\d{4}$/.test(year) ? { year: Number(year) } : {}),
+    ...(film && (fallback === 'nearby' || fallback === 'wildcard') ? { fallback } : {}),
+  };
 }
 
-/**
- * True when this page is the installed home-screen app, not a browser tab.
- * iOS sets `navigator.standalone`; others match `display-mode`.
- */
+/** The installed app starts on Today, even if its saved launch URL had a date. */
 export function isHomeScreenApp(
   env: { standalone?: boolean; displayStandalone?: boolean } = homeScreenEnv()
 ): boolean {
@@ -69,56 +65,44 @@ function homeScreenEnv(): { standalone?: boolean; displayStandalone?: boolean } 
   };
 }
 
-/**
- * The day and film the page should open on. A home-screen icon keeps the URL
- * that was showing when it was saved, so that date is ignored and the card
- * starts on today. A film without a day is not a link to a day, so it is
- * ignored too.
- */
-export function parseBootSearch(search: string, homeScreen = false): ShareState {
+export function parseBootSearch(
+  search: string,
+  homeScreen = false,
+  today = todayCalDate()
+): ShareState {
   const share = parseShareSearch(search);
-  if (homeScreen) {
-    return { date: null, list: null, fingerprint: null, film: null };
-  }
-  if (!share.date) {
-    return { ...share, film: null };
+  const pastFilm = share.date && share.film && diffDays(share.date, today) < 0;
+  if (homeScreen || (share.date && !canBrowseDate(share.date, today) && !pastFilm)) {
+    return { date: null, home: null, film: null, sealed: false };
   }
   return share;
 }
 
-/** Canonical query for a day: the date, then `v` and `film` when given. */
-export function buildShareSearch(date: CalDate, extras: ShareExtras = {}): string {
-  const params = new URLSearchParams();
-  params.set('date', formatIsoDate(date));
-  if (extras.fingerprint) params.set('v', extras.fingerprint);
-  if (extras.film) params.set('film', extras.film);
-  return `?${params.toString()}`;
+export function ticketSearch(date: CalDate, home: HomeRegion, pick?: PickResult): string {
+  const params = new URLSearchParams({ d: formatIsoDate(date), home: home.toLowerCase() });
+  if (pick) {
+    params.set('film', pick.film.id);
+    params.set('title', pick.film.title);
+    if (pick.film.year) params.set('year', String(pick.film.year));
+    if (pick.kind === 'nearby' || pick.kind === 'wildcard') params.set('fallback', pick.kind);
+  }
+  return `?${params}`;
 }
 
-export function shareHref(
-  location: { origin: string; pathname: string; hash: string },
-  date: CalDate,
-  extras: ShareExtras = {}
-): string {
-  return `${location.origin}${location.pathname}${buildShareSearch(date, extras)}${location.hash}`;
-}
-
-/**
- * What the address bar shows while you look at a day. Today has no `date`, so
- * saving the page to the home screen is not stuck on it. Copy link still uses
- * `buildShareSearch`, which always names the day.
- */
-export function liveShareSearch(date: CalDate, today: CalDate, extras: ShareExtras = {}): string {
+/** Keep today's ordinary launch URL date-free for home-screen installs. */
+export function liveShareSearch(date: CalDate, today: CalDate, film?: string): string {
   if (diffDays(date, today) === 0) return '';
-  return buildShareSearch(date, extras);
+  const params = new URLSearchParams({ date: formatIsoDate(date) });
+  if (film) params.set('film', film);
+  return `?${params}`;
 }
 
 /** Keeps the address bar in sync without adding a history entry per day. */
 export function replaceShareSearch(
   location: { pathname: string; search: string; hash: string },
-  history: { replaceState(data: unknown, unused: string, url: string): void },
+  history: { state?: unknown; replaceState(data: unknown, unused: string, url: string): void },
   search: string
 ): void {
   if (location.search === search) return;
-  history.replaceState(null, '', `${location.pathname}${search}${location.hash}`);
+  history.replaceState(history.state ?? null, '', `${location.pathname}${search}${location.hash}`);
 }

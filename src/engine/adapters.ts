@@ -1,3 +1,5 @@
+import { BACKUP_KIND, cleanBackupDataset, parseBackup, type BackupHistory } from './backup';
+import { parseRuntimeSeconds } from './runtime';
 import { withoutSeries } from './titleTypes';
 import type { DatesDataset, ImportedTitle } from './types';
 
@@ -5,17 +7,13 @@ const TT_RE = /(tt\d{7,})/;
 const TT_FULL_RE = /^tt\d{7,}$/;
 const YEAR_RE = /(19\d{2}|20\d{2})/;
 
-type ImportFormat =
-  | 'dates_json'
-  | 'titles_json'
-  | 'imdb_csv'
-  | 'letterboxd_csv'
-  | 'text_ids';
+type ImportFormat = 'dates_json' | 'titles_json' | 'imdb_csv' | 'letterboxd_csv' | 'text_ids';
 
 export interface ParsedImport {
   kind: ImportFormat;
   titles: ImportedTitle[];
   prebuiltDataset?: DatesDataset;
+  backupHistory?: BackupHistory;
   /** TV series, miniseries and episodes left out because the import named their type. */
   skippedSeries: number;
   /**
@@ -97,6 +95,7 @@ function sniffFormat(raw: string): ImportFormat {
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
     try {
       const parsed = JSON.parse(trimmed);
+      if (parsed?.kind === BACKUP_KIND) return 'dates_json';
       if (
         parsed &&
         typeof parsed === 'object' &&
@@ -124,7 +123,10 @@ function sniffFormat(raw: string): ImportFormat {
   const first = head[0] || '';
   const low = first.toLowerCase();
 
-  if (low.includes('const') && (low.includes('title') || low.includes('url') || low.includes('title type'))) {
+  if (
+    low.includes('const') &&
+    (low.includes('title') || low.includes('url') || low.includes('title type'))
+  ) {
     return 'imdb_csv';
   }
   if (
@@ -207,8 +209,7 @@ function parseRelease(
   const str = s.trim();
   const dmy = /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/.exec(str);
   if (dmy) {
-    const mon =
-      MONTH_MAP[dmy[2].toLowerCase()] || MONTH_MAP[dmy[2].slice(0, 3).toLowerCase()];
+    const mon = MONTH_MAP[dmy[2].toLowerCase()] || MONTH_MAP[dmy[2].slice(0, 3).toLowerCase()];
     if (mon) {
       return { year: Number(dmy[3]), month: mon, day: Number(dmy[1]) };
     }
@@ -279,12 +280,12 @@ function parseImdbCsv(text: string): { titles: ImportedTitle[]; dropped: string[
       votes: null,
       imdb_release: rel,
       genres,
-      plot: null,
+      plot: (row['Plot'] || row['Synopsis'])?.trim() || null,
       directors,
       cast: [],
       writers: [],
       composers: [],
-      runtime_seconds: null,
+      runtime_seconds: parseRuntimeSeconds(Number(row['Runtime (mins)']) * 60),
       source: 'imdb_csv',
     });
   }
@@ -320,7 +321,7 @@ function parseLetterboxdCsv(text: string): { titles: ImportedTitle[]; dropped: s
       votes: null,
       imdb_release: null,
       genres: [],
-      plot: null,
+      plot: (row['Plot'] || row['Synopsis'])?.trim() || null,
       directors: [],
       cast: [],
       writers: [],
@@ -376,6 +377,11 @@ function parseTextIds(text: string): { titles: ImportedTitle[]; dropped: string[
   return { titles, dropped };
 }
 
+/** A dates.json backup already holds its dates, so it can be restored without a build. */
+export function isDatesBackup(raw: string): boolean {
+  return sniffFormat(raw) === 'dates_json';
+}
+
 /** Parses an import and leaves out the TV series it can recognise by type. */
 export function parseContent(raw: string, listName = 'custom'): ParsedImport {
   const parsed = parseAnyFormat(raw, listName);
@@ -396,7 +402,10 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
   const kind = sniffFormat(raw);
   if (kind === 'dates_json') {
     const parsed = JSON.parse(raw.replace(/^\ufeff/, '').trim());
-    const dataset: DatesDataset = Array.isArray(parsed)
+    const backup = parsed?.kind === BACKUP_KIND ? parseBackup(parsed) : null;
+    if (backup && !backup.list)
+      return { kind, titles: [], dropped: [], backupHistory: backup.history };
+    const legacy: DatesDataset = Array.isArray(parsed)
       ? {
           meta: {
             list: listName,
@@ -406,6 +415,7 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
           titles: parsed,
         }
       : parsed;
+    const dataset = cleanBackupDataset(backup?.list ?? legacy);
     const titles: ImportedTitle[] = dataset.titles.map((t, i) => ({
       position: i + 1,
       id: t.id,
@@ -413,6 +423,7 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
       original_title: t.original_title || t.title,
       type: t.type || 'movie',
       year: t.year ?? null,
+      runtime_seconds: parseRuntimeSeconds(t.runtime_seconds),
       imdb_rating: t.imdb_rating ?? null,
       genres: t.genres || [],
       directors: (t.directors || []).map((name) => ({ name })),
@@ -421,7 +432,13 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
       cast: (t.cast || []).map((name) => ({ name })),
       source: 'dates_json',
     }));
-    return { kind, titles, prebuiltDataset: dataset, dropped: [] };
+    return {
+      kind,
+      titles,
+      prebuiltDataset: dataset,
+      dropped: [],
+      ...(backup ? { backupHistory: backup.history } : {}),
+    };
   }
   if (kind === 'titles_json') {
     const parsed = JSON.parse(raw.replace(/^\ufeff/, '').trim());
@@ -433,6 +450,7 @@ function parseAnyFormat(raw: string, listName: string): Omit<ParsedImport, 'skip
       original_title: String(t.original_title || t.title || t.name || ''),
       type: typeof t.type === 'string' ? t.type : 'movie',
       year: typeof t.year === 'number' ? t.year : parseYear(String(t.year || '')),
+      runtime_seconds: parseRuntimeSeconds(t.runtime_seconds),
       imdb_rating: typeof t.imdb_rating === 'number' ? t.imdb_rating : null,
       genres: Array.isArray(t.genres) ? (t.genres as string[]) : [],
       directors: Array.isArray(t.directors)

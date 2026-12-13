@@ -1,11 +1,14 @@
 import {
   type CalDate,
   diffDays,
+  fmtDmy,
   holidayOn,
   isValidCalDate,
   MONTHS,
   nextFriday13th,
   parseMmdd,
+  weekdayMon0,
+  WEEKDAYS,
 } from './calendar';
 import { countryFromRelease, isReleaseKind } from './region';
 import type { DateEntry } from './types';
@@ -24,15 +27,30 @@ const KIND_LABELS: Record<string, string> = {
   holiday: 'Holiday',
 };
 
+/**
+ * A day button in the strip or the date picker, as a screen reader says it:
+ * "Thursday 3 December 2026, today". Most days have a film, so only a day without one
+ * says so. Leave hasFilm out while that isn't known, or for a day that can't be picked.
+ */
+export function dayButtonLabel(
+  date: CalDate,
+  { isToday, hasFilm }: { isToday: boolean; hasFilm?: boolean }
+): string {
+  const day = `${WEEKDAYS[weekdayMon0(date)]} ${fmtDmy(date.day, date.month, date.year)}`;
+  return [day, isToday && 'today', hasFilm === false && 'no film'].filter(Boolean).join(', ');
+}
+
 /** A date kind as people read it, e.g. "release_us" → "US premiere". */
 export function kindLabel(kind: string): string {
   return KIND_LABELS[kind] ?? kind.replace(/_/g, ' ');
 }
 
 /** Places named with "the": "in the United States", not "in United States". */
-const THE_PLACES = /^(united states|united kingdom|soviet union|netherlands|czech republic|philippines|united arab emirates)$/i;
+const THE_PLACES =
+  /^(united states|united kingdom|soviet union|netherlands|czech republic|philippines|united arab emirates)$/i;
 /** Festivals, cinemas and conventions: you premiere "at" them, not "in". */
-const VENUE = /festival|biennale|berlinale|theatre|theater|cinema|imax|odeon|expo\b|comic-con|awards/i;
+const VENUE =
+  /festival|biennale|berlinale|theatre|theater|cinema|imax|odeon|expo\b|comic-con|awards/i;
 
 /**
  * "World premiere (2017 Toronto International Film Festival)" → "World premiere
@@ -53,7 +71,10 @@ export function premierePhrase(text: string): string {
 
 /** Country codes named in a premiere line, so a world premiere in the US is the US one. */
 const MARKET_IN_TEXT: Array<[RegExp, string]> = [
-  [/united states|\bUSA\b|\bU\.S\.A\.?\b|\bU\.S\.?\b|new york|los angeles|hollywood|beverly hills/i, 'US'],
+  [
+    /united states|\bUSA\b|\bU\.S\.A\.?\b|\bU\.S\.?\b|new york|los angeles|hollywood|beverly hills/i,
+    'US',
+  ],
   [/united kingdom|\bUK\b|great britain|england|scotland|wales|\blondon\b/i, 'GB'],
   [/poland|polska|warsaw|warszawa/i, 'PL'],
 ];

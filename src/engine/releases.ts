@@ -109,7 +109,10 @@ export function earliestAnyReleaseYear(releases: ReleaseFact[]): number | null {
 }
 
 function isPoland(r: ReleaseFact): boolean {
-  if ((r.country_qid && POLAND_QIDS.has(r.country_qid)) || (r.place_qid && POLAND_QIDS.has(r.place_qid))) {
+  if (
+    (r.country_qid && POLAND_QIDS.has(r.country_qid)) ||
+    (r.place_qid && POLAND_QIDS.has(r.place_qid))
+  ) {
     return true;
   }
   if ((r.country_code || '').toUpperCase() === 'PL') return true;
@@ -163,9 +166,15 @@ function isUsNationalOrCity(r: ReleaseFact): boolean {
   const place = r.place || '';
   if (US_NAMES.has(place) || (r.place_qid && US_QIDS.has(r.place_qid))) return true;
   if (
-    ['New York City', 'New York', 'Los Angeles', 'Hollywood', 'Chicago', 'San Francisco', 'US'].includes(
-      place
-    )
+    [
+      'New York City',
+      'New York',
+      'Los Angeles',
+      'Hollywood',
+      'Chicago',
+      'San Francisco',
+      'US',
+    ].includes(place)
   ) {
     return true;
   }

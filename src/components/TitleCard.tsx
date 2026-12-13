@@ -1,145 +1,51 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { addDays, type CalDate, fmtDmy, weekdayMon0, WEEKDAYS } from '../engine/calendar';
-import type { NextMatch } from '../engine/pick';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { addDays, type CalDate, fmtDmy, todayCalDate } from '../engine/calendar';
+import { COLLECTION_NAME, YOUR_LIST_LABEL } from '../engine/storage';
 import { creditByline } from '../engine/credits';
 import { cardLinks } from '../engine/links';
-import { nearDayTag, reasonSentence, typeLabel } from '../engine/wording';
+import { nearDayTag, reasonSentence, typeLabel, WILDCARD_REASON } from '../engine/wording';
 import { localTitle, type HomeRegion } from '../engine/region';
+import { formatRuntime } from '../engine/runtime';
 import type { PickResult, ScoredReason } from '../engine/types';
-import { cardFacts, closestPick, leadOf } from '../cardContent';
-import { withViewTransition } from '../viewTransition';
+import { cardFacts, closestShown, factKey, filmPremise, leadOf } from '../cardContent';
+import { filmTransitionName } from '../viewTransition';
+import { FilmReferences } from './FilmExternalLink';
+import { ShareLinks } from './ShareLinks';
+import { longDate } from '../engine/dateLabels';
+import { revealText, shareText } from '../interfaceText';
 
 interface TitleCardProps {
   /** Ranked picks for the selected day, best first; on a day with no film of its own,
-   *  films from the day before or after, offered as a suggestion. */
+   *  a film from the day before can be offered as a suggestion. */
   picks: PickResult[];
-  /** The next day with a match; only looked up when nothing is on or next to the day. */
-  next: NextMatch | null;
+  previousMatch?: CalDate | null;
+  exhausted?: boolean;
+  onManageSeen?: () => void;
+  onManageHidden?: () => void;
+  onHide?: () => void;
+  dismissedNotice?: string | null;
+  onUndoDismissal?: () => void;
+  onEnableCollection?: () => void;
+  completed?: boolean;
+  onWatched?: () => void;
+  seenNotice?: string | null;
+  onUndoSeen?: () => void;
+  onUndoCompleted?: () => void;
   selectedDate: CalDate;
   isToday: boolean;
-  /** When false, the card keeps the film, its main fact, and the year and director. */
-  showExtras: boolean;
+  openedTicket?: boolean;
   homeRegion: HomeRegion;
-  /** Parts of a shared film still loading: drawn as placeholder lines. */
-  pending?: { credits: boolean; facts: boolean };
-  /** Permalink for this day and list, naming the film the card leads with. */
+  source?: string;
+  ticketAction?: { label: string; onClick: () => void };
+  shared?: boolean;
+  /** Permalink naming the film the card leads with. */
   shareUrl: string;
   onShiftDay: (delta: number) => void;
   onJumpTo: (date: CalDate) => void;
-  /** A vertical flick: down is positive. Cycles the day's other films. */
-  onShiftVertical?: (delta: number) => void;
-}
-
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    try {
-      const field = document.createElement('textarea');
-      field.value = text;
-      field.setAttribute('readonly', '');
-      field.style.position = 'fixed';
-      field.style.left = '-9999px';
-      document.body.appendChild(field);
-      field.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(field);
-      return ok;
-    } catch {
-      return false;
-    }
-  }
-}
-
-/** True when this browser can hand the link to the system share sheet. */
-function canNativeShare(data: ShareData): boolean {
-  if (typeof navigator.share !== 'function') return false;
-  if (typeof navigator.canShare !== 'function') return true;
-  try {
-    return navigator.canShare(data);
-  } catch {
-    return false;
-  }
-}
-
-/** The sheet was closed without sending. That is not a failed share. */
-function shareDismissed(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && 'name' in err && err.name === 'AbortError';
-}
-
-/** Copy link, and Share on browsers that open the system share sheet. */
-function ShareLinks({ url, title }: { url: string; title: string }) {
-  const [copied, setCopied] = useState(false);
-  const [copyFailed, setCopyFailed] = useState(false);
-  const copiedTimer = useRef<number | null>(null);
-  const canShare = canNativeShare({ title, url });
-
-  useEffect(
-    () => () => {
-      if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
-    },
-    []
-  );
-
-  const markCopied = () => {
-    setCopyFailed(false);
-    setCopied(true);
-    if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
-    copiedTimer.current = window.setTimeout(() => {
-      setCopied(false);
-      copiedTimer.current = null;
-    }, 2000);
-  };
-
-  const markFailed = () => {
-    if (copiedTimer.current !== null) {
-      window.clearTimeout(copiedTimer.current);
-      copiedTimer.current = null;
-    }
-    setCopied(false);
-    setCopyFailed(true);
-  };
-
-  const copy = async () => {
-    if (await copyText(url)) markCopied();
-    else markFailed();
-  };
-
-  const share = async () => {
-    if (typeof navigator.share !== 'function') {
-      await copy();
-      return;
-    }
-    try {
-      await navigator.share({ title, url });
-    } catch (err) {
-      if (shareDismissed(err)) return;
-      await copy();
-    }
-  };
-
-  return (
-    <>
-      {canShare && (
-        <button type="button" className="card-link is-share" onClick={() => void share()}>
-          Share
-        </button>
-      )}
-      <button type="button" className="card-link" onClick={() => void copy()} aria-live="polite">
-        {copied ? 'Copied' : 'Copy link'}
-      </button>
-      {copyFailed && (
-        <span className="card-copy-note" role="status">
-          Couldn't copy
-        </span>
-      )}
-    </>
-  );
+  onInspect?: (id: string, trigger: HTMLButtonElement) => void;
 }
 
 const SWIPE_MIN_PX = 60;
-const SWIPE_FLICK_MS = 500;
 const PAGE_TITLE = 'Film for the Day';
 
 /** The browser tab, and the title handed to the share sheet. */
@@ -166,36 +72,11 @@ function titleSize(title: string): 'xl' | 'lg' | 'md' | 'sm' {
   return 'sm';
 }
 
-/** The headline, named so a swap replaces the words instead of dissolving them. */
-function transitionName(id: string): string {
-  return `film-${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
-}
-
-function factKey(r: ScoredReason): string {
-  return `${r.kind}|${r.date ?? ''}|${r.delta}|${r.person ?? ''}`;
-}
-
-/** A CSS-safe name per fact; people's names may hold any characters, so hash the key. */
-function factTransitionName(key: string): string {
-  let h = 5381;
-  for (let i = 0; i < key.length; i++) {
-    h = ((h * 33) ^ key.charCodeAt(i)) >>> 0;
-  }
-  return `fact-${h.toString(36)}`;
-}
-
-/** Moves `list[index]` to the front and the front item into its slot. */
-function tradeWithFirst<T>(list: T[], index: number): T[] {
-  const next = [...list];
-  [next[0], next[index]] = [next[index], next[0]];
-  return next;
-}
-
-function inOrder<T>(items: T[], keyOf: (item: T) => string, order: string[] | undefined): T[] {
-  if (!order) return items;
-  const byKey = new Map(items.map((item) => [keyOf(item), item]));
-  const known = order.flatMap((key) => byKey.get(key) ?? []);
-  return [...known, ...items.filter((item) => !order.includes(keyOf(item)))];
+/** "the Film for the Day collection", "your list": the source as it reads after "From". */
+function sourcePhrase(source: string): string {
+  if (source === COLLECTION_NAME) return `the ${COLLECTION_NAME}`;
+  if (source === YOUR_LIST_LABEL) return YOUR_LIST_LABEL.toLowerCase();
+  return source;
 }
 
 /** A fact's sentence, led by a small tag when the fact is from a nearby day. */
@@ -214,39 +95,33 @@ const FactText: React.FC<{ r: ScoredReason; isToday: boolean }> = ({ r, isToday 
   );
 };
 
-function longDate(d: CalDate, withYear: boolean): string {
-  return `${WEEKDAYS[weekdayMon0(d)]} ${fmtDmy(d.day, d.month, withYear ? d.year : null)}`;
-}
-
-/** Where a film from the next day over sits: "tomorrow", or "the day before" off today. */
-function nextDayWord(delta: number, isToday: boolean): string {
-  if (isToday) return delta < 0 ? 'yesterday' : 'tomorrow';
-  return delta < 0 ? 'the day before' : 'the day after';
-}
-
 /**
  * The film title, with `tail` glued to its last word. The pair is one unit, so
  * a wrap breaks before that word instead of leaving the comma at the start of
  * the next line.
  */
-function TitleWithTail({ title, tail, onClick }: { title: string; tail: string; onClick: () => void }) {
+function TitleWithTail({
+  title,
+  tail,
+  onClick,
+}: {
+  title: string;
+  tail: string;
+  onClick: () => void;
+}) {
   const trimmed = title.trim();
   const split = trimmed.lastIndexOf(' ');
   const head = split === -1 ? '' : trimmed.slice(0, split);
   const last = split === -1 ? trimmed : trimmed.slice(split + 1);
+  const comma = tail.startsWith(',') ? ',' : '';
+  const aside = tail.startsWith(',') ? tail.slice(1) : tail;
   return (
     <button type="button" className="card-link is-accent" onClick={onClick}>
-      {head ? (
-        <>
-          <span className="card-link-label">{head}</span>{' '}
-        </>
-      ) : null}
+      {head ? `${head} ` : null}
       <span className="card-reason-unit">
-        <span className="card-link-label">
-          {last}
-          {tail.startsWith(',') ? ',' : ''}
-        </span>
-        <span className="card-reason-aside">{tail.startsWith(',') ? tail.slice(1) : tail}</span>
+        {last}
+        {comma}
+        <span className="card-reason-aside">{aside}</span>
       </span>
     </button>
   );
@@ -254,54 +129,41 @@ function TitleWithTail({ title, tail, onClick }: { title: string; tail: string; 
 
 export const TitleCard: React.FC<TitleCardProps> = ({
   picks,
-  next,
+  previousMatch,
+  exhausted = false,
+  onManageSeen,
+  onManageHidden,
+  onHide,
+  dismissedNotice,
+  onUndoDismissal,
+  onEnableCollection,
+  completed = false,
+  onWatched,
+  seenNotice,
+  onUndoSeen,
+  onUndoCompleted,
   selectedDate,
   isToday,
-  showExtras,
+  openedTicket,
   homeRegion,
-  pending,
+  source,
+  ticketAction,
+  shared,
   shareUrl,
   onShiftDay,
   onJumpTo,
-  onShiftVertical,
+  onInspect,
 }) => {
-  // Per film, fact keys in display order once the user has swapped; the first leads.
-  const [factOrders, setFactOrders] = useState<Record<string, string[]>>({});
-  // What led before the last swap; it shrinks back into a link instead of fading.
-  const [outgoingFact, setOutgoingFact] = useState<string | null>(null);
-  const touchStart = useRef<{ x: number; y: number; at: number } | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const lead = useMemo(() => leadOf(picks), [picks]);
   usePageTitle(lead?.film.title);
-
-  const allFacts = useMemo(
-    () =>
-      lead
-        ? inOrder(cardFacts(lead.reasons, lead.film), factKey, factOrders[lead.film.id])
-        : [],
-    [lead, factOrders]
-  );
-  const facts = showExtras ? allFacts : allFacts.slice(0, 1);
-
-  /** The chosen fact leads; the leading one takes its line. */
-  const swapFact = (key: string) => {
-    if (!lead) return;
-    const keys = allFacts.map(factKey);
-    const index = keys.indexOf(key);
-    if (index <= 0) return;
-    const swapped = tradeWithFirst(keys, index);
-    withViewTransition('fact', () => {
-      setFactOrders((prev) => ({ ...prev, [lead.film.id]: swapped }));
-      setOutgoingFact(swapped[index]);
-    });
-  };
+  const allFacts = lead ? cardFacts(lead.reasons, lead.film) : [];
 
   const swipeHandlers = {
     onTouchStart: (e: React.TouchEvent) => {
       const t = e.touches[0];
-      touchStart.current = e.touches.length === 1
-        ? { x: t.clientX, y: t.clientY, at: Date.now() }
-        : null;
+      touchStart.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
     },
     onTouchCancel: () => {
       touchStart.current = null;
@@ -317,118 +179,255 @@ export const TitleCard: React.FC<TitleCardProps> = ({
         onShiftDay(dx < 0 ? 1 : -1);
         return;
       }
-      if (
-        onShiftVertical &&
-        Date.now() - start.at <= SWIPE_FLICK_MS &&
-        Math.abs(dy) >= SWIPE_MIN_PX &&
-        Math.abs(dy) > 2 * Math.abs(dx)
-      ) {
-        onShiftVertical(dy > 0 ? 1 : -1);
-      }
     },
   };
 
+  const seenStatus = (
+    <div className="seen-notice" role="status" aria-atomic="true" aria-hidden={!seenNotice}>
+      {seenNotice && (
+        <>
+          <span>{seenNotice} marked as watched.</span>
+          <button
+            type="button"
+            className="text-btn"
+            onClick={onUndoSeen}
+            aria-label={`Undo marking ${seenNotice} as watched`}
+          >
+            Undo
+          </button>
+        </>
+      )}
+    </div>
+  );
+
+  const dismissalStatus = dismissedNotice && (
+    <div className="seen-notice" role="status" aria-atomic="true">
+      <span>{dismissedNotice} hidden.</span>
+      <button
+        type="button"
+        className="text-btn"
+        aria-label={`Undo hiding ${dismissedNotice}`}
+        onClick={onUndoDismissal}
+      >
+        Undo
+      </button>
+    </div>
+  );
+
   if (!lead) {
-    const closest = closestPick(picks);
+    const closest = exhausted ? null : closestShown(picks, selectedDate, todayCalDate());
+    const manageSeen = exhausted ? onManageSeen : undefined;
+    const manageHidden = exhausted ? onManageHidden : undefined;
     return (
       <main className="card" {...swipeHandlers}>
-        <h1 className="card-title is-empty" data-size="lg">
-          {isToday ? 'Nothing today.' : 'Nothing on this day.'}
+        <h1 className="card-title is-empty" data-size="sm" tabIndex={-1}>
+          {manageHidden
+            ? 'No more picks for this day.'
+            : exhausted
+              ? 'You’ve watched all this day’s picks.'
+              : isToday
+                ? 'No match today.'
+                : `No match for ${fmtDmy(selectedDate.day, selectedDate.month)}.`}
         </h1>
-        {closest ? (
+        {exhausted && (
+          <p className="card-reason">
+            {manageHidden
+              ? 'Unhide a film to see it in recommendations again.'
+              : 'Remove a film from Watched to include it in recommendations again.'}
+          </p>
+        )}
+        {!exhausted && !closest && !previousMatch && (
+          <p className="card-reason">
+            {onEnableCollection
+              ? `Use the ${COLLECTION_NAME} when your list has no match.`
+              : 'Browse earlier dates for another pick.'}
+          </p>
+        )}
+        {closest && (
           <p className="card-reason">
             Closest:{' '}
             <TitleWithTail
               title={closest.pick.film.title}
-              tail={`, ${nextDayWord(closest.delta, isToday)}.`}
+              tail={`, ${isToday ? 'yesterday' : 'the day before'}.`}
               onClick={() => onJumpTo(addDays(selectedDate, closest.delta))}
             />
           </p>
-        ) : next ? (
-          <p className="card-reason">
-            Next:{' '}
-            <button type="button" className="card-link is-accent" onClick={() => onJumpTo(next.date)}>
-              {next.pick.film.title}
-            </button>{' '}
-            on {longDate(next.date, next.date.year !== selectedDate.year)},{' '}
-            {isToday ? `in ${next.daysAhead} days` : `${next.daysAhead} days later`}.
+        )}
+        {dismissalStatus}
+        {(manageSeen || manageHidden || onEnableCollection || previousMatch) && (
+          <div className="card-actions">
+            {previousMatch && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => onJumpTo(previousMatch)}
+              >
+                See the pick for{' '}
+                {fmtDmy(
+                  previousMatch.day,
+                  previousMatch.month,
+                  previousMatch.year !== selectedDate.year ? previousMatch.year : undefined
+                )}
+              </button>
+            )}
+            {manageHidden && (
+              <button type="button" className="btn btn-primary" onClick={manageHidden}>
+                Manage hidden films
+              </button>
+            )}
+            {manageSeen && (
+              <button
+                type="button"
+                className={manageHidden ? 'btn' : 'btn btn-primary'}
+                onClick={manageSeen}
+              >
+                Manage watched films
+              </button>
+            )}
+            {onEnableCollection && (
+              <button
+                type="button"
+                className={manageSeen || manageHidden || previousMatch ? 'btn' : 'btn btn-primary'}
+                onClick={onEnableCollection}
+              >
+                Include the {COLLECTION_NAME}
+              </button>
+            )}
+          </div>
+        )}
+        {onEnableCollection && (
+          <p className="section-note">
+            Enabling the collection applies to future recommendations too.
           </p>
-        ) : (
-          <p className="card-reason">This list has no dates in the coming year.</p>
         )}
         <div className="card-links">
-          <ShareLinks url={shareUrl} title={pageTitle(null)} />
+          <ShareLinks url={shareUrl} />
         </div>
+        {seenStatus}
       </main>
     );
   }
 
-  const [mainFact, ...extraFacts] = facts;
+  const [mainFact, ...extraFacts] = allFacts;
   const meta = [
     localTitle(lead.film.title, lead.film.title_pl, homeRegion),
     lead.film.year ? String(lead.film.year) : null,
     creditByline(lead.film.directors),
+    formatRuntime(lead.film.runtime_seconds),
     lead.film.type && lead.film.type !== 'movie' ? typeLabel(lead.film.type) : null,
   ].filter((part): part is string => Boolean(part));
 
-  const factStyle = (r: ScoredReason) =>
-    ({ '--vt-name': factTransitionName(factKey(r)) }) as React.CSSProperties;
+  const premise = filmPremise(lead.film);
 
   return (
-    <main className="card" aria-busy={pending?.facts || pending?.credits || undefined} {...swipeHandlers}>
+    <main className="card" {...swipeHandlers}>
+      {(isToday || openedTicket) && (
+        <div className="admission-ticket ticket-admitted">
+          <span className="ticket-face">{revealText.admitted}</span>
+        </div>
+      )}
       <h1
+        tabIndex={-1}
         className="card-title"
         data-size={titleSize(lead.film.title)}
-        style={{ viewTransitionName: transitionName(lead.film.id) }}
+        style={{ '--vt-name': filmTransitionName(lead.film.id) } as React.CSSProperties}
       >
-        {lead.film.title}
+        {onInspect ? (
+          <button
+            type="button"
+            className="card-title-button"
+            aria-haspopup="dialog"
+            onClick={(event) => onInspect(lead.film.id, event.currentTarget)}
+          >
+            {lead.film.title}
+          </button>
+        ) : (
+          lead.film.title
+        )}
       </h1>
       <div className="card-detail">
-        <p
-          className={`card-reason card-fact ${mainFact.delta === 0 ? 'is-exact' : ''}`}
-          style={factStyle(mainFact)}
-        >
-          <FactText r={mainFact} isToday={isToday} />
+        <p className={`card-reason ${mainFact?.delta === 0 ? 'is-exact' : ''}`}>
+          {mainFact ? (
+            <FactText r={mainFact} isToday={isToday} />
+          ) : lead.kind === 'wildcard' ? (
+            WILDCARD_REASON
+          ) : shared ? (
+            shareText.sharedFilm
+          ) : (
+            WILDCARD_REASON
+          )}
         </p>
-        {extraFacts.map((r) => {
-          const key = factKey(r);
-          return (
-            <button
-              key={key}
-              className={`card-reason-extra card-fact ${key === outgoingFact ? 'was-main' : ''}`}
-              style={factStyle(r)}
-              onClick={() => swapFact(key)}
-            >
-              <FactText r={r} isToday={isToday} />
-            </button>
-          );
-        })}
-        {pending?.facts && showExtras && (
-          <span className="skeleton skeleton-fact" aria-hidden="true" />
-        )}
-
-        {(meta.length > 0 || pending?.credits) && (
+        {source && <p className="card-source">From {sourcePhrase(source)}</p>}
+        {extraFacts.map((r) => (
+          <p key={factKey(r)} className="card-reason-extra">
+            <FactText r={r} isToday={isToday} />
+          </p>
+        ))}
+        {meta.length > 0 && (
           <p className="card-meta">
-            {meta.length > 0 && <span>{meta.join(' · ')}</span>}
-            {pending?.credits && <span className="skeleton skeleton-meta" aria-hidden="true" />}
+            <span>{meta.join(' · ')}</span>
           </p>
         )}
-        {showExtras && (
-          <div className="card-links">
-            {cardLinks(lead.film, homeRegion).map((link) => (
-              <a
-                key={link.label}
+        {premise && <p className="card-premise">{premise}</p>}
+        <div className="card-links film-tools">
+          <ShareLinks
+            key={shareUrl}
+            url={shareUrl}
+            message={
+              isToday
+                ? shareText.tonight(lead.film.title)
+                : shareText.onDate(longDate(selectedDate), lead.film.title)
+            }
+          />
+          <div className="film-references">
+            <FilmReferences
+              key={lead.film.id}
+              filmId={lead.film.id}
+              links={cardLinks(lead.film, homeRegion)}
+              className="card-link"
+            />
+          </div>
+        </div>
+        {completed && (
+          <p className="card-completion" role="status">
+            <span>
+              {isToday ? 'Today’s film watched. See you tomorrow.' : 'Watched on this day.'}
+            </span>
+            {onUndoCompleted && (
+              <button
+                type="button"
                 className="card-link"
-                href={link.href}
-                target="_blank"
-                rel="noreferrer"
+                onClick={onUndoCompleted}
+                aria-label="Undo watching today"
               >
-                {link.label} ↗
-              </a>
-            ))}
-            <ShareLinks url={shareUrl} title={pageTitle(lead.film.title)} />
+                Undo
+              </button>
+            )}
+          </p>
+        )}
+        {!completed && (onWatched || onHide) && (
+          <div className="film-actions" role="group" aria-label="Film actions">
+            {onWatched && (
+              <button type="button" onClick={onWatched}>
+                <span aria-hidden="true">✓</span> Watched
+              </button>
+            )}
+            {onHide && (
+              <button type="button" onClick={onHide}>
+                Hide
+              </button>
+            )}
           </div>
         )}
+        {dismissalStatus}
+        {ticketAction && (
+          <div className="card-actions">
+            <button type="button" className="btn btn-primary" onClick={ticketAction.onClick}>
+              {ticketAction.label}
+            </button>
+          </div>
+        )}
+        {seenStatus}
       </div>
     </main>
   );
@@ -436,31 +435,36 @@ export const TitleCard: React.FC<TitleCardProps> = ({
 
 /**
  * The card's shape while its film is still unknown: a title line, a reason
- * line, and the credits line. A shared film fills the title and year in as
- * they arrive.
+ * line, and the credits line.
  */
-export const CardSkeleton: React.FC<{ title?: string | null; year?: number | null }> = ({
-  title,
-  year,
-}) => {
-  usePageTitle(title);
+export function CardSkeleton() {
+  usePageTitle(null);
   return (
     <main className="card" aria-busy="true">
-      {title ? (
-        <h1 className="card-title" data-size={titleSize(title)}>
-          {title}
-        </h1>
-      ) : (
-        <span className="skeleton skeleton-title" aria-hidden="true" />
-      )}
+      <span className="skeleton skeleton-title" aria-hidden="true" />
       <div className="card-detail">
         <span className="skeleton skeleton-reason" aria-hidden="true" />
         <span className="skeleton skeleton-reason is-short" aria-hidden="true" />
         <p className="card-meta">
-          {year ? <span>{year}</span> : null}
           <span className="skeleton skeleton-meta" aria-hidden="true" />
         </p>
       </div>
     </main>
   );
-};
+}
+
+export function CollectionLoadError() {
+  usePageTitle(null);
+  return (
+    <main className="card">
+      <h1 className="card-title is-empty" data-size="sm">
+        <span role="alert">Couldn’t load the film collection.</span>
+      </h1>
+      <div className="card-actions">
+        <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+          Reload page
+        </button>
+      </div>
+    </main>
+  );
+}

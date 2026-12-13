@@ -15,7 +15,12 @@ describe('nextFilmDate', () => {
     const next = nextFilmDate(
       film([
         { date: '12-01', year: 1906, kind: 'birth', person: 'A', role: 'director' },
-        { date: '02-15', year: 1950, kind: 'premiere', description: 'World premiere 15 February 1950' },
+        {
+          date: '02-15',
+          year: 1950,
+          kind: 'premiere',
+          description: 'World premiere 15 February 1950',
+        },
       ]),
       on,
       'PL'
@@ -28,7 +33,12 @@ describe('nextFilmDate', () => {
     const next = nextFilmDate(
       film([
         { date: '12-01', year: 2001, kind: 'death', person: 'A', role: 'writer' },
-        { date: '02-15', year: 1950, kind: 'premiere', description: 'World premiere 15 February 1950' },
+        {
+          date: '02-15',
+          year: 1950,
+          kind: 'premiere',
+          description: 'World premiere 15 February 1950',
+        },
       ]),
       on,
       'PL'
@@ -54,10 +64,9 @@ describe('nextFilmDate', () => {
     expect(next?.daysAway).toBe(0);
   });
 
-  it('skips hidden dates and premieres that do not count at home', () => {
+  it('skips premieres that do not count at home', () => {
     const t = film([
       { date: '12-01', year: 2023, kind: 'release_pl', country: 'PL' },
-      { date: '12-05', year: 2023, kind: 'story', hidden: true },
       { date: '12-07', year: 2023, kind: 'release_us', country: 'US' },
     ]);
     // In the UK the Polish premiere doesn't count, but the US one does.
@@ -79,7 +88,6 @@ describe('nextFilmDate', () => {
 
   it('is null for a film with no date that counts', () => {
     expect(nextFilmDate(film([]), on, 'PL')).toBeNull();
-    expect(nextFilmDate(film([{ date: '12-01', kind: 'story', hidden: true }]), on, 'PL')).toBeNull();
     expect(
       nextFilmDate(
         film([{ date: '12-01', year: 1906, kind: 'birth', person: 'A', role: 'writer' }]),

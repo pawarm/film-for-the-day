@@ -1,54 +1,25 @@
 import React from 'react';
 import { type CalDate, MONTHS, weekdayMon0, WEEKDAYS } from '../engine/calendar';
-import type { HomeRegion } from '../engine/region';
 import { DateSwitch } from './DateSwitch';
-import { HomeSwitch } from './HomeSwitch';
-import { ThemeSwitch } from './ThemeSwitch';
 
-function shortDate(d: CalDate): string {
+function shortDate(d: CalDate, withYear = true): string {
   const weekday = WEEKDAYS[weekdayMon0(d)].slice(0, 3);
-  return `${weekday} ${d.day} ${MONTHS[d.month].slice(0, 3)} ${d.year}`;
+  const date = `${weekday} ${d.day} ${MONTHS[d.month].slice(0, 3)}`;
+  return withYear ? `${date} ${d.year}` : date;
 }
 
-function ListIcon() {
-  return (
-    <svg className="topbar-list-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-      <rect
-        x="2.4"
-        y="2.8"
-        width="4.4"
-        height="10.4"
-        rx="0.7"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-      />
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        d="M8.8 5h4.8M8.8 8h4.8M8.8 11h3.2"
-      />
-    </svg>
-  );
-}
-
-/** How far the day on screen is from today, e.g. "in 8 days". */
+/** How far back the selected day is. */
 function relativeDay(daysFromToday: number): string {
-  if (daysFromToday === 1) return 'tomorrow';
   if (daysFromToday === -1) return 'yesterday';
-  return daysFromToday > 0 ? `in ${daysFromToday} days` : `${-daysFromToday} days ago`;
+  return `${-daysFromToday} days ago`;
 }
 
 interface TopbarProps {
-  view: 'card' | 'list';
+  view: 'card' | 'list' | 'settings';
+  backToLibrary?: boolean;
   selectedDate: CalDate;
+  today: CalDate;
   daysFromToday: number;
-  /** The list's name for the right-hand button; empty while lists load. */
-  listLabel: string;
-  homeRegion: HomeRegion;
-  onHomeRegionChange: (region: HomeRegion) => void;
   onPickDate: (date: CalDate) => void;
   /** Days with a film, drawn on the month calendar. */
   hasMatch?: (date: CalDate) => boolean;
@@ -56,61 +27,78 @@ interface TopbarProps {
   onBackToToday: () => void;
   onToggleView: () => void;
   onShowCard: () => void;
+  onToggleSettings: () => void;
 }
 
-/** The day on the left (a date picker on the card), the list, home country and appearance on the right. */
+/** The day on the left (a date picker on the card), Library and Settings on the right. */
 export const Topbar: React.FC<TopbarProps> = ({
   view,
+  backToLibrary,
   selectedDate,
+  today,
   daysFromToday,
-  listLabel,
-  homeRegion,
-  onHomeRegionChange,
   onPickDate,
   hasMatch,
   onBackToToday,
   onToggleView,
   onShowCard,
+  onToggleSettings,
 }) => {
-  const addYours = ' · add yours';
-  const hasHint = listLabel.endsWith(addYours);
-  const listName = hasHint ? listLabel.slice(0, -addYours.length) : listLabel;
-
   return (
     <header className="topbar">
       {view === 'card' ? (
         <div className="topbar-date">
-          <DateSwitch selectedDate={selectedDate} onPickDate={onPickDate} hasMatch={hasMatch} />
+          <DateSwitch
+            selectedDate={selectedDate}
+            today={today}
+            onPickDate={onPickDate}
+            hasMatch={hasMatch}
+          />
           {daysFromToday !== 0 && (
-            <button type="button" className="date-relative" onClick={onBackToToday}>
+            <button
+              type="button"
+              className="date-relative"
+              aria-label={`${relativeDay(daysFromToday)} · Back to today`}
+              onClick={onBackToToday}
+            >
               <span className="date-relative-when">{relativeDay(daysFromToday)}</span>
-              {' · '}
+              <span className="date-relative-separator"> · </span>
               <span className="date-relative-back">Back to today</span>
             </button>
           )}
         </div>
       ) : (
         <button className="text-btn is-strong" onClick={onShowCard}>
-          ← {shortDate(selectedDate)}
+          {backToLibrary ? (
+            '← Library'
+          ) : (
+            <>
+              <span className="date-label-full">← {shortDate(selectedDate)}</span>
+              <span className="date-label-compact">← {shortDate(selectedDate, false)}</span>
+            </>
+          )}
         </button>
       )}
       <div className="topbar-side">
         <button
           className={`text-btn topbar-list ${view === 'list' ? 'is-active' : ''}`}
+          aria-pressed={view === 'list'}
           onClick={onToggleView}
-          aria-label={listLabel || 'Films, your list and settings'}
-          title="Films, your list and settings"
+          title="Films, your list and viewing history"
         >
-          {listName ? (
-            <span className="topbar-list-name">{listName}</span>
-          ) : (
-            <span className="skeleton skeleton-list topbar-list-name" aria-hidden="true" />
-          )}
-          {hasHint && <span className="topbar-hint">{addYours}</span>}
-          <ListIcon />
+          Library
         </button>
-        <HomeSwitch homeRegion={homeRegion} onChange={onHomeRegionChange} />
-        <ThemeSwitch />
+        <button
+          type="button"
+          className={`text-btn topbar-settings ${view === 'settings' ? 'is-active' : ''}`}
+          id="settings-toggle"
+          aria-label="Settings"
+          title="Settings"
+          aria-pressed={view === 'settings'}
+          onClick={onToggleSettings}
+        >
+          Settings
+        </button>
       </div>
     </header>
   );

@@ -1,10 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import {
-  HOME_REGION_OPTIONS,
-  regionCode,
-  regionLabel,
-  type HomeRegion,
-} from '../engine/region';
+import { HOME_REGION_OPTIONS, regionCode, regionLabel, type HomeRegion } from '../engine/region';
+import { listenForMenuDismiss } from './menuDismiss';
 
 /** What the current home changes, shown when the code in the bar is hovered. */
 const HOME_HINTS: Record<HomeRegion, string> = {
@@ -17,13 +13,10 @@ const HOME_HINTS: Record<HomeRegion, string> = {
 interface HomeSwitchProps {
   homeRegion: HomeRegion;
   onChange: (region: HomeRegion) => void;
+  descriptionId?: string;
 }
 
-/**
- * Home country in the top bar. The bar and its menu show a code. The name is
- * there for someone who can't see the code, and on hover.
- */
-export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange }) => {
+export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange, descriptionId }) => {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -32,12 +25,11 @@ export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange }) 
 
   useEffect(() => {
     if (!open) return;
-    rootRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
-    const onPointer = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
+    const root = rootRef.current;
+    if (!root) return;
+    const stop = listenForMenuDismiss(root, () => setOpen(false));
+    root.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+    return stop;
   }, [open]);
 
   const choose = (region: HomeRegion) => {
@@ -47,9 +39,7 @@ export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange }) 
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const options = () => [
-      ...rootRef.current!.querySelectorAll<HTMLElement>('[role="option"]'),
-    ];
+    const options = () => [...rootRef.current!.querySelectorAll<HTMLElement>('[role="option"]')];
     if (!open) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
@@ -96,10 +86,13 @@ export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange }) 
         aria-expanded={open}
         aria-controls={listId}
         aria-label={`Home country, ${name}`}
+        aria-describedby={descriptionId}
         title={HOME_HINTS[homeRegion]}
         onClick={() => setOpen((current) => !current)}
       >
+        <span aria-hidden="true" className="region-flag" data-region={homeRegion} />
         {regionCode(homeRegion)}
+        <span className="home-chevron" aria-hidden="true" />
       </button>
       {open && (
         <ul id={listId} className="home-menu" role="listbox" aria-label="Home country">
@@ -114,10 +107,11 @@ export const HomeSwitch: React.FC<HomeSwitchProps> = ({ homeRegion, onChange }) 
                 tabIndex={selected ? 0 : -1}
                 className={`home-option ${selected ? 'is-active' : ''}`}
                 aria-label={opt.label}
-                title={opt.label}
                 onClick={() => choose(opt.id)}
               >
-                {opt.code}
+                <span aria-hidden="true" className="region-flag" data-region={opt.id} />
+                <span>{opt.label}</span>
+                <span className="home-check" aria-hidden="true" />
               </li>
             );
           })}

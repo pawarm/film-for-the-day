@@ -1,6 +1,6 @@
+import type { Page } from '@playwright/test';
 import {
   addLocalDays,
-  alsoButton,
   dateButton,
   importSparseList,
   listButton,
@@ -12,37 +12,113 @@ import {
 } from './app';
 import { expect, test } from './fixtures';
 
+/** The bottom bar stays inside the window, and its controls do not sit on each other. */
+async function expectDayBarFits(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  const fit = await page.evaluate(() => {
+    const rect = (sel: string) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, w: r.width, h: r.height };
+    };
+    const boxes = {
+      prev: rect('.day-arrow-prev'),
+      seen: rect('.card-actions'),
+      next: rect('.day-arrow-next'),
+    };
+    const vw = document.documentElement.clientWidth;
+    const overflow = document.documentElement.scrollWidth - vw;
+    const hits: string[] = [];
+    const pairs: Array<[keyof typeof boxes, keyof typeof boxes]> = [
+      ['prev', 'seen'],
+      ['seen', 'next'],
+      ['prev', 'next'],
+    ];
+    for (const [a, b] of pairs) {
+      const A = boxes[a];
+      const B = boxes[b];
+      if (!A || !B) continue;
+      const x = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x);
+      const y = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
+      if (x > 1 && y > 1) hits.push(`${a}/${b}`);
+    }
+    const off = Object.entries(boxes)
+      .filter(
+        (entry): entry is [string, { x: number; y: number; w: number; h: number }] =>
+          entry[1] !== null
+      )
+      .filter(([, box]) => box.x < -1 || box.x + box.w > vw + 1)
+      .map(([name]) => name);
+    return { overflow, hits, off };
+  });
+  expect(fit.overflow).toBeLessThanOrEqual(1);
+  expect(fit.hits).toEqual([]);
+  expect(fit.off).toEqual([]);
+}
+
 test.describe('Layout', () => {
   test.describe('phone', () => {
     test.use({ viewport: { width: 375, height: 812 } });
 
     test('X02 phone width keeps one top-bar line', async ({ page }) => {
       await openCard(page);
-      await expect(page.locator('.topbar-hint')).toBeHidden();
-      await expect(page.locator('.topbar-list-name')).toBeHidden();
-      await expect(page.locator('.topbar-list-icon')).toBeVisible();
+      await expect(listButton(page)).toHaveAccessibleName('Library');
       await expect(listButton(page)).toBeVisible();
       await expect(dateButton(page)).toBeVisible();
 
       const date = await dateButton(page).boundingBox();
-      const appearance = await page.getByRole('button', { name: /^Appearance/ }).boundingBox();
+      const appearance = await page
+        .getByRole('button', { name: 'Settings', exact: true })
+        .boundingBox();
       expect(date).toBeTruthy();
       expect(appearance).toBeTruthy();
       expect(Math.abs(date!.y - appearance!.y)).toBeLessThan(10);
     });
 
-    test('X03 the closest-film unit keeps its comma', async ({ page }) => {
+    test('library tabs and sort buttons have full touch targets', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await openCard(page);
+      await listButton(page).click();
+      const controls = page.locator('.view-tabs button, .title-sort button');
+      await expect(controls).toHaveCount(6);
+      for (const control of await controls.all()) {
+        const box = await control.boundingBox();
+        expect(box?.width).toBeGreaterThanOrEqual(44);
+        expect(box?.height).toBeGreaterThanOrEqual(44);
+      }
+    });
+
+    test('X03 an empty day keeps its message inside the phone', async ({ page }) => {
       await openCard(page);
       await importSparseList(page);
       await openCard(page, `?date=${SPARSE.emptyDate}`);
-      await expect(page.locator('.card-reason-unit')).toHaveText('One, the day before.');
+      await expect(page.getByRole('button', { name: /^See the pick for/ })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true
+      );
     });
 
-    test('X05 the date is weekday, day and month, and the week strip stays off', async ({ page }) => {
+    test('X05 the date is weekday, day and month, and the week strip stays off', async ({
+      page,
+    }) => {
       await page.goto('/');
       await waitForCard(page);
       const [year, month, day] = localIso().split('-').map(Number);
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ];
       const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const weekday = weekdays[new Date(year, month - 1, day).getDay()];
       await expect(page.locator('.date-label-compact')).toHaveText(
@@ -52,16 +128,15 @@ test.describe('Layout', () => {
       await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
 
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
-      await expect(page.getByRole('button', { name: /Back to today/ })).toBeHidden();
+      await expect(page.locator('.date-relative')).toBeVisible();
       await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
     });
 
-    test('X06 day arrows sit at the page edges, details is an icon', async ({ page }) => {
+    test('X06 day arrows sit at the page edges', async ({ page }) => {
       await openCard(page);
       const nav = page.locator('.day-nav');
       const prev = page.getByRole('button', { name: 'Previous day' });
       const next = page.getByRole('button', { name: 'Next day' });
-      const details = page.getByRole('button', { name: 'Hide details' });
       const navBox = await nav.boundingBox();
       const prevBox = await prev.boundingBox();
       const nextBox = await next.boundingBox();
@@ -70,23 +145,100 @@ test.describe('Layout', () => {
       expect(nextBox).toBeTruthy();
       expect(prevBox!.x).toBeLessThan(navBox!.x + 16);
       expect(nextBox!.x + nextBox!.width).toBeGreaterThan(navBox!.x + navBox!.width - 16);
-      await expect(page.locator('.day-nav-toggle-label')).toBeHidden();
-      await expect(page.locator('.day-nav-toggle-icon')).toBeVisible();
-      expect((await details.boundingBox())!.width).toBeLessThan(60);
+      await expectDayBarFits(page);
     });
 
-    test('X07 Also stacks the label above the next title', async ({ page }) => {
+    test('a very narrow phone fits the screening actions and day arrows', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
-      const also = alsoButton(page);
-      await expect(also).toBeVisible();
-      const label = also.locator('.day-nav-another-label');
-      const title = also.locator('.day-nav-another-title');
-      const labelBox = await label.boundingBox();
-      const titleBox = await title.boundingBox();
-      expect(labelBox).toBeTruthy();
-      expect(titleBox).toBeTruthy();
-      expect(titleBox!.y).toBeGreaterThan(labelBox!.y + 4);
+      await expect(page.getByRole('button', { name: 'Hide' })).toBeVisible();
+      await expectDayBarFits(page);
     });
+
+    test('month arrows have comfortable tap targets', async ({ page }) => {
+      await openCard(page, `?date=${SAMPLE.christmasEve}`);
+      await dateButton(page).click();
+      const rem = await page.evaluate(() =>
+        parseFloat(getComputedStyle(document.documentElement).fontSize)
+      );
+      const measure = async (locator: ReturnType<Page['locator']>) =>
+        locator.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const glyph = range.getBoundingClientRect();
+          return {
+            w: box.width,
+            h: box.height,
+            gw: glyph.width,
+            gh: glyph.height,
+            font: getComputedStyle(el).fontSize,
+          };
+        });
+      const today = await measure(
+        page
+          .getByRole('dialog', { name: 'Choose a date' })
+          .getByRole('button', { name: 'Today', exact: true })
+      );
+      for (const name of ['Previous month', 'Next month']) {
+        const arrow = await measure(page.getByRole('button', { name }));
+        expect(arrow.w / rem).toBeCloseTo(2.75, 1);
+        expect(arrow.h / rem).toBeCloseTo(2.75, 1);
+        expect(arrow.font).toBe(today.font);
+        expect(arrow.gw).toBeLessThan(20);
+        expect(arrow.gh).toBeLessThan(20);
+      }
+    });
+
+    test('the calendar stays inside a narrow phone', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await openCard(page, `?date=${SAMPLE.christmasEve}`);
+      await dateButton(page).click();
+      const menu = await page.locator('.date-menu').boundingBox();
+      expect(menu).toBeTruthy();
+      expect(menu!.x).toBeGreaterThanOrEqual(-1);
+      expect(menu!.x + menu!.width).toBeLessThanOrEqual(321);
+      const rem = await page.evaluate(() =>
+        parseFloat(getComputedStyle(document.documentElement).fontSize)
+      );
+      expect(menu!.width).toBeGreaterThan(17.5 * rem);
+    });
+
+    test('the paired film actions have full touch targets', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.clock.setFixedTime(new Date(2026, 10, 27, 12));
+      await openCard(page, '');
+      const choices = page.getByRole('group', { name: 'Film actions' });
+      for (const name of ['Watched', 'Hide']) {
+        const button = choices.getByRole('button', { name, exact: true });
+        await expect(button).toBeVisible();
+        expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
+      await expectDayBarFits(page);
+    });
+  });
+
+  test('the installed phone app shows the day strip away from today', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.clock.setFixedTime(new Date(2026, 10, 27, 12));
+    await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+    await openCard(page, '');
+
+    const strip = page.locator('.day-strip');
+    await expect(strip).toBeHidden();
+    await page.getByRole('button', { name: 'Previous day' }).click();
+    await expect(page).toHaveURL(/date=2026-11-26/);
+    await expect(strip).toBeVisible();
+    await expect(strip).toHaveCSS('opacity', '1');
+    await expect(strip.getByRole('button', { name: /26 November/ })).toHaveAttribute(
+      'aria-current',
+      'date'
+    );
+    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+
+    await strip.getByRole('button', { name: /, today/ }).click();
+    await expect(page).not.toHaveURL(/[?&]date=/);
+    await expect(strip).toBeHidden();
   });
 
   test.describe('narrow window', () => {
@@ -94,26 +246,18 @@ test.describe('Layout', () => {
 
     test('X09 a mid width keeps one top-bar line', async ({ page }) => {
       await openCard(page, `?date=${addLocalDays(-1)}`);
-      await expect(page.getByRole('button', { name: /Back to today/ })).toBeHidden();
-      await expect(page.locator('.topbar-hint')).toBeHidden();
-      await expect(page.locator('.topbar-list-name')).toBeVisible();
+      await expect(page.locator('.date-relative')).toBeVisible();
       await expect(page.locator('.date-label-full')).toBeVisible();
 
       const date = await dateButton(page).boundingBox();
-      const appearance = await page.getByRole('button', { name: /^Appearance/ }).boundingBox();
+      const appearance = await page
+        .getByRole('button', { name: 'Settings', exact: true })
+        .boundingBox();
       expect(date).toBeTruthy();
       expect(appearance).toBeTruthy();
       expect(Math.abs(date!.y - appearance!.y)).toBeLessThan(10);
       await expect(page.locator('.day-strip')).toHaveClass(/is-active/);
     });
-  });
-
-  test('X08 details is an icon next to Also, not a second label', async ({ page }) => {
-    await openCard(page, `?date=${SAMPLE.christmasEve}`);
-    await expect(alsoButton(page)).toBeVisible();
-    await expect(page.locator('.day-nav-toggle-label')).toBeHidden();
-    await expect(page.locator('.day-nav-toggle-icon')).toBeVisible();
-    await expect(page.locator('.day-nav-another-title')).not.toHaveCSS('text-transform', 'uppercase');
   });
 
   test('X01 credits sit above the links', async ({ page }) => {
@@ -125,14 +269,43 @@ test.describe('Layout', () => {
     expect(meta!.y + meta!.height).toBeLessThanOrEqual(links!.y + 1);
   });
 
-  test('X04 the home menu drops below the active day strip', async ({ page }) => {
+  test('the home menu fits inside Settings on a narrow phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await openCard(page);
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.getByRole('button', { name: /^Home country/ }).click();
+    const menu = await page.getByRole('listbox', { name: 'Home country' }).boundingBox();
+    expect(menu).toBeTruthy();
+    expect(menu!.x).toBeGreaterThanOrEqual(0);
+    expect(menu!.x + menu!.width).toBeLessThanOrEqual(320);
+  });
+
+  test('the calendar stays over the day strip and is larger than 17.5rem', async ({ page }) => {
     await openCard(page, `?date=${SAMPLE.christmasEve}`);
     await expect(page.locator('.day-strip')).toHaveClass(/is-active/);
-    await page.getByRole('button', { name: /^Home country/ }).click();
+    await dateButton(page).click();
     const strip = await page.locator('.day-strip').boundingBox();
-    const menu = await page.locator('.home-switch .home-menu').boundingBox();
+    const menu = await page.locator('.date-menu').boundingBox();
+    const day = await page.locator('.date-day').first().boundingBox();
     expect(strip).toBeTruthy();
     expect(menu).toBeTruthy();
-    expect(menu!.y).toBeGreaterThanOrEqual(strip!.y + strip!.height - 2);
+    expect(day).toBeTruthy();
+    expect(menu!.y).toBeLessThan(strip!.y);
+    expect(menu!.y + menu!.height).toBeGreaterThan(strip!.y + strip!.height);
+    const rem = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize)
+    );
+    expect(menu!.width).toBeGreaterThan(17.5 * rem);
+    expect(menu!.width).toBeLessThanOrEqual(21.5 * rem + 1);
+    expect(day!.width).toBeGreaterThan(40);
+    expect(day!.height).toBeGreaterThan(40);
+    const dot = await page
+      .locator('.date-dot')
+      .first()
+      .evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { w: style.width, h: style.height };
+      });
+    expect(dot).toEqual({ w: '3px', h: '3px' });
   });
 });

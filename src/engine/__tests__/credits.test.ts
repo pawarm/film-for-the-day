@@ -28,10 +28,9 @@ describe('mergePeople', () => {
   });
 
   it('does not let a repeated name use up the limit', () => {
-    expect(mergePeople([[{ name: 'A' }, { name: 'A' }, { name: 'B' }]], 2).map((p) => p.name)).toEqual([
-      'A',
-      'B',
-    ]);
+    expect(
+      mergePeople([[{ name: 'A' }, { name: 'A' }, { name: 'B' }]], 2).map((p) => p.name)
+    ).toEqual(['A', 'B']);
   });
 });
 
@@ -72,7 +71,9 @@ describe('a film built from a list and from Wikidata', () => {
     const rec = buildOneRecord(title, film, { Q11930: costner }, new Set(), new Set(), {}, {}, []);
     expect(rec.directors).toEqual(['Kevin Costner']);
     expect(rec.writers).toEqual(['Michael Blake']);
-    expect(rec.dates.filter((d) => d.kind === 'birth').map((d) => d.person)).toEqual(['Kevin Costner']);
+    expect(rec.dates.filter((d) => d.kind === 'birth').map((d) => d.person)).toEqual([
+      'Kevin Costner',
+    ]);
   });
 
   it('keeps the character a lead plays on their birthday', () => {
@@ -92,7 +93,16 @@ describe('a film built from a list and from Wikidata', () => {
       birth_precision: 11,
       death: null,
     };
-    const rec = buildOneRecord(title, film, { Q39792: nicholson }, new Set(), new Set(), {}, {}, []);
+    const rec = buildOneRecord(
+      title,
+      film,
+      { Q39792: nicholson },
+      new Set(),
+      new Set(),
+      {},
+      {},
+      []
+    );
     expect(rec.dates.find((d) => d.kind === 'birth')).toMatchObject({
       person: 'Jack Nicholson',
       role: 'cast',

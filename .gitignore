@@ -14,10 +14,10 @@ data/cache/
 # Ranking snapshots (IMDb / TMDB / Letterboxd / Filmweb top lists)
 data/rankings/
 
-# Personal lists (keep the public sample)
+# Personal lists (keep the public collection)
 lists/*
-!lists/sample/
-!lists/sample/**
+!lists/collection/
+!lists/collection/**
 
 # TypeScript incremental build info
 *.tsbuildinfo

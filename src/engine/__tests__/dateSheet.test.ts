@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { dateSheetRows } from '../dateSheet';
-import type { TitleRecord } from '../types';
+import collectionDates from '../../../lists/collection/dates.json';
+import { dateSheetRows, shownDateCount } from '../dateSheet';
+import type { HomeRegion } from '../region';
+import type { DateEntry, DatesDataset, TitleRecord } from '../types';
 
 const on = { year: 2026, month: 11, day: 29 };
 
@@ -71,5 +73,79 @@ describe('dateSheetRows', () => {
     expect(people).toContain('Ilene Woods');
     expect(people).not.toContain('Luis van Rooten');
     expect(people).not.toContain('Don Barclay');
+  });
+
+  it('groups both sources for Network’s nationwide opening', () => {
+    const film = sampleFilm('tt0074958');
+    const rows = dateSheetRows(film, on, 'PL').filter((row) => row.item.date === '11-27');
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0].item.description).toMatch(/^US nationwide opening/);
+    expect(rows[0].items.map((item) => item.source)).toEqual(['tmdb', 'imdb']);
+  });
+
+  it('keeps an unplaced IMDb date separate when the full date has multiple markets or a venue', () => {
+    const imdb: DateEntry = { date: '02-15', year: 1950, kind: 'release_imdb', source: 'imdb' };
+    const us: DateEntry = { ...imdb, kind: 'release_us' };
+    const uk: DateEntry = { ...imdb, kind: 'release_gb' };
+    const festival: DateEntry = {
+      ...imdb,
+      kind: 'premiere',
+      description: 'World premiere (Berlin International Film Festival)',
+    };
+
+    // The UK date is invisible in Poland, but still makes the IMDb match ambiguous.
+    for (const dates of [
+      [imdb, us, uk],
+      [imdb, festival],
+      [imdb, { ...us, year: 1951 }],
+    ]) {
+      expect(dateSheetRows({ ...cinderella, dates }, on, 'PL')).toHaveLength(2);
+    }
+  });
+});
+
+const sample = collectionDates as unknown as DatesDataset;
+
+function sampleFilm(id: string): TitleRecord {
+  const film = sample.titles.find((t) => t.id === id);
+  if (!film) throw new Error(`missing ${id}`);
+  return film;
+}
+
+/** Visible rows, the number the detail sheet prints next to Dates. */
+function sheetShown(film: TitleRecord, region: HomeRegion): number {
+  return dateSheetRows(film, on, region).length;
+}
+
+describe('films list date count', () => {
+  const greenMile = sampleFilm('tt0120689');
+
+  it('matches the sheet for The Green Mile, with the same-day premieres folded', () => {
+    expect(greenMile.dates).toHaveLength(7);
+    const listCount = shownDateCount(greenMile, on, 'PL');
+    const sheetCount = sheetShown(greenMile, 'PL');
+    expect(listCount).toBe(sheetCount);
+    expect(listCount).toBe(6);
+  });
+
+  it('leaves out a premiere the sheet omits for this home', () => {
+    const angry = sampleFilm('tt0050083');
+    expect(angry.dates.some((item) => item.kind === 'release_gb')).toBe(true);
+    expect(
+      dateSheetRows(angry, on, 'PL').some((row) =>
+        row.items.some((item) => item.kind === 'release_gb')
+      )
+    ).toBe(false);
+    expect(
+      dateSheetRows(angry, on, 'GB').some((row) =>
+        row.items.some((item) => item.kind === 'release_gb')
+      )
+    ).toBe(true);
+
+    expect(shownDateCount(angry, on, 'PL')).toBe(sheetShown(angry, 'PL'));
+    expect(shownDateCount(angry, on, 'GB')).toBe(sheetShown(angry, 'GB'));
+    expect(shownDateCount(angry, on, 'GB')).toBe(shownDateCount(angry, on, 'PL') + 1);
+    expect(angry.dates.length).toBeGreaterThan(shownDateCount(angry, on, 'PL'));
   });
 });

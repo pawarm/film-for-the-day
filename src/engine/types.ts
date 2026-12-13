@@ -1,4 +1,4 @@
-export type DateKind =
+type DateKind =
   | 'premiere'
   | 'release_pl'
   | 'release_us'
@@ -25,7 +25,7 @@ export type PersonRole =
   | null;
 
 /** A film's pages elsewhere, as full URLs. */
-export interface FilmLinks {
+interface FilmLinks {
   filmweb?: string;
   tmdb?: string;
   wikipedia_en?: string;
@@ -39,7 +39,8 @@ type ConfidenceLevel = 'high' | 'medium' | 'low';
  * the story is set then (P2408), it's about the day (P921), it shows it
  * (P180, P793), or the day's word is in its genres, titles or plot.
  */
-export type ThemedMatchBy = 'listed' | 'setting' | 'about' | 'features' | 'genre' | 'title' | 'plot';
+export type ThemedMatchBy =
+  'listed' | 'setting' | 'about' | 'features' | 'genre' | 'title' | 'plot';
 
 export interface ThemedMatch {
   by: ThemedMatchBy;
@@ -70,8 +71,6 @@ export interface DateEntry {
   match?: ThemedMatch | null;
   /** Set on a user-added date so hide/show can target it after rebuild. */
   id?: string;
-  /** Runtime only: applied from the per-list overlay, not stored on the dataset. */
-  hidden?: boolean;
 }
 
 export interface PersonCredit {
@@ -122,12 +121,21 @@ export interface ImportedTitle {
 
 export interface TitleRecord {
   title: string;
+  plot?: string | null;
   title_pl?: string | null;
   original_title?: string | null;
   year?: number | null;
+  runtime_seconds?: number | null;
   id: string;
   type?: string | null;
   imdb_rating?: number | null;
+  /** Home countries allowed for this title in the bundled collection. */
+  collection_regions?: string[];
+  /**
+   * Place in the bundled collection's curated order, 1 first: films more rankings
+   * agree on come before films added for one date. It breaks ties before rating.
+   */
+  collection_rank?: number;
   genres?: string[];
   directors?: string[];
   writers?: string[];
@@ -154,6 +162,8 @@ export interface CoverageStats {
 
 interface DatasetMeta {
   list: string;
+  /** Display name kept on a backup, such as "Filmy na zimę". */
+  title?: string;
   title_count: number;
   coverage?: CoverageStats;
   built_at?: string;
@@ -195,6 +205,8 @@ export interface PickResult {
   score: number;
   reasons: ScoredReason[];
   has_exact: boolean;
+  /** Present on picks made by the yearly schedule. */
+  kind?: 'exact' | 'nearby' | 'wildcard';
 }
 
 export interface ReleaseFact {

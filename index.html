@@ -4,19 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Film for the Day</title>
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f5f0" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf4e3" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b2533" />
     <script>
+      if (navigator.standalone) document.documentElement.setAttribute('data-ios-standalone', '');
+
       // A theme picked by hand, set before the first paint so the page doesn't flash.
       try {
         var prefix = '%MODE%' === 'pages-preview' ? 'fftd-dev.' : 'fftd.';
         var t = localStorage.getItem(prefix + 'theme');
-        if (t === 'light' || t === 'dark') {
-          document.documentElement.setAttribute('data-theme', t);
-          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
-            m.content = t === 'light' ? '#f7f5f0' : '#0f1115';
-          });
-        }
+        var light = window.matchMedia('(prefers-color-scheme: light)').matches;
+        var scheme = t === 'light' || t === 'dark' ? t : light ? 'light' : 'dark';
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        var color = scheme === 'light' ? '#faf4e3' : '#0b2533';
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+          m.content = color;
+        });
       } catch (e) {}
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

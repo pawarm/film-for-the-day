@@ -22,4 +22,14 @@ describe('sharedFilmPicks', () => {
   it('is empty when the film has nothing near the day', () => {
     expect(sharedFilmPicks(godzilla, { year: 2026, month: 6, day: 1 }, 'PL')).toEqual([]);
   });
+
+  it('can open an explicit nearby or wildcard recommendation', () => {
+    const date = { year: 2026, month: 12, day: 4 };
+    expect(sharedFilmPicks(godzilla, date, 'PL', 'nearby')).toMatchObject([
+      { kind: 'nearby', reasons: [{ delta: -3 }] },
+    ]);
+    expect(sharedFilmPicks(godzilla, date, 'PL', 'wildcard')).toMatchObject([
+      { kind: 'wildcard', reasons: [] },
+    ]);
+  });
 });

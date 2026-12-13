@@ -1,10 +1,20 @@
+import premises from '../data/overrides/film_premises.json';
+import { addDays, diffDays, type CalDate } from './engine/calendar';
+import { creditByline } from './engine/credits';
 import { hasPrimaryReason, isKeptDate } from './engine/judgment';
-import { displayReasons } from './engine/wording';
+import { cleanFilmLabel } from './engine/titleLabels';
+import { displayReasons, nearDayTag, reasonClue, reasonSentence } from './engine/wording';
 import type { PickResult, ScoredReason, TitleRecord } from './engine/types';
 
-/** At most this many films per day, and this many facts per film, the first one leading. */
-export const MAX_FILMS = 3;
-export const MAX_FACTS = 3;
+/** At most this many facts per film, the first one leading. */
+const MAX_FACTS = 3;
+const filmPremises: Partial<Record<string, string>> = premises;
+
+export function filmPremise(film: Pick<TitleRecord, 'id' | 'plot'>): string {
+  const curated = filmPremises[film.id];
+  if (typeof curated === 'string') return curated;
+  return typeof film.plot === 'string' ? film.plot.trim() : '';
+}
 
 /**
  * Facts for the card: primary reasons only. Once the day itself has a fact,
@@ -19,42 +29,82 @@ export function cardFacts(
   return (exact.length > 0 ? exact : shown).slice(0, MAX_FACTS);
 }
 
-/**
- * The films the card shows for its day: those with a primary reason on the
- * day itself. Trivia stays in the list; it does not occupy the card. A day
- * with none of its own shows none, rather than borrowing one from next door.
- */
-export function dayFilms(picks: PickResult[]): PickResult[] {
-  return picks.filter(hasPrimaryReason);
+/** Tells one fact apart from the others on a card. */
+export function factKey(r: ScoredReason): string {
+  return `${r.kind}|${r.date ?? ''}|${r.delta}|${r.person ?? ''}`;
+}
+
+/** One line of a sealed ticket's clue, with the small tag of a nearby day. */
+export interface TicketClue {
+  key: string;
+  tag: string | null;
+  text: string;
+}
+
+type FilmNames = Pick<TitleRecord, 'title' | 'original_title' | 'title_pl'>;
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** True when the text names the film by any of its titles, as a whole word. */
+function namesFilm(text: string, film: FilmNames): boolean {
+  return [film.title, film.original_title, cleanFilmLabel(film.title_pl)].some((name) => {
+    const title = name?.trim();
+    if (!title) return false;
+    const word = `(?<![\\p{L}\\p{N}])${escapeRegExp(title)}(?![\\p{L}\\p{N}])`;
+    return new RegExp(word, 'iu').test(text);
+  });
 }
 
 /**
- * Films Also can rotate: the day's lead, then other films that also have a
- * primary reason on the day.
+ * What a sealed ticket says before the reveal: the card's own reasons, people and
+ * occasions included, so the clue points at the film. A reason that would name the
+ * film ("It's Groundhog Day, which the film is about.") gives way to a plain clue
+ * about the same kind of date. A wildcard has no reasons to tell.
  */
-export function rotationFilms(picks: PickResult[]): PickResult[] {
-  return dayFilms(picks).slice(0, MAX_FILMS);
+export function ticketClues(pick: PickResult, isToday: boolean): TicketClue[] {
+  if (pick.kind === 'wildcard') return [];
+  const clues: TicketClue[] = [];
+  for (const r of cardFacts(pick.reasons, pick.film)) {
+    const sentence = reasonSentence(r, { isToday });
+    const clue = namesFilm(sentence, pick.film)
+      ? { key: factKey(r), tag: null, text: reasonClue(r) }
+      : { key: factKey(r), tag: nearDayTag(r, { isToday }), text: sentence };
+    if (!clues.some((shown) => shown.text === clue.text)) clues.push(clue);
+  }
+  return clues;
+}
+
+/** The year and director a sealed ticket offers as a further hint, without the title. */
+export function ticketByline(film: Pick<TitleRecord, 'year' | 'directors'>): string | null {
+  const parts = [film.year ? String(film.year) : null, creditByline(film.directors)];
+  return parts.filter(Boolean).join(' · ') || null;
+}
+
+/** Old and shared picks still need an exact reason unless marked as a scheduled fallback. */
+export function dayFilms(picks: PickResult[]): PickResult[] {
+  return picks.filter((pick) => pick.kind !== undefined || hasPrimaryReason(pick));
 }
 
 /** The film the card leads with, or null when the day has none of its own. */
 export function leadOf(picks: PickResult[]): PickResult | null {
-  return dayFilms(picks).slice(0, MAX_FILMS)[0] ?? null;
+  return dayFilms(picks)[0] ?? null;
 }
 
-/** On a day with no film of its own, the best nearby film with a primary reason, and how far away. */
-export function closestPick(picks: PickResult[]): { pick: PickResult; delta: number } | null {
-  if (dayFilms(picks).length > 0 || picks.length === 0) return null;
+/** An empty day can name a previous match that has already occurred. */
+export function closestShown(
+  picks: PickResult[],
+  selected: CalDate,
+  today: CalDate
+): { pick: PickResult; delta: number } | null {
+  if (dayFilms(picks).length > 0) return null;
   for (const pick of picks) {
-    const nearby = displayReasons(pick.reasons).filter(
-      (r) => r.delta !== 0 && isKeptDate(r, pick.film)
+    const past = pick.reasons.filter(
+      (r) => r.delta < 0 && diffDays(addDays(selected, r.delta), today) <= 0
     );
-    const delta = nearby[0]?.delta;
-    if (delta) return { pick, delta };
+    const match = displayReasons(past).find((r) => isKeptDate(r, pick.film));
+    if (match) return { pick, delta: match.delta };
   }
   return null;
-}
-
-/** Whether the day has a film, so its links and further facts can be hidden. */
-export function hasExtras(picks: PickResult[]): boolean {
-  return dayFilms(picks).length > 0;
 }

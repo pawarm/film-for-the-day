@@ -90,7 +90,13 @@ describe('Voice casts', () => {
       [
         // Animated: voices only.
         // Better-known people (more Wikipedia articles) go first.
-        { imdb: lit('tt0245429'), rel: lit('voice'), person: uri('Q2'), personLabel: lit('Miyu Irino'), links: lit('12') },
+        {
+          imdb: lit('tt0245429'),
+          rel: lit('voice'),
+          person: uri('Q2'),
+          personLabel: lit('Miyu Irino'),
+          links: lit('12'),
+        },
         {
           imdb: lit('tt0245429'),
           rel: lit('voice'),
@@ -100,8 +106,18 @@ describe('Voice casts', () => {
           characterLabel: lit('Chihiro (fictional character)'),
         },
         // Live action with a voice role: the on-screen cast leads.
-        { imdb: lit('tt0133093'), rel: lit('voice'), person: uri('Q3'), personLabel: lit('A Voice') },
-        { imdb: lit('tt0133093'), rel: lit('cast'), person: uri('Q4'), personLabel: lit('Keanu Reeves') },
+        {
+          imdb: lit('tt0133093'),
+          rel: lit('voice'),
+          person: uri('Q3'),
+          personLabel: lit('A Voice'),
+        },
+        {
+          imdb: lit('tt0133093'),
+          rel: lit('cast'),
+          person: uri('Q4'),
+          personLabel: lit('Keanu Reeves'),
+        },
       ],
       [],
     ]);

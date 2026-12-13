@@ -1,4 +1,4 @@
-import type { DateEntry } from './types';
+import type { DateEntry, TitleRecord } from './types';
 import { storyRegionsFor } from './stories';
 import { calendarRegionsFor } from './themed';
 import { cleanFilmLabel } from './titleLabels';
@@ -17,11 +17,11 @@ export const HOME_REGION_OPTIONS: Array<{ id: HomeRegion; label: string; code: s
 const REGION_IDS = new Set<HomeRegion>(HOME_REGION_OPTIONS.map((o) => o.id));
 
 /** Home national premiere — same weight `release_pl` used to have. */
-export const HOME_RELEASE_WEIGHT = 50;
+const HOME_RELEASE_WEIGHT = 50;
 /** US as a major market when it is not home. */
-export const MAJOR_MARKET_WEIGHT = 42;
+const MAJOR_MARKET_WEIGHT = 42;
 /** Other national premieres, and every national date when home is World. */
-export const OTHER_RELEASE_WEIGHT = 36;
+const OTHER_RELEASE_WEIGHT = 36;
 
 export function parseHomeRegion(raw?: string | null): HomeRegion | null {
   const v = (raw || '').trim().toUpperCase();
@@ -31,30 +31,36 @@ export function parseHomeRegion(raw?: string | null): HomeRegion | null {
 
 function regionForLanguage(lang: string): HomeRegion | null {
   const l = lang.toLowerCase().replace('_', '-');
-  if (l.startsWith('pl')) return 'PL';
-  if (l.startsWith('en-us')) return 'US';
-  if (l.startsWith('en-gb')) return 'GB';
+  if (l === 'pl' || l.startsWith('pl-')) return 'PL';
+  if (l === 'en-us' || l.startsWith('en-us-')) return 'US';
+  if (l === 'en-gb' || l.startsWith('en-gb-')) return 'GB';
   return null;
 }
 
-/**
- * A first-visit guess from the browser's languages, most preferred first. The
- * first one we know decides; with none we know, World ranks every country alike.
- */
-export function detectHomeRegion(langs?: string | readonly string[] | null): HomeRegion {
+const US_TIME_ZONE =
+  /^(?:America\/(?:New_York|Detroit|Louisville|Indianapolis|Chicago|Menominee|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|(?:Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/Honolulu|US\/.+)$/;
+
+/** Use the time zone to fill in or refine English browser settings. */
+export function detectHomeRegion(
+  langs?: string | readonly string[] | null,
+  timeZone?: string
+): HomeRegion {
   const list = typeof langs === 'string' ? [langs] : langs || [];
-  for (const lang of list) {
-    const region = regionForLanguage(lang);
-    if (region) return region;
-  }
-  return 'WORLD';
+  const languageRegion = list.map(regionForLanguage).find(Boolean);
+  if (languageRegion === 'PL' || timeZone === 'Europe/Warsaw') return 'PL';
+  if (timeZone === 'Europe/London' || timeZone === 'GB' || timeZone === 'GB-Eire') return 'GB';
+  if (timeZone && US_TIME_ZONE.test(timeZone)) return 'US';
+  return languageRegion ?? 'WORLD';
 }
 
 export function readHomeRegion(): HomeRegion {
   const stored = parseHomeRegion(readPref('homeRegion'));
   if (stored) return stored;
   if (typeof navigator === 'undefined') return detectHomeRegion([]);
-  return detectHomeRegion(navigator.languages?.length ? navigator.languages : [navigator.language]);
+  return detectHomeRegion(
+    navigator.languages?.length ? navigator.languages : [navigator.language],
+    Intl.DateTimeFormat().resolvedOptions().timeZone
+  );
 }
 
 export function writeHomeRegion(region: HomeRegion): void {
@@ -70,10 +76,7 @@ export function regionCode(region: HomeRegion): string {
   return HOME_REGION_OPTIONS.find((o) => o.id === region)?.code || region;
 }
 
-export function countryFromRelease(item: {
-  kind: string;
-  country?: string | null;
-}): string | null {
+export function countryFromRelease(item: { kind: string; country?: string | null }): string | null {
   if (item.country) return item.country.toUpperCase();
   if (item.kind === 'release_pl') return 'PL';
   if (item.kind === 'release_us') return 'US';
@@ -100,10 +103,16 @@ export function nationalReleaseWeight(
   return OTHER_RELEASE_WEIGHT;
 }
 
-export function regionIncludes(home: HomeRegion, tags: string[]): boolean {
+function regionIncludes(home: HomeRegion, tags: string[]): boolean {
   if (tags.includes('*')) return true;
   if (home === 'WORLD') return false;
   return tags.includes(home);
+}
+
+export function collectionFilmsInRegion(titles: TitleRecord[], home: HomeRegion): TitleRecord[] {
+  return titles.filter(
+    (title) => !title.collection_regions || regionIncludes(home, title.collection_regions)
+  );
 }
 
 /**
@@ -149,12 +158,19 @@ export function localTitle(
   return local;
 }
 
-/** "Matrix" and "The Matrix" say the same thing: case and a leading article don't count. */
+const titleCollator = new Intl.Collator('en', { sensitivity: 'base' });
+
+/**
+ * Titles that say the same thing. Case, a leading article, punctuation, and
+ * diacritics don't count: "The Matrix" and "Matrix", "Rashômon" and "Rashomon",
+ * or a Polish line that only moves hyphens and colons.
+ */
 function sameTitle(a: string, b: string): boolean {
   const bare = (s: string) =>
     s
-      .trim()
       .toLowerCase()
-      .replace(/^(the|a|an)\s+/, '');
-  return bare(a) === bare(b);
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim()
+      .replace(/^(?:the|a|an) /, '');
+  return titleCollator.compare(bare(a), bare(b)) === 0;
 }

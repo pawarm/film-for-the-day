@@ -1,10 +1,18 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, type Page } from '@playwright/test';
+import type { DatesDataset } from '../src/engine/types';
 
-/** Bundled sample list, as of the ranking-union `lists/sample`. */
+export const TEST_TODAY = new Date(2027, 1, 20, 12);
+export const DATES_JSON = path.join(process.cwd(), 'lists/collection/dates.json');
+// Vite serves JSON in development and a JavaScript chunk in the preview.
+export const COLLECTION_DATES_URL =
+  /\/(?:lists\/collection\/dates\.json|assets\/dates-[^/]+\.js)(?:\?.*)?$/;
+const collectionDates: DatesDataset = JSON.parse(readFileSync(DATES_JSON, 'utf8'));
+
+/** Stable fixture dates and the current collection's membership. */
 export const SAMPLE = {
-  fingerprint: '12w4vpo',
-  filmCount: 560,
+  filmCount: collectionDates.meta.title_count,
   firstTitle: 'The Shawshank Redemption',
   networkDate: '2026-11-27',
   stAndrew: '2026-11-29',
@@ -17,17 +25,19 @@ export const SAMPLE = {
 
 /** Two-film list used when a test needs a day with no film of its own. */
 export const SPARSE = {
-  fingerprint: '1s7rinr',
   emptyDate: '2026-12-02',
   neighborDate: '2026-12-01',
   neighbor: { id: 'tt23289160', title: 'Godzilla Minus One' },
 } as const;
 
-export const DATES_JSON = path.join(process.cwd(), 'lists/sample/dates.json');
 export const SPARSE_DATES = path.join(process.cwd(), 'e2e/fixtures/sparse-dates.json');
 
 export function listButton(page: Page) {
-  return page.getByTitle('Films, your list and settings');
+  return page.getByRole('button', { name: 'Library', exact: true });
+}
+
+export function settingsButton(page: Page) {
+  return page.getByRole('button', { name: 'Settings', exact: true });
 }
 
 export function dateButton(page: Page) {
@@ -38,14 +48,23 @@ export function filmRow(page: Page, title: string) {
   return page.locator('.title-row').filter({ hasText: title });
 }
 
-export function alsoButton(page: Page) {
-  return page.getByRole('button', { name: /^Also,/ });
+export function watchedButton(page: Page) {
+  return page.getByRole('button', { name: 'Watched', exact: true });
+}
+
+export async function markWatched(page: Page) {
+  await watchedButton(page).click();
 }
 
 export async function waitForCard(page: Page) {
   const card = page.locator('main.card');
   await expect(card).toBeVisible();
   await expect(card).not.toHaveAttribute('aria-busy', 'true');
+  const reveal = page.getByRole('button', { name: 'Just show me', exact: true });
+  if (await reveal.isVisible()) {
+    await reveal.click();
+    await expect(reveal).toHaveCount(0);
+  }
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
 
@@ -74,26 +93,32 @@ export async function openYourList(page: Page) {
   await page.getByRole('tab', { name: /Add yours|Your list/ }).click();
 }
 
-export async function importSampleList(page: Page, name = 'Friday night') {
-  await openList(page);
-  const yours = page.getByRole('tab', { name: /Add yours|Your list/ });
-  await yours.click();
+export async function importSampleList(page: Page) {
+  await openImportForm(page);
   await page.locator('input[type=file]').setInputFiles(DATES_JSON);
   await expect(page.locator('.dropzone-main')).toHaveText('dates.json');
-  await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
-  await page.getByRole('button', { name: 'Build list' }).click();
+  await page.getByRole('button', { name: 'Restore backup' }).click();
   await waitForCard(page);
 }
 
-export async function importSparseList(page: Page, name = 'Two films') {
-  await openList(page);
-  const yours = page.getByRole('tab', { name: /Add yours|Your list/ });
-  await yours.click();
+export async function importSparseList(page: Page, includeCollection = false) {
+  await openImportForm(page);
   await page.locator('input[type=file]').setInputFiles(SPARSE_DATES);
   await expect(page.locator('.dropzone-main')).toHaveText('sparse-dates.json');
-  await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
-  await page.getByRole('button', { name: 'Build list' }).click();
+  await page.getByRole('button', { name: 'Restore backup' }).click();
   await waitForCard(page);
+  if (!includeCollection) {
+    await openYourList(page);
+    await page.getByRole('checkbox', { name: 'Include the Film for the Day collection' }).uncheck();
+    await listButton(page).click();
+    await waitForCard(page);
+  }
+}
+
+async function openImportForm(page: Page) {
+  await openYourList(page);
+  const replace = page.getByRole('button', { name: 'Replace list…' });
+  if (await replace.isVisible()) await replace.click();
 }
 
 /** The address bar names the day except on today. */
@@ -106,14 +131,14 @@ export async function expectAddressDate(page: Page, iso: string) {
 }
 
 /** Local calendar day as YYYY-MM-DD, matching `todayCalDate()`. */
-export function localIso(from = new Date()): string {
+export function localIso(from = TEST_TODAY): string {
   const y = from.getFullYear();
   const m = String(from.getMonth() + 1).padStart(2, '0');
   const d = String(from.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
 
-export function addLocalDays(delta: number, from = new Date()): string {
+export function addLocalDays(delta: number, from = TEST_TODAY): string {
   const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + delta);
   return localIso(d);
 }
@@ -156,7 +181,20 @@ export async function swipeCard(page: Page, dx: number, dy = 0) {
 export function shortDateLabel(iso: string): string {
   const [year, month, day] = iso.split('-').map(Number);
   const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
   const jsDay = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
   const mon0 = (jsDay + 6) % 7;
   return `${weekdays[mon0]} ${day} ${months[month - 1]} ${year}`;

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { cardFacts, closestPick, dayFilms, hasExtras, leadOf, rotationFilms } from './cardContent';
+import {
+  cardFacts,
+  closestShown,
+  dayFilms,
+  leadOf,
+  ticketByline,
+  ticketClues,
+} from './cardContent';
+import type { CalDate } from './engine/calendar';
 import type { PickResult, ScoredReason } from './engine/types';
 
 function reason(delta: number, kind = 'premiere'): ScoredReason {
@@ -20,6 +28,8 @@ function reason(delta: number, kind = 'premiere'): ScoredReason {
   } as ScoredReason;
 }
 
+const TODAY: CalDate = { year: 2026, month: 12, day: 3 };
+
 function film(id: string, deltas: number[]): PickResult {
   return {
     film: { id, title: id, year: 1994, type: 'movie', imdb_rating: 8, dates: [] },
@@ -30,19 +40,17 @@ function film(id: string, deltas: number[]): PickResult {
 }
 
 describe('a day with no film of its own', () => {
-  it('shows no film, and offers the closest as a suggestion', () => {
+  it('suggests a past match even when a future match ranks first', () => {
     const picks = [film('Pulp Fiction', [1]), film('Heat', [-1])];
     expect(dayFilms(picks)).toEqual([]);
-    expect(closestPick(picks)).toEqual({ pick: picks[0], delta: 1 });
-    expect(hasExtras(picks)).toBe(false);
+    expect(closestShown(picks, TODAY, TODAY)).toEqual({ pick: picks[1], delta: -1 });
   });
 
   it('keeps its own films and suggests nothing when it has one', () => {
     const picks = [film('Heat', [0]), film('Pulp Fiction', [1])];
     expect(dayFilms(picks).map((p) => p.film.id)).toEqual(['Heat']);
     expect(leadOf(picks)?.film.id).toBe('Heat');
-    expect(closestPick(picks)).toBeNull();
-    expect(hasExtras(picks)).toBe(true);
+    expect(closestShown(picks, TODAY, TODAY)).toBeNull();
   });
 
   it('leaves a supporting voice birthday off the card and suggests the nearby premiere', () => {
@@ -54,28 +62,50 @@ describe('a day with no film of its own', () => {
       role: 'voice',
       person: 'Luis van Rooten',
     };
-    const near = film('Heat', [1]);
+    const near = film('Heat', [-1]);
     const picks = [trivia, near];
     expect(dayFilms(picks)).toEqual([]);
     expect(leadOf(picks)).toBeNull();
-    expect(closestPick(picks)).toEqual({ pick: near, delta: 1 });
-    expect(hasExtras(picks)).toBe(false);
+    expect(closestShown(picks, TODAY, TODAY)).toEqual({ pick: near, delta: -1 });
   });
 
-  it('leads with nothing when the day has no film of its own', () => {
-    expect(leadOf([film('Pulp Fiction', [1])])).toBeNull();
+  it('leaves the day empty when the only match is in the future', () => {
+    const picks = [film('Pulp Fiction', [1])];
+    expect(leadOf(picks)).toBeNull();
+    expect(closestShown(picks, TODAY, TODAY)).toBeNull();
   });
 
   it('suggests nothing when nothing is near', () => {
-    expect(closestPick([])).toBeNull();
+    expect(closestShown([], TODAY, TODAY)).toBeNull();
   });
 
-  it('can hide details for a single film', () => {
-    expect(hasExtras([film('Heat', [0])])).toBe(true);
+  it('keeps a neighbor that is today or earlier', () => {
+    const picks = [film('Godzilla Minus One', [-1])];
+    expect(closestShown(picks, TODAY, TODAY)).toEqual({ pick: picks[0], delta: -1 });
+    // 2 December, looking at 1 December: still not after 3 December.
+    expect(closestShown(picks, { year: 2026, month: 12, day: 2 }, TODAY)).toEqual({
+      pick: picks[0],
+      delta: -1,
+    });
+  });
+
+  it('omits a later match even when that date has already passed', () => {
+    const picks = [film('Heat', [1])];
+    expect(closestShown(picks, { year: 2026, month: 12, day: 1 }, TODAY)).toBeNull();
+  });
+
+  it('keeps the previous match for the same film when it also matches later', () => {
+    const both = film('Heat', [1, -1]);
+    expect(closestShown([both], TODAY, TODAY)).toEqual({ pick: both, delta: -1 });
+  });
+
+  it('hides a previous match if it is still after today', () => {
+    const picks = [film('Heat', [-1])];
+    expect(closestShown(picks, { year: 2026, month: 12, day: 5 }, TODAY)).toBeNull();
   });
 });
 
-describe('Also rotation', () => {
+describe('daily candidates', () => {
   it('keeps the lead and other films with a premiere, and skips a voice birthday', () => {
     const heat = film('Heat', [0]);
     heat.reasons[0].kind = 'premiere';
@@ -83,8 +113,16 @@ describe('Also rotation', () => {
     pulp.reasons[0].kind = 'premiere';
     const cinderella = film('Cinderella', [0]);
     cinderella.film.cast = ['Ilene Woods', 'Luis van Rooten'];
-    cinderella.reasons[0] = { ...cinderella.reasons[0], kind: 'birth', role: 'voice', person: 'Luis van Rooten' };
-    expect(rotationFilms([heat, pulp, cinderella]).map((p) => p.film.id)).toEqual(['Heat', 'Pulp Fiction']);
+    cinderella.reasons[0] = {
+      ...cinderella.reasons[0],
+      kind: 'birth',
+      role: 'voice',
+      person: 'Luis van Rooten',
+    };
+    expect(dayFilms([heat, pulp, cinderella]).map((p) => p.film.id)).toEqual([
+      'Heat',
+      'Pulp Fiction',
+    ]);
   });
 
   it('does not put a supporting voice birthday on the card even when it is the only match', () => {
@@ -96,7 +134,7 @@ describe('Also rotation', () => {
       role: 'voice',
       person: 'Luis van Rooten',
     };
-    expect(rotationFilms([cinderella])).toEqual([]);
+    expect(dayFilms([cinderella])).toEqual([]);
   });
 });
 
@@ -128,5 +166,75 @@ describe('facts on the card', () => {
         (r) => r.kind
       )
     ).toEqual(['premiere']);
+  });
+});
+
+describe('a sealed ticket’s clue', () => {
+  function ticket(title: string, reasons: ScoredReason[], extra: Partial<PickResult['film']> = {}) {
+    return {
+      film: { id: 'tt1', title, year: 1983, type: 'movie', dates: [], ...extra },
+      score: 10,
+      reasons,
+      has_exact: reasons.some((r) => r.delta === 0),
+    } satisfies PickResult;
+  }
+
+  it('tells the card’s own reason, the people in it included', () => {
+    const birth = { ...reason(0, 'birth'), role: 'director', person: 'Brian De Palma', age: 86 };
+    const clues = ticketClues(ticket('Scarface', [birth], { directors: ['Brian De Palma'] }), true);
+    expect(clues.map((c) => c.text)).toEqual([
+      'Brian De Palma, who directed it, was born 86 years ago today.',
+    ]);
+    expect(clues[0].tag).toBeNull();
+  });
+
+  it('says a past date’s reason for that date', () => {
+    const [clue] = ticketClues(ticket('Scarface', [{ ...reason(0), age: 43 }]), false);
+    expect(clue.text).toBe('Premiered 43 years ago on this day.');
+  });
+
+  it('keeps the small tag of a nearby day', () => {
+    const [clue] = ticketClues(ticket('Scarface', [{ ...reason(-1), age: 43 }]), true);
+    expect(clue.tag).toBe('Yesterday');
+    expect(clue.text).not.toContain('Scarface');
+  });
+
+  it('gives way to a plain clue when the reason would name the film', () => {
+    const occasion = {
+      ...reason(0, 'thematic'),
+      description: 'Groundhog Day',
+      match: { by: 'about' as const, on: 'Groundhog Day' },
+    };
+    const clues = ticketClues(ticket('Groundhog Day', [occasion]), true);
+    expect(clues.map((c) => c.text)).toEqual([
+      'The film fits a special occasion on today’s calendar.',
+    ]);
+  });
+
+  it('checks the original and local titles too, as whole words', () => {
+    const story = {
+      ...reason(0, 'story'),
+      description: 'Tony Montana arrives in Miami, as Człowiek z blizną begins.',
+    };
+    const named = ticketClues(ticket('Scarface', [story], { title_pl: 'Człowiek z blizną' }), true);
+    expect(named[0].text).toBe('Part of its story takes place on this date.');
+
+    const grant = { ...reason(0, 'birth'), role: 'cast', person: 'Cary Grant', age: 122 };
+    const [inside] = ticketClues(ticket('Ran', [grant], { cast: ['Cary Grant'] }), true);
+    expect(inside.text).toBe('Cary Grant, who appears in it, was born 122 years ago today.');
+  });
+
+  it('has no reasons for a wildcard', () => {
+    expect(ticketClues({ ...ticket('Scarface', []), kind: 'wildcard' }, true)).toEqual([]);
+  });
+
+  it('offers the year and up to two directors, without the title', () => {
+    expect(ticketByline({ year: 1983, directors: ['Brian De Palma'] })).toBe(
+      '1983 · Brian De Palma'
+    );
+    expect(ticketByline({ year: 2002, directors: ['Fernando Meirelles', 'Kátia Lund'] })).toBe(
+      '2002 · Fernando Meirelles, Kátia Lund'
+    );
+    expect(ticketByline({ year: null, directors: [] })).toBeNull();
   });
 });

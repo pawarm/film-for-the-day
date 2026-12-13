@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { HomeSwitch } from '../HomeSwitch';
 import type { HomeRegion } from '../../engine/region';
 
@@ -18,7 +18,7 @@ function renderSwitch(homeRegion: HomeRegion = 'PL') {
 }
 
 describe('HomeSwitch', () => {
-  it('shows a code in the bar and only codes in its own menu', () => {
+  it('shows a code in the bar and full names in the menu', () => {
     const { button } = renderSwitch('GB');
     expect(button.textContent).toBe('UK');
     expect(button.getAttribute('aria-label')).toBe('Home country, United Kingdom');
@@ -27,10 +27,10 @@ describe('HomeSwitch', () => {
 
     fireEvent.click(button);
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByRole('option', { name: 'Poland' }).textContent).toBe('PL');
-    expect(screen.getByRole('option', { name: 'United States' }).textContent).toBe('US');
+    expect(screen.getByRole('option', { name: 'Poland' }).textContent).toBe('Poland');
+    expect(screen.getByRole('option', { name: 'United States' }).textContent).toBe('United States');
     const uk = screen.getByRole('option', { name: 'United Kingdom' });
-    expect(uk.textContent).toBe('UK');
+    expect(uk.textContent).toBe('United Kingdom');
     expect(uk.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('option', { name: 'World' }).textContent).toBe('World');
   });
@@ -47,6 +47,23 @@ describe('HomeSwitch', () => {
     fireEvent.click(screen.getByRole('option', { name: 'United States' }));
     expect(onChange).toHaveBeenCalledWith('US');
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('closes when focus leaves, and stays open while focus is inside', () => {
+    const { onChange, button } = renderSwitch('PL');
+    fireEvent.click(button);
+    act(() => {
+      screen.getByRole('option', { name: 'United States' }).focus();
+    });
+    expect(screen.getByRole('listbox')).toBeTruthy();
+    expect(onChange).not.toHaveBeenCalled();
+
+    act(() => {
+      screen.getByRole('button', { name: 'Outside' }).focus();
+    });
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('closes on Escape and on a click outside, without choosing', () => {

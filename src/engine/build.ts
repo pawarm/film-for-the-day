@@ -8,6 +8,7 @@ import {
   loadReleaseOverrides,
   RELEASE_KINDS,
 } from './releases';
+import { parseRuntimeSeconds } from './runtime';
 import { SharedCache } from './storage';
 import { autoStoryDates, loadStoryOverrides } from './stories';
 import { loadDefaultCalendar, themedDatesFor } from './themed';
@@ -55,12 +56,8 @@ export function buildOneRecord(
   const composers = mergePeople([t.composers, film.composers]);
   const listCast = t.cast || [];
   const wdCast = film.cast || [];
-  const cast =
-    listCast.length > 0
-      ? mergePeople([listCast, wdCast], 5)
-      : mergePeople([wdCast], 5);
-  const names = (list: PersonCredit[]) =>
-    uniqueNames(list.map((p) => creditName(p, peopleMap)));
+  const cast = listCast.length > 0 ? mergePeople([listCast, wdCast], 5) : mergePeople([wdCast], 5);
+  const names = (list: PersonCredit[]) => uniqueNames(list.map((p) => creditName(p, peopleMap)));
   const filmNames = { directors: names(directors), cast: names(cast) };
 
   for (const d of directors) emitPerson(dates, d, 'director', peopleMap, looked, matched);
@@ -124,12 +121,16 @@ export function buildOneRecord(
   }
 
   const finalDates = applyReleaseOverrides(t.id, dates, relOv);
+  const plot = t.plot?.trim();
+  const runtime = parseRuntimeSeconds(t.runtime_seconds);
 
   return {
     title: resolvedTitle,
+    ...(plot ? { plot } : {}),
     title_pl: titlePl,
     original_title: hasPlaceholderTitle ? resolvedTitle : t.original_title || resolvedTitle,
     year: resolvedYear,
+    ...(runtime === null ? {} : { runtime_seconds: runtime }),
     id: t.id,
     type: t.type || 'movie',
     imdb_rating: t.imdb_rating ?? film.imdb_rating ?? null,
@@ -148,10 +149,7 @@ export function buildOneRecord(
 }
 
 /** The list's own genres first, then Wikidata's, each name once whatever its case. */
-export function mergeGenres(
-  listGenres?: string[] | null,
-  wdGenres?: string[] | null
-): string[] {
+export function mergeGenres(listGenres?: string[] | null, wdGenres?: string[] | null): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const g of [...(listGenres || []), ...(wdGenres || [])]) {
@@ -223,6 +221,7 @@ export async function buildDatasetInBrowser(
     force?: boolean;
     cache?: SharedCache;
     onProgress?: (p: BuildProgress) => void;
+    onRetrying?: (retrying: boolean) => void;
     signal?: AbortSignal;
     /** Series already left out before the build (by the import), added to the count. */
     skippedSeries?: number;
@@ -230,7 +229,7 @@ export async function buildDatasetInBrowser(
 ): Promise<{ dataset: DatesDataset; resolvedTitles: ImportedTitle[] }> {
   const force = options?.force ?? false;
   const cache = options?.cache ?? (await SharedCache.load());
-  const onProgress = options?.onProgress;
+  const { onProgress, onRetrying } = options ?? {};
   const signal = options?.signal;
 
   const titles: ImportedTitle[] = rawTitles.map((t) => ({ ...t }));
@@ -260,8 +259,11 @@ export async function buildDatasetInBrowser(
         continue;
       }
 
-      const hits = await wikidata.resolveTitleYear(t.title, t.year, signal);
-      await wikidata.sleep(600, signal);
+      const hits = await wikidata.resolveTitleYear(t.title, t.year, signal, onRetrying);
+      // Keep requests spaced out, but don't delay an empty import summary.
+      if (hits.length || done < unresolvedCount || titles.some((title) => title.id)) {
+        await wikidata.sleep(600, signal);
+      }
       const tt: string | null = hits[0]?.id || null;
 
       if (tt) {
@@ -288,7 +290,7 @@ export async function buildDatasetInBrowser(
         current: i + 1,
         total: batches.length,
       });
-      const part = await wikidata.fetchFilmData(batch, signal);
+      const part = await wikidata.fetchFilmData(batch, signal, onRetrying);
       for (const [tt, rec] of Object.entries(part)) {
         cache.films[tt] = rec;
       }
@@ -345,17 +347,24 @@ export async function buildDatasetInBrowser(
       current: peopleStep,
       total: totalPeopleSteps,
     });
-    const part = await wikidata.fetchPeople(batch, signal);
+    const part = await wikidata.fetchPeople(batch, signal, false, onRetrying);
     for (const [k, rec] of Object.entries(part)) {
       cache.people[k] = rec;
     }
     for (const n of batch) {
       if (!cache.people[n]) {
-        cache.people[n] = { nconst: n, qid: null, name: null, birth: null, death: null, unmatched: true };
+        cache.people[n] = {
+          nconst: n,
+          qid: null,
+          name: null,
+          birth: null,
+          death: null,
+          unmatched: true,
+        };
       }
     }
     await cache.save();
-    await wikidata.sleep(800, signal);
+    if (peopleStep < totalPeopleSteps) await wikidata.sleep(800, signal);
   }
 
   for (const batch of qBatches) {
@@ -366,17 +375,24 @@ export async function buildDatasetInBrowser(
       current: peopleStep,
       total: totalPeopleSteps,
     });
-    const part = await wikidata.fetchPeopleByQid(batch, signal);
+    const part = await wikidata.fetchPeopleByQid(batch, signal, false, onRetrying);
     for (const [k, rec] of Object.entries(part)) {
       cache.people[k] = rec;
     }
     for (const q of batch) {
       if (!cache.people[q]) {
-        cache.people[q] = { qid: q, nconst: null, name: null, birth: null, death: null, unmatched: true };
+        cache.people[q] = {
+          qid: q,
+          nconst: null,
+          name: null,
+          birth: null,
+          death: null,
+          unmatched: true,
+        };
       }
     }
     await cache.save();
-    await wikidata.sleep(800, signal);
+    if (peopleStep < totalPeopleSteps) await wikidata.sleep(800, signal);
   }
 
   onProgress?.({

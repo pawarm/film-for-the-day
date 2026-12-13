@@ -10,8 +10,9 @@ const GENERIC_SUBJECT_RE =
 const DECADE_RE = /^\d{3}0s$|^\d{4}s$|^lata\s+\d{2}/i;
 
 export function loadStoryOverrides(): Record<string, DateEntry[]> {
-  const raw = (storyOverrideJson as { titles?: Record<string, { dates?: DateEntry[] } | DateEntry[]> })
-    .titles || {};
+  const raw =
+    (storyOverrideJson as { titles?: Record<string, { dates?: DateEntry[] } | DateEntry[]> })
+      .titles || {};
   const out: Record<string, DateEntry[]> = {};
   for (const [tid, rec] of Object.entries(raw)) {
     if (Array.isArray(rec)) {

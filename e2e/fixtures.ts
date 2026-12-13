@@ -1,4 +1,5 @@
 import { test as base } from '@playwright/test';
+import { TEST_TODAY } from './app';
 
 /**
  * Every test starts with Poland as home, so leads do not depend on the
@@ -8,6 +9,7 @@ import { test as base } from '@playwright/test';
 export const test = base.extend<{ home: string | null }>({
   home: ['PL', { option: true }],
   page: async ({ page, home }, use) => {
+    await page.clock.setFixedTime(TEST_TODAY);
     if (home) {
       await page.addInitScript((region: string) => {
         localStorage.setItem('fftd.homeRegion', region);

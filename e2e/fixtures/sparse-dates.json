@@ -12,39 +12,14 @@
       "id": "tt0074958",
       "type": "movie",
       "imdb_rating": null,
-      "genres": [
-        "Black comedy",
-        "Comedy",
-        "Comedy drama",
-        "Drama",
-        "Romantic comedy",
-        "Satirical"
-      ],
-      "directors": [
-        "Sidney Lumet"
-      ],
-      "writers": [
-        "Paddy Chayefsky"
-      ],
-      "composers": [
-        "Elliot Lawrence"
-      ],
-      "cast": [
-        "Gerald Ford",
-        "Robert Duvall",
-        "Faye Dunaway",
-        "William Holden",
-        "John Carpenter"
-      ],
-      "cinematographers": [
-        "Owen Roizman"
-      ],
-      "editors": [
-        "Alan Heim"
-      ],
-      "producers": [
-        "Fred C. Caruso"
-      ],
+      "genres": ["Black comedy", "Comedy", "Comedy drama", "Drama", "Romantic comedy", "Satirical"],
+      "directors": ["Sidney Lumet"],
+      "writers": ["Paddy Chayefsky"],
+      "composers": ["Elliot Lawrence"],
+      "cast": ["Gerald Ford", "Robert Duvall", "Faye Dunaway", "William Holden", "John Carpenter"],
+      "cinematographers": ["Owen Roizman"],
+      "editors": ["Alan Heim"],
+      "producers": ["Fred C. Caruso"],
       "links": {
         "tmdb": "https://www.themoviedb.org/movie/10774",
         "filmweb": "https://www.filmweb.pl/film?Id=35352",
@@ -180,31 +155,13 @@
         "Science fiction",
         "Thriller"
       ],
-      "directors": [
-        "Takashi Yamazaki"
-      ],
-      "writers": [
-        "Takashi Yamazaki"
-      ],
-      "composers": [
-        "Naoki Satō"
-      ],
-      "cast": [
-        "Sakura Andō",
-        "Minami Hamabe",
-        "Ryūnosuke Kamiki",
-        "Yuki Yamada",
-        "Munetaka Aoki"
-      ],
-      "cinematographers": [
-        "Kōzō Shibazaki"
-      ],
-      "editors": [
-        "Ryūji Miyajima"
-      ],
-      "producers": [
-        "Minami Ichikawa"
-      ],
+      "directors": ["Takashi Yamazaki"],
+      "writers": ["Takashi Yamazaki"],
+      "composers": ["Naoki Satō"],
+      "cast": ["Sakura Andō", "Minami Hamabe", "Ryūnosuke Kamiki", "Yuki Yamada", "Munetaka Aoki"],
+      "cinematographers": ["Kōzō Shibazaki"],
+      "editors": ["Ryūji Miyajima"],
+      "producers": ["Minami Ichikawa"],
       "links": {
         "tmdb": "https://www.themoviedb.org/movie/940721",
         "filmweb": "https://www.filmweb.pl/film?Id=10038861",

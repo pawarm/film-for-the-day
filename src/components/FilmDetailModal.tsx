@@ -1,59 +1,50 @@
-import React, { useEffect, useRef } from 'react';
-import { dateFingerprint } from '../engine/dateEdits';
-import {
-  holidayLabel,
-  kindLabel,
-  longDate,
-  premierePhrase,
-  shortDayMonth,
-} from '../engine/dateLabels';
-import { dateSheetRows, type DateSheetRow } from '../engine/dateSheet';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { filmPremise } from '../cardContent';
 import { uniqueNames } from '../engine/credits';
 import { filmLinks } from '../engine/links';
-import { type CalDate, diffDays, parseIsoDateString, todayCalDate } from '../engine/calendar';
-import { collect } from '../engine/pick';
 import { isReleaseKind, localTitle, type HomeRegion } from '../engine/region';
-import type { DateEntry, TitleRecord } from '../engine/types';
+import { formatRuntime } from '../engine/runtime';
+import type { TitleRecord } from '../engine/types';
+import { filmDetailText } from '../interfaceText';
+import { FilmExternalLink, FilmReferences } from './FilmExternalLink';
+
+interface WatchAction {
+  watched: boolean;
+  markWatched: () => void;
+}
 
 interface FilmDetailModalProps {
   film: TitleRecord | null;
   homeRegion: HomeRegion;
-  defaultIso: string;
   onClose: () => void;
-  /** Show this day on the card. */
-  onJumpTo: (date: CalDate) => void;
-  onHideDate: (titleId: string, item: DateEntry | DateEntry[]) => void;
-  onShowDate: (titleId: string, item: DateEntry | DateEntry[]) => void;
+  returnFocusRef?: React.RefObject<HTMLButtonElement | null>;
+  watchAction?: WatchAction;
 }
-
-const ROLE_LABELS: Record<string, string> = {
-  director: 'Director',
-  writer: 'Writer',
-  composer: 'Composer',
-  cast: 'Cast',
-  voice: 'Voice',
-  author: 'Source author',
-  cinematographer: 'Cinematographer',
-  editor: 'Editor',
-  producer: 'Producer',
-};
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
 /**
  * Dialog focus handling: focus moves into the dialog when it opens, Tab stays
- * inside it, Escape closes it, and focus goes back where it was on close.
+ * inside it, Escape closes it, and focus returns to its trigger on close.
  */
-function useDialogFocus(open: boolean, onClose: () => void) {
+function useDialogFocus(
+  open: boolean,
+  onClose: () => void,
+  returnFocusRef?: FilmDetailModalProps['returnFocusRef']
+) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
-    dialogRef.current?.focus();
+    // A touch or screen-reader activation can open the sheet without focusing its trigger.
+    const trigger = returnFocusRef?.current;
+    const previous = trigger?.isConnected
+      ? trigger
+      : (document.activeElement as HTMLElement | null);
+    dialogRef.current?.focus({ preventScroll: true });
 
     const onKeyDown = (e: KeyboardEvent) => {
       const dialog = dialogRef.current;
@@ -65,233 +56,75 @@ function useDialogFocus(open: boolean, onClose: () => void) {
         return;
       }
       if (e.key !== 'Tab') return;
-      const items = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE));
-      if (items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      const active = document.activeElement;
-      if (e.shiftKey && (active === first || active === dialog)) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault();
-        first.focus();
-      } else if (!dialog.contains(active)) {
-        e.preventDefault();
-        first.focus();
+      // Some browser keyboard settings can skip the sheet's buttons and links.
+      e.preventDefault();
+      const items = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (item) => item.tabIndex >= 0 && item.getClientRects().length > 0
+      );
+      const active = items.findIndex((item) => item === document.activeElement);
+      if (e.shiftKey) {
+        (items[active - 1] ?? items.at(-1))?.focus();
+      } else {
+        (items[active + 1] ?? items[0])?.focus();
       }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      if (previous && document.contains(previous)) previous.focus();
+      if (previous && document.contains(previous)) previous.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [open, returnFocusRef]);
 
   return dialogRef;
 }
 
-/** The same film with every hidden date counted again. */
-function withHiddenShown(film: TitleRecord): TitleRecord {
-  return {
-    ...film,
-    dates: (film.dates || []).map((d) => {
-      if (!d.hidden) return d;
-      const { hidden: _hidden, ...rest } = d;
-      return rest;
-    }),
-  };
-}
-
-/** Whether this film would be on the card for `on`. */
-function matchesDay(film: TitleRecord, on: CalDate, region: HomeRegion): boolean {
-  return collect([film], on, 0, region).length > 0;
-}
-
-function yearMarks(rows: DateSheetRow[], onScreen: CalDate): Array<number | null> {
-  const marks: Array<number | null> = [];
-  let runningYear = onScreen.year;
-  for (const { next } of rows) {
-    if (next && next.year !== runningYear) {
-      runningYear = next.year;
-      marks.push(next.year);
-    } else {
-      marks.push(null);
-    }
-  }
-  return marks;
-}
-
-function hideTarget(items: DateEntry[]): DateEntry | DateEntry[] {
-  return items.length === 1 ? items[0] : items;
-}
-
-/** "today", or "1 December", with the year when it isn't this one. */
-function dayPhrase(on: CalDate): string {
-  const today = todayCalDate();
-  if (diffDays(on, today) === 0) return 'today';
-  return on.year === today.year ? longDate(on).replace(/ \d{4}$/, '') : longDate(on);
-}
-
-/** "World premiere (Tokyo International Film Festival) 1 November 2023" → without the date. */
-function withoutTrailingDate(text: string): string {
-  return text.replace(/\s+\d{1,2} [A-Z][a-z]+ \d{4}\.?$/, '').trim();
-}
-
-/**
- * One date as a short line: what it is, then the details in a quieter line.
- * The day itself sits in its own column, so the text doesn't repeat it.
- */
-export function factLine(d: DateEntry): { main: string; detail: string[] } {
-  const detail: string[] = [];
-  let main: string;
-
-  if ((d.kind === 'birth' || d.kind === 'death') && d.person) {
-    main = d.person;
-    if (d.role && ROLE_LABELS[d.role]) detail.push(ROLE_LABELS[d.role]);
-    const verb = d.kind === 'birth' ? 'born' : 'died';
-    detail.push(d.year ? `${verb} ${d.year}` : verb);
-  } else if (isReleaseKind(d.kind)) {
-    main = (d.description && premierePhrase(withoutTrailingDate(d.description))) || kindLabel(d.kind);
-    if (d.year) detail.push(String(d.year));
-  } else {
-    main =
-      d.description?.trim() ||
-      (d.holiday_name ? holidayLabel(d.holiday_name) : kindLabel(d.kind));
-    detail.push(kindLabel(d.kind));
-    if (d.year) detail.push(String(d.year));
-  }
-
-  if (d.source === 'user') detail.push('added by you');
-  return { main, detail };
-}
-
-/** An eye. Slashed when the date is hidden. */
-const EyeIcon: React.FC<{ off?: boolean }> = ({ off = false }) => (
-  <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-    <path
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.25"
-      strokeLinejoin="round"
-      d="M1.6 8s2.3-3.3 6.4-3.3S14.4 8 14.4 8s-2.3 3.3-6.4 3.3S1.6 8 1.6 8z"
-    />
-    <circle cx="8" cy="8" r="1.5" fill="none" stroke="currentColor" strokeWidth="1.25" />
-    {off && (
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-        d="M3.2 12.6L12.8 3.4"
-      />
-    )}
-  </svg>
-);
-
-const FactRows: React.FC<{
-  rows: DateSheetRow[];
-  onScreen: CalDate;
-  quiet?: boolean;
-  filmId: string;
-  onJumpTo: (date: CalDate) => void;
-  onClose: () => void;
-  onHideDate: (titleId: string, item: DateEntry | DateEntry[]) => void;
-  onShowDate: (titleId: string, item: DateEntry | DateEntry[]) => void;
-}> = ({ rows, onScreen, quiet = false, filmId, onJumpTo, onClose, onHideDate, onShowDate }) => {
-  const yearDividers = yearMarks(rows, onScreen);
-  return (
-    <ul className="fact-rows">
-      {rows.map((row, idx) => {
-        const { main, detail } = factLine(row.item);
-        const onDay = row.daysAway === 0;
-        const newYear = yearDividers[idx];
-        const key = row.items.map((d) => dateFingerprint(d)).join('/');
-        return (
-          <React.Fragment key={key || idx}>
-            {newYear !== null && <li className="fact-year">{newYear}</li>}
-            <li
-              className={`fact-row ${row.hidden ? 'is-hidden' : ''} ${onDay ? 'is-on-day' : ''} ${
-                quiet ? 'is-quiet' : ''
-              }`}
-            >
-              {row.next ? (
-                <button
-                  className="fact-day"
-                  onClick={() => {
-                    onJumpTo(row.next!);
-                    onClose();
-                  }}
-                  title={`Show ${longDate(row.next)}`}
-                  aria-label={`Show ${longDate(row.next)}`}
-                >
-                  {shortDayMonth(row.next)}
-                </button>
-              ) : (
-                <span className="fact-day">—</span>
-              )}
-              <div className="fact-body">
-                <span className="fact-main">{main}</span>
-                {(detail.length > 0 || row.hidden) && (
-                  <span className="fact-detail">
-                    {[...detail, row.hidden ? 'hidden' : null].filter(Boolean).join(' · ')}
-                  </span>
-                )}
-              </div>
-              {row.hidden ? (
-                <button
-                  type="button"
-                  className="icon-btn"
-                  aria-label="Show"
-                  title="Show this date again"
-                  onClick={() => onShowDate(filmId, hideTarget(row.items))}
-                >
-                  <EyeIcon off />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="icon-btn"
-                  aria-label="Hide"
-                  title="Leave this date out of daily picks"
-                  onClick={() => onHideDate(filmId, hideTarget(row.items))}
-                >
-                  <EyeIcon />
-                </button>
-              )}
-            </li>
-          </React.Fragment>
-        );
-      })}
-    </ul>
-  );
-};
-
 export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
-  film,
-  homeRegion,
-  defaultIso,
+  film: openFilm,
+  homeRegion: openRegion,
   onClose,
-  onJumpTo,
-  onHideDate,
-  onShowDate,
+  returnFocusRef,
+  watchAction,
 }) => {
-  const dialogRef = useDialogFocus(film !== null, onClose);
+  const [lastOpen, setLastOpen] = useState<{
+    film: TitleRecord;
+    region: HomeRegion;
+    watchAction?: WatchAction;
+  } | null>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useDialogFocus(openFilm !== null, onClose, returnFocusRef);
 
-  if (!film) return null;
+  useLayoutEffect(() => {
+    if (openFilm) {
+      setLastOpen({ film: openFilm, region: openRegion, watchAction });
+      return;
+    }
+    const backdrop = backdropRef.current;
+    if (!backdrop) return;
+    if (!backdrop.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setLastOpen(null);
+      return;
+    }
+    // Fade the outgoing sheet in place so the live page can receive input underneath it.
+    const fade = backdrop.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 100,
+      easing: 'ease-out',
+      fill: 'forwards',
+    });
+    fade.onfinish = () => setLastOpen(null);
+    return () => fade.cancel();
+  }, [openFilm, openRegion, watchAction]);
+
+  const displayedFilm = openFilm ? { film: openFilm, region: openRegion, watchAction } : lastOpen;
+  if (!displayedFilm) return null;
+  const { film, region: homeRegion, watchAction: displayedWatchAction } = displayedFilm;
   const localized = localTitle(film.title, film.title_pl, homeRegion);
-  const onScreen = parseIsoDateString(defaultIso);
-
-  // Dates that can't pick the film where you live (another country's premiere or
-  // holiday) are left out. Duplicate premieres of the same day fold into one
-  // row. Dates you hid stay where they were, marked hidden.
-  const rows = dateSheetRows(film, onScreen, homeRegion);
-  // Hidden dates are why this film left the day on screen.
-  const offBecauseHidden =
-    !matchesDay(film, onScreen, homeRegion) &&
-    matchesDay(withHiddenShown(film), onScreen, homeRegion);
-  const shownCount = rows.filter((r) => !r.hidden).length;
-  const hiddenCount = rows.filter((r) => r.hidden).length;
+  const runtime = formatRuntime(film.runtime_seconds);
+  const premise = filmPremise(film);
+  const releaseYears = film.dates.flatMap(({ kind, year }) =>
+    isReleaseKind(kind) && year ? [year] : []
+  );
+  const trailerYear = film.year ?? (releaseYears.length ? Math.min(...releaseYears) : null);
+  const trailerQuery = [film.title, trailerYear, 'official trailer'].filter(Boolean).join(' ');
 
   const directors = uniqueNames(film.directors);
   const writers = uniqueNames(film.writers);
@@ -308,7 +141,12 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
   ];
 
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div
+      ref={backdropRef}
+      className="sheet-backdrop"
+      inert={!openFilm}
+      onClick={openFilm ? onClose : undefined}
+    >
       <div
         className="sheet"
         role="dialog"
@@ -319,16 +157,10 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sheet-top">
-          <button type="button" className="day-arrow" aria-label="Close" onClick={onClose}>
-            ←
+          <button type="button" className="text-btn sheet-close" onClick={onClose}>
+            Close
           </button>
-          <div className="sheet-links">
-            {filmLinks(film, homeRegion).map((link) => (
-              <a key={link.label} className="text-btn" href={link.href} target="_blank" rel="noreferrer">
-                {link.label} ↗
-              </a>
-            ))}
-          </div>
+          <span className="sheet-caption">Film details</span>
         </div>
 
         <header className="sheet-head">
@@ -337,7 +169,26 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
             {film.year ? <span className="sheet-year"> {film.year}</span> : null}
           </h2>
           {localized && <p className="sheet-local">{localized}</p>}
+          {premise && <p className="sheet-premise">{premise}</p>}
+          {displayedWatchAction && (
+            <button
+              type="button"
+              className="btn sheet-watch"
+              aria-disabled={displayedWatchAction.watched || undefined}
+              onClick={displayedWatchAction.watched ? undefined : displayedWatchAction.markWatched}
+            >
+              <span aria-live="polite">
+                {displayedWatchAction.watched ? 'Watched' : 'Mark as watched'}
+              </span>
+            </button>
+          )}
           <dl className="sheet-credits">
+            {runtime && (
+              <div>
+                <dt>Running time</dt>
+                <dd>{runtime}</dd>
+              </div>
+            )}
             {credits.map(([label, names]) =>
               names && names.length > 0 ? (
                 <div key={label}>
@@ -348,37 +199,19 @@ export const FilmDetailModal: React.FC<FilmDetailModalProps> = ({
             )}
           </dl>
         </header>
-
-        <section className="page-section">
-          <h3 className="section-title">
-            Dates
-            <span className="section-title-note">
-              {shownCount}
-              {hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ''} · next first
-            </span>
-          </h3>
-
-          {offBecauseHidden && (
-            <p className="section-lede" role="status">
-              This film is off {dayPhrase(onScreen)} because a date is hidden.
-            </p>
-          )}
-
-          {rows.length === 0 ? (
-            <p className="section-lede">No dates for this film yet.</p>
-          ) : (
-            <FactRows
-              rows={rows}
-              onScreen={onScreen}
-              filmId={film.id}
-              onJumpTo={onJumpTo}
-              onClose={onClose}
-              onHideDate={onHideDate}
-              onShowDate={onShowDate}
-            />
-          )}
-
-        </section>
+        <div className="sheet-links">
+          <FilmReferences
+            key={film.id}
+            filmId={film.id}
+            links={filmLinks(film, homeRegion)}
+            className="text-btn"
+          />
+          <FilmExternalLink
+            className="text-btn"
+            label={filmDetailText.trailer}
+            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(trailerQuery)}`}
+          />
+        </div>
       </div>
     </div>
   );

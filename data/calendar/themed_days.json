@@ -128,8 +128,19 @@
       "date": "07-04",
       "kind": "holiday",
       "regions": ["US"],
-      "keywords": ["independence day", "fourth of july", "4th of july", "july 4th", "declaration of independence"],
-      "subjects": ["Independence Day (United States)", "United States Declaration of Independence", "American Revolution", "American Revolutionary War"],
+      "keywords": [
+        "independence day",
+        "fourth of july",
+        "4th of july",
+        "july 4th",
+        "declaration of independence"
+      ],
+      "subjects": [
+        "Independence Day (United States)",
+        "United States Declaration of Independence",
+        "American Revolution",
+        "American Revolutionary War"
+      ],
       "note": "4 July, for a US home only, like the Polish national days for a Polish one."
     },
     {
@@ -138,7 +149,14 @@
       "date": "07-14",
       "kind": "holiday",
       "regions": ["*"],
-      "keywords": ["bastille day", "storming of the bastille", "quatorze juillet", "french revolution", "rewolucja francuska", "zburzenie bastylii"],
+      "keywords": [
+        "bastille day",
+        "storming of the bastille",
+        "quatorze juillet",
+        "french revolution",
+        "rewolucja francuska",
+        "zburzenie bastylii"
+      ],
       "subjects": ["Bastille Day", "Storming of the Bastille", "French Revolution"],
       "note": "14 July, the French national day. Every home sees it (there's no French home); only films about the Bastille or the Revolution match."
     },
@@ -148,7 +166,12 @@
       "date": "08-15",
       "kind": "holiday",
       "regions": ["PL"],
-      "keywords": ["wniebowzięcie", "święto wojska polskiego", "assumption of mary", "cud nad wisłą"],
+      "keywords": [
+        "wniebowzięcie",
+        "święto wojska polskiego",
+        "assumption of mary",
+        "cud nad wisłą"
+      ],
       "subjects": ["Assumption of Mary", "Polish Armed Forces Day"],
       "note": "15 August — the Assumption of Mary and Polish Armed Forces Day."
     },
@@ -158,7 +181,14 @@
       "date": "10-21",
       "kind": "thematic",
       "regions": ["*"],
-      "titles": ["back to the future", "back to the future part ii", "back to the future part iii", "powrót do przyszłości", "powrót do przyszłości ii", "powrót do przyszłości iii"],
+      "titles": [
+        "back to the future",
+        "back to the future part ii",
+        "back to the future part iii",
+        "powrót do przyszłości",
+        "powrót do przyszłości ii",
+        "powrót do przyszłości iii"
+      ],
       "keywords": ["back to the future", "marty mcfly", "delorean"],
       "subjects": ["Back to the Future"],
       "note": "21 October 2015: the day Marty and Doc travel to in Part II."
@@ -189,8 +219,19 @@
       "date": "11-11",
       "kind": "holiday",
       "regions": ["PL"],
-      "keywords": ["święto niepodległości", "narodowe święto niepodległości", "polish independence", "niepodległość polski", "11 listopada 1918", "armistice of 11 november"],
-      "subjects": ["Independence Day (Poland)", "Armistice of 11 November 1918", "Restoration of Poland"],
+      "keywords": [
+        "święto niepodległości",
+        "narodowe święto niepodległości",
+        "polish independence",
+        "niepodległość polski",
+        "11 listopada 1918",
+        "armistice of 11 november"
+      ],
+      "subjects": [
+        "Independence Day (Poland)",
+        "Armistice of 11 November 1918",
+        "Restoration of Poland"
+      ],
       "note": "Polish Independence Day (11 November)."
     },
     {

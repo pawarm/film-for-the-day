@@ -72,6 +72,14 @@ describe('home region storage helpers', () => {
     expect(detectHomeRegion([])).toBe('WORLD');
   });
 
+  it('uses the time zone when language alone gives an ambiguous home', () => {
+    expect(detectHomeRegion('en', 'Europe/London')).toBe('GB');
+    expect(detectHomeRegion('en-US', 'Europe/Warsaw')).toBe('PL');
+    expect(detectHomeRegion('en', 'America/Los_Angeles')).toBe('US');
+    expect(detectHomeRegion('en', 'America/Toronto')).toBe('WORLD');
+    expect(detectHomeRegion('pl-PL', 'America/New_York')).toBe('PL');
+  });
+
   it('shows the Polish title only when Poland is home', () => {
     expect(localTitle('Network', 'Sieć', 'PL')).toBe('Sieć');
     expect(localTitle('Network', 'Sieć', 'US')).toBeNull();
@@ -81,6 +89,19 @@ describe('home region storage helpers', () => {
     expect(localTitle('The Matrix', 'Matrix', 'PL')).toBeNull();
     expect(localTitle('An American Werewolf', 'american werewolf', 'PL')).toBeNull();
     expect(localTitle('The Batman', 'Batman: Mroczny', 'PL')).toBe('Batman: Mroczny');
+    // Punctuation and diacritics alone are the same title.
+    expect(
+      localTitle(
+        'Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train',
+        'Demon Slayer: Kimetsu no Yaiba – The Movie: Mugen Train',
+        'PL'
+      )
+    ).toBeNull();
+    expect(localTitle('Rashômon', 'Rashomon', 'PL')).toBeNull();
+    expect(localTitle('Rashomon', 'Rashōmon', 'PL')).toBeNull();
+    expect(localTitle('Spider-Man', 'Spider Man', 'PL')).toBeNull();
+    expect(localTitle('Se7en', 'Seven', 'PL')).toBe('Seven');
+    expect(localTitle('Spirited Away', 'W krainie bogów', 'PL')).toBe('W krainie bogów');
   });
 });
 
@@ -117,11 +138,11 @@ describe('national premiere weights', () => {
   });
 
   it('ranks a home premiere above a foreign one, and flips when home changes', () => {
-    const titles = [
-      makeTitle('pl', 'Polish open', [pl]),
-      makeTitle('us', 'US open', [us]),
-    ];
-    expect(collect(titles, on, 0, 'PL').map((p) => p.film.title)).toEqual(['Polish open', 'US open']);
+    const titles = [makeTitle('pl', 'Polish open', [pl]), makeTitle('us', 'US open', [us])];
+    expect(collect(titles, on, 0, 'PL').map((p) => p.film.title)).toEqual([
+      'Polish open',
+      'US open',
+    ]);
     expect(collect(titles, on, 0, 'US').map((p) => p.film.title)).toEqual(['US open']);
     expect(collect(titles, on, 0, 'WORLD').map((p) => p.film.title)).toEqual(['US open']);
   });
@@ -134,7 +155,9 @@ describe('national premiere weights', () => {
     expect(nationalReleaseInRegion(gb, 'US')).toBe(false);
     expect(nationalReleaseInRegion(us, 'GB')).toBe(true);
     expect(nationalReleaseInRegion(us, 'WORLD')).toBe(true);
-    expect(nationalReleaseInRegion({ date: '01-15', year: 2000, kind: 'premiere' }, 'GB')).toBe(true);
+    expect(nationalReleaseInRegion({ date: '01-15', year: 2000, kind: 'premiere' }, 'GB')).toBe(
+      true
+    );
   });
 
   it('counts home premieres for the coverage badge', () => {
@@ -201,7 +224,15 @@ describe('calendar region tags', () => {
   it('keeps the homes on a line when the list is built', () => {
     const rec = buildOneRecord(
       { id: 'tt1', title: 'Big', year: 1988 },
-      { id: 'tt1', releases: [], directors: [], writers: [], composers: [], cast: [], subjects: [] },
+      {
+        id: 'tt1',
+        releases: [],
+        directors: [],
+        writers: [],
+        composers: [],
+        cast: [],
+        subjects: [],
+      },
       {},
       new Set(),
       new Set(),
@@ -226,9 +257,9 @@ describe('calendar region tags', () => {
     expect(dateVisibleInRegion(curatedThanksgiving, 'PL')).toBe(true);
     expect(dateVisibleInRegion(curatedThanksgiving, 'US')).toBe(true);
     expect(dateVisibleInRegion(curatedThanksgiving, 'WORLD')).toBe(true);
-    expect(
-      dateVisibleInRegion({ date: '11-26', year: 1942, kind: 'premiere' }, 'WORLD')
-    ).toBe(true);
+    expect(dateVisibleInRegion({ date: '11-26', year: 1942, kind: 'premiere' }, 'WORLD')).toBe(
+      true
+    );
   });
 
   it('collects calendar Thanksgiving only for the US, and curated Thanksgiving everywhere', () => {

@@ -42,7 +42,7 @@ export function isLeapYear(year: number): boolean {
   return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 }
 
-export function daysInMonth(year: number, month: number): number {
+function daysInMonth(year: number, month: number): number {
   if (month === 2) return isLeapYear(year) ? 29 : 28;
   if ([4, 6, 9, 11].includes(month)) return 30;
   return 31;
@@ -54,11 +54,11 @@ export function isValidCalDate(year: number, month: number, day: number): boolea
   return true;
 }
 
-export function toUtcMs(d: CalDate): number {
+function toUtcMs(d: CalDate): number {
   return Date.UTC(d.year, d.month - 1, d.day);
 }
 
-export function fromUtcMs(ms: number): CalDate {
+function fromUtcMs(ms: number): CalDate {
   const dt = new Date(ms);
   return {
     year: dt.getUTCFullYear(),
@@ -99,6 +99,10 @@ export function parseIsoDateString(iso: string): CalDate {
 
 export function formatIsoDate(d: CalDate): string {
   return `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
+}
+
+export function nextLocalMidnight(now: Date): number {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
 }
 
 export function todayCalDate(): CalDate {
@@ -163,7 +167,7 @@ export function easterDate(year: number): CalDate {
   return { year, month, day };
 }
 
-export function isFriday13th(d: CalDate): boolean {
+function isFriday13th(d: CalDate): boolean {
   return d.day === 13 && weekdayMon0(d) === 4;
 }
 
@@ -204,6 +208,36 @@ export function holidayOn(name: string, year: number): CalDate | null {
   }
 }
 
+/** A unique key for a recurring calendar day, independent of the year. */
+export function monthDay(month: number, day: number): number {
+  return month * 32 + day;
+}
+
+/** Work out the distance to each nearby anniversary once for all films. */
+export function nearbyDays(on: CalDate, near: number): Map<number, number> {
+  const offsets = new Map<number, number>();
+  const record = (key: number, delta: number) => {
+    const previous = offsets.get(key);
+    if (
+      previous === undefined ||
+      Math.abs(delta) < Math.abs(previous) ||
+      (Math.abs(delta) === Math.abs(previous) && addDays(on, delta).year === on.year)
+    ) {
+      offsets.set(key, delta);
+    }
+  };
+  const radius = Math.min(Math.floor(near), 366);
+  for (let offset = -radius; offset <= radius; offset++) {
+    const { year, month, day } = addDays(on, offset);
+    record(monthDay(month, day), offset || 0);
+    // In a common year, 29 February counts near 28 February, never as exact.
+    if (month === 2 && day === 28 && !isLeapYear(year) && radius > 0) {
+      record(monthDay(2, 29), offset || 1);
+    }
+  }
+  return offsets;
+}
+
 export function parseMmdd(s?: string | null): [number | null, number | null] {
   if (!s || !s.includes('-')) return [null, null];
   const [mStr, dStr] = s.split('-');
@@ -239,29 +273,50 @@ export function anniversaryAge(
 
 export function expandHolidayDates(
   item: DateEntry,
-  on: CalDate
+  on: CalDate,
+  near = 2
 ): [string | null | undefined, number | null | undefined] {
   const name = item.holiday_name;
   if (!name) {
     return [item.date, item.year];
   }
   if (name === 'friday_13th') {
-    // The nearest one within two days, like the yearly holidays below.
-    for (const delta of [0, -1, 1, -2, 2]) {
-      const d = addDays(on, delta);
-      if (isFriday13th(d)) return [`${String(d.month).padStart(2, '0')}-13`, d.year];
+    for (let distance = 0; distance <= near; distance++) {
+      for (const delta of distance ? [-distance, distance] : [0]) {
+        const d = addDays(on, delta);
+        if (isFriday13th(d)) return [`${String(d.month).padStart(2, '0')}-13`, d.year];
+      }
     }
     return [null, null];
   }
   for (const y of [on.year - 1, on.year, on.year + 1]) {
     const d = holidayOn(name, y);
     if (!d) continue;
-    if (Math.abs(diffDays(d, on)) <= 2) {
-      return [
-        `${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`,
-        d.year,
-      ];
+    if (Math.abs(diffDays(d, on)) <= near) {
+      return [`${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`, d.year];
     }
   }
   return [null, null];
+}
+
+/** The same day in another month, clamped when that month is shorter. */
+export function shiftMonth(d: CalDate, delta: number): CalDate {
+  const moved = new Date(Date.UTC(d.year, d.month - 1 + delta, 1));
+  const year = moved.getUTCFullYear();
+  const month = moved.getUTCMonth() + 1;
+  return { year, month, day: Math.min(d.day, daysInMonth(year, month)) };
+}
+
+export const FIRST_SCHEDULE_YEAR = 2026;
+
+/** Today remains available even on a clock set before the archive begins. */
+export function oldestBrowseDate(today: CalDate): CalDate {
+  const start = { year: FIRST_SCHEDULE_YEAR, month: 1, day: 1 };
+  const limit = shiftMonth(today, -12);
+  if (diffDays(today, start) < 0) return today;
+  return diffDays(limit, start) < 0 ? start : limit;
+}
+
+export function canBrowseDate(date: CalDate, today: CalDate): boolean {
+  return diffDays(date, today) <= 0 && diffDays(date, oldestBrowseDate(today)) >= 0;
 }

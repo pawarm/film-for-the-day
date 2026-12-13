@@ -15,9 +15,9 @@ import type { DateEntry, ScoredReason, ThemedMatchBy } from './types';
 
 export const STRONG_ROUNDS = new Set([5, 10, 25, 50, 75, 100]);
 
-export const SOFT_ROUNDS = new Set([20, 30, 40, 60, 80, 150, 200]);
+const SOFT_ROUNDS = new Set([20, 30, 40, 60, 80, 150, 200]);
 
-export const KIND_BASE: Record<string, number> = {
+const KIND_BASE: Record<string, number> = {
   premiere: 55,
   release_pl: 50,
   release_us: 42,
@@ -35,9 +35,6 @@ export const KIND_BASE: Record<string, number> = {
   holiday: 60,
 };
 
-/** Dates that mean the film belongs to the day, not that something else happened then. */
-export const OCCASION_KINDS = new Set(['story', 'event', 'thematic', 'holiday']);
-
 /** Calendar ties strong enough to outrank a round premiere: the day is in the title, listing, or story. */
 const STRONG_THEMATIC = new Set<ThemedMatchBy>(['listed', 'setting', 'about', 'title']);
 
@@ -47,7 +44,7 @@ const STRONG_THEMATIC = new Set<ThemedMatchBy>(['listed', 'setting', 'about', 't
  * or a hand-written themed line. Genre and plot ties stay ordinary, so a
  * loose "Christmas" in the synopsis does not bury a 50th premiere.
  */
-export function isDayOccasion(r: {
+function isDayOccasion(r: {
   kind: string;
   delta?: number;
   confidence?: string | null;
@@ -66,7 +63,7 @@ export function hasDayOccasion(reasons: ScoredReason[]): boolean {
   return reasons.some(isDayOccasion);
 }
 
-export const ROLE_BIRTH: Record<string, number> = {
+const ROLE_BIRTH: Record<string, number> = {
   director: 48,
   writer: 36,
   composer: 34,
@@ -78,7 +75,7 @@ export const ROLE_BIRTH: Record<string, number> = {
   producer: 24,
 };
 
-export const ROLE_DEATH: Record<string, number> = {
+const ROLE_DEATH: Record<string, number> = {
   director: 52,
   writer: 38,
   composer: 36,
@@ -90,7 +87,7 @@ export const ROLE_DEATH: Record<string, number> = {
   producer: 26,
 };
 
-export const CONF_MULT: Record<string, number> = {
+const CONF_MULT: Record<string, number> = {
   high: 1.0,
   medium: 0.75,
   low: 0.5,

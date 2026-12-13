@@ -2,15 +2,16 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   addDays,
   type CalDate,
-  daysInMonth,
-  fmtDmy,
+  diffDays,
   formatIsoDate,
   MONTHS,
+  oldestBrowseDate,
+  shiftMonth,
   weekdayMon0,
   WEEKDAYS,
-  todayCalDate,
 } from '../engine/calendar';
-import { shortDayMonth } from '../engine/dateLabels';
+import { dayButtonLabel, shortDayMonth } from '../engine/dateLabels';
+import { listenForMenuDismiss } from './menuDismiss';
 
 function shortDate(d: CalDate): string {
   const weekday = WEEKDAYS[weekdayMon0(d)].slice(0, 3);
@@ -19,14 +20,6 @@ function shortDate(d: CalDate): string {
 
 function sameDay(a: CalDate, b: CalDate): boolean {
   return a.year === b.year && a.month === b.month && a.day === b.day;
-}
-
-/** The same day in another month, clamped when that month is shorter. */
-function shiftMonth(d: CalDate, delta: number): CalDate {
-  const moved = new Date(Date.UTC(d.year, d.month - 1 + delta, 1));
-  const year = moved.getUTCFullYear();
-  const month = moved.getUTCMonth() + 1;
-  return { year, month, day: Math.min(d.day, daysInMonth(year, month)) };
 }
 
 /** Six weeks, Monday first, with the days that spill in from the months beside. */
@@ -38,6 +31,7 @@ function monthCells(cursor: CalDate): CalDate[] {
 
 interface DateSwitchProps {
   selectedDate: CalDate;
+  today: CalDate;
   onPickDate: (date: CalDate) => void;
   /** Days that have a film, marked the same way as the day strip. */
   hasMatch?: (date: CalDate) => boolean;
@@ -47,25 +41,36 @@ interface DateSwitchProps {
  * The day in the top bar. Opening it shows a month in the page's own type,
  * rather than the browser's calendar.
  */
-export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate, hasMatch }) => {
+export const DateSwitch: React.FC<DateSwitchProps> = ({
+  selectedDate,
+  today,
+  onPickDate,
+  hasMatch,
+}) => {
   const [open, setOpen] = useState(false);
-  const [cursor, setCursor] = useState(selectedDate);
+  const [focusedDate, setCursor] = useState(selectedDate);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogId = useId();
-  const today = todayCalDate();
+  const oldest = oldestBrowseDate(today);
+  const clamp = (date: CalDate) =>
+    diffDays(date, oldest) < 0 ? oldest : diffDays(date, today) > 0 ? today : date;
+  const cursor = clamp(focusedDate);
+  const canRetreatMonth = diffDays({ ...cursor, day: 1 }, oldest) > 0;
+  const canAdvanceMonth = diffDays({ ...shiftMonth(cursor, 1), day: 1 }, today) <= 0;
 
+  const cursorIso = formatIsoDate(cursor);
   useEffect(() => {
     if (!open) return;
-    rootRef.current?.querySelector<HTMLElement>(`[data-iso="${formatIsoDate(cursor)}"]`)?.focus();
-    const onPointer = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
-  }, [open, cursor]);
+    const root = rootRef.current;
+    if (!root) return;
+    const stop = listenForMenuDismiss(root, () => setOpen(false));
+    root.querySelector<HTMLElement>(`[data-iso="${cursorIso}"]`)?.focus();
+    return stop;
+  }, [open, cursorIso]);
 
   const choose = (date: CalDate) => {
+    if (clamp(date) !== date) return;
     onPickDate(date);
     setOpen(false);
     triggerRef.current?.focus();
@@ -93,11 +98,19 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate
       return;
     }
     const step =
-      e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' ? -7 : e.key === 'ArrowDown' ? 7 : 0;
+      e.key === 'ArrowLeft'
+        ? -1
+        : e.key === 'ArrowRight'
+          ? 1
+          : e.key === 'ArrowUp'
+            ? -7
+            : e.key === 'ArrowDown'
+              ? 7
+              : 0;
     if (step !== 0) {
       e.preventDefault();
       e.stopPropagation();
-      setCursor((current) => addDays(current, step));
+      setCursor(clamp(addDays(cursor, step)));
     }
   };
 
@@ -114,11 +127,27 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate
         aria-expanded={open}
         aria-controls={dialogId}
         aria-label={`Choose a date, currently ${shortDate(selectedDate)}`}
+        title="Browse the archive"
         onClick={() => (open ? setOpen(false) : openMenu())}
       >
+        <svg
+          className="date-calendar-icon"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <rect x="2.25" y="3.25" width="11.5" height="10.5" rx="1.5" />
+          <path d="M5.25 2v3M10.75 2v3M2.5 6.5h11M5.5 9.75h1m3 0h1" />
+        </svg>
         <span className="date-label-full">{shortDate(selectedDate)}</span>
         <span className="date-label-compact">
-          {WEEKDAYS[weekdayMon0(selectedDate)].slice(0, 3)} {shortDayMonth(selectedDate, today)}
+          <span className={selectedDate.year !== today.year ? 'archive-weekday' : undefined}>
+            {WEEKDAYS[weekdayMon0(selectedDate)].slice(0, 3)}{' '}
+          </span>
+          {shortDayMonth(selectedDate, today)}
         </span>
       </button>
       {open && (
@@ -126,9 +155,10 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate
           <div className="date-menu-head">
             <button
               type="button"
-              className="text-btn"
+              className="text-btn date-menu-arrow"
               aria-label="Previous month"
-              onClick={() => setCursor((current) => shiftMonth(current, -1))}
+              disabled={!canRetreatMonth}
+              onClick={() => setCursor(clamp(shiftMonth(cursor, -1)))}
             >
               ←
             </button>
@@ -137,14 +167,19 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate
             </span>
             <button
               type="button"
-              className="text-btn"
+              className="text-btn date-menu-arrow"
               aria-label="Next month"
-              onClick={() => setCursor((current) => shiftMonth(current, 1))}
+              disabled={!canAdvanceMonth}
+              onClick={() => setCursor(clamp(shiftMonth(cursor, 1)))}
             >
               →
             </button>
           </div>
-          <div className="date-grid" role="grid" aria-label={`${MONTHS[cursor.month]} ${cursor.year}`}>
+          <div
+            className="date-grid"
+            role="grid"
+            aria-label={`${MONTHS[cursor.month]} ${cursor.year}`}
+          >
             <div className="date-weekdays" role="row">
               {WEEKDAYS.map((name) => (
                 <span key={name} role="columnheader" className="date-weekday">
@@ -159,16 +194,18 @@ export const DateSwitch: React.FC<DateSwitchProps> = ({ selectedDate, onPickDate
                   const focused = sameDay(day, cursor);
                   const isToday = sameDay(day, today);
                   const outside = day.month !== cursor.month;
-                  const film = hasMatch?.(day) ?? false;
+                  const unavailable = clamp(day) !== day;
+                  const film = unavailable ? undefined : hasMatch?.(day);
                   return (
                     <button
                       key={formatIsoDate(day)}
                       type="button"
                       role="gridcell"
                       data-iso={formatIsoDate(day)}
+                      disabled={unavailable}
                       tabIndex={focused ? 0 : -1}
                       aria-selected={selected}
-                      aria-label={`${WEEKDAYS[weekdayMon0(day)]} ${fmtDmy(day.day, day.month, day.year)}${isToday ? ', today' : ''}${film ? ', has a film' : ''}`}
+                      aria-label={dayButtonLabel(day, { isToday, hasFilm: film })}
                       className={`date-day ${outside ? 'is-outside' : ''} ${isToday ? 'is-today' : ''} ${selected ? 'is-selected' : ''}`}
                       onClick={() => choose(day)}
                     >

@@ -1,6 +1,5 @@
 import {
   addLocalDays,
-  alsoButton,
   dateButton,
   importSparseList,
   listButton,
@@ -20,6 +19,7 @@ test.describe('Navigation', () => {
     await page.getByRole('button', { name: 'Next day' }).click();
     await expect(page).toHaveURL(/date=2026-11-28/);
     await expect(dateButton(page)).toContainText(shortDateLabel('2026-11-28'));
+
     await page.getByRole('button', { name: 'Previous day' }).click();
     await expect(page).toHaveURL(/date=2026-11-27/);
     await expect(page.getByRole('heading', { name: SAMPLE.network.title })).toBeVisible();
@@ -68,39 +68,139 @@ test.describe('Navigation', () => {
       await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
     });
 
+    test('consecutive swipes each advance the date with and without motion', async ({ page }) => {
+      for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+        await page.emulateMedia({ reducedMotion });
+        await openCard(page);
+        await swipeCard(page, -80);
+        await swipeCard(page, -80);
+        await expect(page).toHaveURL(/date=2026-11-29/);
+      }
+    });
+
+    test('today caps the day strip, calendar, keyboard, swipes and direct links', async ({
+      page,
+    }) => {
+      await page.clock.setFixedTime(new Date(2026, 11, 3, 12));
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openCard(page, '?date=2026-12-02');
+      const strip = page.locator('.day-strip');
+      await expect(strip.getByRole('button').last()).toHaveAccessibleName(
+        'Thursday 3 December 2026, today'
+      );
+      await expect(strip.getByRole('button', { name: 'Friday 4 December 2026' })).toHaveCount(0);
+
+      await dateButton(page).click();
+      const future = page.getByRole('gridcell', { name: 'Friday 4 December 2026' });
+      await expect(future).toBeDisabled();
+      await expect(future.locator('.date-dot.is-on')).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowRight');
+      await expect(
+        page.getByRole('gridcell', { name: /^Thursday 3 December 2026, today/ })
+      ).toBeFocused();
+      await page.keyboard.press('Escape');
+
+      await swipeCard(page, -80);
+      await expect(dateButton(page)).toContainText(shortDateLabel('2026-12-03'));
+      await expect(page.getByRole('button', { name: 'Next day' })).toBeDisabled();
+      await expect(page.locator('main.card')).toHaveCSS('animation-name', 'none');
+      await swipeCard(page, -80);
+      await page.keyboard.press('ArrowRight');
+      await expect(dateButton(page)).toContainText(shortDateLabel('2026-12-03'));
+
+      await openCard(page, '?date=2026-12-04&v=test&film=tt0074958');
+      await expect(dateButton(page)).toContainText(shortDateLabel('2026-12-03'));
+      await expect(page).not.toHaveURL(/[?&](date|film)=/);
+    });
+
+    test('the archive starts one calendar year back', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2027, 4, 31, 12));
+      await openCard(page, '?date=2026-05-31');
+      await expect(page.getByRole('button', { name: 'Previous day' })).toBeDisabled();
+      await expect(page.locator('.day-strip button').first()).toHaveAttribute(
+        'aria-current',
+        'date'
+      );
+
+      await page.keyboard.press('ArrowLeft');
+      await swipeCard(page, 80);
+      await expect(page).toHaveURL(/date=2026-05-31/);
+
+      await dateButton(page).click();
+      await expect(page.getByRole('button', { name: 'Previous month' })).toBeDisabled();
+      const lastUnavailableDay = page.locator('[data-iso="2026-05-30"]');
+      await expect(lastUnavailableDay).toBeDisabled();
+      await expect(lastUnavailableDay.locator('.date-dot.is-on')).toHaveCount(0);
+      await page.keyboard.press('ArrowLeft');
+      await expect(page.locator('[data-iso="2026-05-31"]')).toBeFocused();
+      await page.keyboard.press('Escape');
+
+      await page.goto('/?date=2026-05-30');
+      await expect(dateButton(page)).toContainText(shortDateLabel('2027-05-31'));
+      await expect(page.getByRole('button', { name: 'Read the clue' })).toBeVisible();
+      await expect(page).not.toHaveURL(/[?&](date|film)=/);
+    });
+
+    test('the first year of the archive starts on 1 January 2026', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2026, 11, 12, 12));
+      await openCard(page, '?date=2026-01-01');
+      await expect(page.getByRole('button', { name: 'Previous day' })).toBeDisabled();
+      await expect(page.locator('.day-strip button').first()).toHaveAttribute(
+        'aria-current',
+        'date'
+      );
+
+      await page.keyboard.press('ArrowLeft');
+      await swipeCard(page, 80);
+      await expect(page).toHaveURL(/date=2026-01-01/);
+
+      await dateButton(page).click();
+      await expect(page.getByRole('grid', { name: 'January 2026' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Previous month' })).toBeDisabled();
+      const lastUnavailableDay = page.locator('[data-iso="2025-12-31"]');
+      await expect(lastUnavailableDay).toBeDisabled();
+      await page.keyboard.press('Escape');
+
+      await page.goto('/?date=2025-12-31');
+      await expect(dateButton(page)).toContainText(shortDateLabel('2026-12-12'));
+      await expect(page).not.toHaveURL(/[?&](date|film)=/);
+    });
+
     test('N13 a vertical flick does not hide details', async ({ page }) => {
       await openCard(page);
       await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
       await swipeCard(page, 0, 90);
-      await expect(page.getByRole('button', { name: 'Hide details' })).toBeVisible();
       await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
       await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
     });
 
-    test('N14 a vertical flick cycles Also films', async ({ page }) => {
+    test('N14 a vertical flick keeps the recommendation', async ({ page }) => {
       await openCard(page, `?date=${SAMPLE.christmasEve}`);
       const heading = page.getByRole('heading', { level: 1 });
       const first = ((await heading.textContent()) ?? '').trim();
-      const nextTitle = (await alsoButton(page).locator('.day-nav-another-title').textContent())?.trim();
-      expect(nextTitle).toBeTruthy();
+
       await swipeCard(page, 0, 90);
-      await expect(heading).toHaveText(nextTitle!);
+      await expect(heading).toHaveText(first);
       await expect(page).toHaveURL(/date=2026-12-24/);
       await swipeCard(page, 0, -90);
       await expect(heading).toHaveText(first);
     });
 
-    test('an installed app flick cycles films without scrolling the card', async ({ page }) => {
+    test('an installed app flick keeps the film without scrolling the card', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.clock.setFixedTime(new Date(2026, 11, 24, 12));
-      await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+      await page.addInitScript(() =>
+        Object.defineProperty(navigator, 'standalone', { value: true })
+      );
       await openCard(page, '');
 
       const card = page.locator('main.card');
       const root = page.locator('html');
       const heading = page.getByRole('heading', { level: 1 });
       const first = await heading.innerText();
-      const next = await alsoButton(page).locator('.day-nav-another-title').innerText();
+
       await expect(root).toHaveCSS('overflow-y', 'hidden');
       await expect(card).toHaveCSS('touch-action', 'pinch-zoom');
 
@@ -117,7 +217,7 @@ test.describe('Navigation', () => {
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       };
       await flick(350, 440);
-      await expect(heading).toHaveText(next);
+      await expect(heading).toHaveText(first);
       await expect(root).not.toHaveAttribute('data-swap', 'film');
       await flick(440, 350);
       await expect(heading).toHaveText(first);
@@ -142,7 +242,33 @@ test.describe('Navigation', () => {
 
     await openCard(page, `?date=${SAMPLE.christmasEve}`);
     await expect(page.locator('.day-strip')).toHaveClass(/is-active/);
-    await expect(page.locator('.strip-day.is-selected')).toHaveAttribute('aria-current', 'date');
+    const selected = page.locator('.strip-day.is-selected');
+    await expect(selected).toHaveAttribute('aria-current', 'date');
+    await expect(selected).toHaveAttribute('tabindex', '0');
+    const otherStops = await page
+      .locator('.strip-day:not(.is-selected)')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('tabindex')));
+    expect(otherStops.length).toBeGreaterThan(0);
+    expect(otherStops.every((value) => value === '-1')).toBe(true);
+    const ring = await selected.evaluate((el) => {
+      (el as HTMLElement).focus({ focusVisible: true } as FocusOptions);
+      const strip = el.closest('.day-strip')!.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      const width = parseFloat(style.outlineWidth) || 0;
+      const offset = parseFloat(style.outlineOffset) || 0;
+      const outset = offset + width;
+      return {
+        width,
+        outerTop: rect.top - outset,
+        outerBottom: rect.bottom + outset,
+        stripTop: strip.top,
+        stripBottom: strip.bottom,
+      };
+    });
+    expect(ring.width).toBeGreaterThan(0);
+    expect(ring.outerTop).toBeGreaterThanOrEqual(ring.stripTop - 0.5);
+    expect(ring.outerBottom).toBeLessThanOrEqual(ring.stripBottom + 0.5);
   });
 
   test('N06 strip dots mark days that have a film', async ({ page }) => {
@@ -151,28 +277,30 @@ test.describe('Navigation', () => {
     await openCard(page, `?date=${SPARSE.emptyDate}`);
     await expect(page.locator('.strip-day.is-selected .strip-dot')).not.toHaveClass(/is-on/);
     await expect(
-      page.getByRole('button', { name: 'Tuesday 1 December 2026' }).locator('.strip-dot')
+      page
+        .getByRole('button', { name: 'Tuesday 1 December 2026', exact: true })
+        .locator('.strip-dot')
     ).toHaveClass(/is-on/);
     await expect(
-      page.getByRole('button', { name: 'Thursday 3 December 2026' }).locator('.strip-dot')
+      page
+        .getByRole('button', { name: 'Thursday 3 December 2026, no film', exact: true })
+        .locator('.strip-dot')
     ).not.toHaveClass(/is-on/);
   });
 
   test('N07 Back to today', async ({ page }) => {
-    const iso = addLocalDays(6);
+    const iso = addLocalDays(-6);
     await openCard(page, `?date=${iso}`);
-    const back = page.getByRole('button', { name: 'in 6 days · Back to today' });
+    const back = page.getByRole('button', { name: '6 days ago · Back to today' });
     await expect(back).toBeVisible();
     await back.click();
     await expect(page.getByRole('button', { name: /Back to today/ })).toHaveCount(0);
     await expect(page.locator('.day-strip')).not.toHaveClass(/is-active/);
   });
 
-  test('N08 the relative day names yesterday, tomorrow, and N days ago', async ({ page }) => {
+  test('N08 the relative day names yesterday and N days ago', async ({ page }) => {
     await openCard(page, `?date=${addLocalDays(-1)}`);
     await expect(page.getByRole('button', { name: 'yesterday · Back to today' })).toBeVisible();
-    await openCard(page, `?date=${addLocalDays(1)}`);
-    await expect(page.getByRole('button', { name: 'tomorrow · Back to today' })).toBeVisible();
     await openCard(page, `?date=${addLocalDays(-5)}`);
     await expect(page.getByRole('button', { name: '5 days ago · Back to today' })).toBeVisible();
   });
@@ -219,10 +347,20 @@ test.describe('Navigation', () => {
     await expect(page.locator('.date-day:focus')).toHaveAttribute('data-iso', SAMPLE.networkDate);
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('.date-day:focus')).toHaveAttribute('data-iso', '2026-11-28');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('grid', { name: 'December 2026' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Choose a date' })).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Today', exact: true })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('dialog', { name: 'Choose a date' })).toHaveCount(0);
   });
 
   test('N12 Home and Appearance swallow left and right arrows', async ({ page }) => {
     await openCard(page);
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('button', { name: /^Home country/ }).click();
     await expect(page.getByRole('listbox', { name: 'Home country' })).toBeVisible();
     await page.keyboard.press('ArrowLeft');
@@ -235,17 +373,15 @@ test.describe('Navigation', () => {
     await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
   });
 
-  test('N15 ArrowDown and ArrowUp cycle Also films', async ({ page }) => {
+  test('N15 vertical keys keep the recommendation', async ({ page }) => {
     await openCard(page, `?date=${SAMPLE.christmasEve}`);
     await page.locator('main.card').click();
     const heading = page.getByRole('heading', { level: 1 });
     const first = ((await heading.textContent()) ?? '').trim();
-    const nextTitle = (await alsoButton(page).locator('.day-nav-another-title').textContent())?.trim();
-    expect(nextTitle).toBeTruthy();
+
     await page.keyboard.press('ArrowDown');
-    await expect(heading).toHaveText(nextTitle!);
+    await expect(heading).toHaveText(first);
     await expect(page).toHaveURL(/date=2026-12-24/);
-    await expect(page.getByRole('button', { name: 'Hide details' })).toBeVisible();
     await page.keyboard.press('ArrowUp');
     await expect(heading).toHaveText(first);
   });
@@ -259,10 +395,23 @@ test.describe('Navigation', () => {
     await page.locator('main.card').click();
     await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
     await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('button', { name: 'Hide details' })).toBeVisible();
     await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`date=${SAMPLE.networkDate}`));
     await page.keyboard.press('ArrowUp');
-    await expect(page.getByRole('button', { name: 'Hide details' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /IMDb/ })).toBeVisible();
+  });
+
+  test('N17 the card opens at its top after a scrolled Library', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 520 });
+    await openCard(page);
+    await openFilms(page);
+    await page.locator('.title-row').nth(40).scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+    // Escape leaves the Library without scrolling up to the top bar first.
+    await page.keyboard.press('Escape');
+    await waitForCard(page);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.getByRole('banner')).toBeInViewport();
   });
 });
